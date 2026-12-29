@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "scope": "inert source review snapshot; authoritative later actual capture/publication status must match an independently verified published tag and commit",
+  "review_base_commit": "7ef186d38c6960791298cf261cbce48453a2468e",
+  "production_changes_activated": false,
+  "versions": [
+    {
+      "tag": "v0.4.5-preview",
+      "source_commit": "a03888ca39db3a1d408dfcca55c02ece1f3dced8",
+      "game_release_verified": true,
+      "media_status": "pending-editorial-no-accepted-core-takes",
+      "editorial_accepted": false,
+      "public_showcase_video": null,
+      "accepted_categories": [],
+      "missing_categories": [
+        "everest-impact",
+        "physical-impact",
+        "surface-snow-water",
+        "avalanche-motion",
+        "trial"
+      ],
+      "notes": "Actual native impact captures technically passed but editorial rejected; staged Vista technical red. Earlier gameplay historical only; no false current montage."
+    },
+    {
+      "tag": "v0.4.6-preview",
+      "source_commit": "7ef186d38c6960791298cf261cbce48453a2468e",
+      "game_release_verified": false,
+      "formal_preview_workflow_run": 52562772108,
+      "media_status": "not-published-not-captured",
+      "editorial_accepted": false,
+      "public_showcase_video": null,
+      "accepted_categories": [],
+      "missing_categories": [
+        "everest-impact",
+        "physical-impact",
+        "surface-snow-water",
+        "avalanche-motion",
+        "trial"
+      ],
+      "notes": "Exact formal preview source, no confirmed public release at this review snapshot. Its source-matched capture remains pending. No v0.4.5 gameplay reused."
+    }
+  ]
+}

@@ -1,0 +1,379 @@
+name: Tire Chaos release showcase review
+on:
+  workflow_run:
+    workflows: ["Godot QA and GitHub Pages"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Published exact game version
+        required: true
+        type: string
+      capture_artifact_id:
+        description: Actual capture artifact ID from trusted release watcher
+        required: true
+        type: string
+      approved_media_release_tag:
+        description: Published release carrying separately authorized media ZIP
+        required: true
+        type: string
+      approved_media_asset_id:
+        description: Numeric TireChaos-Approved-Showcase-Media.zip asset ID
+        required: true
+        type: string
+      approved_media_sha256:
+        description: Independently reviewed approved media ZIP SHA256
+        required: true
+        type: string
+      editorial_manifest_json:
+        description: Reviewed exact current-version take selection and authorization JSON
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: release-showcase-${{ github.event.workflow_run.id || inputs.release_tag || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  release-intake:
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      (github.event.workflow_run.head_branch == 'main' || startsWith(github.event.workflow_run.head_branch, 'v')) &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      source: ${{ steps.intake.outputs.source }}
+      tag: ${{ steps.intake.outputs.tag }}
+      capture: ${{ steps.intake.outputs.capture }}
+    steps:
+      - name: Confirm trusted production run and actual gate conclusions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          SOURCE: ${{ github.event.workflow_run.head_sha }}
+          RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$ATTEMPT" =~ ^[0-9]+$ && "$SOURCE" =~ ^[0-9a-f]{40}$ ]]
+          gh api "repos/$REPO/actions/runs/$RUN_ID" > "$RUNNER_TEMP/production.json"
+          gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" > "$RUNNER_TEMP/production-jobs.json"
+          if [ "$RUN_BRANCH" != main ]; then
+            [[ "$RUN_BRANCH" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9][a-zA-Z0-9.-]*)?$ ]]
+            gh api "repos/$REPO/compare/$SOURCE...main" > "$RUNNER_TEMP/main-ancestry.json"
+          fi
+          python3 - <<'PY'
+          import json,os
+          d=os.environ;p=d["RUNNER_TEMP"]+"/"
+          r=json.load(open(p+"production.json"));jobs=json.load(open(p+"production-jobs.json"))["jobs"]
+          assert r["head_sha"]==d["SOURCE"] and r["head_branch"]==d["RUN_BRANCH"] and r["head_repository"]["full_name"]==d["REPO"]
+          assert r["event"]=="push" and r["path"].split("@")[0]==".github/workflows/deploy.yml" and r["conclusion"]=="success" and r["status"]=="completed"
+          expected={f"native-regression ({n})" for n in range(1,5)}|{"build","desktop","macos / macos-arm64","version-release","deploy"}
+          assert len(jobs)==9 and {j["name"] for j in jobs}==expected
+          if d["RUN_BRANCH"]!="main":
+              a=json.load(open(p+"main-ancestry.json"))
+              assert a["merge_base_commit"]["sha"]==d["SOURCE"] and a["behind_by"]==0 and a["status"] in ("ahead","identical")
+          assert all(j["conclusion"]==("skipped" if d["RUN_BRANCH"]!="main" and j["name"]=="deploy" else "success") for j in jobs)
+          PY
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            godot/VERSION
+            godot/tools/build_release_showcase.py
+          sparse-checkout-cone-mode: false
+      - name: Resolve actual published version and record capture requirement
+        id: intake
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          TAG="$(tr -d '\r\n' < godot/VERSION)"
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9][a-zA-Z0-9.-]*)?$ ]]
+          if [ "$RUN_BRANCH" != main ]; then test "$TAG" = "$RUN_BRANCH"; fi
+          mkdir -p "$RUNNER_TEMP/showcase-intake"
+          gh api "repos/$REPO/releases/tags/$TAG" > "$RUNNER_TEMP/showcase-intake/release.json"
+          jq -e --arg tag "$TAG" '.draft==false and .published_at!=null and .tag_name==$tag' "$RUNNER_TEMP/showcase-intake/release.json"
+          git fetch --no-tags origin "refs/tags/$TAG"
+          TAG_SOURCE="$(git rev-parse 'FETCH_HEAD^{commit}')"
+          CAPTURE=false
+          if [ "$RUN_BRANCH" != main ]; then test "$TAG_SOURCE" = "$SOURCE"; fi
+          if [ "$TAG_SOURCE" != "$SOURCE" ]; then
+            jq -n --arg tag "$TAG" --arg commit "$SOURCE" --arg published "$TAG_SOURCE" '{status:"not-new-version",release_tag:$tag,source_commit:$commit,published_commit:$published}' > "$RUNNER_TEMP/showcase-intake/capture-request.json"
+            echo "No new version was published from this source." >> "$GITHUB_STEP_SUMMARY"
+          else
+            python3 -m venv "$RUNNER_TEMP/showcase-venv"
+            "$RUNNER_TEMP/showcase-venv/bin/pip" install --disable-pip-version-check Pillow==13.0.0
+            "$RUNNER_TEMP/showcase-venv/bin/python" godot/tools/build_release_showcase.py intake --tag "$TAG" --commit "$SOURCE" --run "$RUN_ID" --out "$RUNNER_TEMP/showcase-intake/request"
+            if git cat-file -e HEAD:godot/tools/capture_release_showcase.sh 2>/dev/null; then
+              CAPTURE=true
+              echo "**Showcase capture queued:** actual exact-version footage generated next; editorial review pending." >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "**Showcase pending:** released source lacks capture adapter; footage has NOT been generated." >> "$GITHUB_STEP_SUMMARY"
+            fi
+            jq --arg adapter "$CAPTURE" '.capture_adapter_available=($adapter=="true") | .game_release_verified=true | .editorial_accepted=false | .public_showcase_video=null | .media_status=(if $adapter=="true" then "capture-pending" else "capture-adapter-missing" end)' "$RUNNER_TEMP/showcase-intake/request/capture-request.json" > "$RUNNER_TEMP/showcase-intake/state.json"
+          fi
+          printf '%s\n' "tag=$TAG" "source=$SOURCE" "capture=$CAPTURE" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: showcase-release-intake-${{ steps.intake.outputs.tag || github.run_id }}
+          path: |
+            ${{ runner.temp }}/showcase-intake
+            ${{ runner.temp }}/production.json
+            ${{ runner.temp }}/production-jobs.json
+            ${{ runner.temp }}/main-ancestry.json
+          if-no-files-found: warn
+          retention-days: 30
+  capture-raw:
+    needs: release-intake
+    if: needs.release-intake.outputs.capture == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.release-intake.outputs.source }}
+          persist-credentials: false
+          # Future released adapter uses HEAD==tag, so explicitly fetch exact
+          # tag and its parent without downloading every historical asset blob.
+          fetch-depth: 2
+      - name: Install exact verified Godot editor and templates
+        env:
+          GODOT_CI_BIN: ${{ runner.temp }}/godot-ci/bin
+          XDG_DATA_HOME: ${{ runner.temp }}/godot-ci/data
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c
+          mkdir -p "$RUNNER_TEMP/showcase-capture-diagnostics"
+          sha256sum "$GODOT_CI_BIN/godot" > "$RUNNER_TEMP/showcase-capture-diagnostics/godot-executable-sha256.txt"
+      - name: Capture actual released source (never editorial auto-accept)
+        id: capture
+        timeout-minutes: 80
+        env:
+          SOURCE: ${{ needs.release-intake.outputs.source }}
+          TAG: ${{ needs.release-intake.outputs.tag }}
+          PRODUCTION_RUN: ${{ github.event.workflow_run.id }}
+          GODOT: ${{ runner.temp }}/godot-ci/bin/godot
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE" =~ ^[0-9a-f]{40}$ && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9][a-zA-Z0-9.-]*)?$ ]]
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(tr -d '\r\n' < godot/VERSION)" = "$TAG"
+          git fetch --depth=2 --no-tags origin "refs/tags/$TAG:refs/tags/$TAG"
+          test "$(git rev-parse "$TAG^{commit}")" = "$SOURCE"
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils vulkan-tools mesa-vulkan-drivers libvulkan1 python3-pil
+          mkdir -p "$RUNNER_TEMP/showcase-capture-diagnostics"
+          git diff --binary HEAD -- > "$RUNNER_TEMP/showcase-capture-diagnostics/before.patch"
+          git status --short --untracked-files=all > "$RUNNER_TEMP/showcase-capture-diagnostics/before-status.txt"
+          git diff --exit-code HEAD --
+          status=0
+          bash godot/tools/capture_release_showcase.sh --tag "$TAG" --commit "$SOURCE" --out "$RUNNER_TEMP/showcase-raw" > "$RUNNER_TEMP/showcase-capture-diagnostics/capture.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$RUNNER_TEMP/showcase-capture-diagnostics/exit-status.txt"
+          git diff --binary HEAD -- > "$RUNNER_TEMP/showcase-capture-diagnostics/after.patch"
+          git status --short --untracked-files=all > "$RUNNER_TEMP/showcase-capture-diagnostics/after-status.txt"
+          git diff --cached --exit-code HEAD --
+          CHANGED="$(git diff --name-only HEAD --)"
+          if [[ -n "$CHANGED" ]];then
+            # Exact historical Godot 4.8 import metadata normalization only,
+            # verified original and resulting blob. Raw patch is retained.
+            F=godot/assets/impact_fx/contact_chips.png.import
+            test "$CHANGED" = "$F"
+            test "$(git rev-parse "HEAD:$F")" = d0df3a8f773d4ffc1267204a3cb54470b0f4aaf0
+            test "$(git hash-object "$F")" = e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+            git restore --source=HEAD --worktree -- "$F"
+          fi
+          git diff --exit-code HEAD --
+          test "$status" = 0
+          test ! -e "$RUNNER_TEMP/showcase-raw/manifest.json"
+          test ! -e "$RUNNER_TEMP/showcase-raw/release-source.json"
+          jq -e --arg tag "$TAG" --arg commit "$SOURCE" '.release_tag==$tag and .source_commit==$commit and .editorial_accepted==false and (.technical_qualified_take_count|type)=="number" and (.available_categories|type)=="array" and (.missing_categories|type)=="array"' "$RUNNER_TEMP/showcase-raw/capture-summary.json"
+          COUNT="$(jq -r '.technical_qualified_take_count' "$RUNNER_TEMP/showcase-raw/capture-summary.json")"
+          [[ "$COUNT" =~ ^[0-9]+$ ]]
+          test "$COUNT" -gt 0
+          jq -n --arg tag "$TAG" --arg commit "$SOURCE" --arg run "$PRODUCTION_RUN" '{release_tag:$tag,source_commit:$commit,production_run:$run,editorial_accepted:false}' > "$RUNNER_TEMP/showcase-raw/release-source.json"
+          echo "Technical takes: $COUNT. Missing categories: $(jq -c '.missing_categories' "$RUNNER_TEMP/showcase-raw/capture-summary.json"). Editorial review still pending." >> "$GITHUB_STEP_SUMMARY"
+      - name: Record version-matched media acceptance state even when raw capture fails
+        if: always()
+        env:
+          SOURCE: ${{ needs.release-intake.outputs.source }}
+          TAG: ${{ needs.release-intake.outputs.tag }}
+          PRODUCTION_RUN: ${{ github.event.workflow_run.id }}
+          CAPTURE_STEP: ${{ steps.capture.conclusion }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/showcase-version-status"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])
+          tag=os.environ['TAG'];source=os.environ['SOURCE']
+          q={'release_tag':tag,'source_commit':source,'production_run':os.environ['PRODUCTION_RUN'],'game_release_verified':True,'editorial_accepted':False,'public_showcase_video':None,'media_status':'capture-technical-red-or-incomplete','technical_qualified_take_count':0,'available_categories':[],'missing_categories':['everest-impact','physical-impact','surface-snow-water','avalanche-motion','trial']}
+          f=p/'showcase-raw'/'capture-summary.json'
+          if f.is_file():
+              d=json.loads(f.read_text())
+              if d.get('release_tag')==tag and d.get('source_commit')==source and d.get('editorial_accepted') is False:
+                  q['captured_source_summary_present']=True
+                  q['available_categories']=d.get('available_categories',[])
+                  q['missing_categories']=d.get('missing_categories',q['missing_categories'])
+                  q['technical_qualified_take_count']=d.get('technical_qualified_take_count',0)
+                  if os.environ.get('CAPTURE_STEP')=='success' and isinstance(q['technical_qualified_take_count'],int) and q['technical_qualified_take_count']>0:
+                      q['media_status']='partial-technical-footage-awaiting-more' if q['missing_categories'] else 'technical-footage-awaiting-editorial'
+          (p/'showcase-version-status'/'showcase-status.json').write_text(json.dumps(q,indent=2)+'\n')
+          print('Versioned media acceptance status',json.dumps(q))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: showcase-version-status-${{ needs.release-intake.outputs.tag }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/showcase-version-status
+          if-no-files-found: warn
+          retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: showcase-capture-${{ needs.release-intake.outputs.tag }}
+          path: ${{ runner.temp }}/showcase-raw
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: showcase-capture-diagnostics-${{ github.run_id }}
+          path: ${{ runner.temp }}/showcase-capture-diagnostics
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: showcase-capture-failed-raw-${{ github.run_id }}
+          path: ${{ runner.temp }}/showcase-raw
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 0
+  build-reviewed-candidate:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            godot/VERSION
+            godot/tools/build_release_showcase.py
+          sparse-checkout-cone-mode: false
+      - name: Verify published release, trusted capture origin and exact authorized media archive
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ inputs.release_tag }}
+          ARTIFACT_ID: ${{ inputs.capture_artifact_id }}
+          MEDIA_TAG: ${{ inputs.approved_media_release_tag }}
+          MEDIA_ID: ${{ inputs.approved_media_asset_id }}
+          MEDIA_SHA: ${{ inputs.approved_media_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9][a-zA-Z0-9.-]*)?$ && "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
+          [[ "$MEDIA_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9][a-zA-Z0-9.-]*)?$ && "$MEDIA_ID" =~ ^[0-9]+$ && "$MEDIA_SHA" =~ ^[0-9a-f]{64}$ ]]
+          mkdir -p "$RUNNER_TEMP/showcase-evidence"
+          E="$RUNNER_TEMP/showcase-evidence"
+          gh api "repos/$REPO/releases/tags/$TAG" > "$E/release.json"
+          jq -e --arg tag "$TAG" '.draft==false and .published_at!=null and .tag_name==$tag' "$E/release.json"
+          git fetch --no-tags origin "refs/tags/$TAG"
+          SOURCE="$(git rev-parse 'FETCH_HEAD^{commit}')"
+          test "$(git show "$SOURCE:godot/VERSION" | tr -d '\r\n')" = "$TAG"
+          gh api "repos/$REPO/actions/artifacts/$ARTIFACT_ID" > "$E/artifact.json"
+          jq -e --arg name "showcase-capture-$TAG" '.expired==false and .name==$name and .size_in_bytes<=8589934592' "$E/artifact.json"
+          RUN="$(jq -r '.workflow_run.id' "$E/artifact.json")"; [[ "$RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$REPO/actions/runs/$RUN" > "$E/capture-run.json"
+          jq -e --arg repo "$REPO" '.head_repository.full_name==$repo and .conclusion=="success" and .name=="Tire Chaos release showcase review" and .event=="workflow_run" and (.path|split("@")[0])==".github/workflows/release-showcase.yml"' "$E/capture-run.json"
+          WORKFLOW_SHA="$(jq -r '.head_sha' "$E/capture-run.json")"; [[ "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]]
+          gh api "repos/$REPO/compare/$WORKFLOW_SHA...main" > "$E/workflow-ancestry.json"
+          jq -e --arg sha "$WORKFLOW_SHA" '.merge_base_commit.sha==$sha and .behind_by==0' "$E/workflow-ancestry.json"
+          DIGEST="$(jq -r '.digest' "$E/artifact.json")"; [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          gh api "repos/$REPO/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/showcase-capture.zip"
+          test "$(stat -c %s "$RUNNER_TEMP/showcase-capture.zip")" = "$(jq -r '.size_in_bytes' "$E/artifact.json")"
+          echo "${DIGEST#sha256:}  $RUNNER_TEMP/showcase-capture.zip" | sha256sum -c
+          gh api "repos/$REPO/releases/tags/$MEDIA_TAG" > "$E/media-release.json"
+          jq -e --arg id "$MEDIA_ID" --arg digest "sha256:$MEDIA_SHA" '.draft==false and .published_at!=null and any(.assets[];(.id|tostring)==$id and .name=="TireChaos-Approved-Showcase-Media.zip" and .digest==$digest and .state=="uploaded" and .size<=134217728)' "$E/media-release.json"
+          gh api -H 'Accept: application/octet-stream' "repos/$REPO/releases/assets/$MEDIA_ID" > "$RUNNER_TEMP/showcase-approved-media.zip"
+          echo "$MEDIA_SHA  $RUNNER_TEMP/showcase-approved-media.zip" | sha256sum -c
+          echo "source=$SOURCE" >> "$GITHUB_OUTPUT"
+      - name: Install bounded local media tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python3 -m venv "$RUNNER_TEMP/showcase-venv"
+          "$RUNNER_TEMP/showcase-venv/bin/pip" install --disable-pip-version-check Pillow==13.0.0
+      - name: Recheck exact production gate and assemble reviewed footage
+        env:
+          TAG: ${{ inputs.release_tag }}
+          SOURCE: ${{ steps.source.outputs.source }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          EDITORIAL_MANIFEST: ${{ inputs.editorial_manifest_json }}
+        run: |
+          set -euo pipefail
+          PY="$RUNNER_TEMP/showcase-venv/bin/python"
+          E="$RUNNER_TEMP/showcase-evidence"
+          B="$RUNNER_TEMP/showcase-bundle"
+          "$PY" godot/tools/build_release_showcase.py unpack --archive "$RUNNER_TEMP/showcase-capture.zip" --out "$B"
+          test ! -e "$B/manifest.json" && test ! -e "$B/approved-media"
+          jq -e --arg tag "$TAG" --arg commit "$SOURCE" '.release_tag==$tag and .source_commit==$commit and .editorial_accepted==false' "$B/release-source.json"
+          RUN="$(jq -r '.production_run' "$B/release-source.json")"; [[ "$RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$REPO/actions/runs/$RUN" > "$E/capture-production.json"
+          jq -e --arg source "$SOURCE" --arg repo "$REPO" --arg tag "$TAG" '.head_sha==$source and .head_repository.full_name==$repo and .event=="push" and .conclusion=="success" and (.head_branch=="main" or .head_branch==$tag) and (.path|split("@")[0])==".github/workflows/deploy.yml"' "$E/capture-production.json"
+          ATTEMPT="$(jq -r '.run_attempt' "$E/capture-production.json")"; [[ "$ATTEMPT" =~ ^[0-9]+$ ]]
+          gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" > "$E/capture-production-jobs.json"
+          python3 - <<'PY'
+          import json,os
+          p=os.environ["RUNNER_TEMP"]+"/showcase-evidence/"
+          r=json.load(open(p+"capture-production.json"));j=json.load(open(p+"capture-production-jobs.json"))["jobs"]
+          expected={f"native-regression ({n})" for n in range(1,5)}|{"build","desktop","macos / macos-arm64","version-release","deploy"}
+          assert len(j)==9 and {x["name"] for x in j}==expected
+          assert all(x["conclusion"]==("skipped" if r["head_branch"]!="main" and x["name"]=="deploy" else "success") for x in j)
+          PY
+          if [ "$(jq -r '.head_branch' "$E/capture-production.json")" != main ]; then
+            gh api "repos/$REPO/compare/$SOURCE...main" > "$E/capture-production-ancestry.json"
+            jq -e --arg source "$SOURCE" '.merge_base_commit.sha==$source and .behind_by==0' "$E/capture-production-ancestry.json"
+          fi
+          "$PY" godot/tools/build_release_showcase.py unpack --archive "$RUNNER_TEMP/showcase-approved-media.zip" --out "$RUNNER_TEMP/showcase-approved-media"
+          test "$(find "$RUNNER_TEMP/showcase-approved-media" -mindepth 1 -maxdepth 1 -type d -printf '%f\n')" = approved-media
+          test "$(find "$RUNNER_TEMP/showcase-approved-media" -mindepth 1 -maxdepth 1 -type f | wc -l)" = 0
+          test "$(find "$RUNNER_TEMP/showcase-approved-media/approved-media" -type f ! -name '*.wav' ! -name '*.png' ! -name '*.json' | wc -l)" = 0
+          mv "$RUNNER_TEMP/showcase-approved-media/approved-media" "$B/"
+          printf '%s\n' "$EDITORIAL_MANIFEST" > "$B/manifest.json"
+          "$PY" godot/tools/build_release_showcase.py build --bundle "$B" --tag "$TAG" --commit "$SOURCE" --out "$RUNNER_TEMP/showcase-candidate"
+          jq -n --arg tag "$TAG" --arg commit "$SOURCE" '{release_tag:$tag,source_commit:$commit,media_status:"candidate-assembled-awaiting-final-review",editorial_accepted:false,public_showcase_video:null}' > "$RUNNER_TEMP/showcase-candidate/showcase-status.json"
+          echo "**Candidate only:** full decoded editorial/audio review and exact final asset approval remain required." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: showcase-candidate-${{ inputs.release_tag }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/showcase-candidate
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: showcase-source-evidence-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/showcase-evidence
+            ${{ runner.temp }}/showcase-bundle/manifest.json
+          if-no-files-found: warn
+          retention-days: 30
