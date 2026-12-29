@@ -104,6 +104,10 @@ var orbit_zoom:=0.83
 var planning_center:=Vector2(42,0)
 const STORM_VIEWS:=["SKATE CAM","FORMATION DRONE","FIELD OVERVIEW","TOP DOWN","FIELD SIDE","STORM CHASE"]
 var camera_view:=0
+const GROUP_VIEW:=6
+const GroupFormation=preload("res://scripts/storm_group_formation.gd")
+var group_formation_review:=false
+var group_formation:=GroupFormation.new()
 var skate:=SkateCameraRig.new()
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var formation_subject:RigidBody3D
@@ -178,6 +182,7 @@ var achievements: Array[String]=[]
 
 func _ready() -> void:
 	headless=DisplayServer.get_name()=="headless"
+	group_formation_review=ExperimentalFeatures.runtime_requested(&"avalanche_group_formation_review")
 	var selection_args:=OS.get_cmdline_user_args()
 	if DeveloperSandboxSession.enabled and "--dev-all-tires" not in selection_args:selection_args.append("--dev-all-tires")
 	tire_selection.configure(selection_args)
@@ -821,6 +826,7 @@ func begin(preview:=false) -> bool:
 	non_tire_motion=0
 	finish_reason="SETTLED"
 	formation.stop()
+	group_formation.reset()
 	formation_subject=null
 	storm_progress=launch_x()
 	replay_progress=launch_x()
@@ -848,7 +854,7 @@ func begin(preview:=false) -> bool:
 func _launch_run() -> void:
 	tire_selection.mark_launch()
 	phase="PREVIEW" if preview_mode else "RELEASE"
-	camera_mode=STORM_VIEWS[camera_view]
+	camera_mode=_storm_view_name()
 	grid_node.hide()
 	for body in targets:
 		body.freeze=false
@@ -1356,12 +1362,15 @@ func _snap_planning_camera()->void:
 	camera.position.y=maxf(camera.position.y,ground_height(camera.position.x,camera.position.z)+2.0)
 	camera.look_at(camera_focus)
 
+func _storm_view_name()->String:
+	return GroupFormation.GROUP_LABEL if group_formation_review and camera_view==GROUP_VIEW else STORM_VIEWS[camera_view]
+
 func cycle_camera() -> void:
-	skate.reset();formation.stop()
+	skate.reset();formation.stop();group_formation.reset()
 	formation_subject=null
-	camera_view=(camera_view+1)%STORM_VIEWS.size()
-	if phase!="PLANNING":camera_mode=STORM_VIEWS[camera_view]
-	event("camera_manual",{"view":camera_view,"name":STORM_VIEWS[camera_view],"phase":phase})
+	camera_view=(camera_view+1)%(STORM_VIEWS.size()+int(group_formation_review))
+	if phase!="PLANNING":camera_mode=_storm_view_name()
+	event("camera_manual",{"view":camera_view,"name":_storm_view_name(),"phase":phase})
 	_update_hud()
 
 func _storm_camera_target() -> Vector3:
@@ -1401,7 +1410,8 @@ func _process(delta:float) -> void:
 	var storm_target:=_storm_camera_target()
 	var flying:=false
 	if camera_view!=0 or phase in ["PLANNING","COUNTDOWN"] or replaying:
-		skate.reset();camera.fov=65.0
+		skate.reset()
+		if camera_view!=GROUP_VIEW or not group_formation_review or replaying:camera.fov=65.0
 	if phase in ["PLANNING","COUNTDOWN"]:
 		focus=Vector3(planning_center.x,ground_height(planning_center.x,planning_center.y),planning_center.y)
 		desired=focus+Vector3(cos(orbit_yaw)*83,78,sin(orbit_yaw)*90)*orbit_zoom*(4.8 if map_id==2 else 1.0)
@@ -1409,7 +1419,7 @@ func _process(delta:float) -> void:
 	else:
 		# Live preview, full storm, results and explicit replay all retain
 		# the chosen composition; only C changes the live camera mode.
-		camera_mode=STORM_VIEWS[camera_view]
+		camera_mode=_storm_view_name()
 		match camera_view:
 			0:
 				var body:=_formation_target(storm_target)
@@ -1439,6 +1449,14 @@ func _process(delta:float) -> void:
 				formation.step(camera,p,v,radius,delta,ground_height,2.1)
 				camera_focus=p
 				flying=true
+			GROUP_VIEW:
+				# Optional live camera only; no hit/score/physics subscription.
+				var front:=tracked_front_x if map_id==2 else storm_progress
+				if group_formation_review and not replaying and group_formation.step(camera,active,front,delta,ground_height):
+					camera_focus=group_formation.filtered_center;flying=true
+				else:
+					focus=storm_target;desired=focus+Vector3(-28,19,30)
+					camera_mode=GroupFormation.GROUP_LABEL+(" / REPLAY WIDE" if replaying else " / SEEKING")
 			2:
 				focus=Vector3(field_x()*.34,ground_height(field_x()*.34,0),0)
 				desired=focus+Vector3(-65,76,80)*(4.0 if map_id==2 else 1.0)
