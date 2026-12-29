@@ -1,0 +1,199 @@
+name: Held Swiss actual impact-orbit parity QA
+# INACTIVE DRAFT. Root must activate exact immutable workflow-only child once.
+on:
+  push:
+    branches:
+      - godot/future-v045-swiss-impact-orbit-hosted-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-v045-swiss-orbit-qa
+  cancel-in-progress: false
+env:
+  SOURCE: a03888ca39db3a1d408dfcca55c02ece1f3dced8
+  QA_SOURCE: d82f016b9de4d5e1127008d3eede3cdbfd34ca6c
+  QA_TREE: f46eecf7fc89458be70200112e40567b92526cf9
+  QA_WORKFLOW: .github/workflows/held-v045-swiss-impact-orbit-qa.yml
+jobs:
+  headless:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v045-swiss-impact-orbit-hosted-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Initialize isolated raw evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/swiss-impact-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$EVIDENCE"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          printf 'run=%s\nattempt=%s\nref=%s\nworkflow_sha=%s\nsource=%s\nqa_source=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" "$SOURCE" "$QA_SOURCE" > "$EVIDENCE/run-identity.txt"
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Check immutable workflow-only child and exact published baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee "$EVIDENCE/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v045-swiss-impact-orbit-hosted-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse HEAD^^)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = f0dfc23c5b1aea87c94ce9bf847088a9351a5d39
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git fetch --depth=1 origin tag v0.4.5-preview
+          test "$(git rev-parse 'v0.4.5-preview^{commit}')" = "$SOURCE"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install checked Godot editor and templates
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Import exact source and parse actual runtime/QA
+        timeout-minutes: 13
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_CI_BIN/godot" --version | tee "$EVIDENCE/engine-version.txt"
+          timeout 660 "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee "$EVIDENCE/import.log"
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log"; then exit 1;fi
+          for script in scripts/swiss/swiss_nextgen_stage.gd tests/swiss_impact_orbit_review_qa.gd;do
+            timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://$script" 2>&1 | tee "$EVIDENCE/parse-$(basename "$script").log"
+            if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/parse-$(basename "$script").log";then exit 1;fi
+          done
+      - name: Execute stock positive negative and comfort/manual lifecycle independently
+        timeout-minutes: 24
+        shell: bash
+        run: |
+          set -uo pipefail
+          FAIL=0
+          for arm in stock positive negative comfort manual manual-cancel navigation-cancel;do
+            opts=()
+            case "$arm" in
+              positive) opts=(--swiss-impact-orbit-review);;
+              negative) opts=(--swiss-impact-orbit-review --no-swiss-impact-orbit-review);;
+              comfort) opts=(--swiss-impact-orbit-review --swiss-impact-comfort-qa);;
+              manual) opts=(--swiss-impact-orbit-review --swiss-impact-manual-qa);;
+              manual-cancel) opts=(--swiss-impact-orbit-review --swiss-impact-cancel-qa);;
+              navigation-cancel) opts=(--swiss-impact-orbit-review --swiss-impact-navigation-qa);;
+            esac
+            mkdir -p "$EVIDENCE/$arm/profile"
+            trace="$EVIDENCE/$arm/actual.jsonl"
+            cmd=("$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/swiss_impact_orbit_review_qa.gd -- --capture-mode --swiss-survey-detail --execute-swiss-impact-review-qa "--trace=$trace" "${opts[@]}")
+            printf '%q ' "${cmd[@]}" > "$EVIDENCE/$arm/command.txt"
+            printf '\n' >> "$EVIDENCE/$arm/command.txt"
+            XDG_DATA_HOME="$EVIDENCE/$arm/profile" timeout --kill-after=5 180 "${cmd[@]}" > "$EVIDENCE/$arm/console.log" 2>&1
+            rc=$?
+            printf '%s\n' "$rc" > "$EVIDENCE/$arm/exit-code.txt"
+            tail -15 "$EVIDENCE/$arm/console.log"
+            if [[ "$rc" != 0 ]] || grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/$arm/console.log";then FAIL=1;fi
+          done
+          exit "$FAIL"
+      - name: Independently verify actual route/ledger and per-arm camera evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$EVIDENCE" <<'PY'
+          import json, pathlib, sys, math
+          root=pathlib.Path(sys.argv[1])
+          names=("stock","positive","negative","comfort","manual","manual-cancel","navigation-cancel")
+          report={"acceptance":False,"native_wall_time_proven":False,"visual_acceptance":False,"arms":{},"errors":[]}
+          def unique(pairs):
+              result={}
+              for k,v in pairs:
+                  if k in result:raise ValueError("duplicate key "+k)
+                  result[k]=v
+              return result
+          def require(v,n):
+              if not v:raise ValueError(n)
+          def finite(v):
+              if isinstance(v,bool) or v is None or isinstance(v,str):return True
+              if isinstance(v,(float,int)):return math.isfinite(v)
+              if isinstance(v,list):return all(map(finite,v))
+              if isinstance(v,dict):return all(map(finite,v.values()))
+              return False
+          for name in names:
+              try:
+                  d=root/name
+                  require((d/'exit-code.txt').read_text().strip()=='0','non-zero actual process')
+                  rows=[json.loads(l.removeprefix('SWISS IMPACT REVIEW ACTUAL '),object_pairs_hook=unique) for l in (d/'console.log').read_text().splitlines() if l.startswith('SWISS IMPACT REVIEW ACTUAL ')]
+                  require(len(rows)==1 and finite(rows[0]),'missing, duplicate or nonfinite actual summary')
+                  q=rows[0]
+                  require(q['checks']>10 and q['failures']==0 and q['id']=='SWISS-TARGET-7615','actual assertion or physical target identity')
+                  require(q['credit_count']==1 and q['score']==q['score_events_sum'] and q['target_displacement_m']>.02 and q['target_peak_speed_mps']>.05,'actual unique credit / score / displacement')
+                  require(q['first_hit']['data']['base_points']==440 and q['hit']['evidence_ns']>0,'actual source physics and unchanged base score')
+                  traces=sorted(d.glob('actual*.jsonl'))
+                  require(traces,'missing actual LabTrace')
+                  allrows=[json.loads(l,object_pairs_hook=unique) for f in traces for l in f.read_text().splitlines() if l.strip()]
+                  target_rows=[r for r in allrows if r.get('event')=='physical_target_hit' and r.get('data',{}).get('id')==q['id']]
+                  require(len(target_rows)==1,'missing or repeated actual physical target trace')
+                  actual=target_rows[0]['data']
+                  for k,v in q['first_hit']['data'].items():require(actual.get(k)==v,'trace/summary mismatch '+k)
+                  require(abs(q['final_time_scale']-1.)<1e-6,'time-scale not restored')
+                  if name=='positive':
+                      require(q['enabled'] and q['orbit_seen'] and q['orbit_complete'] and q['state']=='RUNNING','actual maintained moving orbit handoff')
+                      require(q['relative_angle_rad']>.8 and q['relative_motion_m']>1. and q['max_angle_step_rad']<math.radians(30) and q['min_time_factor']<=.35,'actual eased camera movement')
+                      require(q['min_camera_clearance_m']>.35 and q['pair_frames']>0 and q['pair_framed']/q['pair_frames']>=.8,'actual camera clearance and paired framing')
+                  elif name in ('manual-cancel','navigation-cancel'):
+                      require(q['enabled'] and q['orbit_seen'] and q['cancel_seen'],'actual impact then cancellation restores')
+                  else:
+                      require(not q['orbit_seen'],'stock/negative/comfort/manual unexpectedly slowed')
+                  require(q['native_wall_seconds'] is None,'headless may not claim native app wall-clock')
+                  report['arms'][name]={'actual':q,'trace_rows':len(allrows),'accepted_trace':target_rows[0]}
+              except Exception as e:
+                  report['errors'].append(name+': '+str(e))
+          try:
+              stock=report['arms']['stock']; negative=report['arms']['negative']; positive=report['arms']['positive']
+              require(stock['actual']==negative['actual'],'explicit negative diverges from stock actual result')
+              require(stock['accepted_trace']['data']==negative['accepted_trace']['data']==positive['accepted_trace']['data'],'first solver/score event differs across real arms')
+          except Exception as e:report['errors'].append('cross-arm physical parity: '+str(e))
+          report['acceptance']=not report['errors'] and len(report['arms'])==len(names)
+          (root/'headless-verification.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+          for e in report['errors']:print('FAIL',e)
+          print('INDEPENDENT HEADLESS ONLY',len(report['arms']),len(names),report['acceptance'])
+          sys.exit(not report['acceptance'])
+          PY
+      - name: Final exact source guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$EVIDENCE/final-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$EVIDENCE/final-staged.patch"
+          CHANGED="$(git diff --name-only HEAD --)"
+          if [[ -n "$CHANGED" ]];then
+            F=godot/assets/impact_fx/contact_chips.png.import
+            test "$CHANGED" = "$F"
+            test "$(git rev-parse "HEAD:$F")" = d0df3a8f773d4ffc1267204a3cb54470b0f4aaf0
+            test "$(git hash-object "$F")" = e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+          fi
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: v045-swiss-impact-orbit-headless-raw
+          path: |
+            ${{ env.EVIDENCE }}/run-identity.txt
+            ${{ env.EVIDENCE }}/*.log
+            ${{ env.EVIDENCE }}/*.txt
+            ${{ env.EVIDENCE }}/*.patch
+            ${{ env.EVIDENCE }}/*.json
+            ${{ env.EVIDENCE }}/*/*.log
+            ${{ env.EVIDENCE }}/*/*.txt
+            ${{ env.EVIDENCE }}/*/*.jsonl
+          if-no-files-found: warn
+          retention-days: 7
