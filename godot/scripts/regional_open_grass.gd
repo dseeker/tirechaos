@@ -23,6 +23,12 @@ var natural_form_requested:=false
 var natural_form_active:=false
 const LEAF_ALBEDO_PATH:="res://assets/irish_surface/open_grass_leaf_albedo.png"
 const LEAF_SHADER_PATH:="res://shaders/regional_open_grass_leaf_form.gdshader"
+const PASTURE_SHADER_PATH:="res://shaders/regional_open_grass_pasture.gdshader"
+const PASTURE_ALPHA_PATH:="res://assets/irish_surface/open_grass_pasture_leaf_alpha.png"
+const PASTURE_GROUND_PATH:="res://assets/terrain/short_grass_albedo.jpg"
+var pasture_requested:=false
+var pasture_active:=false
+var pasture_material:ShaderMaterial
 var mapped_population_requested:=false
 var mapped_population_active:=false
 # Original observed class likelihood and true contact eligibility do not
@@ -80,12 +86,25 @@ func configure(owner:Node)->void:
   material.set_shader_parameter("leaf_source_mean",Color(.4761915,.5063328,.3426212))
   material.set_shader_parameter("leaf_albedo_enabled",true)
   if natural_form_active:material.set_shader_parameter("natural_form_enabled",true)
+ # Distinct native stage0 high-quality close-only reversible appearance.
+ # Original photo-form material and every original far/detail root stay exact.
+ pasture_requested="--open-grass-pasture-sward" in args and not "--no-open-grass-pasture-sward" in args
+ if pasture_requested and natural_form_active and stage==0 and not low and profile is IrishMappedTerrain and profile.loaded and ResourceLoader.exists(PASTURE_ALPHA_PATH) and ResourceLoader.exists(PASTURE_GROUND_PATH) and ResourceLoader.exists(PASTURE_SHADER_PATH):
+  var silhouette:=load(PASTURE_ALPHA_PATH) as Texture2D;var ground_color:=load(PASTURE_GROUND_PATH) as Texture2D;var pasture_shader:=load(PASTURE_SHADER_PATH) as Shader
+  if is_instance_valid(silhouette) and silhouette.get_size()==Vector2(64,256) and is_instance_valid(ground_color) and is_instance_valid(pasture_shader):
+   pasture_material=ShaderMaterial.new();pasture_material.shader=pasture_shader
+   for name in ["root_color","tip_color","dry_color","dryness","blade_height","blade_width","wind_strength","core_fade","detail_fade","close_fade","page_index","page_index_min","tread_atlas","atlas_columns","tread_pages","trail_span","trail_recovery","leaf_albedo_texture","leaf_source_mean","leaf_albedo_enabled","natural_form_enabled"]:
+    pasture_material.set_shader_parameter(name,material.get_shader_parameter(name))
+   pasture_material.set_shader_parameter("pasture_alpha_source",silhouette)
+   pasture_material.set_shader_parameter("pasture_ground_source",ground_color)
+   pasture_active=true
 
 func append_models(models:Array[Dictionary])->void:
  for layer in 3:
   var rings:PackedFloat32Array=PackedFloat32Array([0.,.55]) if low and layer>=1 else PROFILES[layer]
   if natural_form_active and not low and layer==2:rings=PackedFloat32Array([0.,.19,.63])
-  var mesh:=_blade_mesh(rings);mesh.surface_set_material(0,material)
+  if pasture_active and layer==2:rings=PackedFloat32Array([0.,.16,.39,.69])
+  var mesh:=_blade_mesh(rings);mesh.surface_set_material(0,pasture_material if pasture_active and layer==2 else material)
   models.append({"kind":"single_blade","near":mesh,"far":mesh,"near_tris":mesh.get_faces().size()/3,"far_tris":mesh.get_faces().size()/3,"height":.4})
 static func _blade_mesh(rings:PackedFloat32Array)->ArrayMesh:
  # Exact upstream OpenGrass single blade geometry/profile; actual positions
@@ -151,11 +170,15 @@ func records(key:Vector2i,layer:int,size:float)->Array[Dictionary]:
  if corner_cache_active:
   corner_cache_cells+=1;corner_cache_unique+=cell_corner_cache.size()
  return result
-func set_camera(pos:Vector3)->void:material.set_shader_parameter("stream_camera",pos)
+func set_camera(pos:Vector3)->void:
+ material.set_shader_parameter("stream_camera",pos)
+ if pasture_active:pasture_material.set_shader_parameter("stream_camera",pos)
 func observe(tire:TireDeformableBody,spec:Dictionary,active:bool)->void:trails.observe(world,tire,spec,active,contact_habitat)
 func step(delta:float,eye:Vector3)->void:
  clock+=delta;trails.step(delta,eye,low)
  material.set_shader_parameter("grass_clock",clock);material.set_shader_parameter("trail_now",trails.now);material.set_shader_parameter("tread_pages",trails.uploaded_metadata)
+ if pasture_active:
+  pasture_material.set_shader_parameter("grass_clock",clock);pasture_material.set_shader_parameter("trail_now",trails.now);pasture_material.set_shader_parameter("tread_pages",trails.uploaded_metadata)
 
 func snapshot()->Dictionary:
  return {"enabled":true,"ground_contact_active":false,"mapped_population_requested":mapped_population_requested,"mapped_population_active":mapped_population_active,"mapped_population_scale":MAPPED_POPULATION_SCALE if mapped_population_active else 1.,"corner_cache_requested":corner_cache_requested,"corner_cache_active":corner_cache_active,"corner_cache_cells":corner_cache_cells,"corner_cache_unique":corner_cache_unique,"corner_cache_roots":corner_cache_roots,"upstream":UPSTREAM,"root_queries":exact_root_queries,"candidate_queries":total_candidate_queries,"trail":trails.snapshot(),"independent_blade_roles":[10,11,12]}
