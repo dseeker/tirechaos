@@ -38,7 +38,7 @@ func measure(g:AdvancedTireTrials,label:String)->bool:
 		rects[names[i]]=str(r)
 		for j in i:no_overlap=no_overlap and not r.grow(-.5).intersects(controls[j].get_global_rect().grow(-.5))
 	var nav:=root.get_node("ModeNavigation")
-	var menu_clear:=fits(nav.main_menu_button,v) and not nav.main_menu_button.get_global_rect().intersects(dock.get_global_rect())
+	var menu_clear:bool=fits(nav.main_menu_button,v) and not nav.main_menu_button.get_global_rect().intersects(dock.get_global_rect())
 	var reflow:=expected and v.size.x<900.
 	var actual_parent:=h.loft_box.get_parent()
 	check(h.ring_compact_reflow==reflow and actual_parent==(h.power_column if reflow else h.control_row),"actual independent responsive policy and real existing loft parent "+label)
