@@ -1,0 +1,93 @@
+{
+  "source": "37db446ac0e089e054786750b47be10f730859d4",
+  "source_blob": "9c291ca3676b6cc0c73e6e92a9b10697e2db7829",
+  "predecessor_stock_summary_except_catalog_labels": {
+    "actual_release": [
+      2457.99438476562,
+      549.642517089844,
+      4752.4052734375
+    ],
+    "below_ticks": 0,
+    "first_support": {
+      "actual_support_m": 0.23291015625,
+      "algebraic_support_m": 0.232889139930194,
+      "normal": [
+        -0.0330621115863323,
+        0.999427318572998,
+        0.00721022393554449
+      ],
+      "ok": true,
+      "point": [
+        2461.11303710938,
+        549.2041015625,
+        4752.05517578125
+      ],
+      "points": 8,
+      "ray_error_m": 0.0000210163198062219,
+      "resident": true
+    },
+    "heading": 90,
+    "hit": {
+      "category": "chalet_crate",
+      "evidence_ns": 52.6711540222168,
+      "launch": 1,
+      "speed_mps": 9.91632843017578
+    },
+    "id": "SWISS-TARGET-7615",
+    "max_displacement_m": 5.20073556900024,
+    "max_ray_error_m": 0.0000311136245727539,
+    "min_actual_support_m": -0.00103759765625,
+    "missing_support_ticks": 0,
+    "peak_target_speed_mps": 13.5044078826904,
+    "post_contact_ticks": 90,
+    "power": 10,
+    "registry_count": 8977,
+    "release": [
+      2457.99438476562,
+      4752.4052734375
+    ],
+    "resident_peak": 9,
+    "rows": [
+      {
+        "data": {
+          "base_points": 440,
+          "category": "chalet_crate",
+          "id": "SWISS-TARGET-7615",
+          "normal_impulse_ns": 52.6711540222168,
+          "point": [
+            2460.33129882812,
+            549.471496582031,
+            4752.26416015625
+          ],
+          "score": 494,
+          "speed_mps": 9.91632843017578
+        },
+        "event": "physical_target_hit",
+        "time": 0.2
+      }
+    ],
+    "score": 494,
+    "state": "RUNNING",
+    "survey_detail": true,
+    "worst_support": {
+      "actual_support_m": -0.00103759765625,
+      "algebraic_support_m": -0.0010164638661081,
+      "normal": [
+        -0.0330621115863323,
+        0.999427318572998,
+        0.00721022393554449
+      ],
+      "ok": true,
+      "point": [
+        2466.27490234375,
+        549.135192871094,
+        4752.85400390625
+      ],
+      "points": 8,
+      "ray_error_m": 0.0000211337901419029,
+      "resident": true,
+      "tick": 111
+    }
+  }
+}
+
