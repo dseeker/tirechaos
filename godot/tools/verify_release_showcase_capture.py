@@ -100,6 +100,8 @@ def validate(path,tag,source,device):
         need(d['world']=='irish' and camera_type=='skate' and take=='scenery-motion' and d['staged'] is False and d['settings']['outdoor_atmosphere']==1 and '--atmosphere-pilot-elevation=14' in d['flags'] and witness['camera_written'] is False and witness['target_written'] is False,'actual legal Irish analytic low-sun source route identity')
         need(len(visible)>=20 and len(visible)==witness['actual_geometric_direct_sun_frames'] and all(g['direct_geometry_clear'] is True and g['on_sensor'] is True and abs(g['solar_elevation_deg']-14)<.3 for g in visible),'actual geometric low-sun source angle/occlusion evidence missing')
         need(effects['sun_flare']['active_frames']>=20 and effects['lens_dirt']['active_frames']>=20,'insufficient actual source solar flare/dirt native witnessed frames')
+        gameplay_sun=d['quality_actual']['actual_sun'];native_sun=effects['sun_flare']['value']
+        need(gameplay_sun['same_gameplay_world'] is True and gameplay_sun['source_selection']=='actual gameplay runtime LensFX bound world light' and abs(gameplay_sun['lux']-native_sun['sun_lux'])<1e-3 and all(abs(x-y)<1e-5 for x,y in zip(gameplay_sun['direction'],visible[0]['direction'])),'actual gameplay source sunlight identity (not Garage showroom) mismatch')
         for r in fs:
             if r['lens_effects']['sun_flare']['active'] or r['lens_effects']['lens_dirt']['active']:
                 uv=r['lens_effects']['actual_uniform_initialized'];need(uv['sun_strength'] is True and uv['sun_uv'] is True and uv['dirt_strength'] is True and uv['reduced_backend'] is True,'actual native shader uniforms uninitialized')

@@ -142,3 +142,15 @@ comparison isn't genuinely available, the metadata explicitly explains why.
 No visual quality claim before viewing both actual pictures. Native uniforms
 that are null/uninitialized (including READY or hidden lens) are explicitly
 recorded as unavailable/inactive, not coerced into measured active values.
+
+**Actual v045 Irish solar native artifact audit:** the earlier generic
+quality summary chose an offscreen Garage showroom SubViewport directional
+light via scene-wide energy ordering. Its 3500-lux field is not gameplay
+source sunlight. The real runtime LensFX and independent actual camera
+geometry consistently witnessed the correct MountainWorld source sunlight
+47,950.7 lux, 14° and 3 clear probes per frame, and the same-pose source L
+comparison is valid. Do not cite that erroneous old quality field for
+contact-shadow calibration. The revised QA specifically chooses the actual
+LensFX-bound gameplay-world direct light (same World3D, scoped to gameplay
+root) and independently matches its actual lux/direction to the true
+per-frame physical sun witness before any next accepted solar take.

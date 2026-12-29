@@ -311,11 +311,23 @@ func run()->void:
 	if not ready:save_report(4);return
 	actual_quality={"profile":int(settings.values.quality),"render_scale":root.scaling_3d_scale,"msaa_3d":int(root.msaa_3d),"taa":root.use_taa,"film_grade_requested":FilmLookPolicy.request("grade"),"film_focus_requested":FilmLookPolicy.request("focus")}
 	if not route_only:
+		# The Garage actively owns a separate showroom SubViewport directional
+		# light even while gameplay is shown. Never select by arbitrary energy
+		# across the entire scene tree. Prefer the actual runtime lens source;
+		# fallback only to the same gameplay World3D's direct source light.
+		var light_root:Node3D=g if lab() or geography() else g.world
 		var sun:DirectionalLight3D
-		for child in g.find_children("*","DirectionalLight3D",true,false):
-			if child.is_visible_in_tree() and (sun==null or child.light_energy>sun.light_energy):sun=child
-		var pilots:=g.find_children("OutdoorAtmospherePilot","",true,false)
-		actual_quality["actual_sun"]={"node":str(g.get_path_to(sun)),"lux":sun.light_intensity_lux,"shadow_enabled":sun.shadow_enabled,"contact_shadows":sun.shadow_contact_shadows_allow,"angular_distance":sun.light_angular_distance,"direction":vec(sun.global_basis.z)} if is_instance_valid(sun) else {}
+		var sun_source:="actual gameplay direct world light"
+		if is_instance_valid(fx) and is_instance_valid(fx.sun_light) and fx.sun_light.get_world_3d()==cam.get_world_3d() and (fx.sun_light.get_parent()==light_root or lab()):
+			sun=fx.sun_light;sun_source="actual gameplay runtime LensFX bound world light"
+		else:
+			for child in light_root.get_children():
+				if child is DirectionalLight3D and child.get_world_3d()==cam.get_world_3d() and child.is_visible_in_tree():sun=child;break
+		if lab() and sun==null:
+			for child in g.find_children("*","DirectionalLight3D",true,false):
+				if child.get_world_3d()==cam.get_world_3d() and child.is_visible_in_tree():sun=child;sun_source="actual Lab same gameplay world light";break
+		var pilots:=light_root.find_children("OutdoorAtmospherePilot","",true,false)
+		actual_quality["actual_sun"]={"node":str(light_root.get_path_to(sun)),"source_selection":sun_source,"same_gameplay_world":sun.get_world_3d()==cam.get_world_3d(),"lux":sun.light_intensity_lux,"shadow_enabled":sun.shadow_enabled,"contact_shadows":sun.shadow_contact_shadows_allow,"angular_distance":sun.light_angular_distance,"direction":vec(sun.global_basis.z)} if is_instance_valid(sun) else {}
 		actual_quality["actual_surveyed_cinema_lighting"]=DesktopVisualQuality.surveyed_enabled() and is_instance_valid(sun) and sun.has_meta(DesktopVisualQuality.SURVEYED_META)
 		actual_quality["actual_atmosphere_nodes"]=pilots.size()
 		actual_quality["actual_atmosphere_node"]=not pilots.is_empty()
