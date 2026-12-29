@@ -1,0 +1,3 @@
+# HELD Web semantic observer acyclic ownership correction
+
+Native actual semantic run52566029312 RED because selected dictionary owned the same sibling list containing itself. Actual stock native semantic matches correct; prior source physical prefix exact; no positive native acceptance. Shared source helper corrected deep duplicates (blob729cee11115b23bb53765bb49dd1e779abbc4f40). Native source-only synthetic4/4 and actual recorded native stock rows10/10 acyclic JSON checks documented at658ec02d3a80509288a226ae3854a6a3ab1e5453. Browser optional observer remains inactive with same exact matcher, no runtime hook or hosted material run. No source/physics/gameplay camera changes or defaults.
