@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import web_mobile_vram_review as mobile_review
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSET_LIMIT = 1024
@@ -78,8 +79,12 @@ def adjust_import(path: Path, exact_data: bool = False, exact_alpha: bool = Fals
     s = re.sub(r"(?m)^detect_3d/compress_to=.*$", "detect_3d/compress_to=0", s)
     path.write_text(s)
 
-def configure_stage(stage: Path, reuse: bool, world_preview: bool = False):
+def configure_stage(stage: Path, reuse: bool, world_preview: bool = False, mobile_vram_review: bool = False):
     marker = stage / ".tire-chaos-web-staging"
+    if mobile_vram_review and (reuse or not world_preview):
+        raise RuntimeError("Mobile ETC2 review requires a fresh explicit world-preview build")
+    if marker.is_file() and "mobile ETC2 review" in marker.read_text():
+        raise RuntimeError("Mobile ETC2 staging cannot be reused for another export")
     if stage.exists() and any(stage.iterdir()) and not (reuse and marker.is_file()):
         raise RuntimeError(f"Staging path is not a blank/marked web workspace: {stage}")
     stage.mkdir(parents=True, exist_ok=True)
@@ -129,6 +134,9 @@ func snapshot()->Dictionary:
 	return {"actual_velocity_dispatches":0,"span":0.0,"failure":"native velocity blur unsupported by Web Compatibility"}
 """)
     configure_texture_imports(stage)
+    if mobile_vram_review:
+        marker.write_text("Browser build only; source is preserved; mobile ETC2 review.\n")
+        mobile_review.stage_review(stage, EXACT_DATA_TEXTURES, EXACT_ALPHA_SPRITES)
 
 def configure_texture_imports(stage: Path):
     # A checked-in .import sidecar is mandatory for each data texture; if a
@@ -142,11 +150,11 @@ def configure_texture_imports(stage: Path):
     for path in (stage/"assets").rglob("*.import"):
         adjust_import(path, exact_data=path in exact_sidecars, exact_alpha=path in alpha_sidecars)
 
-def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: bool = False):
+def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: bool = False, mobile_vram_review: bool = False):
     if stage == ROOT.resolve() or ROOT.resolve() in stage.parents:
         raise RuntimeError("Stage must be outside the original Godot source")
-    configure_stage(stage, reuse, world_preview)
-    if output.exists() and any(output.iterdir()) and not reuse:
+    configure_stage(stage, reuse, world_preview, mobile_vram_review)
+    if output.exists() and any(output.iterdir()) and (not reuse or mobile_vram_review):
         raise RuntimeError(f"Choose an empty export directory: {output}")
     output.mkdir(parents=True, exist_ok=True)
     run([godot, "--headless", "--path", stage, "--editor", "--import", "--quit"])
@@ -156,6 +164,7 @@ def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: boo
          ROOT / "tests/web_exact_data_texture_qa.gd", "--",
          *("--exact-data-texture=res://" + name for name in EXACT_DATA_TEXTURES)])
     run([godot, "--headless", "--path", stage, "--script", ROOT / "tests/web_contact_alpha_qa.gd"])
+    imported = mobile_review.imported_witness(stage) if mobile_vram_review else None
     run([godot, "--headless", "--path", stage, "--export-release", "Web", output / "index.html"])
     for filename in ("index.html", "index.js", "index.wasm", "index.pck"):
         artifact = output / filename
@@ -166,6 +175,11 @@ def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: boo
     if html.count(expected) != 1:
         raise RuntimeError("Exported game shell does not match explicit build profile")
     pack = output / "index.pck"
+    if mobile_vram_review:
+        if html.count(mobile_review.MARKER) != 1:
+            raise RuntimeError("Actual mobile review shell marker missing")
+        imported["actual_pack"]=mobile_review.pck_witness(pack, imported)
+        (output / "mobile-vram-review-manifest.json").write_text(json.dumps(imported, indent=2)+"\n")
     if pack.stat().st_size > MAX_PACK_BYTES:
         raise RuntimeError(f"Web PCK exceeds {MAX_PACK_BYTES//(1024*1024)} MiB budget: {pack.stat().st_size}")
     (output / ".nojekyll").touch()
@@ -189,9 +203,12 @@ if __name__=="__main__":
     p.add_argument("--godot",default="godot")
     p.add_argument("--reuse-staging",action="store_true",help="local iteration only (never used in release CI)")
     p.add_argument("--world-preview",action="store_true",help="separate experimental v0.4 build; never a stable release default")
+    p.add_argument("--mobile-vram-compression-review", action="store_true", help="explicit separate ETC2 mobile-only trial, requires fresh world-preview")
+    p.add_argument("--no-mobile-vram-compression-review", action="store_true", help="explicit negative restores ordinary Web staging")
     args=p.parse_args()
+    review=mobile_review.enabled(args.mobile_vram_compression_review,args.no_mobile_vram_compression_review)
     if args.stage_dir:
-        build(args.stage_dir.resolve(),args.output.resolve(),args.godot,args.reuse_staging,args.world_preview)
+        build(args.stage_dir.resolve(),args.output.resolve(),args.godot,args.reuse_staging,args.world_preview,review)
     else:
         with tempfile.TemporaryDirectory(prefix="tire-chaos-web-") as temp:
-            build(Path(temp),args.output.resolve(),args.godot,args.reuse_staging,args.world_preview)
+            build(Path(temp),args.output.resolve(),args.godot,args.reuse_staging,args.world_preview,review)
