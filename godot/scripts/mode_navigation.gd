@@ -48,6 +48,7 @@ func _ready()->void:
 		controller_menu=ControllerMenuReview.new()
 		get_viewport().gui_focus_changed.connect(controller_menu.focus_changed)
 		get_tree().scene_changed.connect(controller_menu.cancel)
+		Input.joy_connection_changed.connect(controller_menu.joy_connection_changed)
 
 func _process(_delta:float)->void:
 	_refresh_button()
@@ -167,7 +168,9 @@ func _build_developer_badge()->void:
 	dev_badge.add_child(caption);dev_badge.hide()
 
 func _notification(what:int)->void:
-	if is_instance_valid(controller_menu) and what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT,NOTIFICATION_PAUSED]:controller_menu.cancel()
+	if not is_instance_valid(controller_menu):return
+	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT:controller_menu.input_boundary()
+	elif what==NOTIFICATION_PAUSED:controller_menu.cancel()
 
 func _input(event:InputEvent)->void:
 	if is_instance_valid(controller_menu) and controller_menu.handle(self,event):

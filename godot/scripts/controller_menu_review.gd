@@ -4,6 +4,9 @@ extends RefCounted
 const POSITIVE:="--controller-menu-review"
 const NEGATIVE:="--no-controller-menu-review"
 var consumed:Dictionary={}
+# A focus/device boundary can lose the old release. Keep a tombstone only
+# until that release or a fresh press on the same device/button arrives.
+var abandoned:Dictionary={}
 var armed:Dictionary={}
 var armed_key:=""
 var option_scope_id:=0
@@ -19,6 +22,13 @@ static func enabled()->bool:
 func cancel()->void:
 	armed.clear();armed_key=""
 func focus_changed(_focus:Control)->void:cancel()
+func input_boundary(device:int=-1)->void:
+	var prefix:="%d:"%device
+	for key in consumed.keys():
+		if device==-1 or str(key).begins_with(prefix):
+			abandoned[key]=true;consumed.erase(key)
+	if device==-1 or armed_key.begins_with(prefix):cancel()
+func joy_connection_changed(device:int,_connected:bool)->void:input_boundary(device)
 func object_id(value:Variant)->int:
 	return value.get_instance_id() if is_instance_valid(value) else 0
 func visible(control:Variant)->bool:
@@ -114,6 +124,11 @@ func popup_step(popup:PopupMenu,direction:int)->void:
 func handle(nav:Node,event:InputEvent)->bool:
 	if not event is InputEventJoypadButton:return false
 	var key:="%d:%d"%[event.device,event.button_index]
+	# A new press after a lost release begins a new input epoch. It may
+	# be ordinary gameplay (no modal), in which case do not consume it.
+	if event.pressed:abandoned.erase(key)
+	elif abandoned.has(key):
+		abandoned.erase(key);return true
 	var c:=context(nav)
 	# Embedded/native PopupMenu is its own Viewport. Handle only its visible
 	# D-pad rows so actual highlight movement cannot fall into parent gameplay.
