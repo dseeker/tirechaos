@@ -1,0 +1,130 @@
+name: Held dedicated iPad portrait stretch tiny native engine QA
+# INACTIVE: unique branch push only; no game source/assets, export, browser or device.
+on:
+  push:
+    branches:
+      - godot/future-ipad-portrait-stretch-engine-tiny-qa-20261229
+permissions:
+  contents: read
+concurrency:
+  group: held-ipad-portrait-stretch-engine-tiny-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  QA_SOURCE: 49f12871185247c03ae0defc814e091294f5cf6c
+  QA_TREE: 2b05b454014b9311964abc109235cdbb9dd1c1a2
+  QA_BRANCH: refs/heads/godot/future-ipad-portrait-stretch-engine-tiny-qa-20261229
+  QA_WORKFLOW: .github/workflows/future-ipad-portrait-stretch-engine-tiny-qa.yml
+  QA_FIXTURE: godot/tests/ipad_web_portrait_stretch_engine_probe.gd
+  QA_FIXTURE_BLOB: 1ce4c053d6fa223464054d9ab5ad9d051f5670f6
+  ENGINE_VERSION: 4.8.stable.official.6b1d9928d
+  ENGINE_ZIP_SHA256: df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
+  ENGINE_BINARY_SHA256: 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a
+jobs:
+  tiny-native-engine:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-ipad-portrait-stretch-engine-tiny-qa-20261229'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Create entirely isolated evidence and tiny project roots
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/tc-ipad-portrait-stretch-engine-tiny-${GITHUB_RUN_ID}"
+          mkdir -p "$ROOT"/{logs,project/tests,engine,xdg-data,xdg-cache,xdg-config}
+          printf '%s\n' "TC_ROOT=$ROOT" "XDG_DATA_HOME=$ROOT/xdg-data" "XDG_CACHE_HOME=$ROOT/xdg-cache" "XDG_CONFIG_HOME=$ROOT/xdg-config" "GODOT_SILENCE_ROOT_WARNING=1" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /godot/tests/ipad_web_portrait_stretch_engine_probe.gd
+            /.github/workflows/future-ipad-portrait-stretch-engine-tiny-qa.yml
+      - name: Verify exact event child, exact sparse source and fixture bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = "$QA_BRANCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$TC_ROOT/logs/event-child-identity.txt"
+          git checkout --detach "$QA_SOURCE"
+          find . -path './.git' -prune -o -type f -print | sort > "$TC_ROOT/logs/sparse-files.txt"
+          test "$(cat "$TC_ROOT/logs/sparse-files.txt")" = "./$QA_FIXTURE"
+          test "$(git hash-object "$QA_FIXTURE")" = "$QA_FIXTURE_BLOB"
+          test "$(git rev-parse "$QA_SOURCE:$QA_FIXTURE")" = "$QA_FIXTURE_BLOB"
+          git status --short --untracked-files=all > "$TC_ROOT/logs/pre-source-status.txt"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          cp "$QA_FIXTURE" "$TC_ROOT/project/tests/$(basename "$QA_FIXTURE")"
+          test "$(git hash-object "$TC_ROOT/project/tests/$(basename "$QA_FIXTURE")")" = "$QA_FIXTURE_BLOB"
+          cat > "$TC_ROOT/project/project.godot" <<'GODOT'
+          config_version=5
+          [application]
+          config/name="Isolated Tablet Portrait Stretch Engine Probe"
+          [rendering]
+          renderer/rendering_method="gl_compatibility"
+          GODOT
+          sha256sum "$TC_ROOT/project/project.godot" "$TC_ROOT/project/tests/$(basename "$QA_FIXTURE")" > "$TC_ROOT/logs/source-before-sha256.txt"
+      - name: Download official exact Godot editor only and verify archive and actual engine
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="$TC_ROOT/engine/Godot_v4.8-stable_linux.x86_64.zip"
+          curl -fL --connect-timeout 15 --max-time 150 'https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip' -o "$ARCHIVE" 2>&1 | tee "$TC_ROOT/logs/download.log"
+          sha256sum "$ARCHIVE" | tee "$TC_ROOT/logs/official-editor-archive-sha256.txt"
+          test "$(sha256sum "$ARCHIVE" | cut -d' ' -f1)" = "$ENGINE_ZIP_SHA256"
+          unzip -t "$ARCHIVE" 2>&1 | tee "$TC_ROOT/logs/editor-zip-crc.txt"
+          unzip -q "$ARCHIVE" -d "$TC_ROOT/engine"
+          GODOT="$TC_ROOT/engine/Godot_v4.8-stable_linux.x86_64"
+          test -x "$GODOT"
+          sha256sum "$GODOT" > "$TC_ROOT/logs/editor-binary-sha256.txt"
+          test "$(cut -d' ' -f1 "$TC_ROOT/logs/editor-binary-sha256.txt")" = "$ENGINE_BINARY_SHA256"
+          "$GODOT" --version 2>&1 | tee "$TC_ROOT/logs/engine-version.txt"
+          test "$(cat "$TC_ROOT/logs/engine-version.txt")" = "$ENGINE_VERSION"
+          printf '%s\n' "GODOT=$GODOT" >> "$GITHUB_ENV"
+      - name: Actual exact tiny engine parser and single portrait fixture
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          timeout --signal=TERM --kill-after=3 15 "$GODOT" --headless --path "$TC_ROOT/project" --check-only --script "res://tests/$(basename "$QA_FIXTURE")" > "$TC_ROOT/logs/parse.log" 2>&1
+          parse_rc=$?
+          cat "$TC_ROOT/logs/parse.log"
+          actual_rc=125
+          if [[ "$parse_rc" = 0 ]] && ! grep -Eq '(^|[[:space:]])(SCRIPT )?ERROR:' "$TC_ROOT/logs/parse.log"; then
+            timeout --signal=TERM --kill-after=3 15 "$GODOT" --headless --path "$TC_ROOT/project" --script "res://tests/$(basename "$QA_FIXTURE")" > "$TC_ROOT/logs/actual.log" 2>&1
+            actual_rc=$?
+            cat "$TC_ROOT/logs/actual.log"
+          fi
+          set -e
+          printf 'parse_rc=%s\nactual_rc=%s\n' "$parse_rc" "$actual_rc" > "$TC_ROOT/logs/status.txt"
+          git status --short --untracked-files=all > "$TC_ROOT/logs/post-source-status.txt"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          test "$(git hash-object "$QA_FIXTURE")" = "$QA_FIXTURE_BLOB"
+          test "$(git hash-object "$TC_ROOT/project/tests/$(basename "$QA_FIXTURE")")" = "$QA_FIXTURE_BLOB"
+          sha256sum "$TC_ROOT/project/project.godot" "$TC_ROOT/project/tests/$(basename "$QA_FIXTURE")" > "$TC_ROOT/logs/source-after-sha256.txt"
+          cmp "$TC_ROOT/logs/source-before-sha256.txt" "$TC_ROOT/logs/source-after-sha256.txt"
+          echo "source_drift=0" >> "$TC_ROOT/logs/status.txt"
+          test "$parse_rc" = 0
+          test "$actual_rc" = 0
+          ! grep -Eq '(^|[[:space:]])(SCRIPT )?ERROR:' "$TC_ROOT/logs/parse.log" "$TC_ROOT/logs/actual.log"
+          test "$(grep -c '^ACTUAL PORTRAIT STRETCH ' "$TC_ROOT/logs/actual.log")" = 4
+          test "$(grep -c '^ACTUAL CAMERA HALF FIELD ' "$TC_ROOT/logs/actual.log")" = 1
+          test "$(grep -c '^PORTRAIT STRETCH ENGINE CHECKS 32/32$' "$TC_ROOT/logs/actual.log")" = 1
+      - name: Retain every actual engine receipt even RED
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ipad-portrait-stretch-engine-tiny-actual-${{ github.run_id }}
+          path: |
+            ${{ env.TC_ROOT }}/logs
+            ${{ env.TC_ROOT }}/project/project.godot
+            ${{ env.TC_ROOT }}/project/tests/ipad_web_portrait_stretch_engine_probe.gd
+          if-no-files-found: warn
+          retention-days: 7
