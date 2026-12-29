@@ -10,6 +10,9 @@ COMMIT=re.compile(r"[a-f0-9]{40}\Z")
 ID=re.compile(r"[a-z0-9][a-z0-9_-]{0,47}\Z")
 CATEGORIES={"everest-freefall","dolomites-impact","chain-reaction","swiss-snow","water-skip","caldera-heat","avalanche","trial"}
 HOOK={"everest-freefall","dolomites-impact","chain-reaction","avalanche"}
+CAMERA_TYPES={"skate","formation-drone","impact-orbit","wide","close-follow"}
+CORE_CAMERAS={"skate","formation-drone","impact-orbit","wide"}
+LENS_EFFECTS={"sun_flare","distortion","chromatic_aberration","depth_of_field","film_noise","lens_dirt"}
 REVIEW_CHECKS={"actual_event_visible","camera_composition","motion_continuity","lighting_and_materials","effects_and_debris","no_loading_or_menu","physics_and_visuals_match","released_settings_verified"}
 FINAL_CHECKS={"full_video_decoded_review","hook_and_pacing","event_clarity","continuity_and_crops","audio_mix_and_sync","titles_and_version","rights_and_provenance","no_unreleased_features"}
 WIDTH,HEIGHT,FPS=1280,720,30
@@ -71,6 +74,47 @@ def transform(value,label):
     a,b,c=basis
     det=a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0])
     need(abs(det-1.0)<=.01,f"{label} basis orientation")
+def camera_review(capture,take):
+    kind=capture.get("camera_type")
+    need(kind in CAMERA_TYPES and take.get("camera_type")==kind,"unverified actual camera category")
+    name=capture["camera"].lower()
+    labels={"skate":("skate","action"),"formation-drone":("formation","drone"),
+            "impact-orbit":("impact","orbit"),"wide":("wide","aerial","vista"),
+            "close-follow":("close","chase","follow")}
+    need(any(x in name for x in labels[kind]),"camera category disagrees with actual source camera")
+    effects=capture.get("lens_effects",{});review=take["review"].get("lens_effects",{})
+    need(isinstance(effects,dict) and set(effects)==LENS_EFFECTS and isinstance(review,dict) and set(review)==LENS_EFFECTS,"actual lens and visual review coverage must be recorded")
+    for effect in LENS_EFFECTS:
+        e=effects[effect];v=review[effect]
+        need(type(e.get("implemented")) is bool and type(e.get("active")) is bool and isinstance(e.get("source"),str) and e["source"].strip(),"lens implementation/active source evidence missing")
+        need(not e["active"] or (e["implemented"] and e.get("value") is not None),"active effect without actual value")
+        need(type(v.get("visible")) is bool and isinstance(v.get("notes"),str) and len(v["notes"].strip())>=12,"actual lens visual observation missing")
+        need(not v["visible"] or (e["implemented"] and e["active"]),"visible lens claim without actual active engine state")
+    return kind,effects,review
+def coverage(takes):
+    need(CORE_CAMERAS<={t["camera_type"] for t in takes},"montage missing Skate/Formation Drone/impact orbit/wide actual cameras")
+    scenes={}
+    for t in takes:
+        c=t["capture"];key=(c["scene"],c["world"]);scene=scenes.setdefault(key,{"scene":key[0],"world":key[1],"takes":[]})
+        scene["takes"].append({"id":t["id"],"camera_type":t["camera_type"],"camera":c["camera"],
+                               "visible_engine_effects":sorted(k for k,v in t["lens_review"].items() if v["visible"])})
+    effects={}
+    for k in sorted(LENS_EFFECTS):
+        available=any(t["lens_effects"][k]["implemented"] for t in takes)
+        shown=[t["id"] for t in takes if t["lens_review"][k]["visible"]]
+        need(not available or shown,f"implemented camera effect {k} not visibly demonstrated; capture another take")
+        effects[k]={"status":"shown" if shown else "not-implemented (source evidence recorded)","takes":shown}
+    return {"scenes":list(scenes.values()),"lens_effects":effects}
+def actual_camera_frames(rows,kind):
+    poses=[]
+    for f in rows:
+        pose=f.get("camera_pose");transform(pose,"actual camera pose")
+        fov=f.get("camera_fov")
+        need(isinstance(fov,(float,int)) and not isinstance(fov,bool) and math.isfinite(fov) and 5<=fov<=170,"actual camera FOV missing")
+        poses.append(pose)
+    if kind in {"skate","formation-drone","impact-orbit"}:
+        a=poses[0]
+        need(any(math.dist(p[0],a[0])>.05 or any(math.dist(p[i],a[i])>.02 for i in range(1,4)) for p in poses[1:]),"action camera has no measured motion")
 def trace_event(trace,capture,first_tick,last_tick):
     need(trace.stat().st_size<=128*1024**2,"oversized trace")
     e=capture.get("event",{})
@@ -135,13 +179,14 @@ def validate_take(bundle,take,tag,commit):
     names,ticks,decoded=decode_frames(root,rows)
     first,end=take.get("trim_start_frame"),take.get("trim_end_frame")
     need(type(first) is int and type(end) is int and 0<=first<end<=len(rows) and 90<=end-first<=150,"trim must retain 3–5s")
+    kind,effects,lens_review=camera_review(c,take);actual_camera_frames(rows[first:end],kind)
     trace=evidence_file(root,c["trace"],".jsonl");event=trace_event(trace,c,ticks[first],ticks[end-1])
     event_index=min(range(first,end),key=lambda i:abs(ticks[i]-event["physics_tick"]))
     game_audio=None
     if "engine_audio" in c:
         a=c["engine_audio"];need(a.get("source")=="actual-game-recording","fake game audio")
         game_audio=evidence_file(root,a,".wav");audio_duration(game_audio,len(rows)/FPS)
-    return dict(id=ident,category=take["category"],capture=c,capture_path=cp,trace_path=trace,names=names[first:end],event_frame=names[event_index],event_index=event_index,event=event,decoded=decoded[first:end],seconds=(end-first)/FPS,game_audio=game_audio,audio_start=first/FPS)
+    return dict(id=ident,category=take["category"],camera_type=kind,lens_effects=effects,lens_review=lens_review,capture=c,capture_path=cp,trace_path=trace,names=names[first:end],event_frame=names[event_index],event_index=event_index,event=event,decoded=decoded[first:end],seconds=(end-first)/FPS,game_audio=game_audio,audio_start=first/FPS)
 def validate_still(bundle,item,tag,commit):
     need(item.get("release_tag")==tag and item.get("source_commit")==commit and item.get("renderer")=="forward_plus" and item.get("kind") in {"garage","menu","stage-selection"},"stale UI still")
     p=evidence_file(bundle,item,".png");r=json_file(evidence_file(bundle,item["capture_report"],".json"))
@@ -164,6 +209,7 @@ def validate_manifest(bundle,tag,commit):
     need(len(cats)>=5 and "everest-freefall" in cats and bool(cats&{"dolomites-impact","chain-reaction"}) and bool(cats&{"swiss-snow","water-skip","caldera-heat"}) and {"avalanche","trial"}<=cats,"core event coverage missing")
     if len(takes)<7:need(isinstance(m.get("coverage_notes"),str) and len(m["coverage_notes"].strip())>=40,"short cut requires reviewed omissions")
     approved=[validate_take(bundle,t,tag,commit) for t in takes]
+    coverage(approved)
     need(len({t["capture_path"] for t in approved})==len(approved) and len({sha(t["trace_path"]) for t in approved})==len(approved),"duplicate source capture/trace")
     flat=[h for t in approved for h in t["decoded"]];need(len(set(flat))/len(flat)>=.95,"montage reuses decoded frames")
     duration=sum(t["seconds"] for t in approved)+TITLE_SECONDS+END_SECONDS;target=m.get("runtime_target_seconds")
@@ -235,7 +281,7 @@ def build(bundle,out,tag,commit):
         ap=work/"audio.txt";ap.write_text("".join(f"file 'audio{i:02d}.wav'\n" for i in range(len(audio_order))))
         ffmpeg("-f","concat","-safe",1,"-i",playlist,"-i",sound,"-f","concat","-safe","1","-i",ap,"-map","0:v:0","-filter_complex",f"[1:a]volume=.65[music];[2:a]volume=.8[game];[music][game]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:LRA=11:TP=-1.5,afade=t=out:st={duration-1.5}:d=1.5[a]","-map","[a]","-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000","-ac","2","-t",f"{duration:.6f}","-movflags","+faststart",master)
     result=validate_master(master,duration)
-    write_json(out/"capture-provenance.json",dict(format=1,release_tag=tag,source_commit=commit,editorial_manifest=m,take_witnesses=[dict(id=t["id"],actual_trace_event=t["event"],capture=t["capture"],event_still_frame=t["event_index"],decoded_frame_hashes=t["decoded"],actual_game_audio_included=t["game_audio"] is not None) for t in takes],encoded_master=result,status="pending-full-decoded-editorial-pass"))
+    write_json(out/"capture-provenance.json",dict(format=1,release_tag=tag,source_commit=commit,editorial_manifest=m,camera_and_lens_coverage=coverage(takes),take_witnesses=[dict(id=t["id"],camera_type=t["camera_type"],lens_review=t["lens_review"],actual_trace_event=t["event"],capture=t["capture"],event_still_frame=t["event_index"],decoded_frame_hashes=t["decoded"],actual_game_audio_included=t["game_audio"] is not None) for t in takes],encoded_master=result,status="pending-full-decoded-editorial-pass"))
     (out/"PRESS-KIT.md").write_text(f"# {m['title']} — {tag}\n\n{m['description']}\n\n- [Play](https://dseeker.github.io/tirechaos/)\n- [Desktop release](https://github.com/dseeker/tirechaos/releases/tag/{tag})\n\nActual native captures. Staging and score-only tracks disclosed in provenance; cover art is illustration. Candidate only until full editorial review.\n")
     files={str(p.relative_to(out)):sha(p) for p in sorted(out.rglob("*")) if p.is_file()};write_json(out/"asset-hashes.json",files)
     write_json(out/"review-required.json",dict(format=1,release_tag=tag,source_commit=commit,master_sha256=result["sha256"],asset_manifest_sha256=sha(out/"asset-hashes.json"),status="pending",reviewer="",reviewed_utc="",notes="",checks={k:False for k in sorted(FINAL_CHECKS)}));print(json.dumps({"status":"candidate-needs-full-video-review",**result}))
@@ -261,7 +307,7 @@ def unpack(archive,out):
                 with z.open(x) as src,target.open("xb") as dst:shutil.copyfileobj(src,dst)
 def intake(out,tag,commit,run):
     exact_identity(tag,commit);out.mkdir(parents=True,exist_ok=False)
-    write_json(out/"capture-request.json",dict(format=1,release_tag=tag,source_commit=commit,production_run=run,status="pending-qualified-current-version-footage",planned_categories=sorted(CATEGORIES),preferred_accepted_shots=7,minimum_accepted_shots=5,required_core_coverage=["everest-freefall","impact","surface","avalanche","trial"],review_checks=sorted(REVIEW_CHECKS),final_review_checks=sorted(FINAL_CHECKS)))
+    write_json(out/"capture-request.json",dict(format=1,release_tag=tag,source_commit=commit,production_run=run,status="pending-qualified-current-version-footage",planned_categories=sorted(CATEGORIES),preferred_accepted_shots=7,minimum_accepted_shots=5,required_core_coverage=["everest-freefall","impact","surface","avalanche","trial"],required_camera_types=sorted(CORE_CAMERAS),lens_effects=sorted(LENS_EFFECTS),review_checks=sorted(REVIEW_CHECKS),final_review_checks=sorted(FINAL_CHECKS)))
     print("SHOWCASE PENDING: actual release capture and editorial review required.")
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest="command",required=True)

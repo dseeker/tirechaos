@@ -10,7 +10,7 @@ Aim for the perfect collision, release your tire into the wild and watch gravity
 
 **[Published preview builds](https://github.com/dseeker/tirechaos/releases).** Latest verified public preview: [v0.4.5-preview](https://github.com/dseeker/tirechaos/releases/tag/v0.4.5-preview). [All nine production jobs passed](https://github.com/dseeker/tirechaos/actions/runs/52388338399), including actual browser career play and Windows/Linux/Apple Silicon packages. This is a narrow [interaction correctness release](docs/RELEASE-CANDIDATE-v0.4.5.md), not a completed visual overhaul. Screenshots below are labeled earlier actual development captures, not a claim that the latest visual or geographic experiments are public.
 
-**Showcase video status:** the version-matched v0.4.5 montage is pending new actual gameplay capture and editorial review. Earlier footage is historical, not presented as this release. [Release showcase workflow and shot plan](docs/RELEASE-SHOWCASE-WORKFLOW.md).
+**Showcase video status:** the version-matched v0.4.5 montage is pending new actual gameplay capture and editorial review. Earlier footage is historical, not presented as this release. New captures must demonstrate varied real in-game Skate, Formation Drone, impact-orbit and wide cameras; actual lens/flare/distortion/DOF/chromatic/film effects are reviewed by source settings and visible footage, never added as fake gameplay effects. [Release showcase workflow and shot plan](docs/RELEASE-SHOWCASE-WORKFLOW.md).
 
 ![Child bicycle tire at the Irish Meadows start, looking downhill towards wooden shelters, livestock and targets with a launch speed gauge](docs/screenshots/irish-meadows-launch.webp)
 

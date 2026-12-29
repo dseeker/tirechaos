@@ -39,4 +39,37 @@ class Policy(unittest.TestCase):
     def test_stale_manifest(self):
         with mock.patch.object(s,"path_inside",return_value=s.Path("/dev/null")),mock.patch.object(s,"json_file",return_value={"format":1,"release_tag":"v0.4.4-preview","source_commit":"a"*40}):
             with self.assertRaisesRegex(s.Rejected,"different release"):s.validate_manifest(s.Path("/tmp"),"v0.4.5-preview","a"*40)
+    def camera_fixture(self,kind="skate",name="Skate action"):
+        e={k:{"implemented":False,"active":False,"source":"Engineering fixture source witness","value":None} for k in s.LENS_EFFECTS}
+        v={k:{"visible":False,"notes":"Engineering fixture lens observation."} for k in s.LENS_EFFECTS}
+        c={"camera_type":kind,"camera":name,"lens_effects":e,"scene":"fixture","world":"fixture"}
+        t={"camera_type":kind,"review":{"lens_effects":v}}
+        return c,t
+    def test_camera_type_and_lens_evidence(self):
+        c,t=self.camera_fixture()
+        self.assertEqual(s.camera_review(c,t)[0],"skate")
+        t["camera_type"]="wide"
+        with self.assertRaises(s.Rejected):s.camera_review(c,t)
+        t["camera_type"]="skate"
+        t["review"]["lens_effects"]["sun_flare"]["visible"]=True
+        with self.assertRaises(s.Rejected):s.camera_review(c,t)
+        c["lens_effects"]["sun_flare"].update(implemented=True,active=True,value=.4)
+        self.assertEqual(s.camera_review(c,t)[0],"skate")
+    def test_camera_coverage_and_visible_effect(self):
+        takes=[]
+        for i,(kind,label) in enumerate([("skate","Skate"),("formation-drone","Formation Drone"),("impact-orbit","Impact Orbit"),("wide","Wide")]):
+            c,t=self.camera_fixture(kind,label);k,e,v=s.camera_review(c,t)
+            takes.append({"id":str(i),"capture":c,"camera_type":k,"lens_effects":e,"lens_review":v})
+        with self.assertRaises(s.Rejected):s.coverage(takes[:3])
+        self.assertEqual(len(s.coverage(takes)["scenes"][0]["takes"]),4)
+        takes[0]["lens_effects"]["distortion"].update(implemented=True,active=True,value=.3)
+        with self.assertRaises(s.Rejected):s.coverage(takes)
+        takes[0]["lens_review"]["distortion"]["visible"]=True
+        self.assertEqual(s.coverage(takes)["lens_effects"]["distortion"]["status"],"shown")
+    def test_actual_camera_motion(self):
+        a={"camera_pose":[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],"camera_fov":65}
+        b={"camera_pose":[[1,0,0],[1,0,0],[0,1,0],[0,0,1]],"camera_fov":60}
+        with self.assertRaises(s.Rejected):s.actual_camera_frames([a,a],"formation-drone")
+        s.actual_camera_frames([a,b],"formation-drone")
+        s.actual_camera_frames([a,a],"wide")
 if __name__=="__main__":unittest.main()
