@@ -86,6 +86,21 @@ func run()->void:
 		finish();return
 	check(not Input.emulate_mouse_from_touch and not Input.emulate_touch_from_mouse,"actual mouse/touch emulation OFF")
 	if not is_instance_valid(nav.touch_review):finish();return
+	# Actual node_added fires for both objects, then they are genuinely
+	# destroyed before the queued registration frame, as during terrain
+	# scene construction. No Object reference should survive into defer.
+	var registered_before:int=nav.touch_review.snapshot().registered
+	var dead_control:=Button.new()
+	root.add_child(dead_control)
+	var dead_control_id:=dead_control.get_instance_id()
+	dead_control.free()
+	var dead_world_node:=Node3D.new()
+	root.add_child(dead_world_node)
+	var dead_world_id:=dead_world_node.get_instance_id()
+	dead_world_node.free()
+	check(not is_instance_id_valid(dead_control_id) and not is_instance_id_valid(dead_world_id),"actual Control and non-Control destroyed before deferred registration")
+	await frames(5)
+	check(nav.touch_review.snapshot().registered==registered_before,"no dead instance is registered; surviving real controls still tested below")
 	var layer:=CanvasLayer.new()
 	layer.layer=109
 	root.add_child(layer)
