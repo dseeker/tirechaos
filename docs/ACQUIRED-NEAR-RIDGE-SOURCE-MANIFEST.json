@@ -1,0 +1,53 @@
+{
+  "actual_source_total_bytes": 17935833,
+  "crop_LV95": [
+    2780460,
+    1190160,
+    2780660,
+    1190360
+  ],
+  "files": {
+    "swissalti3d_2023_2780-1190_0.5_2056_5728.tif": {
+      "actual_bytes": 16694582,
+      "actual_meta": {
+        "accept_ranges": null,
+        "etag": "\"d68d59927c2facdf259b4aabb2a71a07-1\"",
+        "href": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1190/swissalti3d_2023_2780-1190_0.5_2056_5728.tif",
+        "length": "16694582",
+        "stac_multihash": "12209C4084BACCB5069506930F80306D9949A795F34D7ED75FA0567F88C57B345C36",
+        "status": 200,
+        "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+      },
+      "sha256": "9c4084baccb5069506930f80306d9949a795f34d7ed75fa0567f88c57b345c36"
+    },
+    "swissalti3d_2023_2780-1190_2_2056_5728.tif": {
+      "actual_bytes": 1100387,
+      "actual_meta": {
+        "accept_ranges": null,
+        "etag": "\"2ce0ec1a7052a8eb110ecbfb1c0a1af2-1\"",
+        "href": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2780-1190/swissalti3d_2023_2780-1190_2_2056_5728.tif",
+        "length": "1100387",
+        "stac_multihash": "1220BC030E826369991AE16FE921C42C5549781F409A5116A83CB6501EA4EC34EA43",
+        "status": 200,
+        "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+      },
+      "sha256": "bc030e826369991ae16fe921c42c5549781f409a5116a83cb6501ea4ec34ea43"
+    },
+    "swissimage-dop10_2022_2780-1190_2_2056.tif": {
+      "actual_bytes": 140864,
+      "actual_meta": {
+        "accept_ranges": null,
+        "etag": "\"a15b10e5eb60090d21234c461fc30b09-1\"",
+        "href": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2022_2780-1190/swissimage-dop10_2022_2780-1190_2_2056.tif",
+        "length": "140864",
+        "stac_multihash": "12208A1DCF5C9C112368ACDC5E3464C0255370E4C23BEB8F6A6C8742E9E69F0D7A29",
+        "status": 200,
+        "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+      },
+      "sha256": "8a1dcf5c9c112368acdc5e3464c0255370e4c23beb8f6a6c8742e9e69f0d7a29"
+    }
+  },
+  "scope": "actual local Davos/Parsenn Swiss stage near-route terrain comparison; no runtime",
+  "source": "Federal Office of Topography swisstopo; \u00a9 swisstopo",
+  "terms": "https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices"
+}

@@ -1,0 +1,36 @@
+{
+  "source_crop_sha256": "335776b3f5815d501952de566673055ea339acc2de63c10f3949fc4f00a20689",
+  "fine_raw_sha256": "610bea34a04ea2fb9110ef4adfbbf4a14706676779f2b9bb1a7af61be8b6c5fa",
+  "coarse_raw_sha256": "ee2ffdd735105af60d8bae1c3efe3e443a9297aa03bf3e8422c04a14126668ef",
+  "data_sha256": "f7b2321db8c8feeb283bf3cdbded97b4e483c277276c068fa444d80b2e27bb51",
+  "dimensions": [
+    400,
+    400
+  ],
+  "pitch_m": 0.5,
+  "pixel_area_world_xz": [
+    -500,
+    360,
+    -300,
+    560
+  ],
+  "alpha_edge_m": 12,
+  "channel_order": "signed world x,y,z normalized normal residual delta and alpha",
+  "normal_angle_degrees_percentiles_0_50_95_99_100": [
+    0.013746926789430364,
+    3.515679724218996,
+    13.889470731703064,
+    21.924124786172122,
+    54.69894971098616
+  ],
+  "normal_residual_magnitude_percentiles_0_50_95_99_100": [
+    0.0002399291346559438,
+    0.06135056102160405,
+    0.24182385328975955,
+    0.3803179655028925,
+    0.9188334072009849
+  ],
+  "half_quantization_max": 0.00024402043482929514,
+  "edge_alpha_exact_zero": true,
+  "interior_full_alpha_count": 123904
+}

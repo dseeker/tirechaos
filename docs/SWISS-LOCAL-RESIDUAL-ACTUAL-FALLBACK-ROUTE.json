@@ -1,0 +1,449 @@
+{
+  "actual_arm_raw_report_sha256": {
+    "negative": "2a9fb0eefbd831ee152764e3ebb56063bbdbe0c55af691e7c0d777d52604242f",
+    "positive": "e418fdfb313920fd3936d3c0984610973178eeb38d0e8e862bbcc791728e3f11",
+    "stock": "f8697f39c53119270ebd74caeaa20932e5b45091c4f381a35d985d373bd3c991"
+  },
+  "actual_arms_checks": {
+    "negative": {
+      "actual_shader": "res://shaders/swiss_geospatial.gdshader",
+      "checks": 14,
+      "failures": 0,
+      "native_positive_claim": false,
+      "rows": 600
+    },
+    "positive": {
+      "actual_shader": "res://shaders/swiss_geospatial.gdshader",
+      "checks": 14,
+      "failures": 0,
+      "native_positive_claim": false,
+      "rows": 600
+    },
+    "stock": {
+      "actual_shader": "res://shaders/swiss_geospatial.gdshader",
+      "checks": 14,
+      "failures": 0,
+      "native_positive_claim": false,
+      "rows": 600
+    }
+  },
+  "actual_canonical_rows_and_geometry_exact_three_arms": true,
+  "actual_cpu_source_qa_checks": 25,
+  "actual_events": [
+    {
+      "data": {
+        "authored_targets": 8977,
+        "elevation_datum_m": 1000.0,
+        "mode": 0,
+        "selected_tire": "suv",
+        "stage": 4,
+        "true_scale": true
+      },
+      "event": "swiss_stage_loaded",
+      "time": 0.0
+    },
+    {
+      "data": {
+        "air": 5,
+        "centers": [
+          {
+            "id": "B4-AIR-0",
+            "plane_normal": [
+              0.906702160835266,
+              0.0,
+              -0.421771436929703
+            ],
+            "position": [
+              62.5246772766113,
+              1609.42431640625,
+              -59.6636085510254
+            ]
+          },
+          {
+            "id": "B4-AIR-1",
+            "plane_normal": [
+              0.906702160835266,
+              0.0,
+              -0.421771436929703
+            ],
+            "position": [
+              65.2447814941406,
+              1609.49084472656,
+              -60.9289207458496
+            ]
+          },
+          {
+            "id": "B4-AIR-2",
+            "plane_normal": [
+              0.906702160835266,
+              0.0,
+              -0.421771436929703
+            ],
+            "position": [
+              67.9648895263672,
+              1609.06848144531,
+              -62.1942367553711
+            ]
+          },
+          {
+            "id": "B4-AIR-3",
+            "plane_normal": [
+              0.906702160835266,
+              0.0,
+              -0.421771436929703
+            ],
+            "position": [
+              70.6849975585938,
+              1608.15734863281,
+              -63.4595489501953
+            ]
+          },
+          {
+            "id": "B4-AIR-4",
+            "plane_normal": [
+              0.906702160835266,
+              0.0,
+              -0.421771436929703
+            ],
+            "position": [
+              73.4051055908203,
+              1606.75744628906,
+              -64.7248611450195
+            ]
+          },
+          {
+            "id": "B4-GROUND-0",
+            "plane_normal": [
+              0.70710676908493,
+              0.0,
+              -0.70710676908493
+            ],
+            "position": [
+              14.7487335205078,
+              1642.12414550781,
+              -14.7487411499023
+            ]
+          },
+          {
+            "id": "B4-GROUND-1",
+            "plane_normal": [
+              0.70710676908493,
+              0.0,
+              -0.70710676908493
+            ],
+            "position": [
+              19.6984806060791,
+              1636.82067871094,
+              -19.6984901428223
+            ]
+          },
+          {
+            "id": "B4-GROUND-2",
+            "plane_normal": [
+              0.70710676908493,
+              0.0,
+              -0.70710676908493
+            ],
+            "position": [
+              24.6482276916504,
+              1630.40478515625,
+              -24.6482372283936
+            ]
+          }
+        ],
+        "geographic": true,
+        "ground": 3,
+        "ramp": true
+      },
+      "event": "route_ring_layout",
+      "time": 0.0
+    },
+    {
+      "data": {
+        "bounce": 0.25,
+        "fitting_id": "stock",
+        "friction": 0.850000023841858,
+        "inertia": [
+          1.11099791526794,
+          1.11099791526794,
+          1.98709654808044
+        ],
+        "mass_kg": 19.0499992370605,
+        "recordless": false
+      },
+      "event": "career_mechanical_fitting_launch",
+      "time": 0.0
+    },
+    {
+      "data": {
+        "heading": 120.0,
+        "id": "suv",
+        "mass_kg": 19.0499992370605,
+        "radius_m": 0.4025,
+        "release_position": [
+          -400.0,
+          1571.36853027344,
+          460.0
+        ],
+        "release_site": "SOUTHWEST RIDGE",
+        "shots_left": 4,
+        "speed_mps": 14.0
+      },
+      "event": "launch",
+      "time": 0.0
+    },
+    {
+      "data": {
+        "label": "SPEED PB",
+        "points": 75,
+        "score": 75
+      },
+      "event": "ledger_reward",
+      "time": 0.00833333333333333
+    },
+    {
+      "data": {
+        "label": "SPEED PB",
+        "points": 1,
+        "score": 76
+      },
+      "event": "ledger_reward",
+      "time": 0.6
+    },
+    {
+      "data": {
+        "label": "SPEED PB",
+        "points": 1,
+        "score": 77
+      },
+      "event": "ledger_reward",
+      "time": 0.683333333333333
+    }
+  ],
+  "actual_final_row": [
+    600,
+    [
+      -366.325164794922,
+      1560.74584960938,
+      501.674896240234
+    ],
+    [
+      3.31545090675354,
+      -3.33684182167053,
+      8.65295314788818
+    ],
+    [
+      21.0467739105225,
+      0.261654645204544,
+      -8.20284557342529
+    ],
+    57.6332642063498,
+    77,
+    0,
+    "ICE",
+    "RUNNING"
+  ],
+  "actual_full_overlay_guard": {
+    "active_source_unchanged": true,
+    "comparison": 0,
+    "negative": 0,
+    "positive": 0,
+    "prior_source_restored": true,
+    "stock": 0
+  },
+  "actual_local_source_ticks": 600,
+  "actual_positive_terrain_manifolds": 134,
+  "actual_resource_source_base_sha": "f7b2321db8c8feeb283bf3cdbded97b4e483c277276c068fa444d80b2e27bb51",
+  "actual_rows_sha256": "f0728cf5d92901f64f1165e43f32b2621a3d2240e9e881982837d1e74168ed99",
+  "actual_score_events": [
+    {
+      "data": {
+        "label": "SPEED PB",
+        "points": 75,
+        "score": 75
+      },
+      "event": "ledger_reward",
+      "time": 0.00833333333333333
+    },
+    {
+      "data": {
+        "label": "SPEED PB",
+        "points": 1,
+        "score": 76
+      },
+      "event": "ledger_reward",
+      "time": 0.6
+    },
+    {
+      "data": {
+        "label": "SPEED PB",
+        "points": 1,
+        "score": 77
+      },
+      "event": "ledger_reward",
+      "time": 0.683333333333333
+    }
+  ],
+  "actual_source_resource_sha": "c75cc35fa0aad23ee5e54641918008b54778411bd7409aa809d8642e3a6397f3",
+  "actual_start": [
+    -400.0,
+    1571.36853027344,
+    460.0
+  ],
+  "base_exact_commit": "a03888ca39db3a1d408dfcca55c02ece1f3dced8",
+  "base_exact_tree": "f0dfc23c5b1aea87c94ce9bf847088a9351a5d39",
+  "final_geometry": {
+    "actual_collision_triangles": 184320,
+    "actual_partitioned_jolt_shape_sha256": "b0d1b1dd40d37e766d76f5dcceb3cc352aa596074bec58d5003db6f8f8e5e5a9",
+    "coarse_all_mesh_arrays_sha256": "6b259cf597a66ea4d9760c07b1e7de497bab5aae1cfe2c983363be058b0d0e11",
+    "coarse_triangles": 311296,
+    "fine_actual_mesh_arrays_sha256": "44f51a7f50ed67ddbcf1d35c66f3726da270326cec27330de1913971a0c01a9d",
+    "fine_triangles": 184320,
+    "resident_patches": 144
+  },
+  "initial_geometry": {
+    "actual_collision_triangles": 184320,
+    "actual_partitioned_jolt_shape_sha256": "4e255e3a54f801822a843b313d1ea5af872b074191de68c759962748b664cc95",
+    "coarse_all_mesh_arrays_sha256": "6b259cf597a66ea4d9760c07b1e7de497bab5aae1cfe2c983363be058b0d0e11",
+    "coarse_triangles": 311296,
+    "fine_actual_mesh_arrays_sha256": "86ef57e8169858bc0cf61e03658618bcc1d4c993126ec7a3a7b886cfa46561f7",
+    "fine_triangles": 184320,
+    "resident_patches": 144
+  },
+  "raw_archive_sha256": "1ab0417eafd12f10f912d137e5cd3ab789967fa21fb06360babd8a24362b6a82",
+  "scope": "actual local headless ordinary source route; optional native request intentionally falls back; no active native graphics or terminal claim",
+  "source_support": {
+    "rows": [
+      {
+        "actual_group": "POWDER",
+        "actual_jolt_normal": [
+          -0.264564156532288,
+          0.754099071025848,
+          -0.601116001605988
+        ],
+        "actual_jolt_position": [
+          -427.75,
+          1565.05529785156,
+          448.25
+        ],
+        "actual_world_normal": [
+          -0.264562338590622,
+          0.75410395860672,
+          -0.601110696792603
+        ],
+        "kind": "POWDER",
+        "source_height": 1565.05529785156,
+        "stable_survey_height": 1565.05529785156,
+        "xz": [
+          -427.75,
+          448.25
+        ]
+      },
+      {
+        "actual_group": "ICE",
+        "actual_jolt_normal": [
+          0.192751243710518,
+          0.978954970836639,
+          -0.0670387297868729
+        ],
+        "actual_jolt_position": [
+          -400.0,
+          1570.82409667969,
+          460.0
+        ],
+        "actual_world_normal": [
+          0.228007480502129,
+          0.970557153224945,
+          0.0776611566543579
+        ],
+        "kind": "ICE",
+        "source_height": 1570.82409667969,
+        "stable_survey_height": 1570.82409667969,
+        "xz": [
+          -400.0,
+          460.0
+        ]
+      },
+      {
+        "actual_group": "ICE",
+        "actual_jolt_normal": [
+          -0.0455246865749359,
+          0.966183245182037,
+          -0.25380602478981
+        ],
+        "actual_jolt_position": [
+          -499.75,
+          1548.09521484375,
+          460.0
+        ],
+        "actual_world_normal": [
+          -0.0455256588757038,
+          0.966181814670563,
+          -0.253811448812485
+        ],
+        "kind": "ICE",
+        "source_height": 1548.09515380859,
+        "stable_survey_height": 1548.09515380859,
+        "xz": [
+          -499.75,
+          460.0
+        ]
+      },
+      {
+        "actual_group": "POWDER",
+        "actual_jolt_normal": [
+          0.0966498553752899,
+          0.932560086250305,
+          0.347837030887604
+        ],
+        "actual_jolt_position": [
+          -227.75,
+          1551.93969726562,
+          448.25
+        ],
+        "actual_world_normal": [
+          0.0966485664248466,
+          0.932561933994293,
+          0.347832381725311
+        ],
+        "kind": "POWDER",
+        "source_height": 1551.93968200684,
+        "stable_survey_height": 1551.93968200684,
+        "xz": [
+          -227.75,
+          448.25
+        ]
+      },
+      {
+        "actual_group": "POWDER",
+        "actual_jolt_normal": [
+          0.148659437894821,
+          0.956208050251007,
+          -0.252124100923538
+        ],
+        "actual_jolt_position": [
+          -400.0,
+          1566.77099609375,
+          660.0
+        ],
+        "actual_world_normal": [
+          0.171566516160965,
+          0.939612865447998,
+          -0.296129465103149
+        ],
+        "kind": "POWDER",
+        "source_height": 1566.77099609375,
+        "stable_survey_height": 1566.92099609375,
+        "xz": [
+          -400.0,
+          660.0
+        ]
+      }
+    ],
+    "sha256": "0f47d090d575f5f8acbf32124d09ef04a97ffbe0855c6bcd0f3aaa7ee654ece1"
+  },
+  "source_target_placements": {
+    "count": 8977,
+    "sha256": "4dc79be44ebad66226f9e7fa0031f2b0f754b31bf35fc24111f2de05dc9405ae"
+  }
+}

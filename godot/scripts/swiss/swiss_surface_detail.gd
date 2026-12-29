@@ -23,7 +23,7 @@ static func select_shader(material:ShaderMaterial,enabled:bool,compatibility:boo
 static func configure(material:ShaderMaterial,enabled:bool,compatibility:bool)->bool:
 	# Do not even bind the five additional maps to the browser or GL shader.
 	# Preserve its earlier sampler count, normal/roughness and output behavior.
-	if material==null or material.shader==null or compatibility or OS.has_feature("web") or material.shader.resource_path!=SHADER:return false
+	if material==null or material.shader==null or compatibility or OS.has_feature("web") or material.shader.resource_path not in [SHADER,"res://shaders/swiss_geospatial_detail_local_residual.gdshader"]:return false
 	material.set_shader_parameter("swiss_surface_detail_enabled",false)
 	if not enabled:return false
 	var resources:Dictionary={}
