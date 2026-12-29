@@ -1,0 +1,22 @@
+{
+  "actual_26_each": true,
+  "actual_exact_three_arms": {
+    "godot/docs/qa/everest_sentinel_source_actual/comparison.json": "86330fe8f1289e18d2912d1d0ec48a57ec96de99b7793451fe920efdc61e0559",
+    "godot/docs/qa/everest_sentinel_source_actual/negative/godot.log": "861673987a19341bacca9408225d91b216b50e031010cf01f3d96935c4d96721",
+    "godot/docs/qa/everest_sentinel_source_actual/negative/report.json": "15a8bd53af6b8da7a8471819644d00a580bad0c81e2bc56eb6c04f774132397e",
+    "godot/docs/qa/everest_sentinel_source_actual/positive/godot.log": "4a092083fb9ea91c04aff6f468dbef916fe75bcfbf58e2036bce13af6f3d0f7b",
+    "godot/docs/qa/everest_sentinel_source_actual/positive/report.json": "37fa3d1859f3edf388f0fe6ee5180f852173a18a18d6c7d11d4b98da319ab189",
+    "godot/docs/qa/everest_sentinel_source_actual/result.json": "9bd575811e9c9ec3c80b4bbfdaca5617d716189982f1e95e8158e5b11b6b5d08",
+    "godot/docs/qa/everest_sentinel_source_actual/stock/godot.log": "861673987a19341bacca9408225d91b216b50e031010cf01f3d96935c4d96721",
+    "godot/docs/qa/everest_sentinel_source_actual/stock/report.json": "1d35d3fc4e3abf9b00b691c2acd2b763ff035a5a6daa22c3f617dcd886eec8b8"
+  },
+  "actual_full_snapshot_and_raw_archive_retained_separately": true,
+  "actual_historical_full_gate_remains_red": true,
+  "actual_raw_archive_sha256": "7db1c306039ef869ad2ad7d1422b151f5a1aa6d4734c05a00c0a9f75ef3dbac4",
+  "actual_source_snapshot_sha256": "306696a068e76454cb544cd02b17f33585964dad6f7216eba1158cb5ede161ba",
+  "actual_source_tracked_count": 3627,
+  "engine": "4.8.stable.official.6b1d9928d",
+  "exact_source_candidate_commit": "c9ae91d509ad8a6ca140d55dc85fcfd8af04aa58",
+  "exact_source_candidate_tree": "f2782d9fcbc1713dbf259559636e1204da7a6074",
+  "native_render_claim": false
+}

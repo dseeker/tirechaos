@@ -1,0 +1,45 @@
+{
+  "arms": {
+    "negative": {
+      "actual_hit_tick": 59,
+      "actual_source_binding": {
+        "actual_active": false,
+        "actual_dummy_rgb_sha256": "",
+        "actual_texture_dimensions": []
+      },
+      "checks": 26,
+      "exact_canonical_physical_source_sha256": "5234f558d6cb371002bd915dff5f4baff463ec8e11be4cf578e67e6c74fdf9b2",
+      "witness_rows": 21
+    },
+    "positive": {
+      "actual_hit_tick": 59,
+      "actual_source_binding": {
+        "actual_active": true,
+        "actual_dummy_rgb_sha256": "71cf85021849c249ea7c242b2d63729ccbc419eb1bc777c643271883e1bdd86a",
+        "actual_texture_dimensions": [
+          769,
+          769
+        ]
+      },
+      "checks": 26,
+      "exact_canonical_physical_source_sha256": "5234f558d6cb371002bd915dff5f4baff463ec8e11be4cf578e67e6c74fdf9b2",
+      "witness_rows": 21
+    },
+    "stock": {
+      "actual_hit_tick": 59,
+      "actual_source_binding": {
+        "actual_active": false,
+        "actual_dummy_rgb_sha256": "",
+        "actual_texture_dimensions": []
+      },
+      "checks": 26,
+      "exact_canonical_physical_source_sha256": "5234f558d6cb371002bd915dff5f4baff463ec8e11be4cf578e67e6c74fdf9b2",
+      "witness_rows": 21
+    }
+  },
+  "failures": [],
+  "historical_full_report_sha256": "16dccc1ef3a7a7b8ea3578a7c8e5cea89ee5d767a9c71219eafa90457ce0d371",
+  "historical_full_route_remains_red": true,
+  "pass": true,
+  "terminal_or_native_draw_claim": false
+}
