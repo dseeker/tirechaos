@@ -4,6 +4,7 @@ extends Node3D
 ## bodies and actual contact/placement events. No score injection or mid-flight
 ## steering. The Dizzy Derby passenger is a cartoon articulated crash dummy.
 const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
+const AdvancedCinemaOptics=preload("res://scripts/advanced_trial_cinema_optics.gd")
 enum Mode { DERBY, RING, GOLF, ARTIST, SPEED }
 enum State { AIM, RUNNING, RESULT, COMPLETE }
 @export var mode:Mode=Mode.RING
@@ -57,6 +58,8 @@ var active:Node3D
 var tire:RigidBody3D
 var camera:Camera3D
 var lens_fx:CinematicLensFX
+var advanced_optics:=AdvancedCinemaOptics.new()
+var trial_exposure:CameraAttributesPhysical
 var optics_light_root:Node3D
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var drone_enabled:=false
@@ -144,6 +147,7 @@ func _ready() -> void:
 	props=Node3D.new();props.name="TrialProps";add_child(props)
 	active=Node3D.new();active.name="TrialBodies";add_child(active)
 	camera=Camera3D.new();camera.current=true;camera.fov=60;add_child(camera)
+	advanced_optics.configure_mode(camera,trial_exposure,&"ring" if mode==Mode.RING else (&"speed" if mode==Mode.SPEED else &""))
 	lens_fx=CinematicLensFX.create_for_scene(self)
 	optics_light_root=CinematicLensFX.aligned_standalone_light(self)
 	foley=DescentAudio.new();add_child(foley)
@@ -1087,8 +1091,18 @@ func _setup_lights() -> void:
 		WebProfile.apply_environment(w,Color("#dce4ef"),.34)
 		WebProfile.apply_sun(sun,Color("#fff6e2"),.82)
 	StandaloneLighting.install(self,w,sun,str(Mode.keys()[mode]).to_lower())
+	trial_exposure=w.camera_attributes as CameraAttributesPhysical
+
+func _advanced_optics_allowed()->bool:
+	var settings:=get_node_or_null("/root/PlayerSettings")
+	var values:Dictionary=settings.values if is_instance_valid(settings) else {}
+	return is_instance_valid(lens_fx) and lens_fx.allowed and not bool(values.get("reduce_motion",false)) and int(values.get("quality",2))>=2 and float(values.get("lens_strength",1.0))>.001 and "--low-quality" not in OS.get_cmdline_user_args()
 
 func _process(delta:float) -> void:
+	# Return to original camera geometry before the existing action rig
+	# evaluates a manual C transition or a disabled/comfort lens profile.
+	if advanced_optics.active and (state!=State.RUNNING or not _advanced_optics_allowed() or (camera_choice==0 and "SKATE" not in advanced_optics.profile)):
+		advanced_optics.restore(camera,SkateCameraRig.VERTICAL_FOV if camera_choice==0 and state==State.RUNNING else 60.0,"restore stock before camera rig")
 	if not drone_enabled and camera_choice==0 and state==State.RUNNING and is_instance_valid(tire):
 		var p:Vector3=tire.global_position
 		var v:Vector3=tire.linear_velocity
@@ -1129,7 +1143,14 @@ func _process(delta:float) -> void:
 	_update_trial_optics(delta)
 
 func _update_trial_optics(dt:float)->void:
-	if is_instance_valid(lens_fx):lens_fx.refresh_scene(dt/maxf(Engine.time_scale,.01),("TRIAL_SKATE_CAM" if skate.active else "TRIAL_WIDE") if state==State.RUNNING else "LAUNCH_WIDE",camera,optics_light_root)
+	var profile:=("TRIAL_SKATE_CAM" if skate.active else "TRIAL_WIDE") if state==State.RUNNING else "LAUNCH_WIDE"
+	if advanced_optics.configured:
+		var settings:=get_node_or_null("/root/PlayerSettings")
+		var values:Dictionary=settings.values if is_instance_valid(settings) else {}
+		var candidate:=advanced_optics.step(camera,dt/maxf(Engine.time_scale,.01),camera_choice,state==State.RUNNING,_advanced_optics_allowed(),float(values.get("lens_strength",1.0)),SkateCameraRig.VERTICAL_FOV if skate.active else 60.0,tire,_trial_radius(),_trial_width(),pole,checkpoints,checkpoint_half_widths,next_checkpoint,goal,course_width*.44)
+		if not candidate.is_empty():profile=candidate
+	# Only the pre-existing verified source-aligned daylight may emit sun.
+	if is_instance_valid(lens_fx):lens_fx.refresh_scene(dt/maxf(Engine.time_scale,.01),profile,camera,optics_light_root)
 
 func _aim_focus()->Vector3:
 	if mode in [Mode.SPEED,Mode.DERBY]:

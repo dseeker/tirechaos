@@ -54,10 +54,11 @@ with tempfile.TemporaryDirectory() as tmp:
    # Allow existing normal career save synchronization and independently
    # prove it survives a browser restart before touching any preferences.
    page.wait_for_timeout(10000);d=boot('earned-profile-reloaded');assert d['actual_career_file_sha256']==earned_hash,(earned_hash,d)
-   a=menu(d,'fresh');assert len(a['experimental_features'])==16
-   for key in ('terrain3d_swiss','terrain3d_caldera','voxel_native','photogrammetry_detail','everest_survey_relief','surveyed_cinema_lighting','standalone_daylight','outdoor_contact_grade','bowling_cinema_optics'):
+   a=menu(d,'fresh');assert len(a['experimental_features'])==18
+   for key in ('terrain3d_swiss','terrain3d_caldera','voxel_native','photogrammetry_detail','everest_survey_relief','surveyed_cinema_lighting','standalone_daylight','outdoor_contact_grade','bowling_cinema_optics','ring_cinema_optics','speed_cinema_optics'):
     x=a['experimental_features'][key];assert not x['available'] and x['reason'] and a['experimental_control_disabled'][key],(key,x)
-   optic=a['experimental_features']['bowling_cinema_optics'];assert not optic['saved'] and not optic['session_requested'] and not optic['runtime_effective'] and not optic['next_effective']
+   for key in ('bowling_cinema_optics','ring_cinema_optics','speed_cinema_optics'):
+    optic=a['experimental_features'][key];assert not optic['saved'] and not optic['session_requested'] and not optic['runtime_effective'] and not optic['next_effective']
    assert a['experimental_features']['proton_scatter_bake']['available'] and a['experimental_features']['avalanche_summit']['available']
    snap('01-web-experiments-default')
    if 'terrain3d_swiss' in a['experimental_feature_centers']:

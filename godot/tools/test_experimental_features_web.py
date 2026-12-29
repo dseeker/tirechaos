@@ -36,10 +36,11 @@ with tempfile.TemporaryDirectory() as tmp:
    click(s['settings_experimental_button_center']);return wait('()=>window.__tireChaosStatus?.experimental_page_visible && !!window.__tireChaosStatus?.experimental_feature_centers',label+'-experiments')
   try:
    d=boot('default');assert d['actual_meadow_backend']['baked'],d
-   a=menu(d,'fresh');assert len(a['experimental_features'])==16
-   for key in ('terrain3d_swiss','terrain3d_caldera','voxel_native','photogrammetry_detail','everest_survey_relief','surveyed_cinema_lighting','standalone_daylight','outdoor_contact_grade','bowling_cinema_optics'):
+   a=menu(d,'fresh');assert len(a['experimental_features'])==18
+   for key in ('terrain3d_swiss','terrain3d_caldera','voxel_native','photogrammetry_detail','everest_survey_relief','surveyed_cinema_lighting','standalone_daylight','outdoor_contact_grade','bowling_cinema_optics','ring_cinema_optics','speed_cinema_optics'):
     x=a['experimental_features'][key];assert not x['available'] and x['reason'] and a['experimental_control_disabled'][key],(key,x)
-   optic=a['experimental_features']['bowling_cinema_optics'];assert not optic['saved'] and not optic['session_requested'] and not optic['runtime_effective'] and not optic['next_effective']
+   for key in ('bowling_cinema_optics','ring_cinema_optics','speed_cinema_optics'):
+    optic=a['experimental_features'][key];assert not optic['saved'] and not optic['session_requested'] and not optic['runtime_effective'] and not optic['next_effective']
    assert a['experimental_features']['proton_scatter_bake']['available'] and a['experimental_features']['avalanche_summit']['available']
    snap('01-web-experiments-default')
    if 'terrain3d_swiss' in a['experimental_feature_centers']:
