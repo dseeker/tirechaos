@@ -1,0 +1,88 @@
+name: Held Garage Detail controller composition 1329 headless replay
+on:
+  push:
+    branches:
+      - godot/future-v045-garage-detail-composition-replay-actual-run
+permissions:
+  contents: read
+concurrency:
+  group: held-garage-detail-composition-replay-v045
+  cancel-in-progress: false
+jobs:
+  headless-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GARAGE_REPLAY_SOURCE: 5bc3ab3b186163785dcea24289cc06d8892dcbb6
+      GARAGE_REPLAY_TREE: 71aff6d1d20ac493fca0af8202c15e70ad2c429a
+      GARAGE_REPLAY_BRANCH: refs/heads/godot/future-v045-garage-detail-composition-replay-actual-run
+      GARAGE_REPLAY_WORKFLOW_PATH: .github/workflows/held-garage-detail-composition-replay-v045.yml
+    steps:
+      - name: Record attempt identity before checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/garage-detail-composition-replay-raw"
+          mkdir -p "$raw"
+          printf 'event=%s\nref=%s\nattempt=%s\nsha=%s\n' "$GITHUB_EVENT_NAME" "$GITHUB_REF" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" > "$raw/workflow-attempt.txt"
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = "$GARAGE_REPLAY_BRANCH"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact immutable source, fixtures and workflow-only child
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/garage-detail-composition-replay-raw"
+          printf 'head=%s\nparent=%s\nsource_tree=%s\n' "$(git rev-parse HEAD)" "$(git rev-parse HEAD^)" "$(git rev-parse "$GARAGE_REPLAY_SOURCE^{tree}")" > "$raw/workflow-source.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$GARAGE_REPLAY_SOURCE"
+          test "$(git rev-parse "$GARAGE_REPLAY_SOURCE^{tree}")" = "$GARAGE_REPLAY_TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$GARAGE_REPLAY_WORKFLOW_PATH"
+          printf '%s %s\n' "$(git hash-object godot/tests/garage_detail_controller_composition_qa.gd)" godot/tests/garage_detail_controller_composition_qa.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tests/garage_detail_controller_composition_qa.gd)" = 6b7c3af246c92ca567bbe1dbae7fbba55e4b465a
+          printf '%s %s\n' "$(git hash-object godot/tests/garage_detail_view_ui_qa.gd)" godot/tests/garage_detail_view_ui_qa.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tests/garage_detail_view_ui_qa.gd)" = cddd5198dca48534f25d4c80a16016b6d22ba7df
+          printf '%s %s\n' "$(git hash-object godot/tests/garage_detail_studio_geometry_qa.gd)" godot/tests/garage_detail_studio_geometry_qa.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tests/garage_detail_studio_geometry_qa.gd)" = 524c45c4e22c18a46bba28eb3edd68aaffe176fb
+          printf '%s %s\n' "$(git hash-object godot/tests/garage_fitting_actual_support_qa.gd)" godot/tests/garage_fitting_actual_support_qa.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tests/garage_fitting_actual_support_qa.gd)" = 02392e943353742f9fb987b6cde3d97492bb4a49
+          printf '%s %s\n' "$(git hash-object godot/tests/garage_fitting_preview_metadata_qa.gd)" godot/tests/garage_fitting_preview_metadata_qa.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tests/garage_fitting_preview_metadata_qa.gd)" = 74e4f2a61949a46f6b114fd5fa75e84bf0b6f7d9
+          printf '%s %s\n' "$(git hash-object godot/tests/garage_route_context_qa.gd)" godot/tests/garage_route_context_qa.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tests/garage_route_context_qa.gd)" = 816a818f24c633abcf3bed53f25c80cf15200529
+          printf '%s %s\n' "$(git hash-object godot/tests/navigation_input_interruption_probe.gd)" godot/tests/navigation_input_interruption_probe.gd >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tests/navigation_input_interruption_probe.gd)" = 9316d88ad19b8e2d2b2e9165bc28e09c715ef9d1
+          printf '%s %s\n' "$(git hash-object godot/tools/run_garage_detail_composition_replay.inactive.sh)" godot/tools/run_garage_detail_composition_replay.inactive.sh >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tools/run_garage_detail_composition_replay.inactive.sh)" = 5d5d8718ecc59aa9346a9bb9d1b56f9fda2bcbb3
+          printf '%s %s\n' "$(git hash-object godot/tools/verify_garage_detail_composition_replay.py)" godot/tools/verify_garage_detail_composition_replay.py >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tools/verify_garage_detail_composition_replay.py)" = 8d345aacc294b674c518ba28e7ad45b19ebc95d2
+          printf '%s %s\n' "$(git hash-object godot/tools/install_godot_ci.sh)" godot/tools/install_godot_ci.sh >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          printf '%s %s\n' "$(git hash-object godot/assets/impact_fx/contact_chips.png.import)" godot/assets/impact_fx/contact_chips.png.import >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/assets/impact_fx/contact_chips.png.import)" = e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+          printf '%s %s\n' "$(git hash-object godot/docs/evidence/garage-detail-release-v045-composition-verification.json)" godot/docs/evidence/garage-detail-release-v045-composition-verification.json >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/docs/evidence/garage-detail-release-v045-composition-verification.json)" = 104b37ae4de8dd61e7ed3866662670cdb1293a8f
+          printf '%s %s\n' "$(git hash-object godot/docs/evidence/garage-detail-release-verification.json)" godot/docs/evidence/garage-detail-release-verification.json >> "$raw/workflow-blob-pins.txt"
+          test "$(git hash-object godot/docs/evidence/garage-detail-release-verification.json)" = 2ea350a20fde21c5c99dc7e8958f728bbbefe828
+          git diff --binary HEAD -- > "$raw/workflow-before-tracked.patch"
+          git diff --binary --cached HEAD -- > "$raw/workflow-before-staged.patch"
+          git status --short --untracked-files=all > "$raw/workflow-before-status.txt"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code HEAD --
+      - name: Fresh actual import, parser, 18 headless arms and independent raw replay gate
+        timeout-minutes: 23
+        shell: bash
+        run: bash godot/tools/run_garage_detail_composition_replay.inactive.sh
+      - name: Preserve all actual raw evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: held-garage-detail-composition-replay-v045-raw
+          path: ${{ runner.temp }}/garage-detail-composition-replay-raw
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
