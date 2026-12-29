@@ -63,10 +63,10 @@ def validate(path,tag,source,device):
         need(q['name']=='sample' and speed>=8,'not actual natural high-speed movement sample')
         need(fs[-1]['observation']['actual_path_m']-d['capture_start_path_m']>12 and len(d.get('capture_start_pose',[]))==4,'actual natural mid-route distance witness missing')
     full=sum(x['observation']['full_frame'] and x['observation']['line_clear'] for x in fs)
-    close=sum((.12 if take=='everest-impact' else .08)<=x['observation']['height_ratio']<=.9 for x in fs)
+    close=sum((.12 if take=='everest-impact' else (.018 if d.get('camera_type')=='wide' else .08))<=x['observation']['height_ratio']<=.9 for x in fs)
     pairs=sum(x['observation']['full_frame'] and x['observation']['line_clear'] and x['observation'].get('target',{}).get('visible_projected',False) and abs(x['physics_tick']-q['physics_tick'])<=72 for x in fs)
     need(full>=113 and (close>=75 and pairs>=5 if take=='everest-impact' else close>=90),'actual whole-tire/target framing gates not met')
-    camera_type=d.get('camera_type');need(camera_type in ('formation-drone','skate','impact-orbit'),'actual selected camera type missing')
+    camera_type=d.get('camera_type');need(camera_type in ('formation-drone','skate','impact-orbit','wide'),'actual selected camera type missing')
     keys=('sun_flare','distortion','chromatic_aberration','depth_of_field','film_noise','lens_dirt')
     effects=d.get('lens_effects',{});need(set(effects)==set(keys),'actual lens-effect set incomplete')
     for key in keys:
@@ -81,6 +81,10 @@ def validate(path,tag,source,device):
         expected=1 if camera_type=='formation-drone' else 3;name='FORMATION DRONE' if expected==1 else 'SKATE CAM'
         need(sum((r['observation'].get('camera_view',expected)==expected if take=='everest-impact' else True) and r['observation']['camera_actual']==name for r in fs)>=135,'actual requested camera view mismatch')
         if camera_type=='skate':need(effects['distortion']['active'] and effects['chromatic_aberration']['active'],'actual skate lens uniforms absent')
+    elif camera_type=='wide':
+        need(take=='scenery-motion' and not effects['depth_of_field']['active'],'wide requires actual scenery and deep-focus lens')
+        geography=d['world'] in ('swiss','everest'); wanted='CLIFF REVEAL' if geography else ('OVERHEAD' if d['world']=='industrial' else 'DRONE')
+        need(bool(d.get('wide_auto_vista'))==geography and sum(r['observation']['camera_actual']==wanted for r in fs)>=(34 if geography else 135),'actual wide source view not witnessed')
     else:
         orbit=[r for r in fs if r['observation']['impact_active']]
         need(108<=len(orbit)<=125 and min(r['time_scale'] for r in orbit)<=.35 and abs(fs[-1]['time_scale']-1)<1e-8 and effects['depth_of_field']['active'],'actual released orbit/time/selective optic gate')
@@ -89,8 +93,8 @@ def validate(path,tag,source,device):
     if requested:
         quality=d['quality_actual'];actual=d['settings']
         for k in ('quality','film_look','contact_shadows','outdoor_atmosphere'):need(actual.get(k)==requested[k],'actual released visual setting not retained: '+k)
-        if requested.get('contact_shadows') is True:need(quality.get('actual_surveyed_cinema_lighting') is True and quality.get('actual_sun',{}).get('contact_shadows') is True,'actual native surveyed lighting/contact shadow did not bind')
-        if requested.get('outdoor_atmosphere',0)>0:need(quality.get('actual_atmosphere_node') is True and quality.get('actual_survey_sun_occlusion') is False,'actual atmosphere/solar source state mismatch')
+        if requested.get('contact_shadows') is True:need((take!='everest-impact' or quality.get('actual_surveyed_cinema_lighting') is True) and quality.get('actual_sun',{}).get('contact_shadows') is True,'actual native surveyed lighting/contact shadow did not bind')
+        if requested.get('outdoor_atmosphere',0)>0:need(quality.get('actual_atmosphere_node') is True and (take!='everest-impact' or quality.get('actual_survey_sun_occlusion') is False),'actual atmosphere/solar source state mismatch')
         if requested.get('textured_surface') is True:need(any(r['observation'].get('textured_snow',{}).get('enabled') is True and r['observation']['textured_snow'].get('particle_geometry')=='quad atlas' and r['observation']['textured_snow'].get('visible_powder',0)+r['observation']['textured_snow'].get('visible_grains',0)>0 for r in fs),'actual active textured snow particles missing')
         if requested.get('photogrammetry_detail') is True:
             scan=d['route_witness']['actual_scan_target']

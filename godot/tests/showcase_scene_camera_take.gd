@@ -64,9 +64,9 @@ func path_m()->float:return float(g.path_m if lab() else (g.path_length if geogr
 func game_time()->float:return float(g.elapsed if lab() or geography() else g.time)
 func score()->int:return int(g.score if lab() else g.stage_score)
 func current_camera()->String:
-	if lab():return "FORMATION DRONE" if g.camera.view==LabCamera.View.FORMATION else ("SKATE CAM" if g.camera.view==LabCamera.View.SKATE else "OTHER")
+	if lab():return "FORMATION DRONE" if g.camera.view==LabCamera.View.FORMATION else ("SKATE CAM" if g.camera.view==LabCamera.View.SKATE else ("OVERHEAD" if g.camera.view==LabCamera.View.OVERHEAD else "OTHER"))
 	if geography():return str(g.director.telemetry().get("camera",""))
-	return "FORMATION DRONE" if g.camera.shot==DescentCamera.Shot.FORMATION else ("SKATE CAM" if g.camera.shot==DescentCamera.Shot.SKATE else "OTHER")
+	return "FORMATION DRONE" if g.camera.shot==DescentCamera.Shot.FORMATION else ("SKATE CAM" if g.camera.shot==DescentCamera.Shot.SKATE else ("DRONE" if g.camera.shot==DescentCamera.Shot.DRONE else "OTHER"))
 func height_at(p:Vector3)->float:
 	return float(g.arena.surface_height(p.x,p.z)) if lab() else float(g.world.height(p.x,p.z))
 func optics()->Dictionary:
@@ -75,6 +75,10 @@ func optics()->Dictionary:
 	return g.camera.lens.snapshot()
 func camera_selection_ok()->bool:
 	var want:=camera_type=="formation-drone"
+	if camera_type=="wide":
+		if lab():return g.camera.view==LabCamera.View.OVERHEAD
+		if geography():return g.director.manual_view==0
+		return g.camera.manual==DescentCamera.Shot.DRONE
 	if lab():return g.camera.view==(LabCamera.View.FORMATION if want else LabCamera.View.SKATE)
 	if geography():return g.director.manual_view==(1 if want else 3)
 	return g.camera.manual==(DescentCamera.Shot.FORMATION if want else DescentCamera.Shot.SKATE)
@@ -85,7 +89,7 @@ func setup()->bool:
 		if not require(g.tire is RigidBody3D and g.full_course,"Actual released full tutorial course and rigid tire"):return false
 		g.sliders["Launch speed (m/s)"].value=16.
 		tire_id=str(TireSpec.SPECS[g.tire_index].get("name","actual starter lab tire"));seed_value=0;world_profile="full authored tutorial course"
-		spec=TireSpec.SPECS[g.tire_index];cam=g.camera;key_c(3 if camera_type=="formation-drone" else 4);g.launch()
+		spec=TireSpec.SPECS[g.tire_index];cam=g.camera;key_c(3 if camera_type=="formation-drone" else (2 if camera_type=="wide" else 4));g.launch()
 	elif geography():
 		var p:=CareerProgress.new();var n:=4 if region=="swiss" else 5
 		for i in n:
@@ -96,7 +100,7 @@ func setup()->bool:
 		if n==4:
 			if not require(g.select_release(3),"Actual Swiss released ridge selection"):return false
 			await ticks(3)
-		tire_id=p.selected_tire;seed_value=62002;world_profile=g.world.get_script().resource_path;cam=g.director;key_c(1 if camera_type=="formation-drone" else 3)
+		tire_id=p.selected_tire;seed_value=62002;world_profile=g.world.get_script().resource_path;cam=g.director;key_c(1 if camera_type=="formation-drone" else (0 if camera_type=="wide" else 3))
 		if not require(g.launch(14. if n==4 else 10.,225. if n==4 else 90.),"Actual natural geographic launch"):return false
 		spec=g.spec
 	else:
@@ -106,7 +110,7 @@ func setup()->bool:
 		if not require(g.career.read_only and g._career_set_stage(index,CareerProgress.Mode.MASTERY),"Read-only actual ordinary career stage"):return false
 		g._select_tire(6);await ticks(6)
 		if not require(g.biome==index and g.state=="READY" and g.career.selected_id=="suv" and is_instance_valid(g.world.regional_profile),"Actual released noncompact region and SUV"):return false
-		tire_id=g.career.selected_id;seed_value=1234+index*71;world_profile=g.world.regional_profile.get_script().resource_path;cam=g.camera;key_c(2 if camera_type=="formation-drone" else 8)
+		tire_id=g.career.selected_id;seed_value=1234+index*71;world_profile=g.world.regional_profile.get_script().resource_path;cam=g.camera;key_c(2 if camera_type=="formation-drone" else (4 if camera_type=="wide" else 8))
 		g.power_slider.value=g.power_slider.max_value;g.launch();spec=g.effective_spec()
 	body=g.tire;fx=g.lens_fx
 	if not require(is_instance_valid(body) and running() and camera_selection_ok() and g.trace.file!=null,"Actual legal launch, exact public C camera, real trace"):return false
@@ -119,7 +123,7 @@ func setup()->bool:
 		if not is_instance_valid(body):break
 		if path_m()<15. or body.linear_velocity.length()<8.:continue
 		var fit:=Fit.projected(cam,body.global_position,body.global_basis,float(spec.radius),float(spec.width))
-		if fit.full and fit.bounds.size.y>=.08 and fit.bounds.size.y<=.84 and camera_selection_ok():
+		if fit.full and fit.bounds.size.y>=(.018 if camera_type=="wide" else .08) and fit.bounds.size.y<=.84 and camera_selection_ok() and (camera_type!="wide" or not geography() or current_camera()=="CLIFF REVEAL"):
 			start_pose=pose(body);start_velocity=vec(body.linear_velocity);start_path=path_m();return true
 	return require(false,"No actual mid-route visible moving subject opportunity; no staged replacement")
 func snapshot()->Dictionary:
@@ -133,7 +137,7 @@ func trace_events()->Array[Dictionary]:
 	return a
 func save_report(code:int)->void:
 	if is_instance_valid(g) and g.trace.file!=null:g.trace.close()
-	var d:Dictionary={"format":1,"source_commit":source,"release_tag":release_tag,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"Ultra / native" if int(actual_quality.get("profile",2))==3 else "High / native","quality_actual":actual_quality,"requested_visual_settings":{"quality":requested_quality,"film_look":request_film_look,"contact_shadows":request_contact_shadows,"outdoor_atmosphere":requested_atmosphere},"lens_sun_required":require_sun,"settings":settings_values,"flags":flags,"scene":scene_path,"world":region,"actual_world_profile":world_profile,"tire":tire_id,"camera":camera_type,"camera_type":camera_type,"lens_effects":LensObserver.aggregate(rows),"seed":seed_value,"staged":false,"initial_pose":initial_pose,"initial_velocity":initial_velocity,"initial_spin":initial_spin,"capture_start_pose":start_pose,"capture_start_velocity":start_velocity,"capture_start_path_m":start_path,"fps":FPS,"frame_size":[1280,720],"frames":rows,"event":event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"expected_class":"scenery-motion","diagnostics":{"errors":errors,"headless_route_only":route_only,"actual_capture_clock":clock.snapshot() if not route_only else {}},"technical_gate_passed":code==0 and not route_only and errors.is_empty(),"editorial_accepted":false,"availability":"released"}
+	var d:Dictionary={"format":1,"source_commit":source,"release_tag":release_tag,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"Ultra / native" if int(actual_quality.get("profile",2))==3 else "High / native","quality_actual":actual_quality,"requested_visual_settings":{"quality":requested_quality,"film_look":request_film_look,"contact_shadows":request_contact_shadows,"outdoor_atmosphere":requested_atmosphere},"lens_sun_required":require_sun,"settings":settings_values,"flags":flags,"scene":scene_path,"world":region,"actual_world_profile":world_profile,"actual_experimental_state":ExperimentalFeatures.snapshot(root.get_node("PlayerSettings").experimental_values),"actual_world_preview_flags":WorldPreviewProfile.selected(),"tire":tire_id,"camera":camera_type,"camera_type":camera_type,"wide_auto_vista":camera_type=="wide" and geography(),"lens_effects":LensObserver.aggregate(rows),"seed":seed_value,"staged":false,"initial_pose":initial_pose,"initial_velocity":initial_velocity,"initial_spin":initial_spin,"capture_start_pose":start_pose,"capture_start_velocity":start_velocity,"capture_start_path_m":start_path,"fps":FPS,"frame_size":[1280,720],"frames":rows,"event":event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"expected_class":"scenery-motion","diagnostics":{"errors":errors,"headless_route_only":route_only,"actual_capture_clock":clock.snapshot() if not route_only else {}},"technical_gate_passed":code==0 and not route_only and errors.is_empty(),"editorial_accepted":false,"availability":"released"}
 	var f:=FileAccess.open(out.path_join("route-proof.json" if route_only else "capture.json"),FileAccess.WRITE)
 	if f!=null:f.store_string(JSON.stringify(d,"\t")+"\n");f.close()
 	else:errors.append("report write error")
@@ -155,16 +159,17 @@ func capture_row(i:int)->bool:
 func verify()->bool:
 	if not require(rows.size()==N,"Actual 150-frame route required"):return false
 	var full:=0;var close:=0;var safe:=0;var expected:=0;var uniq:Dictionary={}
-	var wanted:="FORMATION DRONE" if camera_type=="formation-drone" else "SKATE CAM"
+	var wanted:="FORMATION DRONE" if camera_type=="formation-drone" else ("SKATE CAM" if camera_type=="skate" else ("CLIFF REVEAL" if geography() else ("OVERHEAD" if lab() else "DRONE")))
 	for i in rows.size():
 		var r:Dictionary=rows[i];var o:Dictionary=r.observation
 		if i>0 and not require(r.process_frame==rows[i-1].process_frame+1 and r.physics_tick>rows[i-1].physics_tick,"Actual successive process and advancing physics IDs"):return false
 		if o.full_frame and o.line_clear:full+=1
-		if o.height_ratio>=.08 and o.height_ratio<=.90:close+=1
+		if o.height_ratio>=(.018 if camera_type=="wide" else .08) and o.height_ratio<=.90:close+=1
 		if o.camera_actual==wanted:expected+=1
 		if o.camera_clearance_m>.3 and is_equal_approx(r.time_scale,1.):safe+=1
 		if not route_only:uniq[r.sha256]=true
 	require(path_m()-start_path>12.,"Actual substantial natural movement within the shot")
+	require(expected>=(34 if camera_type=="wide" and geography() else 135),"Actual logical public camera mode throughout route (geographic automatic cliff reveal has source-limited hold)")
 	for e in trace_events():
 		if int(e.physics_tick)<int(rows.front().physics_tick) or int(e.physics_tick)>int(rows.back().physics_tick) or e.event!="sample":continue
 		var d:Dictionary=e.get("data",{});var speed:=float(d.get("speed",0.))
@@ -174,7 +179,8 @@ func verify()->bool:
 			event={"seq":int(e.seq),"physics_tick":int(e.physics_tick),"name":"sample"};break
 	require(not event.is_empty(),"Actual runtime movement sample in captured frame window")
 	if not route_only:
-		require(clock.complete(N) and uniq.size()>=147 and full>=113 and close>=90 and safe>=135 and expected>=135,"Actual 5s native clock/no duplicate frames/whole subject/true selected camera gates")
+		require(clock.complete(N) and uniq.size()>=147 and full>=113 and close>=90 and safe>=135 and expected>=(34 if camera_type=="wide" and geography() else 135),"Actual 5s native clock/no duplicate frames/whole subject/true selected camera gates")
+		if camera_type=="wide":require(not LensObserver.aggregate(rows).depth_of_field.active,"Actual wide take remains deep focus rather than faked bokeh")
 		var effects:=LensObserver.aggregate(rows)
 		require(effects.film_noise.active,"Actual released native grade/grain shader branch bound/active")
 		if camera_type=="skate":require(effects.distortion.active and effects.chromatic_aberration.active,"Actual Skate distortion/fringe uniforms active")
@@ -196,7 +202,7 @@ func run()->void:
 		elif a.begins_with("--showcase-atmosphere="):requested_atmosphere=a.trim_prefix("--showcase-atmosphere=").to_int()
 		elif a=="--showcase-require-sun":require_sun=true
 		elif a.begins_with("--"):flags.append(a)
-	if region not in REGIONS or camera_type not in ["formation-drone","skate"] or requested_quality not in [2,3] or requested_atmosphere not in [0,1,2] or source.length()!=40 or release_tag.is_empty() or out.is_empty() or trace_path!=out.path_join("runtime.jsonl") or DirAccess.dir_exists_absolute(out) or "--v04-world-preview" not in flags or "--baseline-world-preview" in flags or "--trace-stride=1" not in flags or not OS.has_feature("editor") or Engine.physics_ticks_per_second!=120:
+	if region not in REGIONS or camera_type not in ["formation-drone","skate","wide"] or requested_quality not in [2,3] or requested_atmosphere not in [0,1,2] or source.length()!=40 or release_tag.is_empty() or out.is_empty() or trace_path!=out.path_join("runtime.jsonl") or DirAccess.dir_exists_absolute(out) or "--v04-world-preview" not in flags or "--baseline-world-preview" in flags or "--trace-stride=1" not in flags or not OS.has_feature("editor") or Engine.physics_ticks_per_second!=120:
 		printerr("Exact source metadata, released world, real explicit scenery camera route required");quit(2);return
 	if not lab() and not geography() and "--capture-mode" not in flags:printerr("Ordinary read-only career capture flag required");quit(2);return
 	if route_only!=(DisplayServer.get_name()=="headless") or (not route_only and (RenderingServer.get_current_rendering_method()!="forward_plus" or RenderingServer.get_current_rendering_driver_name()!="vulkan")):quit(2);return
@@ -214,6 +220,7 @@ func run()->void:
 		actual_quality["actual_sun"]={"node":str(g.get_path_to(sun)),"lux":sun.light_intensity_lux,"shadow_enabled":sun.shadow_enabled,"contact_shadows":sun.shadow_contact_shadows_allow,"angular_distance":sun.light_angular_distance,"direction":vec(sun.global_basis.z)} if is_instance_valid(sun) else {}
 		actual_quality["actual_surveyed_cinema_lighting"]=DesktopVisualQuality.surveyed_enabled() and is_instance_valid(sun) and sun.has_meta(DesktopVisualQuality.SURVEYED_META)
 		actual_quality["actual_atmosphere_nodes"]=pilots.size()
+		actual_quality["actual_atmosphere_node"]=not pilots.is_empty()
 		actual_quality["actual_atmosphere_state"]=pilots[0].latest.duplicate(true) if not pilots.is_empty() else {}
 		if geography() and "visual_material" in g.world and is_instance_valid(g.world.visual_material):actual_quality["actual_survey_sun_occlusion"]=g.world.visual_material.get_shader_parameter("survey_sun_occlusion")
 		if not require(int(settings.values.quality)==requested_quality and bool(settings.values.film_look)==request_film_look and bool(settings.values.contact_shadows)==request_contact_shadows and int(settings.values.outdoor_atmosphere)==requested_atmosphere,"Actual requested scene native settings retained"):save_report(4);return
