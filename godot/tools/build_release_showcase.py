@@ -61,6 +61,16 @@ def review_ok(review,keys,label):
     need(isinstance(checks,dict) and set(checks)==keys and all(v is True for v in checks.values()),f"{label} incomplete editorial review")
 def vector(value,label):
     need(isinstance(value,list) and len(value)==3 and all(isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x) for x in value),f"{label} invalid xyz")
+def transform(value,label):
+    need(isinstance(value,list) and len(value)==4, f"{label} needs position and full basis")
+    for v in value:vector(v,label)
+    basis=value[1:]
+    for i,a in enumerate(basis):
+        need(abs(sum(x*x for x in a)-1.0)<=.005,f"{label} nonunit basis")
+        for b in basis[i+1:]:need(abs(sum(x*y for x,y in zip(a,b)))<=.005,f"{label} nonorthogonal basis")
+    a,b,c=basis
+    det=a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0])
+    need(abs(det-1.0)<=.01,f"{label} basis orientation")
 def trace_event(trace,capture,first_tick,last_tick):
     need(trace.stat().st_size<=128*1024**2,"oversized trace")
     e=capture.get("event",{})
@@ -115,11 +125,12 @@ def validate_take(bundle,take,tag,commit):
     review_ok(take.get("review"),REVIEW_CHECKS,ident)
     cp=evidence_file(bundle,take["capture"],".json");c=json_file(cp);root=cp.parent
     need(c.get("format")==1 and c.get("source_commit")==commit and c.get("release_tag")==tag,"stale capture")
-    need(c.get("renderer")=="forward_plus" and c.get("technical_gate_passed") is True and c.get("editorial_accepted") is False,"native technical gate failed or raw capture self-approved")
-    for key in ("adapter","engine","quality","scene","world","tire","camera"):
+    need(c.get("renderer")=="forward_plus" and c.get("technical_gate_passed") is True and c.get("editorial_accepted") is False and c.get("availability")=="released","native technical gate failed, unreleased, or raw capture self-approved")
+    for key in ("adapter","driver","engine","quality","scene","world","tire","camera"):
         need(isinstance(c.get(key),str) and c[key].strip(),f"missing {key}")
     need(isinstance(c.get("flags"),list) and all(isinstance(x,str) for x in c["flags"]) and type(c.get("staged")) is bool and type(c.get("seed")) is int and c.get("fps")==FPS,"incomplete settings")
-    if c["staged"]:vector(c.get("initial_pose"),"staged pose");vector(c.get("initial_velocity"),"staged velocity")
+    need(isinstance(c.get("quality_actual"),dict) and bool(c["quality_actual"]),"actual renderer quality state missing")
+    if c["staged"]:transform(c.get("initial_pose"),"staged pose");vector(c.get("initial_velocity"),"staged velocity");vector(c.get("initial_spin"),"staged spin")
     rows=c.get("frames",[]);need(isinstance(rows,list) and 90<=len(rows)<=150,"raw 3–5s required")
     names,ticks,decoded=decode_frames(root,rows)
     first,end=take.get("trim_start_frame"),take.get("trim_end_frame")

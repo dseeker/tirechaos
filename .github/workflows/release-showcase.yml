@@ -146,18 +146,31 @@ jobs:
         with:
           ref: ${{ needs.release-intake.outputs.source }}
           persist-credentials: false
+          # Future released adapter uses HEAD==tag, so explicitly fetch exact
+          # tag and its parent without downloading every historical asset blob.
+          fetch-depth: 2
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install exact verified Godot editor and templates
+        env:
+          GODOT_CI_BIN: ${{ runner.temp }}/godot-ci/bin
+          XDG_DATA_HOME: ${{ runner.temp }}/godot-ci/data
+        run: bash godot/tools/install_godot_ci.sh
       - name: Capture actual released source (never editorial auto-accept)
         timeout-minutes: 80
         env:
           SOURCE: ${{ needs.release-intake.outputs.source }}
           TAG: ${{ needs.release-intake.outputs.tag }}
           PRODUCTION_RUN: ${{ github.event.workflow_run.id }}
+          GODOT: ${{ runner.temp }}/godot-ci/bin/godot
         run: |
           set -euo pipefail
           [[ "$SOURCE" =~ ^[0-9a-f]{40}$ && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9][a-zA-Z0-9.-]*)?$ ]]
           test "$(git rev-parse HEAD)" = "$SOURCE"
           test "$(tr -d '\r\n' < godot/VERSION)" = "$TAG"
-          git fetch --no-tags origin "refs/tags/$TAG:refs/tags/$TAG"
+          git fetch --depth=2 --no-tags origin "refs/tags/$TAG:refs/tags/$TAG"
           test "$(git rev-parse "$TAG^{commit}")" = "$SOURCE"
           sudo apt-get update -q
           sudo apt-get install -y xvfb xauth x11-utils vulkan-tools mesa-vulkan-drivers libvulkan1 python3-pil
