@@ -1,0 +1,334 @@
+name: Isolated Swiss exact calibrated scenic exposure and ambient review
+# One separately approved workflow-only child; no main, dispatch, Pages or release.
+on:
+  push:
+    branches:
+      - godot/future-swiss-calibrated-source-scene-native-run-20261229
+permissions:
+  contents: read
+concurrency:
+  group: swiss-calibrated-source-scene-native-20261229
+  cancel-in-progress: false
+
+env:
+  EXACT_PARENT: '2c02dad8432ba524e73540ea83a9aa23167960f1'
+  EXACT_TREE: '36ccb0dc01bead1f40326036303ac49d170fb1d4'
+  WORKFLOW_PATH: .github/workflows/swiss-calibrated-source-scene-native-20261229.yml
+
+jobs:
+  source-meter-native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-swiss-calibrated-source-scene-native-run-20261229' && github.repository == 'dseeker/tirechaos'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Initialize isolated raw evidence
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-calibrated-source-scene-evidence";mkdir -p "$raw"
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$raw/run-identity.txt"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        timeout-minutes: 10
+        with:
+          fetch-depth: 11
+          persist-credentials: false
+
+      - name: Verify exact previous source, route evidence, native fixture and UID only
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-calibrated-source-scene-evidence"
+          exec > >(tee "$raw/provenance.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-swiss-calibrated-source-scene-native-run-20261229
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $EXACT_PARENT"
+          test "$(git rev-parse HEAD^^{tree})" = "$EXACT_TREE"
+          test "$(git rev-parse HEAD~2)" = 08a614203b95175d31a9532f3795cfc0001e5f0f
+          test "$(git rev-parse HEAD~2^{tree})" = 00be09a5eeb2de9abc663afaa91285967e9a6537
+          test "$(git rev-parse HEAD~3)" = a2f8fef95dca3ecc33245d01489972dfe8d2b6a2
+          test "$(git rev-parse HEAD~3^{tree})" = f0b6c6304efa981a627e475cb9dd9f9c19ea9c85
+          test "$(git rev-parse HEAD~4)" = 53e5757d5db48592a62688638b1e017ad8f0cc3d
+          test "$(git rev-parse HEAD~4^{tree})" = de24e9a5fba144e7465cf4a9941531b1e428d930
+          test "$(git show HEAD~4:godot/tests/swiss_source_photometric_meter.gd | git hash-object --stdin)" = 332bb2435ddab51a6faf430bf5921080e1cb8cb2
+          test "$(git show HEAD~4:qa/verify_swiss_source_photometric_meter.py | git hash-object --stdin)" = 48ef1a83b13cef0e5b759ca02ff4656554fdf2ec
+          printf '%s\n' 'Prior actual run52570262551-1 RED: original fixture null material override, no frames; raw artifact18168209014 sha256 b9be2552af84cd8b7c136584ef7d3d6f92746990166c22ba5d4a67fd2ce0b85f retained' 'Prior actual run52581425026-1 RED: seven raw real physical meter frames, wrong logical frame coordinate before reports; raw artifact18171652063 SHA256 5c5a31e9faeff0206a35b379e1b33293c05febb5d0afccacb64fdb89006cb47b preserved; image-only proof separate, no ordinary native scene frames' > "$raw/prior-red-identity.txt"
+          test "$(git rev-parse HEAD~5)" = 9de263d8e1445f12e02a360b076ea65dcf062e7c
+          test "$(git rev-parse HEAD~6)" = 5a6d6bef5acbb66dece5b753d10b400726d37b07
+          test "$(git rev-parse HEAD~7)" = 5e3045b21abe9934086defe0e35c1e48232b29ae
+          test "$(git rev-parse HEAD~8)" = 8cafb5b272076222bb3563aa1acb12d8a07e4947
+          test "$(git rev-parse HEAD~9)" = b607d682d54776d7d18de3a5af619bb7e9ce8a78
+          test "$(git rev-parse HEAD~10)" = a03888ca39db3a1d408dfcca55c02ece1f3dced8
+          test "$(git diff --name-status HEAD^ HEAD)" = "$(printf 'A\t%s' "$WORKFLOW_PATH")"
+          test "$(git diff --name-only HEAD~8 HEAD~7)" = godot/assets/impact_fx/contact_chips.png.import
+          git diff --binary HEAD~8 HEAD~7 -- godot/assets/impact_fx/contact_chips.png.import > "$raw/known-import-uid-only.patch"
+          # Exact corrected-source ten paths plus inherited fixture/route paths.
+          for entry in \
+            'docs/QA-NATIVE-PROJECTION-AND-SCENIC-CALIBRATION.md 2d6cbc97dc51b452ff276e30d3f3ab7e6cb29188' \
+            'godot/tests/framebuffer_projection_qa.gd 852914b4810446fbdac4b941b4e615041c7b7e1c' \
+            'godot/tests/helpers/framebuffer_projection.gd ece0eaa777e398d536c095c2c58bfcb6c598f507' \
+            'godot/tests/swiss_calibrated_scene_exposure_ambient.gd 23a513aaaaa57c79ab16c168ae4862489c4e5e63' \
+            'qa/independent_prior_swiss_meter_red_image_only.py 65c565f6f9b526d31360c8f507b2b923f4b6c0a1' \
+            'qa/prior-swiss-meter-actual-seven-red-image-evidence.json 14a2274f0cd68e1dc9456a9b654fb37e936fde7f' \
+            'qa/verify_swiss_calibrated_scene_exposure_ambient.py d58666faa3b9803ebb4e042696ba35d9d1d1fe27' \
+            'godot/tests/swiss_source_photometric_meter.gd 1b49d8938dcb6004063c7100ca232a8d705e30ec' \
+            'qa/verify_swiss_source_photometric_meter.py 0e9a90b55cf95cae0163a4bd44d9bb0f2aab11b2' \
+            'godot/tests/swiss_source_shader_default_preflight.gd e02535217478b0a984386585575c0a3de327a5df' \
+            'qa/run_swiss_meter_fail_fast.py d2b15c49bc6a149363c1ee1d79a312b9a5f31ae6' \
+            'godot/docs/SWISS-SOURCE-METER-NATIVE-API-CORRECTION.md 388b33851133ef373d8e4f676bec4a3f300c0ab5' \
+            'godot/shaders/outdoor_sky.gdshader ea0eb49baa785e8765e1c90731884e140c6a4532' \
+            'godot/docs/SWISS-SOURCE-PHOTOMETRIC-METER-PROPOSAL.md 4a64da54a2a511e056724a283b2a324c17fb1c4c' \
+            'godot/docs/qa/swiss-complete-native-prior-all-actual.json 5ff97a9932a345a4367d34ff002a9e7a787d7a49' \
+            'godot/docs/qa/swiss-complete-native-prior-independent-actual.json 09da7b7260116533d1de75f63a1826fdb809ac4c' \
+            'godot/docs/qa/swiss-complete-native-prior-official-comparator.json e93dd33995a7969634ddfbb5b351098e3368b6bf' \
+            'qa/swiss_actual_source_hdr_integral.py 4af4d60ddfed0378bf2030d7175737ed519f0a8c' \
+            'qa/swiss_actual_material_source_probe.py bbde2381f349487536ecf34a7427d84b3b164708' \
+            'godot/docs/qa/swiss-actual-source-hdr-integral.json 0a98c08c98026a1ca740de280a25f87a7b641274' \
+            'godot/docs/qa/swiss-actual-material-source-probe.json 976068ca8e8e0ec979b731f47dfa3290063f6e67' \
+            'godot/tests/swiss_complete_source_light_matched_views.gd 8d7225ba8a8d3cf2eff80b8e823686a2c63f6f05' \
+            'qa/verify_swiss_complete_source_light_native.py e009a3042d5425d498b0d653eaf99c7677e7f71b' \
+            'godot/docs/SWISS-COMPLETE-SOURCE-LIGHT-NATIVE-PROPOSAL.md 244a35adc5969092599ea17d9b9bff5dc07c6ee7' \
+            'godot/docs/qa/swiss_crag_photo_matched_native_actual_review.json dc5271fdc0d2d237ba00113c9081c01e06b53ce1' \
+            'godot/assets/impact_fx/contact_chips.png.import e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3' \
+            'godot/tools/install_godot_ci.sh cf1d9581ed76023307c967929f9d8d0c9dddc6ae' \
+            'godot/tests/swiss_crag_photo_public_route_qa.gd e90da47fec650422b112b77c9f0b39f816fe409a' \
+            'godot/tools/compare_swiss_crag_photo_public_route.py dc57363c84a805be9c5fba19496414ef47affcbc' \
+            'godot/docs/qa/swiss_crag_photo_previous_stock.json 49ec0fbea7c69079143e5013e03e614dbb383b66' \
+            'godot/docs/qa/swiss_crag_photo_public_route_actual_evidence.json ea4daafe1ce27c208fba2c5bedfb326c7f323880' \
+            'godot/docs/SWISS-CRAG-PHOTO-PUBLIC-ROUTE-QA.md 1542d15788795840c187d38a1a454df374ee46b2' \
+            'godot/tests/swiss_combined_crag_photo_matched_views.gd a50f271656e95f1b2858655008098be3e928e7d6' \
+            'qa/verify_swiss_combined_crag_photo_native.py 9cb17e09643acf52f8b53222cd308a827ad572bd' \
+            'qa/swiss-combined-native-source-blobs.json bbbaad7081cd08dc6d8d0b4a74a2d21a97f15c2f' \
+            'godot/docs/SWISS-COMBINED-CRAG-PHOTO-NATIVE-MATCHED-PROPOSAL.md 1efbe683697b37fd99d31de48054e994bd0c8ce4'; do
+            read -r path oid <<< "$entry";test "$(git hash-object "$path")" = "$oid";printf '%s %s\n' "$oid" "$path"
+          done
+          python3 - <<'PY'
+          import json,subprocess
+          j=json.load(open('qa/swiss-combined-native-source-blobs.json'))
+          assert j['official_source_commit']=='a03888ca39db3a1d408dfcca55c02ece1f3dced8' and j['official_source_tree']=='f0dfc23c5b1aea87c94ce9bf847088a9351a5d39' and j['actual_headless_parity_branch']=='b607d682d54776d7d18de3a5af619bb7e9ce8a78' and len(j['files'])==23
+          for p,h in j['files'].items():assert subprocess.check_output(['git','hash-object',p],text=True).strip()==h,p
+          print('exact prior 23 source/QA paths matched; no data acquisition')
+          PY
+          git status --short --untracked-files=all > "$raw/pre-setup-status.txt"
+          git diff --binary HEAD -- > "$raw/pre-setup-tracked.patch"
+          git diff --cached --binary > "$raw/pre-setup-staged.patch"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+          python3 -m py_compile qa/verify_swiss_calibrated_scene_exposure_ambient.py qa/independent_prior_swiss_meter_red_image_only.py qa/run_swiss_meter_fail_fast.py
+          test "$(sha256sum qa/prior-swiss-meter-actual-seven-red-image-evidence.json | cut -d' ' -f1)" = 2dc638bd2ea20699838b15f126989e5d4e52d2284295ffaf30fe7e6ade568584
+          test "$(sha256sum godot/docs/qa/swiss-complete-native-prior-all-actual.json | cut -d' ' -f1)" = 6e0a3e86c5ff9e4d5425283229645071f6065fc308468db9a820a81052a20483
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_PATH"
+
+      - name: Install checked Godot and genuine CPU Vulkan/private X11
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-calibrated-source-scene-evidence"
+          exec > >(tee "$raw/setup.log") 2>&1
+          timeout --signal=TERM --kill-after=10 540 bash godot/tools/install_godot_ci.sh
+          godot --version > "$raw/godot-version.txt"
+          grep -F '4.8.stable.official.6b1d9928d' "$raw/godot-version.txt"
+          sha256sum "$(command -v godot)" > "$raw/godot-executable-sha256.txt"
+          grep -F '282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a' "$raw/godot-executable-sha256.txt"
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil python3-numpy
+          mkdir -p "$RUNNER_TEMP/swiss-source-photometric-meter-vulkan";chmod 700 "$RUNNER_TEMP/swiss-source-photometric-meter-vulkan"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/swiss-source-photometric-meter-vulkan"
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -type f -name '*.json' | sort)
+          test "${#icds[@]}" -gt 0
+          selected="";selected_gpu="";valid_cpu=0;: > "$raw/vulkan-candidates.tsv"
+          for icd in "${icds[@]}";do
+            log="$raw/vulkan-$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1;then
+              gpu=$(python3 - "$log" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text(errors='replace')
+          valid=[]
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',s):
+              block=m.group(2)
+              if re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',block) and re.search(r'deviceName\s*=.*(?:llvmpipe|lavapipe)',block,re.I):valid.append(m.group(1))
+          assert len(valid)<=1,'ambiguous actual CPU Vulkan index'
+          if valid:print(valid[0])
+          PY
+              )
+              printf '%s\t%s\n' "$icd" "${gpu:-not-cpu-llvmpipe}" >> "$raw/vulkan-candidates.tsv"
+              if [[ -n "$gpu" ]];then valid_cpu=$((valid_cpu+1));selected="$icd";selected_gpu="$gpu";fi
+            else printf '%s\tprobe-failed\n' "$icd" >> "$raw/vulkan-candidates.tsv";fi
+          done
+          test "$valid_cpu" = 1;test -n "$selected";test -n "$selected_gpu"
+          cp "$raw/vulkan-$(basename "$selected").log" "$raw/vulkan-selected-device.log"
+          printf 'ICD=%s\nGPU_INDEX=%s\n' "$selected" "$selected_gpu" > "$raw/vulkan-selected.txt"
+          echo "VK_DRIVER_FILES=$selected" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$selected" >> "$GITHUB_ENV"
+          echo "SWISS_CPU_GPU_INDEX=$selected_gpu" >> "$GITHUB_ENV"
+          xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' xdpyinfo > "$raw/x11-preflight.txt"
+
+      - name: Tiny actual native exact shader default API preflight, no game project
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-calibrated-source-scene-evidence"
+          out="$raw/tiny-native-shader-default";tiny="$RUNNER_TEMP/swiss-tiny-native-shader-project"
+          mkdir -p "$out" "$tiny/shaders" "$tiny/data" "$tiny/config" "$tiny/cache" "$tiny/runtime";chmod 700 "$tiny/runtime"
+          cp godot/shaders/outdoor_sky.gdshader "$tiny/shaders/outdoor_sky.gdshader"
+          cp godot/tests/swiss_source_shader_default_preflight.gd "$tiny/preflight.gd"
+          test "$(sha256sum "$tiny/shaders/outdoor_sky.gdshader" | cut -d' ' -f1)" = 0a8d482fdbe31b2f47c529e4b0489221a3cf2d2075846223231932736ceb0586
+          cat > "$tiny/project.godot" <<'GODOTPROJECT'
+          config_version=5
+          [application]
+          config/name="Tiny actual Swiss source sky shader default preflight"
+          [display]
+          window/size/viewport_width=320
+          window/size/viewport_height=180
+          [rendering]
+          renderer/rendering_method="forward_plus"
+          GODOTPROJECT
+          status=0
+          timeout --signal=TERM --kill-after=5 60 python3 qa/run_swiss_meter_fail_fast.py --log "$out/godot.log" -- xvfb-run -a -s '-screen 0 320x180x24 -nolisten tcp' env LIBGL_ALWAYS_SOFTWARE=1 XDG_DATA_HOME="$tiny/data" XDG_CONFIG_HOME="$tiny/config" XDG_CACHE_HOME="$tiny/cache" XDG_RUNTIME_DIR="$tiny/runtime" \
+            bash -ec 'xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+320x180 pixels" "$1";shift;exec "$@"' _ "$out/x11-live.txt" godot --path "$tiny" --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$SWISS_CPU_GPU_INDEX" --display-driver x11 --audio-driver Dummy --resolution 320x180 --fixed-fps 60 --script res://preflight.gd -- --selected-cpu-index="$SWISS_CPU_GPU_INDEX" --capture-dir="$out" || status=$?
+          printf '%s\n' "$status" > "$out/exit-status.txt"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+          test "$status" = 0
+          python3 - "$raw" "$out" "$SWISS_CPU_GPU_INDEX" <<'PYPROBE'
+          import json,pathlib,re,sys
+          root,out,idx=pathlib.Path(sys.argv[1]),pathlib.Path(sys.argv[2]),sys.argv[3]
+          q=json.load(open(out/'preflight.json'));assert q['actual_no_game_tiny_native'] and q['actual_typed_source_default_pass'] and type(q['actual_shader_default']) is float and abs(q['actual_shader_default']-2.8)<1e-6 and q['default_after_scratch_override']==q['actual_shader_default'] and q['explicit_scratch_override']==1.25
+          assert q['source_sha']=='0a8d482fdbe31b2f47c529e4b0489221a3cf2d2075846223231932736ceb0586' and q['renderer']=='forward_plus' and q['driver']=='vulkan' and q['requested_cpu_index']==int(idx)
+          selected=(root/'vulkan-selected-device.log').read_text();gpu=None
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',selected):
+              if m.group(1)==idx:
+                  assert re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',m.group(2));n=re.search(r'(?m)^\s*deviceName\s*=\s*(.+?)\s*$',m.group(2));assert n;gpu=n.group(1).strip();break
+          assert gpu
+          log=(out/'godot.log').read_text(errors='replace');d=re.search(r'(?m)^Vulkan [^\n]*? - Forward\+ - Using Device #(\d+): [^\n]*? - (.+?)\s*$',log)
+          assert d and d.group(1)==idx and d.group(2).strip().lower()==gpu.lower() and q['adapter'].strip().lower()==gpu.lower()
+          (out/'actual-selected-device-proof.json').write_text(json.dumps({'actual_index':int(d.group(1)),'actual_name':d.group(2).strip(),'actual_report_name':q['adapter'],'selected_cpu_name':gpu,'requested_index':q['requested_cpu_index']},indent=2)+'\n')
+          PYPROBE
+
+      - name: Import exact source, verify actual projection helper and new scenic fixture parser
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-calibrated-source-scene-evidence"
+          git status --short --untracked-files=all > "$raw/pre-import-status.txt"
+          git diff --binary HEAD -- > "$raw/pre-import-tracked.patch"
+          git diff --cached --binary > "$raw/pre-import-staged.patch"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+          status=0
+          timeout --signal=TERM --kill-after=10 300 godot --headless --editor --path godot --import --quit > "$raw/import.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/import.exit"
+          git status --short --untracked-files=all > "$raw/post-import-status.txt"
+          git diff --binary HEAD -- > "$raw/post-import-tracked.patch"
+          git diff --cached --binary > "$raw/post-import-staged.patch"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+          test "$status" = 0
+          ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:|Shader compilation failed|shader error' "$raw/import.log"
+          status=0
+          timeout --signal=TERM --kill-after=5 30 godot --headless --path godot --script res://tests/swiss_calibrated_scene_exposure_ambient.gd --check-only > "$raw/fixture-parse.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/fixture-parse.exit"
+          test "$status" = 0
+          ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:' "$raw/fixture-parse.log"
+          status=0
+          timeout --signal=TERM --kill-after=5 20 godot --headless --path godot --script res://tests/framebuffer_projection_qa.gd > "$raw/projection-source-qa.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/projection-source-qa.exit"
+          test "$status" = 0
+          grep -F 'FRAMEBUFFER PROJECTION QA 19 assertions, 0 failures' "$raw/projection-source-qa.log"
+          ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:' "$raw/projection-source-qa.log"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+
+      - name: Five exact independent matched native calibrated scene arms, no retry
+        timeout-minutes: 39
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-calibrated-source-scene-evidence"
+          test -n "$VK_ICD_FILENAMES";test "$VK_ICD_FILENAMES" = "$VK_DRIVER_FILES";test -f "$VK_ICD_FILENAMES"
+          [[ "$SWISS_CPU_GPU_INDEX" =~ ^[0-9]+$ ]]
+          export LIBGL_ALWAYS_SOFTWARE=1
+          arm_failures=0
+          for arm in stock exposure ambient balanced negative;do
+            out="$raw/$arm";iso="$RUNNER_TEMP/swiss-calibrated-source-scene-$arm";mkdir -p "$out" "$iso/data" "$iso/config" "$iso/cache" "$iso/runtime";chmod 700 "$iso/runtime"
+            flags=(--v04-world-preview --true-scale-swiss --swiss-survey-detail --no-swiss-terrain3d --swiss-survey-crags --swiss-photo-macro --swiss-surface-detail --surveyed-cinema-lighting --scene-arm="$arm" --selected-cpu-index="$SWISS_CPU_GPU_INDEX" --capture-dir="$out")
+            case "$arm" in
+              stock) ;;
+              exposure|ambient|balanced) flags+=(--scene-calibration-review);;
+              negative) flags+=(--scene-calibration-review --no-scene-calibration-review);;
+              *) exit 2;;
+            esac
+            git status --short --untracked-files=all > "$out/pre-status.txt"
+            git diff --binary HEAD -- > "$out/pre-tracked.patch"
+            git diff --cached --binary > "$out/pre-staged.patch"
+            git diff --exit-code HEAD --
+            git diff --cached --exit-code
+            status=0
+            timeout --signal=TERM --kill-after=10 420 python3 qa/run_swiss_meter_fail_fast.py --log "$out/godot.log" -- xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' env XDG_DATA_HOME="$iso/data" XDG_CONFIG_HOME="$iso/config" XDG_CACHE_HOME="$iso/cache" XDG_RUNTIME_DIR="$iso/runtime" \
+              bash -ec 'xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+960x540 pixels" "$1";shift;exec "$@"' _ "$out/x11-live.txt" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$SWISS_CPU_GPU_INDEX" --display-driver x11 --audio-driver Dummy --resolution 960x540 --fixed-fps 60 --script res://tests/swiss_calibrated_scene_exposure_ambient.gd -- "${flags[@]}" || status=$?
+            printf '%s\n' "$status" > "$out/exit-status.txt"
+            git status --short --untracked-files=all > "$out/post-status.txt"
+            git diff --binary HEAD -- > "$out/post-tracked.patch"
+            git diff --cached --binary > "$out/post-staged.patch"
+            git diff --exit-code HEAD --
+            git diff --cached --exit-code
+            if [[ "$status" != 0 ]];then arm_failures=1;continue;fi
+            python3 - "$raw" "$out" "$SWISS_CPU_GPU_INDEX" <<'PYDEVICE' || arm_failures=1
+          import json,pathlib,re,sys
+          root,out,idx=pathlib.Path(sys.argv[1]),pathlib.Path(sys.argv[2]),sys.argv[3]
+          selected=(root/'vulkan-selected-device.log').read_text();gpu=None
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',selected):
+              if m.group(1)==idx:
+                  assert re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',m.group(2))
+                  n=re.search(r'(?m)^\s*deviceName\s*=\s*(.+?)\s*$',m.group(2));assert n;gpu=n.group(1).strip();break
+          assert gpu and any(k in gpu.lower() for k in ('llvmpipe','lavapipe'))
+          log=(out/'godot.log').read_text(errors='replace');d=re.search(r'(?m)^Vulkan [^\n]*? - Forward\+ - Using Device #(\d+): [^\n]*? - (.+?)\s*$',log)
+          q=json.load(open(out/'report.json'))
+          assert d and d.group(1)==idx and d.group(2).strip().lower()==gpu.lower() and q['adapter'].strip().lower()==gpu.lower() and q['requested_cpu_index']==int(idx)
+          (out/'actual-selected-device-proof.json').write_text(json.dumps({'actual_index':int(d.group(1)),'actual_name':d.group(2).strip(),'actual_report_name':q['adapter'],'selected_cpu_name':gpu,'requested_index':q['requested_cpu_index']},indent=2)+'\n')
+          PYDEVICE
+            if grep -Ei 'SCRIPT ERROR:|PARSE ERROR:|Shader compilation failed|shader error|ERROR:.*(invalid shader|shader compilation|shader parser|compiling shader|shader_rd\.cpp)' "$out/godot.log";then arm_failures=1;fi
+            test -s "$out/report.json" || arm_failures=1
+            test -s "$out/x11-live.txt" || arm_failures=1
+            test "$(find "$out" -maxdepth 1 -name '*.png' | wc -l)" = 3 || arm_failures=1
+          done
+          test "$arm_failures" = 0
+
+      - name: Independent final tracked source guard
+        if: always()
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-calibrated-source-scene-evidence";mkdir -p "$raw"
+          git rev-parse HEAD > "$raw/final-head.txt"
+          git status --short --untracked-files=all > "$raw/final-status.txt"
+          git diff --binary HEAD -- > "$raw/final-tracked.patch"
+          git diff --cached --binary > "$raw/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+
+      - name: Independently verify 15 actual native frames, calibrated scene and exact source/seat parity
+        if: always()
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-calibrated-source-scene-evidence"
+          status=0
+          timeout --signal=TERM --kill-after=5 120 /usr/bin/python3 qa/verify_swiss_calibrated_scene_exposure_ambient.py "$raw" --prior godot/docs/qa/swiss-complete-native-prior-all-actual.json > "$raw/comparator.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/comparator.exit"
+          test "$status" = 0
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        timeout-minutes: 4
+        with:
+          name: swiss-calibrated-source-scene-actual-native-raw-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/swiss-calibrated-source-scene-evidence
+          if-no-files-found: error
+          retention-days: 7
+
