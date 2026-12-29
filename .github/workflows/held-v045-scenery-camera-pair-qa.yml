@@ -1,0 +1,149 @@
+name: Held exact v045 real Ireland low-sun Skate native QA
+# INACTIVE DRAFT. Unique branch-only push; root must explicitly activate once.
+on:
+  push:
+    branches:
+      - godot/future-v045-showcase-irish-solar-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-v045-showcase-native-qa
+  cancel-in-progress: false
+env:
+  SOURCE: a03888ca39db3a1d408dfcca55c02ece1f3dced8
+  RELEASE_TAG: v0.4.5-preview
+  QA_SOURCE: 14c83ef49ee229c95759b96a33449bccb0749be2
+  QA_TREE: ca4b64718f5f7faf76ea54389872789a8080a17d
+  QA_WORKFLOW: .github/workflows/held-v045-scenery-camera-pair-qa.yml
+jobs:
+  native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v045-showcase-irish-solar-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Initialize isolated raw artifact and exact run identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/showcase-v045-outer-$GITHUB_RUN_ID"
+          mkdir -p "$EVIDENCE"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          echo "RAW=$EVIDENCE/raw" >> "$GITHUB_ENV"
+          printf 'run_id=%s\nattempt=%s\nref=%s\ngithub_sha=%s\nrelease_tag=%s\nrelease_source=%s\nqa_source=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" "$RELEASE_TAG" "$SOURCE" "$QA_SOURCE" > "$EVIDENCE/run-identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 16
+          persist-credentials: false
+      - name: Verify exact release source and isolated workflow-only child
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee "$EVIDENCE/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v045-showcase-irish-solar-qa
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse HEAD~15)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = f0dfc23c5b1aea87c94ce9bf847088a9351a5d39
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git fetch --depth=1 origin tag "$RELEASE_TAG"
+          test "$(git rev-parse "$RELEASE_TAG^{commit}")" = "$SOURCE"
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          git diff --binary HEAD -- > "$EVIDENCE/source-before.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/source-before-staged.patch"
+          git status --porcelain --untracked-files=all > "$EVIDENCE/source-before-status.txt"
+          test ! -s "$EVIDENCE/source-before.patch"
+          test ! -s "$EVIDENCE/source-before-staged.patch"
+      - name: Install checked Godot editor and actual CPU display renderer
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil ffmpeg
+          sha256sum "$GODOT_CI_BIN/godot" | tee "$EVIDENCE/godot-executable.sha256"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          "$GODOT_CI_BIN/godot" --version
+      - name: Exact source import, parser, actual route and one native take
+        timeout-minutes: 27
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT="$GODOT_CI_BIN/godot" bash godot/tools/capture_release_scenery_variants.sh --tag "$RELEASE_TAG" --commit "$SOURCE" --out "$RAW" --scene irish --views skate --solar-route --device software --quality 3 --atmosphere 1
+      - name: Final exact source guard even after failed parser, route or native step
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee "$EVIDENCE/final-source-guard.log") 2>&1
+          git status --porcelain --untracked-files=all > "$EVIDENCE/final-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/final-staged.patch"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v045-showcase-irish-solar-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$RELEASE_TAG^{commit}")" = "$SOURCE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$EVIDENCE/final-staged.patch"
+          CHANGED="$(git diff --name-only HEAD --)"
+          if [[ -n "$CHANGED" ]];then
+            F=godot/assets/impact_fx/contact_chips.png.import
+            test "$CHANGED" = "$F"
+            test "$(git rev-parse "HEAD:$F")" = d0df3a8f773d4ffc1267204a3cb54470b0f4aaf0
+            test "$(git hash-object "$F")" = e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+          fi
+      - name: Decode and encode a silent actual sequence for editorial review
+        if: always()
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RAW"
+          python3 - "$RAW" <<'PY'
+          import json,hashlib,pathlib,sys
+          from PIL import Image
+          root=pathlib.Path(sys.argv[1]);p=root/'scenery-irish-skate-solar'/'capture.json'
+          result={'editorial_accepted':False,'actual_complete_sequence':False}
+          if p.is_file():
+             q=json.loads(p.read_text()); rows=q.get('frames',[])
+             if len(rows)==150:
+                 for i,r in enumerate(rows):
+                     f=p.parent/f'frame_{i:04d}.png'
+                     assert r.get('index')==i and r.get('path')==f.name and r.get('draw_calls',0)>0 and r.get('primitives',0)>0 and hashlib.sha256(f.read_bytes()).hexdigest()==r['sha256']
+                     with Image.open(f) as im:assert im.format=='PNG' and im.size==(1280,720);im.verify()
+                     with Image.open(f) as im:im.load()
+                 independent=p.parent/'independent-verification.json'
+                 pass_state=independent.is_file() and json.loads(independent.read_text()).get('pass') is True
+                 result.update({'actual_complete_sequence':True,'native_technical_pass':pass_state,'clip_name':'irish-solar-skate-native-review-silent.mp4' if pass_state else 'irish-solar-skate-technical-red-silent.mp4'})
+          (root/'decoded-review-state.json').write_text(json.dumps(result,indent=2)+'\n')
+          PY
+          CLIP=$(python3 - "$RAW/decoded-review-state.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]));print(d.get('clip_name',''))
+          PY
+          )
+          if [[ -z "$CLIP" ]];then echo "No complete actual raw sequence; no clip created";exit 0;fi
+          ffmpeg -hide_banner -loglevel error -framerate 30 -i "$RAW/scenery-irish-skate-solar/frame_%04d.png" -frames:v 150 -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$RAW/$CLIP"
+          ffprobe -v error -show_streams -show_format -of json "$RAW/$CLIP" > "$RAW/decoded-video-metadata.json"
+          python3 - "$RAW/decoded-video-metadata.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]));v=d['streams'][0]
+          assert len(d['streams'])==1 and v['codec_name']=='h264' and v['width']==1280 and v['height']==720 and v['avg_frame_rate']=='30/1' and int(v['nb_frames'])==150 and abs(float(d['format']['duration'])-5)<.01
+          PY
+          ffmpeg -hide_banner -loglevel error -i "$RAW/$CLIP" -f null -
+          echo "Actual complete raw clip for visual review only, no promotional acceptance"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: v045-release-showcase-irish-solar-skate-raw
+          path: ${{ env.EVIDENCE }}
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 0
