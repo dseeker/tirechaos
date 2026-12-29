@@ -1,0 +1,18 @@
+.............................127.0.0.1 - - [29/Dec/2026 18:09:23] "GET /arm/.nojekyll HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:09:23] "GET /arm/FONT-OFL.txt HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:09:23] "GET /arm/build-manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:09:23] "GET /arm/index.audio.worklet.js HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:09:23] "GET /arm/index.html HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:09:23] "GET /arm/index.js HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:09:23] "GET /arm/index.pck HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:09:23] "GET /arm/index.wasm HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:09:23] "GET /arm/.nojekyll HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:09:23] "GET /arm/FONT-OFL.txt HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:09:23] "GET /arm/build-manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:09:23] "GET /arm/index.audio.worklet.js HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 18:09:24] "GET /arm/index.html HTTP/1.1" 200 -
+..............
+----------------------------------------------------------------------
+Ran 43 tests in 1.012s
+
+OK

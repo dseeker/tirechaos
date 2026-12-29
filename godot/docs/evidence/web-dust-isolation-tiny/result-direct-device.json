@@ -1,0 +1,95 @@
+{
+  "actual_witness": {
+    "actual_amount": 7,
+    "actual_dust_layers": 524288,
+    "actual_emitter_position": [
+      0.550000011920929,
+      0,
+      0
+    ],
+    "actual_emitting": true,
+    "actual_fixed_fps": 0,
+    "actual_fractional_delta": true,
+    "actual_lifetime": 5,
+    "actual_local_coordinates": true,
+    "actual_physics_interpolation_mode": 0,
+    "actual_process_delta_seconds": 0.0169,
+    "actual_process_internal": true,
+    "actual_seed": 783,
+    "actual_speed_scale": 1,
+    "actual_use_fixed_seed": false,
+    "actual_visibility_aabb": {
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0,
+        0,
+        0
+      ]
+    },
+    "actual_visible_in_tree": true,
+    "full_inspection_includes_dust": true,
+    "full_mask": 1048575,
+    "gameplay_includes_dust": true,
+    "isolated_mask": 524287,
+    "isolated_only_dust_excluded": true,
+    "original_layers": 1,
+    "other_layer_users": 0,
+    "root_mask": 1048575
+  },
+  "checks": 14,
+  "engine": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+  "failures": 0,
+  "full": {
+    "green": 156,
+    "red": 156
+  },
+  "game": {
+    "green": 552,
+    "red": 552
+  },
+  "isolated": {
+    "green": 156,
+    "red": 0
+  },
+  "renderer": "gl_compatibility",
+  "console": [
+    "log: Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org",
+    "log: OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
+    "log: Build configuration: Emscripten 6.0.12, single-threaded, no GDExtension support.",
+    "log: PASS actual existing dedicated layer collision rejected",
+    "log: PASS actual additive isolation attached",
+    "log: PASS only exact dust render layer remapped",
+    "log: PASS actual gameplay/full inspection still include dust",
+    "log: PASS extra actual camera excludes only dust layer",
+    "log: PASS actual world and camera pose exact",
+    "log: PASS actual read-only emitter state/seed/timing witness",
+    "log: PASS actual gameplay camera, emitter visibility and emission unchanged",
+    "log: PASS actual ongoing emitter remains enabled",
+    "log: PASS actual root rendered dust and unrelated green object",
+    "log: PASS actual full inspection rendered dust and unrelated green object",
+    "log: PASS actual additive viewport removed only dust raster",
+    "log: PASS actual new conflicting layer detected",
+    "log: PASS actual detach restores only own dust layer",
+    "log: ADDITIVE DUST ISOLATION FIXTURE 14/14 failures=0",
+    "warning: [.WebGL-0x2ef40ba7da00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x2ef40ba7da00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x2ef40ba7da00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+  ],
+  "errors": [],
+  "browser_version": "151.0.7922.34",
+  "actual_browser_device": {
+    "webgl2": true,
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "actual_engine_file_sha256": {
+    "index.wasm": "ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0",
+    "index.js": "c430d0e8fbfdbb756b1809ef7b5bb5a3131325ed100bd23c8ff9f353129bbd16"
+  },
+  "actual_full_extra_differing_pixels": 156,
+  "all_full_extra_differences_exactly_red_dust": true
+}

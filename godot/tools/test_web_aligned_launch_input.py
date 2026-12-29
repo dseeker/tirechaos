@@ -152,6 +152,8 @@ def main():
         root=Path(folder)
         for name,content in FIXTURES.items():(root/name).write_text(content)
         shutil.copyfile(ROOT/"scripts/web_temporal_review_qa.gd",root/"observer.gd")
+        (root/"scripts").mkdir()
+        shutil.copyfile(ROOT/"scripts/web_temporal_dust_control_qa.gd",root/"scripts/web_temporal_dust_control_qa.gd")
         env=dict(os.environ)
         for key in ("XDG_DATA_HOME","XDG_CONFIG_HOME","XDG_RUNTIME_DIR","XDG_CACHE_HOME"):
             area=root/key.lower();area.mkdir(mode=0o700);env[key]=str(area)

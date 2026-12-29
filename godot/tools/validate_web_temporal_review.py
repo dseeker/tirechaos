@@ -19,6 +19,8 @@ ENGINE_BANNER = "log: Godot Engine v4.8.stable.official.6b1d9928d - https://godo
 ALIGNED_START_TICK = 56
 ALIGNED_STRIDE = 8
 ALIGNED_PRE_ROLL = 6
+DUST_CONTROL_MASK=1<<19
+DUST_CONTROL_SAMPLE_INDICES=(0,19,39,59)
 
 
 def require(condition, label):
@@ -151,8 +153,54 @@ def validate_inspection(row):
             "actual inspection render budget")
 
 
+def validate_dust_control(row,index,output=None):
+    w=row.get("dust_control")
+    fields={"root_mask","full_mask","isolated_mask","original_layers","actual_dust_layers","other_layer_users",
+        "gameplay_includes_dust","full_inspection_includes_dust","isolated_only_dust_excluded",
+        "actual_seed","actual_use_fixed_seed","actual_fixed_fps","actual_fractional_delta","actual_speed_scale",
+        "actual_process_delta_seconds","actual_emitting","actual_process_internal","actual_visible_in_tree",
+        "actual_local_coordinates","actual_lifetime","actual_amount","actual_visibility_aabb",
+        "actual_emitter_position","actual_physics_interpolation_mode","process_frame","physics_frame","tick","camera"}
+    require(type(w) is dict and set(w)==fields,"actual additive dust control witness")
+    require(w["original_layers"]==1 and w["actual_dust_layers"]==DUST_CONTROL_MASK and w["other_layer_users"]==0,
+            "actual unique dust render layer")
+    require(all(integer(w[k]) for k in ("root_mask","full_mask","isolated_mask","actual_seed","actual_fixed_fps","actual_amount","actual_physics_interpolation_mode")),
+            "actual dust masks/seed/settings types")
+    require(w["root_mask"]==w["full_mask"]==row["inspection"]["cull_mask"] and w["root_mask"]&DUST_CONTROL_MASK!=0
+            and w["root_mask"]&1!=0 and w["isolated_mask"]==(w["full_mask"]&~DUST_CONTROL_MASK),
+            "actual root and full retain dust, extra removes exactly dust bit")
+    require(all(w[k] is True for k in ("gameplay_includes_dust","full_inspection_includes_dust","isolated_only_dust_excluded")),
+            "actual independent dust view")
+    require(all(type(w[k]) is bool for k in ("actual_use_fixed_seed","actual_fractional_delta","actual_emitting","actual_process_internal","actual_visible_in_tree","actual_local_coordinates")),
+            "actual emitter state")
+    require(all(number(w[k]) and w[k]>=0 for k in ("actual_speed_scale","actual_process_delta_seconds","actual_lifetime"))
+            and w["actual_lifetime"]>0 and w["actual_amount"]>0 and vec(w["actual_emitter_position"],3),
+            "actual untouched emitter timing and position")
+    bbox=w["actual_visibility_aabb"]
+    require(type(bbox) is dict and set(bbox)=={"position","size"} and vec(bbox["position"],3)
+            and vec(bbox["size"],3) and min(bbox["size"])>=0,"actual configured visibility AABB")
+    require(all(w[k]==row[k] for k in ("tick","process_frame","physics_frame")) and w["camera"]==row["inspection"]["camera"],
+            "actual exact simultaneous inspection pose/frame")
+    selected=index%FRAME_COUNT in DUST_CONTROL_SAMPLE_INDICES
+    if not selected:
+        require("dust_control_png" not in row and "dust_control_image_size" not in row,"unexpected extra diagnostic raster")
+        return None
+    require(type(row.get("dust_control_png")) is str and len(row["dust_control_png"])<=MAX_IMAGE_BYTES*4//3+4,
+            "bounded actual extra raster")
+    raw=base64.b64decode(row["dust_control_png"],validate=True)
+    require(24<=len(raw)<=MAX_IMAGE_BYTES and raw.startswith(b"\x89PNG\r\n\x1a\n") and row["dust_control_image_size"]==row["image_size"]==[960,540],
+            "actual extra PNG header/size")
+    from io import BytesIO
+    from PIL import Image
+    with Image.open(BytesIO(raw)) as im:
+        im.load()
+        require(list(im.size)==row["dust_control_image_size"],"actual decoded extra raster size")
+    if output is not None:(Path(output)/f"dust-control-{row['phase'].lower()}-{index:03d}.png").write_bytes(raw)
+    return hashlib.sha256(raw).hexdigest()
+
+
 def validate_capture(payload, mode, scale, output=None, expected_circle=False, require_aligned=False):
-    require(mode in ("images", "timing", "inspection") and payload.get("mode") == mode, "mode")
+    require(mode in ("images", "timing", "inspection","inspection-dust-control") and payload.get("mode") == mode, "mode")
     require(payload.get("error") == "", "observer error")
     require(type(payload.get("ready")) is int and payload["ready"] == FRAME_COUNT and type(payload.get("running")) is int and payload["running"] == FRAME_COUNT, "phase counts")
     rows = payload.get("rows")
@@ -194,8 +242,8 @@ def validate_capture(payload, mode, scale, output=None, expected_circle=False, r
             require(frame == prev["process_frame"] + 1 and row["physics_frame"] >= prev["physics_frame"] and row["time_usec"] > prev["time_usec"], "missing or reordered render")
             elapsed.setdefault(phase, []).append((row["time_usec"] - prev["time_usec"])/1000)
         clean = dict(row)
-        if mode in ("images","inspection"):
-            if mode=="inspection": validate_inspection(row)
+        if mode in ("images","inspection","inspection-dust-control"):
+            if mode in ("inspection","inspection-dust-control"): validate_inspection(row)
             else: require("inspection" not in row and "raster_viewport" not in row,"inspection cannot substitute for gameplay images")
             require(integer(row.get("image_process_frame")) and row["image_process_frame"] == frame and integer(row.get("image_physics_frame")) and row["image_physics_frame"] == row["physics_frame"], "image/telemetry ID mismatch")
             require(type(row.get("png")) is str and len(row["png"]) <= MAX_IMAGE_BYTES * 4//3+4, "image bound")
@@ -209,6 +257,13 @@ def validate_capture(payload, mode, scale, output=None, expected_circle=False, r
             with Image.open(BytesIO(raw)) as im:
                 im.load()
                 require(list(im.size) == row["image_size"], "decoded dimensions")
+            if mode=="inspection-dust-control":
+                extra_sha=validate_dust_control(row,i,output)
+                if extra_sha is not None:
+                    clean.pop("dust_control_png")
+                    clean["dust_control_png_sha256"]=extra_sha
+            else:
+                require(not any(k in row for k in ("dust_control","dust_control_png","dust_control_image_size")),"extra dust control cannot substitute for original raster")
             clean.pop("png")
             clean["png_sha256"] = hashlib.sha256(raw).hexdigest()
             if output is not None:
@@ -224,7 +279,7 @@ def validate_capture(payload, mode, scale, output=None, expected_circle=False, r
                 pixels = shadow.get("hero_mesh_viewport_points")
                 require(type(points) is list and type(pixels) is list and len(points) == len(pixels) > 2 and all(vec(v,3) for v in points) and all(vec(v,2) for v in pixels), "actual visible mesh geometry")
         else:
-            require(not any(k in row for k in ("png","image_process_frame","image_physics_frame","image_size","terrain_probe_points")), "readback in timing arm")
+            require(not any(k in row for k in ("png","image_process_frame","image_physics_frame","image_size","terrain_probe_points","dust_control","dust_control_png","dust_control_image_size")), "readback in timing arm")
             require(not shadow.get("hero_mesh_world_points") and not shadow.get("hero_mesh_viewport_points"), "mesh readback in timing arm")
         rows_out.append(clean)
     for phase in ("READY","RUNNING"):
@@ -236,11 +291,11 @@ def validate_capture(payload, mode, scale, output=None, expected_circle=False, r
         timing[phase]={"median_ms":statistics.median(values),"p95_ms":ordered[math.ceil(.95*len(values))-1],"p99_ms":ordered[math.ceil(.99*len(values))-1],"long_over_50ms":sum(v>50 for v in values)}
     result={"rows":rows_out,"timing_diagnostics":timing,"timing_valid_for_device_comparison":mode=="timing"}
     if require_aligned:
-        require(mode in ("images","inspection"),"aligned route must retain actual images")
+        require(mode in ("images","inspection","inspection-dust-control"),"aligned route must retain actual images")
         validate_alignment(payload.get("alignment"),rows_out)
         result["alignment"]=payload["alignment"]
     else:
-        require(mode!="inspection","inspection requires exact aligned launch")
+        require(mode not in ("inspection","inspection-dust-control"),"inspection requires exact aligned launch")
         require("alignment" not in payload,"unexpected aligned launch witness")
     return result
 

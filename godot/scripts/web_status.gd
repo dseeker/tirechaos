@@ -28,8 +28,8 @@ func _ready() -> void:
 	qa=bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('qa') === '1'"))
 	if qa:
 		var temporal_mode:=str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('temporal-review') || ''"))
-		if temporal_mode in ["images","timing","inspection"]:
-			var aligned:=temporal_mode in ["images","inspection"] and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('temporal-aligned-launch') === '1'"))
+		if temporal_mode in ["images","timing","inspection","inspection-dust-control"]:
+			var aligned:=temporal_mode in ["images","inspection","inspection-dust-control"] and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('temporal-aligned-launch') === '1'"))
 			temporal_qa=TemporalQA.new()
 			temporal_qa.attach(self,temporal_mode,aligned)
 			set_process_input(aligned)
