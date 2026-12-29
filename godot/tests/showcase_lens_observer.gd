@@ -7,6 +7,13 @@ const EFFECTS:PackedStringArray=["sun_flare","distortion","chromatic_aberration"
 static func item(implemented:bool,active:bool,source:String,value:Variant)->Dictionary:
 	return {"implemented":implemented,"active":active,"source":source,"value":value}
 static func read(cam:Camera3D,fx:CinematicLensFX,optic:Dictionary)->Dictionary:
+	# Released headless scenes intentionally disable the optical overlay. A
+	# dummy renderer can return null for all ShaderMaterial uniform reads;
+	# do not attempt native optics casts or claim actual lens implementation.
+	if DisplayServer.get_name()=="headless":
+		var unavailable:Dictionary={"shader_resource":"","actual_overlay_visible":false,"actual_reduced_backend":true,"camera_optics_snapshot":optic,"actual_fx_snapshot":{}}
+		for key in EFFECTS:unavailable[key]=item(false,false,"Headless route proof only; released native optical overlay unavailable",null)
+		return unavailable
 	var shader_path:=""
 	var shader_bound:=false
 	var visible:=false
