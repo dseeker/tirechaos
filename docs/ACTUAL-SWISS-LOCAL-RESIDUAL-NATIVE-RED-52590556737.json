@@ -1,0 +1,96 @@
+{
+  "scope": "actual official RED raw independent stock/negative physical prefix and material binding analysis; no positive native or rendered art claim",
+  "official_run": 52590556737,
+  "official_attempt": 1,
+  "artifact_id": 18175367058,
+  "raw_artifact_sha256": "669744ca134a2991dd694b82dfc4007457d746d27001f1fdaa820c4e11268701",
+  "actual_stock_negative_full_physical_json_equal": true,
+  "actual_stock_physical_raw_sha256": "46b026ce8a5ab79cbcd5922eedb644b45f4ebaf1905073da3968f8db22b741d6",
+  "actual_negative_physical_raw_sha256": "46b026ce8a5ab79cbcd5922eedb644b45f4ebaf1905073da3968f8db22b741d6",
+  "actual_row_digest": "340f5f4b799f4eda2779d4bd17aee458543dabab931f0394cad90a3aeee84c89",
+  "actual_rows": 120,
+  "actual_source_ticks": 120,
+  "actual_positive_terrain_manifolds": 1,
+  "actual_last_row": [
+    120,
+    [
+      -388.686218261719,
+      1567.91479492188,
+      466.911682128906
+    ],
+    [
+      10.5122442245483,
+      -4.30538749694824,
+      7.51341581344604
+    ],
+    [
+      18.4376201629639,
+      0.25705486536026,
+      -26.0485057830811
+    ],
+    13.7142209261656,
+    77,
+    0,
+    "POWDER",
+    "RUNNING"
+  ],
+  "actual_stock_binding": {
+    "actual_device_texture_stage_limit": 1000000,
+    "actual_enhanced_capacity_choice_not_rendered": "res://shaders/swiss_geospatial_detail_local_residual.gdshader",
+    "actual_native_active_positive": false,
+    "actual_native_sampler_parameters": [
+      "grass_albedo",
+      "grass_normal",
+      "grass_roughness",
+      "leafy_meadow",
+      "rock_albedo",
+      "rock_normal",
+      "rock_roughness",
+      "snow_albedo",
+      "snow_normal",
+      "snow_roughness",
+      "swiss_photo_macro"
+    ],
+    "actual_saved_off": true,
+    "actual_saved_settings_sha": "83a30f30711151bb4954f48ee5da0315091553238b9fb01b875a1f3381d96d7b",
+    "actual_shader": "res://shaders/swiss_geospatial.gdshader",
+    "actual_texture_proof": {},
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "arm": "stock",
+    "render_driver": "vulkan",
+    "renderer": "forward_plus",
+    "requested_cpu_index": 0
+  },
+  "actual_negative_binding": {
+    "actual_device_texture_stage_limit": 1000000,
+    "actual_enhanced_capacity_choice_not_rendered": "res://shaders/swiss_geospatial_detail_local_residual.gdshader",
+    "actual_native_active_positive": false,
+    "actual_native_sampler_parameters": [
+      "grass_albedo",
+      "grass_normal",
+      "grass_roughness",
+      "leafy_meadow",
+      "rock_albedo",
+      "rock_normal",
+      "rock_roughness",
+      "snow_albedo",
+      "snow_normal",
+      "snow_roughness",
+      "swiss_photo_macro"
+    ],
+    "actual_saved_off": true,
+    "actual_saved_settings_sha": "83a30f30711151bb4954f48ee5da0315091553238b9fb01b875a1f3381d96d7b",
+    "actual_shader": "res://shaders/swiss_geospatial.gdshader",
+    "actual_texture_proof": {},
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "arm": "negative",
+    "render_driver": "vulkan",
+    "renderer": "forward_plus",
+    "requested_cpu_index": 0
+  },
+  "actual_positive_native_shader_compile_red": "Redefinition of world_p in swiss_local_residual.gdshaderinc:4",
+  "actual_stock_negative_parked_reset_red": "actual source target count 8977\u21928980 after ordinary use_profile reset, line137 strict source target identity",
+  "no_actual_native_png": true,
+  "no_native_positive_claim": true,
+  "actual_final_tracked_staged_empty": true
+}
