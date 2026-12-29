@@ -110,7 +110,7 @@ func _process(delta:float) -> void:
 		status["settings_quality"]=int(graphics_settings.values["quality"])
 		if is_instance_valid(legacy_settings_target):
 			var target_rect:=legacy_settings_target.get_global_rect()
-			status["legacy_tablet_settings_layout"]={"active":true,"direct_touch_requested":ExperimentalFeatures.runtime_requested(&"touch_first_controls"),"emulate_mouse_from_touch":Input.emulate_mouse_from_touch,"geometry":legacy_settings_metrics.duplicate(true),"applied_minimum":legacy_settings_minimum,"entry_rect":[target_rect.position.x,target_rect.position.y,target_rect.size.x,target_rect.size.y]}
+			status["legacy_tablet_settings_layout"]={"active":true,"touch_points":LegacyTabletSettingsLayout.actual_touch_points(),"direct_touch_requested":ExperimentalFeatures.runtime_requested(&"touch_first_controls"),"emulate_mouse_from_touch":Input.emulate_mouse_from_touch,"geometry":legacy_settings_metrics.duplicate(true),"applied_minimum":legacy_settings_minimum,"entry_rect":[target_rect.position.x,target_rect.position.y,target_rect.size.x,target_rect.size.y]}
 		status["settings_visible"]=graphics_settings.panel.visible
 		status["settings_tree_paused"]=get_tree().paused
 		status["experimental_features"]=graphics_settings.experimental_snapshot()

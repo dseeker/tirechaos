@@ -6,11 +6,22 @@ const TARGET_CSS:=46.0 # 44px actual acceptance + 2px for fractional snapping
 const BASE_MIN:=&"_tc_legacy_settings_original_minimum"
 const BASE_POPUP_SEPARATION:=&"_tc_legacy_settings_original_popup_separation"
 
-static func requested_for(dedicated:bool,direct_touch_requested:bool,explicit_negative:=false)->bool:
-	return dedicated and not direct_touch_requested and not explicit_negative
+static var _startup_touch_points:=-1
+static func requested_for(dedicated:bool,direct_touch_requested:bool,touch_capable:bool,explicit_negative:=false)->bool:
+	return dedicated and not direct_touch_requested and touch_capable and not explicit_negative
+
+static func actual_touch_points()->int:
+	if not OS.has_feature("web"):return 0
+	if _startup_touch_points<0:
+		# Latch true native browser-reported capability, not a UA string,
+		# mouse/trackpad activity, or a change to the user's preference.
+		var points:Variant=JavaScriptBridge.eval("(()=>{const n=navigator.maxTouchPoints;return Number.isFinite(n)&&n>0?Math.floor(n):0;})()")
+		_startup_touch_points=int(points) if (points is float or points is int) and is_finite(float(points)) and float(points)>0.0 else 0
+	return _startup_touch_points
 
 static func active()->bool:
-	return requested_for(WebProfile.ipad_full_quality_active(),ExperimentalFeatures.runtime_requested(&"touch_first_controls"),"--no-legacy-tablet-settings-layout" in OS.get_cmdline_user_args())
+	if not WebProfile.ipad_full_quality_active():return false
+	return requested_for(true,ExperimentalFeatures.runtime_requested(&"touch_first_controls"),actual_touch_points()>0,"--no-legacy-tablet-settings-layout" in OS.get_cmdline_user_args())
 
 ## Actual CSS transform = root final transform followed by backing-to-CSS
 ## scale. Use the smaller singular value so a rotated or sheared transform
