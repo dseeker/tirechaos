@@ -1,0 +1,95 @@
+extends SceneTree
+## Exact current published physical cow orbit candidate, staged tire only.
+## Source existing target and real Jolt/manifold/automatic lens behavior.
+const SOURCE="440c9b90f74aeed8bd1e540b7c3cb5632999c4ed"
+const Route=preload("res://tests/showcase_irish_wildlife_orbit_route.gd")
+const Fit=preload("res://scripts/impact_framing.gd")
+const SPEED:=100./3.6
+var g:Node3D
+var target:DescentTarget
+var out:="";var source:="";var trace_path:=""
+var errors:Array[String]=[];var rows:Array[Dictionary]=[];var contacts:Array[Dictionary]=[]
+var initial:Dictionary={};var target_witness:Dictionary={}
+func _initialize()->void:call_deferred("run")
+func need(ok:bool,what:String)->bool:
+	if not ok:errors.append(what);printerr("FAIL "+what)
+	return ok
+func vec(v:Vector3)->Array:return [v.x,v.y,v.z]
+func pose(n:Node3D)->Array:return [vec(n.global_position),vec(n.global_basis.x),vec(n.global_basis.y),vec(n.global_basis.z)]
+func body_entered(body:Node)->void:
+	if body==target:contacts.append({"physics_tick":Engine.get_physics_frames(),"target":target.target_id,"source":"RigidBody3D.body_entered","actual_tire_speed_mps":g.tire.linear_velocity.length()})
+func target_points()->Array[Vector3]:
+	var points:Array[Vector3]=[]
+	if is_instance_valid(target.ragdoll):
+		for b:RigidBody3D in target.ragdoll.bodies.values():
+			for c in b.get_children():
+				if c is CollisionShape3D and c.shape!=null:
+					var m:Mesh=c.shape.get_debug_mesh()
+					if m==null:continue
+					var box:=m.get_aabb()
+					for i in 8:points.append(c.to_global(box.get_endpoint(i)))
+	else:
+		for c in target.get_children():
+			if c is CollisionShape3D and c.shape!=null:
+				var m:Mesh=c.shape.get_debug_mesh()
+				if m==null:continue
+				var box:=m.get_aabb()
+				for i in 8:points.append(c.to_global(box.get_endpoint(i)))
+	return points
+func projected(cam:Camera3D,points:Array[Vector3])->Dictionary:
+	var sz:=cam.get_viewport().get_visible_rect().size;var lo:=Vector2(INF,INF);var hi:=Vector2(-INF,-INF);var valid:=not points.is_empty()
+	for p in points:
+		if cam.is_position_behind(p) or -cam.to_local(p).z<=cam.near*1.03:valid=false;continue
+		var uv:=cam.unproject_position(p)/sz
+		if not uv.is_finite():valid=false;continue
+		lo=lo.min(uv);hi=hi.max(uv)
+	return {"whole":valid and lo.x>=.045 and lo.y>=.055 and hi.x<=.955 and hi.y<=.945,"height_ratio":hi.y-lo.y if valid else 0.,"width_ratio":hi.x-lo.x if valid else 0.}
+func finish(code:int)->void:
+	if is_instance_valid(g):g.trace.close()
+	if DirAccess.dir_exists_absolute(out):
+		var f:=FileAccess.open(out.path_join("scout.json"),FileAccess.WRITE)
+		if f!=null:f.store_string(JSON.stringify({"source_commit":source,"release_tag":"v0.4.6-preview","public_media_eligible":false,"editorial_accepted":false,"camera":"actual automatic source wildlife orbit","headless_route_only":true,"staged":true,"initial":initial,"target":target_witness,"rows":rows,"actual_direct_body_entered":contacts,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"errors":errors},"\t")+"\n")
+	print("IRISH WILDLIFE ORBIT SCOUT ","COMPLETE" if code==0 and errors.is_empty() else "REJECT"," rows=",rows.size()," errors=",errors)
+	quit(code if errors.is_empty() else maxi(code,1))
+func run()->void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--capture-dir="):out=a.trim_prefix("--capture-dir=")
+		elif a.begins_with("--capture-source-sha="):source=a.trim_prefix("--capture-source-sha=")
+		elif a.begins_with("--trace="):trace_path=a.trim_prefix("--trace=")
+	if source!=SOURCE or out.is_empty() or trace_path!=out.path_join("runtime.jsonl") or DirAccess.dir_exists_absolute(out) or DisplayServer.get_name()!="headless" or not OS.has_feature("editor") or Engine.physics_ticks_per_second!=120:quit(2);return
+	if DirAccess.make_dir_recursive_absolute(out)!=OK:quit(2);return
+	RenderingServer.render_loop_enabled=false
+	var settings:=root.get_node("PlayerSettings");settings.set_value("quality",2,false);settings.set_value("film_look",true,false);settings.set_value("contact_shadows",true,false);settings.set_value("reduce_motion",false,false);settings.set_value("outdoor_atmosphere",0,false)
+	g=load("res://scenes/descent_next_gen.tscn").instantiate();root.add_child(g);current_scene=g
+	for i in 8:await physics_frame
+	var prior:CareerProgress=g.career.progress;prior.clean_stars=[3,3,3,3,3,3];prior.clean_scores=[2000,3000,3500,4000,5000,6000];prior.mastery_stars=[3,3,3,3,3,3]
+	if not need(g.career.read_only and g._career_set_stage(0,CareerProgress.Mode.CAREER),"Actual Irish stage eligibility fixture only, no saved career awards"):finish(4);return
+	g._select_tire(9)
+	for i in 8:await physics_frame
+	if not need(g.state=="READY" and g.career.selected_id=="heavy_truck" and g.world.regional_profile is IrishMappedTerrain and g.camera.manual==0 and g.slow_enabled and not g.camera.reduce_motion,"Actual current Irish heavy truck and default automatic director"):finish(4);return
+	for a in g.world.wildlife:
+		if a is DescentTarget and a.kind==3 and a.has_meta("career_wildlife_foreground") and not a.broken and a.visible:target=a;break
+	if not need(is_instance_valid(target) and is_instance_valid(target.animal_skeleton) and target.collision_layer==2 and target.physical_animal_mass()>100.,"Actual named foreground licensed articulated cow collider"):finish(4);return
+	target_witness={"id":target.target_id,"kind":"dairy-cow","actual_source_pose":pose(target),"physical_mass_kg":target.physical_animal_mass(),"actual_skeleton_bones":target.animal_skeleton.get_bone_count(),"actual_source_mesh":"res://assets/models/dairy-cow.glb"}
+	var chosen:=Route.choose(g,target)
+	if not need(not chosen.is_empty(),"Actual resident source terrain and clear first named animal shape sweep"):finish(4);return
+	var before_target:=pose(target);var h:=deg_to_rad(float(chosen.heading_deg));var basis:=Basis(Vector3.UP,-h);var p:Vector3=chosen.start;var v:Vector3=chosen.tangent*SPEED;var spec:Dictionary=g.effective_spec()
+	g.aim_slider.value=float(chosen.heading_deg);g.power_slider.value=g.power_slider.max_value;g.launch()
+	if not need(g.state=="RUNNING" and g.stage_score==0 and g.career_hits.hits.is_empty() and pose(target)==before_target and g.camera.manual==0,"Actual launch zero score/current target unchanged, automatic director only"):finish(4);return
+	var actor:RigidBody3D=g.tire;actor.body_entered.connect(body_entered)
+	var spin:=basis.z*(-CareerLaunchProfile.launch_spin(SPEED,float(spec.radius)))
+	actor.freeze=true;actor.global_transform=Transform3D(basis,p);g.last_position=p;g.last_x=p.x;g.world.sync_region(p,v)
+	actor.freeze=false;actor.linear_velocity=v;actor.angular_velocity=spin;actor.sleeping=false
+	initial={"pose":pose(actor),"velocity":vec(v),"spin":vec(spin),"tire_mass_kg":actor.mass,"actual_source_route":chosen,"no_target_write":true,"no_camera_pose_write":true,"staged_speed_kmh":SPEED*3.6}
+	for i in 150:
+		await process_frame
+		if not need(is_instance_valid(actor) and actor.global_position.is_finite() and actor.linear_velocity.is_finite(),"Finite actual staged source tire"):break
+		var cam:Camera3D=g.camera;var pos:=actor.global_position;var live:Vector3=target.ragdoll.center_world() if is_instance_valid(target.ragdoll) else target.global_position
+		var fit:=Fit.projected(cam,pos,actor.global_basis,float(spec.radius),float(spec.width));var subject:=projected(cam,target_points())
+		var ray:=PhysicsRayQueryParameters3D.create(cam.global_position,live,1,[actor.get_rid()]);var clear:=cam.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+		var bones:Array[Dictionary]=[]
+		if is_instance_valid(target.ragdoll):
+			for b:RigidBody3D in target.ragdoll.bodies.values():bones.append({"id":str(b.name),"pose":pose(b),"velocity":vec(b.linear_velocity),"angular":vec(b.angular_velocity)})
+		rows.append({"physics_tick":Engine.get_physics_frames(),"source_camera_shot":int(g.camera.shot),"manual":int(g.camera.manual),"camera_pose":pose(cam),"camera_fov":cam.fov,"camera_ground_clearance":cam.global_position.y-g.world.height(cam.global_position.x,cam.global_position.z),"tire_pose":pose(actor),"tire_velocity":vec(actor.linear_velocity),"tire_spin":vec(actor.angular_velocity),"tire_whole":fit.full,"tire_height_ratio":fit.bounds.size.y,"animal_center":vec(live),"animal_whole":subject.whole,"animal_height_ratio":subject.height_ratio,"animal_width_ratio":subject.width_ratio,"animal_static_line_clear":clear,"actual_bones":bones,"actual_orbit_active":g.wildlife_orbit.active,"actual_orbit_elapsed":g.wildlife_orbit.elapsed,"actual_lens":g.camera.lens_snapshot(),"actual_time_scale":Engine.time_scale,"score":g.stage_score,"hit_ids":g.career_hits.hits.keys(),"path_m":g.total_path})
+	if not need(target.broken and not g.wildlife_orbit.active and is_equal_approx(g.wildlife_orbit.elapsed,4.) and is_equal_approx(Engine.time_scale,1.),"Actual accepted physical target and four-second orbit completes without forced time"):finish(4);return
+	finish(0)
