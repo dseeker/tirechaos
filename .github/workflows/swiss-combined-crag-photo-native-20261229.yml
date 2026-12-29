@@ -1,0 +1,235 @@
+name: Isolated Swiss combined crag and photo matched native review
+# One separately approved workflow-only child; no main, dispatch, Pages or release.
+on:
+  push:
+    branches:
+      - godot/future-swiss-combined-crag-photo-native-run-20261229
+permissions:
+  contents: read
+concurrency:
+  group: swiss-combined-crag-photo-native-20261229
+  cancel-in-progress: false
+
+env:
+  EXACT_PARENT: '5a6d6bef5acbb66dece5b753d10b400726d37b07'
+  EXACT_TREE: '44bea4b6b9771dca199f4f024c97fd798950ee73'
+  WORKFLOW_PATH: .github/workflows/swiss-combined-crag-photo-native-20261229.yml
+
+jobs:
+  combined-native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-swiss-combined-crag-photo-native-run-20261229' && github.repository == 'dseeker/tirechaos'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - name: Initialize isolated raw evidence
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-combined-evidence";mkdir -p "$raw"
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$raw/run-identity.txt"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+
+      - uses: actions/checkout@v5
+        timeout-minutes: 10
+        with:
+          fetch-depth: 6
+          persist-credentials: false
+
+      - name: Verify exact previous source, route evidence, native fixture and UID only
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-combined-evidence"
+          exec > >(tee "$raw/provenance.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-swiss-combined-crag-photo-native-run-20261229
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $EXACT_PARENT"
+          test "$(git rev-parse HEAD^^{tree})" = "$EXACT_TREE"
+          test "$(git rev-parse HEAD~2)" = 5e3045b21abe9934086defe0e35c1e48232b29ae
+          test "$(git rev-parse HEAD~3)" = 8cafb5b272076222bb3563aa1acb12d8a07e4947
+          test "$(git rev-parse HEAD~4)" = b607d682d54776d7d18de3a5af619bb7e9ce8a78
+          test "$(git rev-parse HEAD~5)" = a03888ca39db3a1d408dfcca55c02ece1f3dced8
+          test "$(git diff --name-status HEAD^ HEAD)" = "$(printf 'A\t%s' "$WORKFLOW_PATH")"
+          test "$(git diff --name-only HEAD~3 HEAD~2)" = godot/assets/impact_fx/contact_chips.png.import
+          git diff --binary HEAD~3 HEAD~2 -- godot/assets/impact_fx/contact_chips.png.import > "$raw/known-import-uid-only.patch"
+          for entry in \
+            'godot/assets/impact_fx/contact_chips.png.import e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3' \
+            'godot/tools/install_godot_ci.sh cf1d9581ed76023307c967929f9d8d0c9dddc6ae' \
+            'godot/tests/swiss_crag_photo_public_route_qa.gd e90da47fec650422b112b77c9f0b39f816fe409a' \
+            'godot/tools/compare_swiss_crag_photo_public_route.py dc57363c84a805be9c5fba19496414ef47affcbc' \
+            'godot/docs/qa/swiss_crag_photo_previous_stock.json 49ec0fbea7c69079143e5013e03e614dbb383b66' \
+            'godot/docs/qa/swiss_crag_photo_public_route_actual_evidence.json ea4daafe1ce27c208fba2c5bedfb326c7f323880' \
+            'godot/docs/SWISS-CRAG-PHOTO-PUBLIC-ROUTE-QA.md 1542d15788795840c187d38a1a454df374ee46b2' \
+            'godot/tests/swiss_combined_crag_photo_matched_views.gd a50f271656e95f1b2858655008098be3e928e7d6' \
+            'qa/verify_swiss_combined_crag_photo_native.py 9cb17e09643acf52f8b53222cd308a827ad572bd' \
+            'qa/swiss-combined-native-source-blobs.json bbbaad7081cd08dc6d8d0b4a74a2d21a97f15c2f' \
+            'godot/docs/SWISS-COMBINED-CRAG-PHOTO-NATIVE-MATCHED-PROPOSAL.md 1efbe683697b37fd99d31de48054e994bd0c8ce4'; do
+            read -r path oid <<< "$entry";test "$(git hash-object "$path")" = "$oid";printf '%s %s\n' "$oid" "$path"
+          done
+          python3 - <<'PY'
+          import json,subprocess
+          j=json.load(open('qa/swiss-combined-native-source-blobs.json'))
+          assert j['official_source_commit']=='a03888ca39db3a1d408dfcca55c02ece1f3dced8' and j['official_source_tree']=='f0dfc23c5b1aea87c94ce9bf847088a9351a5d39' and j['actual_headless_parity_branch']=='b607d682d54776d7d18de3a5af619bb7e9ce8a78' and len(j['files'])==23
+          for p,h in j['files'].items():assert subprocess.check_output(['git','hash-object',p],text=True).strip()==h,p
+          print('exact prior 23 source/QA paths matched; no data acquisition')
+          PY
+          git status --short --untracked-files=all > "$raw/pre-setup-status.txt"
+          git diff --binary HEAD -- > "$raw/pre-setup-tracked.patch"
+          git diff --cached --binary > "$raw/pre-setup-staged.patch"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+          python3 -m py_compile qa/verify_swiss_combined_crag_photo_native.py
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_PATH"
+
+      - name: Install checked Godot and genuine CPU Vulkan/private X11
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-combined-evidence"
+          exec > >(tee "$raw/setup.log") 2>&1
+          timeout --signal=TERM --kill-after=10 540 bash godot/tools/install_godot_ci.sh
+          godot --version > "$raw/godot-version.txt"
+          grep -F '4.8.stable.official.6b1d9928d' "$raw/godot-version.txt"
+          sha256sum "$(command -v godot)" > "$raw/godot-executable-sha256.txt"
+          grep -F '282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a' "$raw/godot-executable-sha256.txt"
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          mkdir -p "$RUNNER_TEMP/swiss-combined-vulkan";chmod 700 "$RUNNER_TEMP/swiss-combined-vulkan"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/swiss-combined-vulkan"
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -type f -name '*.json' | sort)
+          test "${#icds[@]}" -gt 0
+          selected="";selected_gpu="";: > "$raw/vulkan-candidates.tsv"
+          for icd in "${icds[@]}";do
+            log="$raw/vulkan-$(basename "$icd").log"
+            if timeout 20 env VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1;then
+              gpu=$(python3 - "$log" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text(errors='replace')
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',s):
+              block=m.group(2)
+              if re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',block) and re.search(r'deviceName\s*=.*(?:llvmpipe|lavapipe)',block,re.I):
+                  print(m.group(1));break
+          PY
+              )
+              printf '%s\t%s\n' "$icd" "${gpu:-not-cpu-llvmpipe}" >> "$raw/vulkan-candidates.tsv"
+              if [[ -z "$selected" && -n "$gpu" ]];then selected="$icd";selected_gpu="$gpu";fi
+            else printf '%s\tprobe-failed\n' "$icd" >> "$raw/vulkan-candidates.tsv";fi
+          done
+          test -n "$selected";test -n "$selected_gpu"
+          cp "$raw/vulkan-$(basename "$selected").log" "$raw/vulkan-selected-device.log"
+          printf 'ICD=%s\nGPU_INDEX=%s\n' "$selected" "$selected_gpu" > "$raw/vulkan-selected.txt"
+          echo "VK_DRIVER_FILES=$selected" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$selected" >> "$GITHUB_ENV"
+          echo "SWISS_CPU_GPU_INDEX=$selected_gpu" >> "$GITHUB_ENV"
+          xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' xdpyinfo > "$raw/x11-preflight.txt"
+
+      - name: Import exact source and parse actual combined native fixture
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-combined-evidence"
+          git status --short --untracked-files=all > "$raw/pre-import-status.txt"
+          git diff --binary HEAD -- > "$raw/pre-import-tracked.patch"
+          git diff --cached --binary > "$raw/pre-import-staged.patch"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+          status=0
+          timeout --signal=TERM --kill-after=10 300 godot --headless --editor --path godot --import --quit > "$raw/import.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/import.exit"
+          git status --short --untracked-files=all > "$raw/post-import-status.txt"
+          git diff --binary HEAD -- > "$raw/post-import-tracked.patch"
+          git diff --cached --binary > "$raw/post-import-staged.patch"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+          test "$status" = 0
+          ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:|Shader compilation failed|shader error' "$raw/import.log"
+          status=0
+          timeout --signal=TERM --kill-after=5 30 godot --headless --path godot --script res://tests/swiss_combined_crag_photo_matched_views.gd --check-only > "$raw/fixture-parse.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/fixture-parse.exit"
+          test "$status" = 0
+          ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:' "$raw/fixture-parse.log"
+
+      - name: Three exact matched native source inspection arms, no retry
+        timeout-minutes: 23
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-combined-evidence"
+          test -n "$VK_ICD_FILENAMES";test "$VK_ICD_FILENAMES" = "$VK_DRIVER_FILES";test -f "$VK_ICD_FILENAMES"
+          [[ "$SWISS_CPU_GPU_INDEX" =~ ^[0-9]+$ ]]
+          export LIBGL_ALWAYS_SOFTWARE=1
+          for arm in stock combined negative;do
+            out="$raw/$arm";iso="$RUNNER_TEMP/swiss-combined-$arm";mkdir -p "$out" "$iso/data" "$iso/config" "$iso/cache" "$iso/runtime";chmod 700 "$iso/runtime"
+            flags=(--v04-world-preview --true-scale-swiss --swiss-survey-detail --no-swiss-terrain3d --no-swiss-surface-detail --combined-arm="$arm" --selected-cpu-index="$SWISS_CPU_GPU_INDEX" --capture-dir="$out")
+            case "$arm" in
+              combined) flags+=(--swiss-survey-crags --swiss-photo-macro);;
+              negative) flags+=(--swiss-survey-crags --swiss-photo-macro --no-swiss-survey-crags --no-swiss-photo-macro);;
+            esac
+            git status --short --untracked-files=all > "$out/pre-status.txt"
+            git diff --binary HEAD -- > "$out/pre-tracked.patch"
+            git diff --cached --binary > "$out/pre-staged.patch"
+            git diff --exit-code HEAD --
+            git diff --cached --exit-code
+            status=0
+            timeout --signal=TERM --kill-after=10 420 xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' env XDG_DATA_HOME="$iso/data" XDG_CONFIG_HOME="$iso/config" XDG_CACHE_HOME="$iso/cache" XDG_RUNTIME_DIR="$iso/runtime" \
+              godot --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$SWISS_CPU_GPU_INDEX" --display-driver x11 --audio-driver Dummy --resolution 960x540 --fixed-fps 60 --script res://tests/swiss_combined_crag_photo_matched_views.gd -- "${flags[@]}" > "$out/godot.log" 2>&1 || status=$?
+            printf '%s\n' "$status" > "$out/exit-status.txt"
+            git status --short --untracked-files=all > "$out/post-status.txt"
+            git diff --binary HEAD -- > "$out/post-tracked.patch"
+            git diff --cached --binary > "$out/post-staged.patch"
+            git diff --exit-code HEAD --
+            git diff --cached --exit-code
+            test "$status" = 0
+            python3 - "$raw" "$out" "$SWISS_CPU_GPU_INDEX" <<'PYDEVICE'
+          import json,pathlib,re,sys
+          root,out,idx=pathlib.Path(sys.argv[1]),pathlib.Path(sys.argv[2]),sys.argv[3]
+          selected=(root/'vulkan-selected-device.log').read_text();gpu=None
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',selected):
+              if m.group(1)==idx:
+                  assert re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',m.group(2))
+                  n=re.search(r'(?m)^\s*deviceName\s*=\s*(.+?)\s*$',m.group(2));assert n;gpu=n.group(1).strip();break
+          assert gpu and any(k in gpu.lower() for k in ('llvmpipe','lavapipe'))
+          log=(out/'godot.log').read_text(errors='replace');d=re.search(r'(?m)^Vulkan [^\n]*? - Forward\+ - Using Device #(\d+): [^\n]*? - (.+?)\s*$',log)
+          q=json.load(open(out/'report.json'))
+          assert d and d.group(1)==idx and d.group(2).strip().lower()==gpu.lower() and q['adapter'].strip().lower()==gpu.lower() and q['requested_cpu_index']==int(idx)
+          (out/'actual-selected-device-proof.json').write_text(json.dumps({'actual_index':int(d.group(1)),'actual_name':d.group(2).strip(),'actual_report_name':q['adapter'],'selected_cpu_name':gpu,'requested_index':q['requested_cpu_index']},indent=2)+'\n')
+          PYDEVICE
+            test -s "$out/report.json"
+            test "$(find "$out" -maxdepth 1 -name '*.png' | wc -l)" = 5
+          done
+
+      - name: Independently verify all 15 actual raw frames and matched source/physics
+        if: always()
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-combined-evidence"
+          status=0
+          timeout --signal=TERM --kill-after=5 120 /usr/bin/python3 qa/verify_swiss_combined_crag_photo_native.py "$raw" > "$raw/comparator.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/comparator.exit"
+          test "$status" = 0
+
+      - name: Independent final tracked source guard
+        if: always()
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-combined-evidence";mkdir -p "$raw"
+          git rev-parse HEAD > "$raw/final-head.txt"
+          git status --short --untracked-files=all > "$raw/final-status.txt"
+          git diff --binary HEAD -- > "$raw/final-tracked.patch"
+          git diff --cached --binary > "$raw/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        timeout-minutes: 4
+        with:
+          name: swiss-combined-crag-photo-actual-native-raw-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/swiss-combined-evidence
+          if-no-files-found: error
+          retention-days: 7
