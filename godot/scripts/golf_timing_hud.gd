@@ -54,6 +54,11 @@ var loft_minus:Button
 var loft_plus:Button
 var control_row:HBoxContainer
 var aim_column:VBoxContainer
+var power_column:VBoxContainer
+var loft_steps:HBoxContainer
+var loft_caption:Label
+var loft_inline:HBoxContainer
+var ring_compact_reflow:=false
 var action_column:VBoxContainer
 var layout_signature:=""
 
@@ -196,7 +201,7 @@ func _ready()->void:
 	var aim_box:=VBoxContainer.new();aim_column=aim_box;aim_box.custom_minimum_size.x=238;aim_box.size_flags_horizontal=Control.SIZE_SHRINK_CENTER;aim_box.add_theme_constant_override("separation",1);row.add_child(aim_box)
 	angle_readout=_label("AIM   0.0°",20);angle_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;aim_box.add_child(angle_readout)
 	_build_aim_dial()
-	var power_box:=VBoxContainer.new();power_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;power_box.add_theme_constant_override("separation",1);row.add_child(power_box)
+	var power_box:=VBoxContainer.new();power_column=power_box;power_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;power_box.add_theme_constant_override("separation",1);row.add_child(power_box)
 	power_readout=_label("POWER   3.00 m/s",20);power_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;power_box.add_child(power_readout)
 	power_meter=PowerMeter.new();power_meter.size_flags_horizontal=Control.SIZE_EXPAND_FILL;power_box.add_child(power_meter)
 	power_meter.selected.connect(func(t:float):_set_power(lerpf(power_min,power_max,t)))
@@ -206,9 +211,9 @@ func _ready()->void:
 	var range_space:=Control.new();range_space.size_flags_horizontal=Control.SIZE_EXPAND_FILL;power_range.add_child(range_space)
 	power_max_label=_label("MAX",14,MUTED);power_range.add_child(power_max_label)
 	loft_box=VBoxContainer.new();loft_box.custom_minimum_size.x=170;loft_box.add_theme_constant_override("separation",4);row.add_child(loft_box)
-	var loft_label:=_label("TOSS LOFT",18,CYAN);loft_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;loft_box.add_child(loft_label)
+	loft_caption=_label("TOSS LOFT",18,CYAN);loft_caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;loft_box.add_child(loft_caption)
 	loft_input=SpinBox.new();loft_input.custom_minimum_size=Vector2(170,40);loft_input.suffix="°";loft_input.tooltip_text="Set toss elevation in degrees. Edit the numeric value or use the buttons.";loft_input.get_line_edit().add_theme_font_size_override("font_size",20);loft_input.get_line_edit().alignment=HORIZONTAL_ALIGNMENT_CENTER;loft_box.add_child(loft_input)
-	var loft_steps:=HBoxContainer.new();loft_steps.add_theme_constant_override("separation",6);loft_box.add_child(loft_steps)
+	loft_steps=HBoxContainer.new();loft_steps.add_theme_constant_override("separation",6);loft_box.add_child(loft_steps)
 	loft_minus=_button("− 1°");loft_minus.custom_minimum_size=Vector2(80,34);loft_steps.add_child(loft_minus);loft_minus.pressed.connect(func():loft_input.value-=loft_input.step)
 	loft_plus=_button("+ 1°");loft_plus.custom_minimum_size=Vector2(80,34);loft_steps.add_child(loft_plus);loft_plus.pressed.connect(func():loft_input.value+=loft_input.step)
 	loft_box.hide()
@@ -301,6 +306,49 @@ func _notification(what:int)->void:
 	if is_instance_valid(power_meter):power_meter.dragging=false
 func _ratio(value:float,low:float,high:float)->float:
 	return clampf((value-low)/maxf(.001,high-low),0.,1.)
+func _set_ring_compact_reflow(enabled:bool)->void:
+	if ring_compact_reflow==enabled:return
+	# Existing actual SpinBox/buttons are reparented, never replaced; their
+	# settings, input signals and editable state remain authoritative.
+	var focus:=get_viewport().gui_get_focus_owner()
+	var keep_focus:=is_instance_valid(focus) and (focus==loft_input or loft_input.is_ancestor_of(focus) or focus==loft_plus or focus==loft_minus)
+	if enabled:
+		loft_box.reparent(power_column,false)
+		loft_inline=HBoxContainer.new()
+		loft_inline.add_theme_constant_override("separation",4)
+		loft_box.add_child(loft_inline)
+		loft_input.reparent(loft_inline,false)
+		loft_steps.reparent(loft_inline,false)
+		loft_box.custom_minimum_size.x=200.
+		loft_caption.add_theme_font_size_override("font_size",15)
+		loft_input.custom_minimum_size=Vector2(98,38)
+		loft_input.get_line_edit().add_theme_font_size_override("font_size",18)
+		loft_minus.custom_minimum_size=Vector2(45,34)
+		loft_plus.custom_minimum_size=Vector2(45,34)
+		loft_minus.text="−1°"
+		loft_plus.text="+1°"
+		loft_steps.add_theme_constant_override("separation",4)
+	else:
+		loft_input.reparent(loft_box,false)
+		loft_steps.reparent(loft_box,false)
+		if is_instance_valid(loft_inline):
+			loft_box.remove_child(loft_inline)
+			loft_inline.queue_free()
+			loft_inline=null
+		loft_box.reparent(control_row,false)
+		control_row.move_child(loft_box,2)
+		loft_box.custom_minimum_size.x=170.
+		loft_caption.add_theme_font_size_override("font_size",18)
+		loft_input.custom_minimum_size=Vector2(170,40)
+		loft_input.get_line_edit().add_theme_font_size_override("font_size",20)
+		loft_minus.custom_minimum_size=Vector2(80,34)
+		loft_plus.custom_minimum_size=Vector2(80,34)
+		loft_minus.text="− 1°"
+		loft_plus.text="+ 1°"
+		loft_steps.add_theme_constant_override("separation",6)
+	ring_compact_reflow=enabled
+	if keep_focus and is_instance_valid(focus):focus.grab_focus()
+
 func _layout_for_width()->void:
 	if not built:return
 	# A compact no-offset golf dock needs a genuinely compact minimum,
@@ -308,11 +356,13 @@ func _layout_for_width()->void:
 	# Preserve the large desktop dial, readable actions and extra loft /
 	# offset controls whenever actual width permits.
 	var has_loft:=loft_box.visible
-	var compact:=size.x<720.0
-	var signature:="%s:%s:%s"%[compact,offset_enabled,has_loft]
+	var reflow:=has_loft and ExperimentalFeatures.runtime_requested(&"ring_compact_loft_hud") and get_viewport().get_visible_rect().size.x<900.
+	var compact:=size.x<720.0 or reflow
+	var signature:="%s:%s:%s:%s"%[compact,offset_enabled,has_loft,reflow]
 	if signature==layout_signature:return
 	layout_signature=signature
-	custom_minimum_size.x=(560.0 if offset_enabled else 495.0)+(178.0 if has_loft else 0.0)
+	_set_ring_compact_reflow(reflow)
+	custom_minimum_size.x=620.0 if reflow else ((560.0 if offset_enabled else 495.0)+(178.0 if has_loft else 0.0))
 	control_row.add_theme_constant_override("separation",8 if compact else 14)
 	aim_column.custom_minimum_size.x=(223.0 if offset_enabled else 145.0) if compact else 238.0
 	aim_dial.custom_minimum_size.x=145.0 if compact else 228.0
