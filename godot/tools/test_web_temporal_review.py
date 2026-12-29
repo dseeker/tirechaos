@@ -44,6 +44,56 @@ def stage_shell(source, target, flags):
             (target/path.name).symlink_to(path.resolve(), target_is_directory=path.is_dir())
     (target/"index.html").write_bytes(expected_shell(source,flags))
 
+def actual_impact(status):
+    return (status.get("run_id")==1 and status.get("stage_score",0)>0
+            and status.get("career_unique_hits",0)>0 and status.get("audio_events",0)>0)
+
+
+def progress_row(status, elapsed):
+    events=status.get("qa_descent_events",{})
+    return {"elapsed_wall_s":elapsed,"run_id":status["run_id"],"state":status["state"],
+            "tick":status["tick"],"distance":status["distance"],"stage_score":status["stage_score"],
+            "career_unique_hits":status["career_unique_hits"],"audio_events":status["audio_events"],
+            "countdown_seen":events.get("career_auto_countdown",{}).get("run_id")==1,
+            "auto_return_seen":events.get("career_auto_return",{}).get("run_id")==1}
+
+
+def monitor_actual_route(page,samples,path,timeout):
+    """Observe actual impact and natural terminal under a single unchanged route bound.
+
+    Record a bounded raw sample every existing 5-second poll, immediately
+    flushed, so even timeout retains real progress and final status.
+    No artificial hit, input, camera, clock or terminal mutation.
+    """
+    start=time.monotonic()
+    deadline=start+max(timeout,2700)
+    last_tick=-1
+    last_progress=start
+    count=0
+    with path.open("w") as trace:
+        while True:
+            result=page.evaluate("window.__tireChaosStatus")
+            now=time.monotonic()
+            samples["route_last_status"]=result
+            assert type(result) is dict and result.get("run_id")==1,"actual legal run lost"
+            row=progress_row(result,now-start)
+            trace.write(json.dumps(row,separators=(",",":"))+"\n")
+            trace.flush()
+            count+=1
+            assert count<=1024,"bounded actual route progress rows"
+            if "impact" not in samples and actual_impact(result):
+                samples["impact"]=result
+            if row["countdown_seen"]:
+                samples["route_stop_reason"]="actual_natural_countdown"
+                return result
+            tick=row["tick"]
+            if tick>last_tick:last_tick=tick;last_progress=now
+            if now>deadline or now-last_progress>90:
+                samples["route_stop_reason"]="actual_route_wall_timeout" if now>deadline else "actual_no_physics_progress"
+                raise TimeoutError("actual natural route did not finish")
+            page.wait_for_timeout(5000)
+
+
 def capture_then_terminal(capture, terminal, record_capture_failure):
     """Continue an already-launched actual route even if capture is RED.
 
@@ -133,18 +183,8 @@ def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle,expected_serv
             if mode=="images":(arm_dir/"raster-diagnostics.json").write_text(json.dumps(measure(witness["rows"],arm_dir),indent=2))
             return witness
         def terminal_phase():
-            impact=wait('()=>window.__tireChaosStatus?.stage_score>0 && window.__tireChaosStatus?.career_unique_hits>0 && window.__tireChaosStatus?.audio_events>0',"impact")
-            assert impact["run_id"]==1
-            deadline=time.monotonic()+max(timeout,2700)
-            last_tick=-1; last_progress=time.monotonic()
-            while True:
-                result=page.evaluate("window.__tireChaosStatus")
-                events_map=result.get("qa_descent_events",{})
-                if events_map.get("career_auto_countdown",{}).get("run_id")==1:break
-                tick=result.get("tick",-1)
-                if tick>last_tick:last_tick=tick;last_progress=time.monotonic()
-                if time.monotonic()>deadline or time.monotonic()-last_progress>90:raise TimeoutError("actual natural route did not finish")
-                page.wait_for_timeout(5000)
+            result=monitor_actual_route(page,samples,arm_dir/"route-progress.jsonl",timeout)
+            events_map=result["qa_descent_events"]
             samples["result"]=result
             validate_terminal(events_map["run_complete"],events_map["career_auto_countdown"],ready)
             returned=wait('()=>window.__tireChaosStatus?.state==="READY" && window.__tireChaosStatus?.shots===4 && window.__tireChaosStatus?.qa_descent_events?.career_auto_return?.run_id===1',"auto_ready")
@@ -152,6 +192,8 @@ def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle,expected_serv
             autoreturn=returned["qa_descent_events"]["career_auto_return"]
             assert autoreturn["frame"]>=countdown["frame"] and abs(autoreturn["data"]["delay_real_s"]-3)<.02
             assert "career_auto_cancel" not in returned["qa_descent_events"] and returned["stage_score"]==countdown["data"]["score"] and returned["career_unique_hits"]==countdown["data"]["hits"] and returned["tire_speed"]==0
+            samples["terminal_physical_verified"]=True
+            assert "impact" in samples and actual_impact(samples["impact"]), "actual hit/score/audio not observed during natural route"
             bad=[s for s in events if any(x in s.lower() for x in ("script error","shader error","failed to compile","uncaught runtimeerror","webgl: invalid_operation","webgl: context lost"))]
             assert not bad and not failures,(bad,failures)
             validate_engine_console(events,samples["device"])
@@ -168,6 +210,7 @@ def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle,expected_serv
                     samples["capture_failure"]["raw_recovery_error"]=str(recovery_error)
             (arm_dir/"capture-failure.json").write_text(json.dumps(samples["capture_failure"],indent=2))
         samples["terminal_verified"]=False
+        samples["terminal_physical_verified"]=False
         # The real RUNNING and distance>4 witness above is mandatory before
         # attempting this continuation. No relaunch, pause or body/clock change.
         witness=capture_then_terminal(capture_phase,terminal_phase,record_capture_failure)
@@ -179,6 +222,10 @@ def arm_run(browser,url,arm_dir,mode,scale,timeout,expected_circle,expected_serv
                 (arm_dir/"capture.json").write_text(json.dumps(payload))
         except Exception as error:
             failures.append(str(error))
+        try:
+            samples["last_observed_status"]=page.evaluate("window.__tireChaosStatus")
+        except Exception as error:
+            samples["last_observed_status_error"]=str(error)
         (arm_dir/"status.json").write_text(json.dumps(samples,indent=2))
         (arm_dir/"console.json").write_text(json.dumps({"events":events,"failures":failures},indent=2))
         context.close()

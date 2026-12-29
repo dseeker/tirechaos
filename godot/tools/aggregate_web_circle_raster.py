@@ -7,6 +7,7 @@ import re
 from validate_web_temporal_review import validate_capture, exact_pose_pairs, require, validate_engine_console, ENGINE_IDENTITY
 from measure_web_temporal_raster import measure
 from test_web import validate_terminal
+from test_web_temporal_review import progress_row, actual_impact
 from web_export_provenance import (CORE_FILES, CIRCLE_FLAGS, verify_export,
     expected_shell, expected_served_files, verify_transport)
 
@@ -26,8 +27,26 @@ def read(path):
     return json.loads(Path(path).read_text())
 
 
+def route_progress_witness(progress,status):
+    require(type(progress) is list and 1<=len(progress)<=1024,"bounded actual route progress rows")
+    prior=-1.0;impact_seen=False
+    for row in progress:
+        require(type(row) is dict and type(row.get("elapsed_wall_s")) in (float,int)
+                and row["elapsed_wall_s"]>=prior and row["run_id"]==1,"actual route progression witness")
+        prior=row["elapsed_wall_s"]
+        if actual_impact(row):impact_seen=True
+    require(impact_seen and "impact" in status and actual_impact(status["impact"]),"actual hit/score/audio progress")
+    require(any({k:v for k,v in row.items() if k!="elapsed_wall_s"}==
+        {k:v for k,v in progress_row(status["impact"],0).items() if k!="elapsed_wall_s"} for row in progress),
+        "actual impact bound to raw route sample")
+    require(status.get("route_last_status")==status["result"] and status.get("route_stop_reason")=="actual_natural_countdown",
+            "actual final route status")
+    require(progress[-1]==progress_row(status["result"],progress[-1]["elapsed_wall_s"]) and progress[-1]["countdown_seen"] is True,
+            "actual raw final countdown route sample")
+
+
 def route_witness(status):
-    require(status.get("terminal_verified") is True and "capture_failure" not in status,
+    require(status.get("terminal_verified") is True and status.get("terminal_physical_verified") is True and "capture_failure" not in status,
             "actual terminal verified independently of successful capture")
     ready=status["ready"]
     result=status["result"]
@@ -39,7 +58,7 @@ def route_witness(status):
     returned=ready_after["qa_descent_events"]["career_auto_return"]
     require(returned["run_id"]==1 and returned["frame"]>=countdown["frame"] and abs(returned["data"]["delay_real_s"]-3)<.02,"actual auto return")
     require("career_auto_cancel" not in ready_after["qa_descent_events"] and ready_after["run_id"]==1 and ready_after["shots"]==4 and ready_after["state"]=="READY" and ready_after["stage_score"]==countdown["data"]["score"] and ready_after["career_unique_hits"]==countdown["data"]["hits"] and ready_after["tire_speed"]==0,"actual restored READY")
-    require(status["moving"]["run_id"]==1 and status["impact"]["run_id"]==1 and status["impact"]["stage_score"]>0 and status["impact"]["career_unique_hits"]>0,"actual moving/impact")
+    require(status["moving"]["run_id"]==1 and status["impact"]["run_id"]==1 and status["impact"]["stage_score"]>0 and status["impact"]["career_unique_hits"]>0 and status["impact"]["audio_events"]>0,"actual moving/impact")
     return {"complete":complete["data"],"countdown":countdown["data"],"ready":{k:ready_after[k] for k in ("state","shots","stage_score","career_unique_hits","run_id","tire_speed")}}
 
 
@@ -53,7 +72,7 @@ def verify_arm(root, arm, source_sha, export_hashes, export_provenance, expected
     require(type(manifest["device"]) is dict and any(token in str(manifest["device"].get("renderer","")).lower() for token in ("swiftshader","llvmpipe","software")),"actual software renderer")
     require(type(manifest["device"].get("browser_version")) is str and bool(manifest["device"]["browser_version"].strip()),"actual Playwright browser.version")
     folder=root/arm
-    expected={f"ready-{i:03d}.png" for i in range(60)}|{f"running-{i:03d}.png" for i in range(60,120)}|{"capture.json","validated.json","raster-diagnostics.json","status.json","console.json"}
+    expected={f"ready-{i:03d}.png" for i in range(60)}|{f"running-{i:03d}.png" for i in range(60,120)}|{"capture.json","validated.json","raster-diagnostics.json","status.json","console.json","route-progress.jsonl"}
     require(set(manifest["files"])==expected and {x.name for x in folder.iterdir() if x.is_file()}==expected,"exact raw artifact files")
     for name in expected:
         require(HASH.fullmatch(manifest["files"][name]) is not None and sha(folder/name)==manifest["files"][name],"raw file digest "+name)
@@ -75,6 +94,8 @@ def verify_arm(root, arm, source_sha, export_hashes, export_provenance, expected
     require(status["device"]==manifest["device"] and status["ready"]["renderer"]=="gl_compatibility" and status["ready"]["physics_engine"]=="Jolt Physics","actual renderer/solver")
     require(status["transport"]==manifest["transport"],"actual raw HTTP/navigation provenance")
     verify_transport(status["transport"],expected_served)
+    progress=[json.loads(line) for line in (folder/"route-progress.jsonl").read_text().splitlines()]
+    route_progress_witness(progress,status)
     route=route_witness(status)
     console=read(folder/"console.json")
     validate_engine_console(console["events"],manifest["device"])
