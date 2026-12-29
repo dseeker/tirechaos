@@ -83,7 +83,7 @@ func run()->void:
 	var settings:Variant=root.get_node("PlayerSettings")
 	check(is_instance_valid(settings.touch_settings_scroll)==active,"touch sizing/reflow exists only opted-in")
 	if not active:
-		check(not is_instance_valid(settings.touch_settings_card),"ordinary/negative original card unchanged")
+		check(not is_instance_valid(settings.touch_settings_card) and settings.touch_experimental_tabs.is_empty(),"ordinary/negative original card and feature list unchanged")
 		finish();return
 	var nav:Variant=root.get_node("ModeNavigation")
 	var err:=change_scene_to_file("res://scenes/tire_bowling.tscn")
@@ -141,9 +141,27 @@ func run()->void:
 	check(settings.experimental_visible and settings.experimental_column.visible,"actual Experimental page opens from real scrolled controls")
 	check(full(settings.experimental_back),"original fixed Experimental Back entirely visible")
 	var touch_toggle:Control=settings.experimental_controls["touch_first_controls"]
-	if not await reveal(touch_toggle):check(false,"actual touch feature row reachable via raw scroll");finish();return
-	check(touch_toggle.disabled and full(settings.experimental_back),"actual CLI-locked touch preference visible, Back remains fixed")
 	var snapshot:Dictionary=settings.experimental_values.duplicate(true)
+	var category_hash:=config_hash()
+	var all_ids:Dictionary={}
+	for key in settings.experimental_controls:all_ids[key]=settings.experimental_controls[key].get_instance_id()
+	var tabs:Array[Button]=settings.touch_experimental_tabs
+	check(tabs.size()==4 and all_ids.size()==ExperimentalFeatures.definitions().size(),"actual four category chips retain every original feature")
+	if tabs.size()!=4:finish();return
+	var all_safe:=true
+	for chip in tabs:all_safe=all_safe and full(chip)
+	check(all_safe,"all four actual visible category chips have unclipped >=44 logical targets")
+	var targets:=["surveyed_cinema_lighting","surface_fx_textured","proton_scatter_bake","touch_first_controls"]
+	for i in [1,2,0,3]:
+		if not await tap(tabs[i]):finish();return
+		var active_key:String=targets[[1,2,0,3].find(i)]
+		var original:Control=settings.experimental_controls[active_key]
+		var active_count:=0
+		for row in settings.experimental_controls.values():active_count+=int(row.is_visible_in_tree())
+		check(settings.touch_experimental_category==i and tabs[i].button_pressed and original.is_visible_in_tree() and original.get_instance_id()==all_ids[active_key] and active_count==settings.touch_experimental_groups[i].size(),"real category chip "+tabs[i].text+" shows its original feature controls")
+	check(safe(touch_toggle) and touch_toggle.disabled and full(settings.experimental_back),"actual locked Touch row reachable immediately after visible TOUCH chip; Back remains fixed")
+	check(settings.experimental_values==snapshot and config_hash()==category_hash,"actual category navigation has no settings/persistence effect")
+
 	if not await tap(settings.experimental_back):finish();return
 	check(not settings.experimental_visible and settings.settings_column.visible and settings.experimental_values==snapshot,"actual feature Back returns without modifying stored preferences")
 	check(settings.return_button.get_instance_id()==return_id and full(settings.return_button),"same original Return identity and fully visible")

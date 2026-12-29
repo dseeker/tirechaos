@@ -20,6 +20,9 @@ var experimental_back:Button
 var experimental_reset:Button
 var experimental_status:Label
 var experimental_controls:Dictionary={}
+var touch_experimental_tabs:Array[Button]=[]
+var touch_experimental_groups:Array[Array]=[[],[],[],[]]
+var touch_experimental_category:=-1
 var experimental_details:Dictionary={}
 var experimental_visible:=false
 # Browser IndexedDB synchronization is asynchronous. A small versioned
@@ -407,13 +410,36 @@ func _build_experimental_menu(card:PanelContainer)->void:
 	experimental_column.add_theme_constant_override("separation",10)
 	card.add_child(experimental_column)
 	var touch_layout:=ExperimentalFeatures.runtime_requested(&"touch_first_controls")
-	var heading:=_label("TIRE CHAOS  /  EXPERIMENTAL FEATURES",30 if touch_layout else 44,Color("#f5f8ee"),true)
+	var heading:=_label("TIRE CHAOS  /  EXPERIMENTAL FEATURES",26 if touch_layout else 44,Color("#f5f8ee"),true)
 	if touch_layout:heading.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	experimental_column.add_child(heading)
-	var note:=_label("Compare real optional backends. Restart the game to apply changes; on Web, reload this tab. The current run and career save are not changed.",16 if touch_layout else 19,Color("#7fd0bb"))
+	var note:=_label("Optional backends • Changes apply after restart (Web: reload). Your run and career stay unchanged." if touch_layout else "Compare real optional backends. Restart the game to apply changes; on Web, reload this tab. The current run and career save are not changed.",16 if touch_layout else 19,Color("#7fd0bb"))
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size.x=0 if touch_layout else 970
 	experimental_column.add_child(note)
+	if touch_layout:
+		var categories:=HBoxContainer.new()
+		categories.name="TouchExperimentalCategories"
+		categories.add_theme_constant_override("separation",6)
+		experimental_column.add_child(categories)
+		var captions:=["WORLD","LIGHTING","FX / HUD","TOUCH"]
+		var group_tips:=["World and terrain backends","Lighting and camera experiments","Surfaces, impacts and HUD","Touch-first controls"]
+		for i in captions.size():
+			var chip:=Button.new()
+			chip.name="TouchExperimentCategory"+str(i)
+			chip.text=captions[i]
+			chip.tooltip_text=group_tips[i]
+			chip.toggle_mode=true
+			chip.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			chip.custom_minimum_size=Vector2(44,44)
+			chip.add_theme_font_override("font",heading_font)
+			chip.add_theme_font_size_override("font_size",18)
+			var active_skin:=StyleBoxFlat.new()
+			active_skin.bg_color=Color("#b75e37");active_skin.set_corner_radius_all(7)
+			chip.add_theme_stylebox_override("pressed",active_skin)
+			categories.add_child(chip)
+			touch_experimental_tabs.append(chip)
+			chip.pressed.connect(_touch_show_experimental_category.bind(i))
 	experimental_scroll=ScrollContainer.new()
 	experimental_scroll.name="FeatureListScroll"
 	experimental_scroll.custom_minimum_size=Vector2(0,0) if touch_layout else Vector2(990,480)
@@ -427,11 +453,18 @@ func _build_experimental_menu(card:PanelContainer)->void:
 	list.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation",8)
 	experimental_scroll.add_child(list)
+	var category:=0
 	for spec in ExperimentalFeatures.definitions():
 		var key:=String(spec.id)
-		if key=="proton_scatter_bake":list.add_child(_label("WORLD & EXPERIENCE BACKENDS",23,Color("#ffac75"),true))
-		if key=="surveyed_cinema_lighting":list.add_child(_label("LIGHTING & CINEMA EXPERIMENTS",23,Color("#ffac75"),true))
-		if key=="surface_fx_textured":list.add_child(_label("SURFACES, IMPACTS & HUD",23,Color("#ffac75"),true))
+		if key=="proton_scatter_bake":
+			category=0
+			if not touch_layout:list.add_child(_label("WORLD & EXPERIENCE BACKENDS",23,Color("#ffac75"),true))
+		if key=="surveyed_cinema_lighting":
+			category=1
+			if not touch_layout:list.add_child(_label("LIGHTING & CINEMA EXPERIMENTS",23,Color("#ffac75"),true))
+		if key=="surface_fx_textured":
+			category=2
+			if not touch_layout:list.add_child(_label("SURFACES, IMPACTS & HUD",23,Color("#ffac75"),true))
 		var row:=PanelContainer.new()
 		var row_skin:=StyleBoxFlat.new()
 		row_skin.bg_color=Color("#1c3539");row_skin.border_color=Color("#3a5557")
@@ -440,6 +473,7 @@ func _build_experimental_menu(card:PanelContainer)->void:
 		row_skin.content_margin_top=10;row_skin.content_margin_bottom=10
 		row.add_theme_stylebox_override("panel",row_skin)
 		list.add_child(row)
+		if touch_layout:touch_experimental_groups[3 if key=="touch_first_controls" else category].append(row)
 		var body:=VBoxContainer.new();body.add_theme_constant_override("separation",3);row.add_child(body)
 		var header:=HBoxContainer.new();body.add_child(header)
 		var title:=_label(spec.title,26,Color("#f5f8ee"),true)
@@ -468,8 +502,19 @@ func _build_experimental_menu(card:PanelContainer)->void:
 		skin.set_corner_radius_all(7);b.add_theme_stylebox_override("normal",skin);footer.add_child(b)
 	experimental_reset.pressed.connect(restore_experimental_defaults)
 	experimental_back.pressed.connect(func():_show_experimental(false))
+	if touch_layout:_touch_show_experimental_category(0)
 	experimental_column.hide()
 	_sync_experimental_controls()
+
+func _touch_show_experimental_category(index:int)->void:
+	if index<0 or index>=touch_experimental_tabs.size():return
+	# These are the same original feature nodes and original toggle callbacks.
+	# Show a single category, never set preferences or synthesize a click.
+	touch_experimental_category=index
+	for i in touch_experimental_groups.size():
+		for row in touch_experimental_groups[i]:row.visible=i==index
+		touch_experimental_tabs[i].set_pressed_no_signal(i==index)
+	experimental_scroll.scroll_vertical=0
 
 func _reveal_experimental_toggle(toggle:Control)->void:
 	# Ensure the actual focused toggle, not a row captured on an earlier layout.
@@ -484,10 +529,11 @@ func _show_experimental(open:bool,focus:=true)->void:
 	settings_column.visible=not open;experimental_column.visible=open
 	if open:
 		_sync_experimental_controls()
+		if not touch_experimental_tabs.is_empty():_touch_show_experimental_category(0)
 		experimental_scroll.scroll_vertical=0
 		if focus:
 			for item in experimental_controls.values():
-				if not item.disabled:item.grab_focus();return
+				if not item.disabled and item.is_visible_in_tree():item.grab_focus();return
 			experimental_back.grab_focus()
 	elif focus:experimental_button.grab_focus()
 
