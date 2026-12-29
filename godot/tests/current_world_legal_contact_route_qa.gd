@@ -51,7 +51,7 @@ func target_snapshot(full:=false)->Array:
 	return out
 func body_row()->Dictionary:
 	return {"tick":int(g.tick),"actual_physics_frame":Engine.get_physics_frames(),"launch_relative_physics_frame":Engine.get_physics_frames()-launch_frame,
-		"actual_process_frame":Engine.get_process_frames(),"time":g.time,"time_scale":Engine.time_scale,"paused":get_tree().paused,
+		"actual_process_frame":Engine.get_process_frames(),"time":g.time,"time_scale":Engine.time_scale,"paused":paused,
 		"distance":g.distance,"path":g.total_path,"tire":tf(g.tire.global_transform),"velocity":v(g.tire.linear_velocity),"angular_velocity":v(g.tire.angular_velocity),
 		"world_life_clock":g.world.life_clock,"score":g.stage_score,"impact_count":g.impact_count,"fixed_hits":g.fixed_hit_count,"hits":g.career_hits.hits.duplicate(true),
 		"audio_events":g.foley.audio_events,"state":g.state,"shots":g.shots,"run_id":g.run_id}
@@ -105,7 +105,7 @@ func run()->void:
 			record("tick",row,g.tick%120==0 or g.state!="RUNNING")
 			if g.tick>=56 and g.tick<=528 and g.tick%8==0:
 				prefix.append(g.tick)
-				prefix_ok=prefix_ok and Engine.time_scale==1.0 and not get_tree().paused and g.distance>=4.0
+				prefix_ok=prefix_ok and Engine.time_scale==1.0 and not paused and g.distance>=4.0
 		if first_hit.is_empty() and not g.career_hits.hits.is_empty():
 			first_hit={"row":body_row(),"target":str(g.career_hits.hits.keys()[0]),"targets":target_snapshot()}
 			record("first_hit",first_hit,true)
@@ -127,7 +127,7 @@ func run()->void:
 	final["targets"]=target_snapshot()
 	final["career_result"]=g.career.last_result
 	record("terminal",final,true)
-	var before_world:=g.world
+	var before_world:Node=g.world
 	for i in 420:
 		if g.state=="READY":break
 		await physics_frame
