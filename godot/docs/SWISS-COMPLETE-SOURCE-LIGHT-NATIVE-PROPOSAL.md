@@ -1,0 +1,17 @@
+# Swiss full source detail and lighting composition — isolated native proposal
+
+Exact a038 release source, prior real legal route source proof b607d682d54776d7d18de3a5af619bb7e9ce8a78, prior combined native QA exact workflow4d025a824550c88e67cd2d4736d5d0db52e27da7 run52554811781 artifact18157494753 official and independently downloaded 4,813,676-byte raw SHA256 3b437700165d93fa6c1e8ed2d59e7690af71b63c95f32c6addf36eb6e3b219e9, CRC clean. All 15 actual native software Vulkan 960x540 RGB frames decoded; stock/negative byte-identical across five poses. Prior matched technical result recorded in `docs/qa/swiss_crag_photo_matched_native_actual_review.json`; aesthetic rejected by actual human/agent review: dark plasticky angular distant rock, nearly black settlement/trees, repetitive horizon, near terrain barely differs. Center changed pixels ≥8: west39.67%, talus52.46%, Bergwinkel23.07%, forest8.07%, contact0.0057%. No visual acceptance or hardware claim.
+
+Actual prior report showed `surface_active:false` on both stock and combined. Both ran `res://shaders/swiss_geospatial.gdshader`. The existing optional native surface detail shader was not part of that comparison. It binds existing CC0 source signed tri-planar slope, layered Rock038 packed height/roughness/AO and weathered snow. Distant texture macro and material normal flatten with distance; physical source unchanged. The actual photo macro is existing ©swisstopo SWISSIMAGE dated 2022 ortho 2m (121 actual source tile checksums, 5m native runtime sample), real illuminated photography not pure reflectance. Do not treat baked aerial shadow as physical diffuse albedo. Existing native surveyed lighting optional SSAO, SSIL, volume and shadow treatment uses same photographed sky/physical exposure. No new asset, shader or runtime implementation in this QA-only successor.
+
+Six isolated actual native arms at identical exact source poses and current physical geometry:
+1. stock explicit four switches off;
+2. crag-photo (existing two options), surface and light disabled;
+3. crag-photo + actual native surface detail, light disabled;
+4. crag-photo + actual surveyed cinema light, surface disabled;
+5. all four;
+6. all four positives AND explicit negatives, exact stock fallback.
+
+Six matched source poses: two previously actual distant crags, one additional source mid-range southwest snow/rock transition, prior Bergwinkel settlement, northern forest settlement, and near-contact shoulder. Fixed source-aligned geometry, camera optical calibration, identical High quality / contact false / atmosphere0, 32 actual completed frame draws each. Current source normals, original exact physical collision hashes, fine keys, whole-map coarse triangle/hash, actual texture inputs and source file hashes, actual renderer/adapter/index, no launch/no score mutation. Only lighting environment differs deliberately for arms4/5. Compare near/mid source surface effects and valley light effects independently against temporal negative drift and across opposite factor. Native candidate positive effect not equal aesthetic acceptance, independently inspect all raw frames with prior source reference. Next actual close vegetation/building seating and illumination source-specific detail after this comparison, including real contact-scale surfaces and horizon, all held.
+
+No workflow trigger in this source-only fixture. Only exact immutable workflow-only child once reviewed.

@@ -1,0 +1,142 @@
+{
+  "scope": "actual matched Swiss native software Vulkan source inspection (not gameplay, aesthetic approval or hardware performance)",
+  "actual_cpu_gpu_index": 0,
+  "actual_cpu_gpu_name": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "visual_acceptance": false,
+  "comparisons": [
+    {
+      "name": "02-west-ridge",
+      "is_crag": true,
+      "same_exact_native_pose_and_physical_source": true,
+      "hashes": {
+        "stock": "f9c7522cafb5c1011b7c95ceda822c8cb4882e929bb7918b2033c29771e1dd4c",
+        "combined": "d006ea7337b23ba91b3fcbe054a26e21e7af3a3d2be3e9b612ace647907790b2",
+        "negative": "f9c7522cafb5c1011b7c95ceda822c8cb4882e929bb7918b2033c29771e1dd4c"
+      },
+      "stock_negative_temporal_control": {
+        "whole_fraction_ge8": 0.0,
+        "center_fraction_ge8": 0.0,
+        "center_mean_abs_rgb": 0.0
+      },
+      "stock_combined": {
+        "whole_fraction_ge8": 0.41782407407407407,
+        "center_fraction_ge8": 0.39671875,
+        "center_mean_abs_rgb": 8.039015151515152
+      },
+      "negative_combined": {
+        "whole_fraction_ge8": 0.41782407407407407,
+        "center_fraction_ge8": 0.39671875,
+        "center_mean_abs_rgb": 8.039015151515152
+      },
+      "positive_center_effect_exceeds_negative_drift": true
+    },
+    {
+      "name": "04-southwestern-talus",
+      "is_crag": true,
+      "same_exact_native_pose_and_physical_source": true,
+      "hashes": {
+        "stock": "191f401df7ccfb1c0c91cc0796870e4672206c9cad72ad6f4bc024075d6d2dd6",
+        "combined": "a96eda9dfdd0fa7170a38f481582e02a2c3c9372320b49771259d4feca09c22d",
+        "negative": "191f401df7ccfb1c0c91cc0796870e4672206c9cad72ad6f4bc024075d6d2dd6"
+      },
+      "stock_negative_temporal_control": {
+        "whole_fraction_ge8": 0.0,
+        "center_fraction_ge8": 0.0,
+        "center_mean_abs_rgb": 0.0
+      },
+      "stock_combined": {
+        "whole_fraction_ge8": 0.3472029320987654,
+        "center_fraction_ge8": 0.5246306818181818,
+        "center_mean_abs_rgb": 9.102154356060606
+      },
+      "negative_combined": {
+        "whole_fraction_ge8": 0.3472029320987654,
+        "center_fraction_ge8": 0.5246306818181818,
+        "center_mean_abs_rgb": 9.102154356060606
+      },
+      "positive_center_effect_exceeds_negative_drift": true
+    },
+    {
+      "name": "03-bergwinkel-valley",
+      "is_crag": false,
+      "same_exact_native_pose_and_physical_source": true,
+      "hashes": {
+        "stock": "fa49d3d13fe9b9376adc9956e78f750fab699061c0a4530d8be0e9659ec4fc1f",
+        "combined": "7d45dac23c0920fd676a16ae42fccd3697504838aecc674dfef93abb45296e9b",
+        "negative": "fa49d3d13fe9b9376adc9956e78f750fab699061c0a4530d8be0e9659ec4fc1f"
+      },
+      "stock_negative_temporal_control": {
+        "whole_fraction_ge8": 0.0,
+        "center_fraction_ge8": 0.0,
+        "center_mean_abs_rgb": 0.0
+      },
+      "stock_combined": {
+        "whole_fraction_ge8": 0.10797067901234568,
+        "center_fraction_ge8": 0.23066761363636365,
+        "center_mean_abs_rgb": 3.218191287878788
+      },
+      "negative_combined": {
+        "whole_fraction_ge8": 0.10797067901234568,
+        "center_fraction_ge8": 0.23066761363636365,
+        "center_mean_abs_rgb": 3.218191287878788
+      },
+      "positive_center_effect_exceeds_negative_drift": true
+    },
+    {
+      "name": "04-north-forest-valley",
+      "is_crag": false,
+      "same_exact_native_pose_and_physical_source": true,
+      "hashes": {
+        "stock": "c4c7e92a4212d38cd238f6545fa382f7f7cd4f0a3e5e084498ff79a8e0f5c2b7",
+        "combined": "580deec96045bf1ea6939bfeeabab2b0e7a4781dbd4cd518a2872d6fa327eba9",
+        "negative": "c4c7e92a4212d38cd238f6545fa382f7f7cd4f0a3e5e084498ff79a8e0f5c2b7"
+      },
+      "stock_negative_temporal_control": {
+        "whole_fraction_ge8": 0.0,
+        "center_fraction_ge8": 0.0,
+        "center_mean_abs_rgb": 0.0
+      },
+      "stock_combined": {
+        "whole_fraction_ge8": 0.04108024691358025,
+        "center_fraction_ge8": 0.0806534090909091,
+        "center_mean_abs_rgb": 2.8648200757575757
+      },
+      "negative_combined": {
+        "whole_fraction_ge8": 0.04108024691358025,
+        "center_fraction_ge8": 0.0806534090909091,
+        "center_mean_abs_rgb": 2.8648200757575757
+      },
+      "positive_center_effect_exceeds_negative_drift": true
+    },
+    {
+      "name": "05-near-ground-contact",
+      "is_crag": false,
+      "same_exact_native_pose_and_physical_source": true,
+      "hashes": {
+        "stock": "b4d6dc49fa649afe35ad5ee6f271775ea5b4068a6a375b10339fbe1198ad8f5e",
+        "combined": "3ba7398516791d3032eb2222c6ed046552dbb1225f5f5741f9ba103feda5ad4e",
+        "negative": "b4d6dc49fa649afe35ad5ee6f271775ea5b4068a6a375b10339fbe1198ad8f5e"
+      },
+      "stock_negative_temporal_control": {
+        "whole_fraction_ge8": 0.0,
+        "center_fraction_ge8": 0.0,
+        "center_mean_abs_rgb": 0.0
+      },
+      "stock_combined": {
+        "whole_fraction_ge8": 0.0019656635802469138,
+        "center_fraction_ge8": 5.681818181818182e-05,
+        "center_mean_abs_rgb": 0.4440909090909091
+      },
+      "negative_combined": {
+        "whole_fraction_ge8": 0.0019656635802469138,
+        "center_fraction_ge8": 5.681818181818182e-05,
+        "center_mean_abs_rgb": 0.4440909090909091
+      },
+      "positive_center_effect_exceeds_negative_drift": true
+    }
+  ],
+  "all_source_physical_camera_match": true,
+  "at_least_one_actual_crag_effect_beyond_drift": true,
+  "at_least_one_actual_material_pose_effect_beyond_drift": true,
+  "hold_reason": "No photorealism or native GPU acceptance. Must review all actual images and the prior independent source views. No performance threshold is inferred from software renderer."
+}
