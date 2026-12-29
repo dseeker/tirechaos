@@ -1,0 +1,180 @@
+{
+  "scope": "actual existing exact CC0 local source asset bytes; standard sRGB\u2192linear texture multiplication proxy, not measured roof reflectance or actual renderer output; authored neutral factors preserve88\u2013100 percent of original source luminance, never increase beyond source",
+  "source_manifest_sha256": "3d7b5cadbd9159b7bd9c8206b737c74056cea93aa06547830d93ee61b14ce989",
+  "source_license": "CC0",
+  "source_license_url": "https://polyhaven.com/license",
+  "roles": {
+    "slate": {
+      "source_original_exact_records": [
+        {
+          "path": "slate_albedo.jpg",
+          "asset": "roof_slates_03",
+          "map": "albedo",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_03/roof_slates_03_diff_1k.jpg",
+          "bytes": 654296,
+          "md5": "b416c53d9720ff8b057631ccc6331bf3",
+          "sha256": "ad7caff0fae22a67c2429021129840d3d9247ec4370bafadc2c031e1693fe8a9",
+          "resolution": "1k"
+        },
+        {
+          "path": "slate_normal.jpg",
+          "asset": "roof_slates_03",
+          "map": "normal",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_03/roof_slates_03_nor_gl_1k.jpg",
+          "bytes": 788841,
+          "md5": "bc28f302d4f9345ba462e19436aed93a",
+          "sha256": "0eb010215ea6e2de800adf6cf86fd5fb9e9a24b0d12d1297bb4b8d56b205c87d",
+          "resolution": "1k"
+        },
+        {
+          "path": "slate_roughness.jpg",
+          "asset": "roof_slates_03",
+          "map": "roughness",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_03/roof_slates_03_rough_1k.jpg",
+          "bytes": 12644,
+          "md5": "a9d3cec6ba6480e9aa18817d391a53d4",
+          "sha256": "7c0ba13dd4695647e2ac6fd0dbceb457497ce853d879a1d1d860a6301832bf8f",
+          "resolution": "1k"
+        }
+      ],
+      "source_original_srgb_RGB8_median": [
+        112.0,
+        110.0,
+        105.0
+      ],
+      "source_original_linear_luminance_percentiles_5_50_95": [
+        0.07474439970107669,
+        0.15703796504015338,
+        0.25533133147852044
+      ],
+      "existing_realist_profile_tints_srgb_hex": [
+        "aeb6bf",
+        "727779",
+        "8a8480",
+        "a6aaa2"
+      ],
+      "existing_realist_source_luminance_median_proxy": [
+        0.07252682541330979,
+        0.028500969737159067,
+        0.03685929656702569,
+        0.062026355057147334
+      ],
+      "existing_craft_profile_tints_srgb_hex": [
+        "d7d4ca",
+        "a2a3a3",
+        "b7b0a7",
+        "c6cbc8"
+      ],
+      "existing_craft_source_luminance_median_proxy": [
+        0.10340049109304468,
+        0.057351608676484096,
+        0.06899722912207366,
+        0.09250617955091417
+      ],
+      "proposed_authored_neutral_linear_factors": [
+        1.0,
+        0.9,
+        0.88,
+        0.96
+      ],
+      "proposed_source_luminance_median_proxy": [
+        0.15703796504015338,
+        0.14133416853613806,
+        0.138193409235335,
+        0.15075644643854724
+      ],
+      "source_normal_RGB_signed_median": [
+        -0.1215686274509804,
+        -0.08235294117647063,
+        0.9921568627450981
+      ],
+      "source_roughness_median": 1.0
+    },
+    "terracotta": {
+      "source_original_exact_records": [
+        {
+          "path": "terracotta_albedo.jpg",
+          "asset": "roof_tiles",
+          "map": "albedo",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_tiles/roof_tiles_diff_1k.jpg",
+          "bytes": 1105673,
+          "md5": "525e8cac13027e36f47844f3240fdde8",
+          "sha256": "1b30c1f0a9d3f761afb1354d95b36990fc670fac5f811889af8cb2ab682c8e66",
+          "resolution": "1k"
+        },
+        {
+          "path": "terracotta_normal.jpg",
+          "asset": "roof_tiles",
+          "map": "normal",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_tiles/roof_tiles_nor_gl_1k.jpg",
+          "bytes": 883229,
+          "md5": "4123966e766370bd7d4b107c97a2ed97",
+          "sha256": "1eb4e911e3d1b38c7c3b06bdecb6fde5f9646dca5498caf67ffa651cb6cb8d8c",
+          "resolution": "1k"
+        },
+        {
+          "path": "terracotta_roughness.jpg",
+          "asset": "roof_tiles",
+          "map": "roughness",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_tiles/roof_tiles_rough_1k.jpg",
+          "bytes": 919232,
+          "md5": "e51bb9f619ec07ea6a38b2daab56cbb8",
+          "sha256": "b4e832d544fb663728128fe178919d1c9be4d937236d8e8d3f7669a8b896e86c",
+          "resolution": "1k"
+        }
+      ],
+      "source_original_srgb_RGB8_median": [
+        177.0,
+        146.0,
+        111.0
+      ],
+      "source_original_linear_luminance_percentiles_5_50_95": [
+        0.11575652766446194,
+        0.31333728901671803,
+        0.470303517099626
+      ],
+      "existing_realist_profile_tints_srgb_hex": [
+        "a89077",
+        "a0694e",
+        "82736a",
+        "c09972"
+      ],
+      "existing_realist_source_luminance_median_proxy": [
+        0.09678981521920657,
+        0.06313792825285286,
+        0.058230661540500474,
+        0.11754248365955099
+      ],
+      "existing_craft_profile_tints_srgb_hex": [
+        "c6aa91",
+        "bc8d78",
+        "ccb39d",
+        "d0b38b"
+      ],
+      "existing_craft_source_luminance_median_proxy": [
+        0.1397639714790515,
+        0.10470318579395467,
+        0.15417008996750123,
+        0.15578248337446826
+      ],
+      "proposed_authored_neutral_linear_factors": [
+        1.0,
+        0.9,
+        0.88,
+        0.96
+      ],
+      "proposed_source_luminance_median_proxy": [
+        0.31333728901671803,
+        0.28200356011504624,
+        0.27573681433471187,
+        0.3008037974560493
+      ],
+      "source_normal_RGB_signed_median": [
+        -0.0039215686274509665,
+        0.06666666666666665,
+        0.9372549019607843
+      ],
+      "source_roughness_median": 0.6862745098039216
+    }
+  }
+}

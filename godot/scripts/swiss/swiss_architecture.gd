@@ -73,6 +73,7 @@ func _realist_profiles()->void:
 			variant.glass_gray=flat(Color("#5e676a"),.55);variant.glass_gray.metallic=0.0
 			variant.glass_warm=flat(Color("#56564b"),.60);variant.glass_warm.metallic=0.0
 			variant.soffit=variant.trim.duplicate();variant.soffit.albedo_color=Color("#786653");variant.soffit.cull_mode=BaseMaterial3D.CULL_DISABLED
+		preload("res://scripts/swiss/swiss_roof_source_albedo.gd").install(variant.slate,variant.terracotta,i,realist,craft_web_budget)
 		facade_profiles[i]=variant
 func _use_profile(label:String,church:bool)->int:
 	_realist_profiles()

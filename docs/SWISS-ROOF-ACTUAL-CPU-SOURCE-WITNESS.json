@@ -1,0 +1,26 @@
+{
+  "actual_arms": {
+    "negative": {
+      "checks": 146,
+      "failures": 0,
+      "raw_log_sha256": "2e9bbb08e606dd540498c93487d9a1eb89d0315b792ad2cdb195056b8f766998"
+    },
+    "positive": {
+      "checks": 146,
+      "failures": 0,
+      "raw_log_sha256": "2e9bbb08e606dd540498c93487d9a1eb89d0315b792ad2cdb195056b8f766998"
+    },
+    "stock": {
+      "checks": 146,
+      "failures": 0,
+      "raw_log_sha256": "2e9bbb08e606dd540498c93487d9a1eb89d0315b792ad2cdb195056b8f766998"
+    }
+  },
+  "actual_full_stage_foundation_claim": false,
+  "actual_parser_passes": 3,
+  "actual_source_proxy_sha256": "20b55fa2260e5ad4edf0fa68453c7c11f15375ffa22dbbbac8917691447bd01b",
+  "actual_source_raw_archive_sha256": "1639b1313fd2102f253136766f2780c303924d11ff173571ef543c0eca597ee9",
+  "exact_prior_paths_restored": 4,
+  "real_native_renderer_claim": false,
+  "scope": "actual small source resource/material and real chalet/church geometry CPU fixtures, native eligibility simulated for candidate actual material objects but real dummy runtime always fallback; not native rendering or surveyed stage collision proof"
+}
