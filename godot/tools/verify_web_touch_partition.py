@@ -34,6 +34,12 @@ def verify_route(folder,group,seal,qa):
         assert r["loading_finished"] and not r["loading_failed"] and not r["cached"]
         if n in ("index.html","index.js"):assert r["small_body_retrieved"] and r["small_body_hard_cap"]==1024*1024 and r["streamed_bytes"]==0 and r["actual_bytes"]<=1024*1024
         else:assert not r["small_body_retrieved"] and r["stream_enabled"] and r["streamed_bytes"]>0 and r["stream_events"]>0
+    paced=x["actual_initial_paced_large_responses"];assert len(paced)==2 and {r["path"] for r in paced}=={"index.pck","index.wasm"}
+    for r in paced:
+        expected=seal["files"][r["path"]];n=expected["bytes"];chunks=(n+65535)//65536
+        assert r["complete"] is True and r["actual_bytes_written"]==n and r["actual_sha256_written"]==expected["sha256"]
+        assert r["chunk_bytes"]==65536 and r["requested_inter_chunk_delay_seconds"]==.002 and r["chunks"]==chunks and r["delay_calls"]==chunks-1
+        assert r["qa_transport_pace_only"] and r["not_real_load_or_gpu_performance"]
     assert x["actual_actions"] and x["actual_measured_touch_targets"] and x["actual_state_evidence"] and x["actual_dom_cancel_witnesses"]
     assert all(r["qualifies"] for r in x["actual_measured_touch_targets"])
     labels={w["label"] for w in x["actual_state_evidence"]}
@@ -41,11 +47,21 @@ def verify_route(folder,group,seal,qa):
         state=w["actual"]["q"]["state"]
         assert state["renderer"]=="gl_compatibility" and state["physics_engine"]=="Jolt Physics" and state["physics_hz"]==120 and state["settings_values"]["quality"]==2 and state["actual_render_scale_3d"]==1.0,(group,w["label"],state)
     if group=="core":
-        assert {"actual-ready","actual-open-mode-hub","actual-hub-visible","actual-rotation-820x1180","actual-rotation-1180x820","actual-career-selection","actual-garage","actual-natural-motion","actual-natural-scored-hit","actual-touch-camera","actual-touch-retry","actual-return-ready"}<=labels,labels
+        needed={"actual-ready","actual-open-mode-hub","actual-hub-visible","actual-rotation-820x1180","actual-rotation-1180x820","actual-career-selection","actual-career-return","actual-garage","actual-tire-inspection","actual-detail-view","actual-true-scale","actual-choice-sheet","actual-stage-selected","actual-stage-loaded","actual-slider-vertical-scroll-arbitration","actual-category-selected-WORLD","actual-category-selected-LIGHTING","actual-category-selected-FX / HUD","actual-category-selected-TOUCH","actual-settings-responsive-return","owned-launch-gui-actual-dom-cancel","two-finger-owned-launch-actual-dom-cancel","actual-rotation-cancels-owner","actual-post-rotation-no-stuck-owner","actual-touch-slider-changed-scene/aim_slider","actual-touch-slider-restored-scene/aim_slider","actual-touch-slider-changed-scene/power_slider","actual-touch-slider-restored-scene/power_slider","actual-natural-motion","actual-natural-scored-hit","actual-touch-camera","actual-touch-retry","actual-return-ready"}
+        assert needed<=labels,("missing actual core witness",sorted(needed-labels))
     elif group=="preferences":
         assert {"actual-absent-default-on","actual-same-origin-restart-explicitFalse","actual-same-origin-restart-explicitTrue","actual-same-origin-restart-inheritNone"}<=labels,labels
     else:
-        for n in ids:assert {"matrix-select-"+n,"matrix-return-confirmed-"+n}<=labels,(n,labels)
+        specific={
+            "02":{"actual-world-dom-cancel-avalanche","actual-world-drag-cancel-avalanche","actual-once-world-placement-avalanche","matrix-real-storm-release","matrix-storm-camera","matrix-storm-reset"},
+            "05":{"actual-world-dom-cancel-creator","actual-world-drag-cancel-creator","actual-once-world-placement-creator","matrix-creator-running","matrix-creator-camera","matrix-creator-stop"},
+            "06":{"matrix-lab-motion","matrix-lab-camera","matrix-lab-reset"},
+            "12":{"matrix-real-explore-map","actual-map-pinch-zoom","actual-map-pair-dom-cancel","actual-map-pan","matrix-explore-running","matrix-explore-camera"}}
+        for n in ids:
+            needed={"matrix-select-"+n,"matrix-loaded-"+n,"matrix-return-confirmed-"+n}
+            needed|=specific.get(n,{"matrix-real-trial-motion-"+n,"matrix-trial-camera-"+n,"matrix-trial-reset-"+n})
+            if n=="03":needed.add("actual-held-bowling-charge-actual-dom-cancel")
+            assert needed<=labels,(n,"missing actual mode witness",sorted(needed-labels))
     screen_manifest(x["actual_screenshots"],actual.parent)
     return {"group":group,"status":"GREEN","completed_mode_ids":x["actual_completed_mode_ids"],"actual_core":x["actual_touch_core"],"actual_persistence":x["actual_same_origin_persistence"],"actual_pck_sha256":next(r["actual_sha256"] for r in body if r["path"]=="index.pck"),"actual_route_report_sha256":sha_file(actual),"actual_screenshots":len(x["actual_screenshots"])}
 def main():

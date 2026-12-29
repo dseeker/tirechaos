@@ -10,6 +10,7 @@ from urllib.parse import urlsplit, unquote
 from PIL import Image
 from playwright.sync_api import sync_playwright
 from web_touch_cdp_stream import InitialResponseStream
+from web_touch_qa_server import PROTECTED_LARGE, copy_paced_large, verify_initial_large_pace
 
 PUBLIC="440c9b90f74aeed8bd1e540b7c3cb5632999c4ed"
 MODE_GROUPS={"playgrounds":("02","05","06","12"),"precision":("03","04","08","09"),"adrenaline":("07","10","11")}
@@ -619,11 +620,18 @@ def main():
  if a.route_group!="full":assert a.profile=="dedicated-ipad" and not a.all_modes and not a.persistence,("partition groups are dedicated-only, not an ordinary or partial full gate",a)
  requested_modes=MODE_GROUPS.get(a.route_group,ALL_MATRIX_MODE_IDS if a.route_group=="full" and a.all_modes else ())
  seal=json.loads(a.seal.read_text());assert seal["runtime_commit"]=="360c66d9d7b9d2ff9a774dbef7dfc6c8d4887914" and seal["runtime_tree"]=="cd0cd457349f1acf15edc28958931065fa9d10d0" and seal["build_profile"]==a.profile;inventory=verify_dist(a.dist.resolve(),seal)
- server_log=[];network=[];console=[];errors=[];driver=None;stream=None;actual_bodies=[];result={"status":"RED","public_media_eligible":False,"actual_hardware_ipad":False,"runtime_commit":seal["runtime_commit"],"runtime_tree":seal["runtime_tree"],"qa_commit":seal["qa_commit"],"profile":a.profile,"all_modes_requested":a.all_modes,"route_group":a.route_group,"requested_mode_ids":list(requested_modes),"actual_completed_mode_ids":[],"actual_group_complete":False}
+ server_log=[];network=[];console=[];errors=[];paced_responses=[];driver=None;stream=None;actual_bodies=[];result={"status":"RED","public_media_eligible":False,"actual_hardware_ipad":False,"runtime_commit":seal["runtime_commit"],"runtime_tree":seal["runtime_tree"],"qa_commit":seal["qa_commit"],"profile":a.profile,"all_modes_requested":a.all_modes,"route_group":a.route_group,"requested_mode_ids":list(requested_modes),"actual_completed_mode_ids":[],"actual_group_complete":False}
  with tempfile.TemporaryDirectory() as tmp:
   pathlib.Path(tmp,"tirechaos").symlink_to(a.dist.resolve(),target_is_directory=True)
   class Handler(http.server.SimpleHTTPRequestHandler):
    def log_message(self,fmt,*args):server_log.append(fmt%args)
+   def copyfile(self,source,outputfile):
+    # Only loopback QA transfer cadence changes; same original HTTP200 file,
+    # same response headers/cache/body, independent actual CDP SHA required.
+    path=unquote(urlsplit(self.path).path);name=path.removeprefix("/tirechaos/")
+    if path.startswith("/tirechaos/") and name in PROTECTED_LARGE:
+     copy_paced_large(source,outputfile,name,inventory[name],paced_responses)
+    else:super().copyfile(source,outputfile)
    def end_headers(self):
     path=unquote(urlsplit(self.path).path);name=path.removeprefix("/tirechaos/") or "index.html"
     if path.startswith("/tirechaos/") and name in inventory:self.send_header("X-QA-Sealed-File-SHA256",inventory[name]["sha256"])
@@ -644,6 +652,8 @@ def main():
     # Browser response bytes independently verified before any reload.
     verify_started=time.monotonic();stream.verify(actual_bodies);result['actual_initial_response_finalize_seconds']=time.monotonic()-verify_started
     assert all(r['stream_enabled'] and r['streamed_bytes']>0 and r['stream_events']>0 and not r['small_body_retrieved'] for r in actual_bodies if r['path'] in ('index.pck','index.wasm')),('actual large incremental data mandatory',actual_bodies)
+    result["actual_initial_paced_large_responses"]=verify_initial_large_pace(paced_responses,inventory)
+    print("Actual original large QA HTTP response chunk pacing (not performance)",result["actual_initial_paced_large_responses"],flush=True)
     if a.profile=="ordinary-inherited":
      assert not a.all_modes and not a.persistence
      driver.expectation(first,"absent",None,False,"actual-ordinary-inherited-stays-off")
@@ -678,6 +688,7 @@ def main():
    result["actual_measured_touch_targets"]=driver.target_sizes if driver else []
    result["actual_dom_cancel_witnesses"]=driver.cancel_witnesses if driver else []
    result["actual_completed_mode_ids"]=driver.completed_modes if driver else []
+   result["actual_paced_large_responses"]=paced_responses
    if stream is not None:
     report=stream.snapshot();result["actual_browser_response_sha256"]=report["actual_browser_response_sha256"];result["actual_cdp_stream_report"]=report
    else:result["actual_browser_response_sha256"]=actual_bodies
