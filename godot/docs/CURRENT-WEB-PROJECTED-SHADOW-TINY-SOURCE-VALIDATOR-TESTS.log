@@ -1,0 +1,8 @@
+test_exact_signed_delta_and_source_triangle_support (test_web_current_projected_shadow_raster_validator.Verify.test_exact_signed_delta_and_source_triangle_support) ... ok
+test_no_positive_geometry_or_pixel_exercise_rejected (test_web_current_projected_shadow_raster_validator.Verify.test_no_positive_geometry_or_pixel_exercise_rejected) ... ok
+test_strict_negative_and_independent_background (test_web_current_projected_shadow_raster_validator.Verify.test_strict_negative_and_independent_background) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.007s
+
+OK
