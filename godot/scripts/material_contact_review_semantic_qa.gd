@@ -23,4 +23,6 @@ static func resolve(b:ImpactSpectacle)->Dictionary:
 		seen.append(row)
 		if type_ok and quantity_ok and texture_ok:matches.append(row)
 	if matches.size()!=1:return {"valid":false,"actual_candidate_count":matches.size(),"reported":reported,"observed_particle_children":seen}
-	var result:Dictionary=matches[0];result["valid"]=true;result["actual_candidate_count"]=1;result["reported"]=reported;result["observed_particle_children"]=seen;return result
+	## Deep-copy the selected real child record before adding the observed
+	## sibling list; the selected row must never refer to itself in JSON.
+	var result:Dictionary=matches[0].duplicate(true);result["valid"]=true;result["actual_candidate_count"]=1;result["reported"]=reported;result["observed_particle_children"]=seen.duplicate(true);return result
