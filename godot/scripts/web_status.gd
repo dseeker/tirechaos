@@ -204,6 +204,11 @@ func _process(delta:float) -> void:
 			var card:Control=navigation.hub.cards[1]
 			if navigation.hub.scroll.get_global_rect().has_point(card.get_global_rect().get_center()):
 				status["qa_avalanche_card_center"]=_normalized_center(card,get_viewport().get_visible_rect())
+		if navigation.hub.visible and navigation.hub.cards.size()>7:
+			var ring_card:Control=navigation.hub.cards[7]
+			if navigation.hub.scroll.get_global_rect().has_point(ring_card.get_global_rect().get_center()):status["qa_ring_card_center"]=_normalized_center(ring_card,get_viewport().get_visible_rect())
+	if scene is AdvancedTireTrials and scene.mode==AdvancedTireTrials.Mode.RING:
+		status["qa_ring_layout"]=_ring_layout(scene, navigation)
 	if scene is AvalancheGame:
 		status["actual_storm_summit"]={"active":scene.summit_active(),"map":scene.map_id,"launch_x":scene.launch_x(),"field_x":scene.field_x(),"course_m":scene.field_x()-scene.launch_x()}
 		if is_instance_valid(scene.map_menu):
@@ -230,3 +235,32 @@ func _process(delta:float) -> void:
 func _normalized_center(control:Control,vr:Rect2)->Array[float]:
 	var p:=control.get_global_rect().get_center()
 	return [(p.x-vr.position.x)/vr.size.x,(p.y-vr.position.y)/vr.size.y]
+
+# Explicit ?qa=1 only; no input, setters, scheduling or scene mutation.
+func _ring_layout(game:AdvancedTireTrials,navigation:Node)->Dictionary:
+	var h:=game.timing_hud as GolfTimingHUD
+	if not is_instance_valid(h) or not is_instance_valid(navigation):return {}
+	var vr:=get_viewport().get_visible_rect()
+	var dock:=game.trial_controls.get_global_rect()
+	var controls:Dictionary={}
+	var inside:=vr.grow(1.).encloses(dock)
+	var overlap:=false
+	var all_rects:Array[Rect2]=[]
+	var items:Dictionary={"aim":h.aim_dial,"power":h.power_meter,"offset_minus":h.offset_minus,"offset_plus":h.offset_plus,"loft_input":h.loft_input,"loft_minus":h.loft_minus,"loft_plus":h.loft_plus,"charge":h.charge_button,"manual_launch":h.set_button}
+	if game.state==AdvancedTireTrials.State.AIM:
+		for key in items:
+			var c:Control=items[key]
+			var box:=c.get_global_rect()
+			var fits:=c.is_visible_in_tree() and vr.grow(1.).encloses(box) and dock.grow(1.).encloses(box)
+			inside=inside and fits
+			for r in all_rects:overlap=overlap or box.grow(-.5).intersects(r.grow(-.5))
+			all_rects.append(box)
+			controls[key]={"rect":[box.position.x,box.position.y,box.size.x,box.size.y],"center":_normalized_center(c,vr),"fits":fits}
+	var focus:=get_viewport().gui_get_focus_owner()
+	var focus_key:=""
+	for key in items:
+		if focus==items[key]:focus_key=key
+	var nav:Control=navigation.main_menu_button
+	var stage_panel:=game.top_label.get_parent().get_parent() as Control
+	var score_panel:=game.score_label.get_parent().get_parent() as Control
+	return {"viewport":[vr.size.x,vr.size.y],"dock":[dock.position.x,dock.position.y,dock.size.x,dock.size.y],"controls":controls,"inside":inside,"no_overlap":not overlap,"menu_clear":nav.is_visible_in_tree() and vr.encloses(nav.get_global_rect()) and not nav.get_global_rect().intersects(dock),"header_clear":not stage_panel.get_global_rect().intersects(dock) and not score_panel.get_global_rect().intersects(dock),"reflow":h.ring_compact_reflow,"focus":focus_key,"state":game.state,"shot":game.shot,"score":game.score,"power":game.power,"power_min":h.power_min,"power_max":h.power_max,"aim":game.aim,"offset":game.offset,"loft":game.pitch,"result":game.last_result.duplicate(true),"next_visible":game.launch_button.is_visible_in_tree() and vr.encloses(game.launch_button.get_global_rect()),"career_save_sha256":FileAccess.get_sha256(CareerProgress.SAVE_PATH) if FileAccess.file_exists(CareerProgress.SAVE_PATH) else "missing"}

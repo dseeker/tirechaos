@@ -8,6 +8,8 @@ var expected:=false
 var width:=720
 var height:=400
 var rows:Array[Dictionary]=[]
+var native_out:=""
+var native_frames:Array[Dictionary]=[]
 func _initialize()->void:call_deferred("run")
 func check(v:bool,s:String)->void:
 	checks+=1;bad+=int(not v);print("PASS " if v else "FAIL ",s)
@@ -61,10 +63,23 @@ func set_view(w:int,h:int)->void:
 	root.content_scale_size=Vector2i(w,h)
 	root.size=Vector2i(w,h)
 	await frames(9)
+func native_frame(g:AdvancedTireTrials,label:String)->void:
+	if native_out.is_empty():return
+	# Independent actual root raster diagnostic, never run in headless.
+	for i in 2:
+		await process_frame
+		await RenderingServer.frame_post_draw
+	var im:=root.get_texture().get_image()
+	var view:=root.get_visible_rect()
+	var file:=native_out.path_join(label+".png")
+	var ok:=not im.is_empty() and im.get_size()==root.size and im.get_size()==Vector2i(view.size) and im.save_png(file)==OK
+	check(ok,"actual native root PNG matches requested logical viewport "+label)
+	if ok:
+		native_frames.append({"label":label,"file":label+".png","sha256":FileAccess.get_sha256(file),"size":[im.get_width(),im.get_height()],"actual_view":[view.size.x,view.size.y],"frame":Engine.get_process_frames(),"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),"primitives":Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),"state":g.state,"shot":g.shot,"score":g.score,"renderer":RenderingServer.get_current_rendering_method()})
 func finish(g:AdvancedTireTrials,save_before:String)->void:
 	var after:=FileAccess.get_sha256(CareerProgress.SAVE_PATH) if FileAccess.file_exists(CareerProgress.SAVE_PATH) else "missing"
 	check(save_before==after,"ordinary career save bytes unchanged")
-	print("RING COMPACT ACTUAL ",JSON.stringify({"width":width,"height":height,"expected":expected,"rows":rows,"actual_result":g.last_result if is_instance_valid(g) else {},"checks":checks,"failures":bad,"native_raster_proven":false}))
+	print("RING COMPACT ACTUAL ",JSON.stringify({"width":width,"height":height,"expected":expected,"rows":rows,"actual_result":g.last_result if is_instance_valid(g) else {},"checks":checks,"failures":bad,"native_raster_requested":not native_out.is_empty(),"native_frames":native_frames,"native_raster_proven":false,"native_raster_written":not native_out.is_empty() and not native_frames.is_empty() and native_frames.size()==(1 if not is_instance_valid(g) or g.state==AdvancedTireTrials.State.AIM else (4 if expected and width<900 else 2))}))
 	quit(int(bad>0))
 func run()->void:
 	var args:=OS.get_cmdline_user_args()
@@ -76,6 +91,11 @@ func run()->void:
 		elif a.begins_with("--ring-compact-loft-qa-height="):height=int(a.trim_prefix("--ring-compact-loft-qa-height="))
 		elif a=="--ring-compact-loft-qa-save=on":pref=true
 		elif a=="--ring-compact-loft-qa-save=off":pref=false
+		elif a.begins_with("--ring-compact-loft-qa-native-out="):native_out=a.trim_prefix("--ring-compact-loft-qa-native-out=")
+	if not native_out.is_empty():
+		if DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus" or DirAccess.dir_exists_absolute(native_out):
+			push_error("Native raster requested without actual Forward+ or with existing output");quit(2);return
+		if DirAccess.make_dir_recursive_absolute(native_out)!=OK:quit(2);return
 	var settings:=root.get_node("PlayerSettings")
 	var policy:=ExperimentalFeatures.status(KEY,settings.experimental_values)
 	check(not policy.default_on and policy.runtime_effective==expected and settings.experimental_controls.has(String(KEY)),"actual typed startup policy/UI")
@@ -109,6 +129,7 @@ func run()->void:
 	var h:=g.timing_hud as GolfTimingHUD
 	check(g.state==AdvancedTireTrials.State.AIM and h.is_visible_in_tree() and not h.set_button.disabled and not g.launch_button.visible and g.power==g.power_slider.min_value and g.aim==0. and g.offset==0.,"actual minimal-power manual start; no assisted preset")
 	var ok:=measure(g,"initial")
+	await native_frame(g,"initial")
 	if not ok:
 		# Preserve inherited stock/negative narrow RED. Do not select a
 		# hidden/offscreen control or bypass it with a direct launch.
@@ -137,8 +158,10 @@ func run()->void:
 		check(state_values(g)==intended and root.gui_get_focus_owner()==h.loft_plus,"actual final loft pointer restores selection and has focus")
 		await set_view(960,540)
 		check(measure(g,"resized-wide") and not h.ring_compact_reflow and state_values(g)==intended and root.gui_get_focus_owner()==h.loft_plus,"actual wide restoration preserves selected angle/power/loft and no auto launch")
+		await native_frame(g,"resized-wide")
 		await set_view(width,height)
 		check(measure(g,"resized-narrow") and h.ring_compact_reflow and state_values(g)==intended and root.gui_get_focus_owner()==h.loft_plus,"actual narrow reflow restores same controls and selections")
+		await native_frame(g,"resized-narrow")
 	check(fits(h.set_button,root.get_visible_rect()) and not h.set_button.disabled,"actual visible accessible manual launch")
 	await click(h.set_button)
 	check(g.state==AdvancedTireTrials.State.RUNNING and g.shot==1 and is_instance_valid(g.tire),"actual pointer accepted exactly one natural Ring toss")
@@ -147,4 +170,5 @@ func run()->void:
 		if g.state==AdvancedTireTrials.State.RESULT:break
 	check(g.state==AdvancedTireTrials.State.RESULT and g.last_result.get("landed",false) and g.last_result.distance<.20 and g.last_result.combo==1 and g.last_result.points==100 and g.score==100,"actual full natural physical encirclement and score100 once")
 	check(fits(g.launch_button,root.get_visible_rect()) and not g.launch_button.disabled,"actual visible result next button")
+	await native_frame(g,"result")
 	finish(g,before)
