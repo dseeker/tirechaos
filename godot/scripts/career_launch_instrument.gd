@@ -13,6 +13,28 @@ var angle:Dial
 var power:Meter
 var heading:Label
 var energy:Label
+# Instrument owns only its own narrow action reflow. Stock helper never
+# moves these nodes at the same time and retains its separate fallback.
+var compact_layout_active:=false
+var compact_short_active:=false
+var compact_actions:HFlowContainer
+var original_actions:HBoxContainer
+var action_controls:Array[Control]=[]
+var primary_buttons:Array[BaseButton]=[]
+var action_minimum:Dictionary={}
+var primary_minimum:Dictionary={}
+var layout_column:VBoxContainer
+var layout_help:Label
+var layout_hint:Label
+var actions_were_visible:=false
+var wide_help_text:=""
+var wide_help_tooltip:=""
+var wide_hint_text:=""
+var wide_hint_tooltip:=""
+var wide_column_separation:=0
+var wide_column_separation_override:=false
+var wide_dial_min:=Vector2.ZERO
+var wide_meter_min:=Vector2.ZERO
 
 class InputInstrument extends Control:
 	var source:HSlider
@@ -168,6 +190,97 @@ func configure(aim_source:HSlider,power_source:HSlider)->void:
 	power.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	right.add_child(power)
 	var range_label:=_label("",13,MUTED);range_label.name="ExactPowerRange";right.add_child(range_label)
+
+# Configure after all original actions (including ordinary Web actions)
+# exist, but before any stock/instrument READY ownership transition.
+func configure_compact_actions(column:VBoxContainer,primary:HBoxContainer,specials:HBoxContainer,help:Label,hint:Label)->void:
+	layout_column=column;layout_help=help;layout_hint=hint;original_actions=specials
+	for child in specials.get_children():
+		if child is Control:action_controls.append(child)
+	for child in primary.get_children():
+		if child is BaseButton:primary_buttons.append(child)
+	compact_actions=HFlowContainer.new()
+	compact_actions.name="InstrumentCompactReadyActions"
+	compact_actions.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	compact_actions.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	compact_actions.add_theme_constant_override("h_separation",8)
+	compact_actions.add_theme_constant_override("v_separation",5)
+	column.add_child(compact_actions)
+	column.move_child(compact_actions,specials.get_index()+1)
+	compact_actions.hide()
+
+func _compact_short(on:bool)->void:
+	if not compact_layout_active:return
+	compact_short_active=on
+	# Both actual pointer surfaces stay >=44px; compact only the generous
+	# display padding, not the original Range values or input callback.
+	angle.custom_minimum_size=Vector2(124,68) if on else Vector2(132,82)
+	power.custom_minimum_size=Vector2(170,52) if on else Vector2(184,58)
+	heading.add_theme_font_size_override("font_size",16 if on else 18)
+	energy.add_theme_font_size_override("font_size",16 if on else 18)
+	if on:
+		layout_column.add_theme_constant_override("separation",2)
+		layout_help.text="DRAG / RELEASE · SPACE Launch · C Camera · P Pause · F7 Map · V Replay · F12 Settings · NO CAREER RECORDS" if wide_help_text.contains("NO CAREER RECORDS") else "DRAG / RELEASE · SPACE Launch · T Timing · C Camera · P Pause · R Reset · F8 Garage · V Replay · M Audio · F12 Settings"
+		layout_help.tooltip_text=wide_help_text
+	else:
+		_restore_column_spacing()
+		layout_help.text=wide_help_text
+		layout_help.tooltip_text=wide_help_tooltip
+
+func _restore_column_spacing()->void:
+	if wide_column_separation_override:layout_column.add_theme_constant_override("separation",wide_column_separation)
+	else:layout_column.remove_theme_constant_override("separation")
+
+func sync_compact_actions(ready:bool,viewport:Vector2)->void:
+	if not is_instance_valid(compact_actions):return
+	var want:=ready and viewport.x<900.
+	var short:=want and viewport.y<440.
+	if want==compact_layout_active:
+		if want and short!=compact_short_active:_compact_short(short)
+		return
+	var focus:=get_viewport().gui_get_focus_owner()
+	if want:
+		# Stock helper has already restored its own action row. Preserve
+		# original stage visibility, e.g. native exploration hides the row.
+		wide_help_text=layout_help.text;wide_help_tooltip=layout_help.tooltip_text
+		wide_hint_text=layout_hint.text;wide_hint_tooltip=layout_hint.tooltip_text
+		wide_column_separation=layout_column.get_theme_constant("separation")
+		wide_column_separation_override=layout_column.has_theme_constant_override("separation")
+		wide_dial_min=angle.custom_minimum_size;wide_meter_min=power.custom_minimum_size
+		actions_were_visible=original_actions.visible
+		action_minimum.clear();primary_minimum.clear()
+		for control in primary_buttons:
+			primary_minimum[control.get_instance_id()]=control.custom_minimum_size
+			# The original Launch is now under this instrument; the same
+			# node is already 52px and remains untouched at that size.
+			control.custom_minimum_size.y=maxf(44.,control.custom_minimum_size.y)
+		if actions_were_visible:
+			for control in action_controls:
+				action_minimum[control.get_instance_id()]=control.custom_minimum_size
+				control.reparent(compact_actions,false)
+				if control is BaseButton:control.custom_minimum_size.y=maxf(44.,control.custom_minimum_size.y)
+			original_actions.hide();compact_actions.show()
+			if layout_hint.visible:
+				layout_hint.text="Q ACTION · B BOOST"
+				layout_hint.tooltip_text=wide_hint_text
+		compact_layout_active=true
+		_compact_short(short)
+	else:
+		compact_actions.hide()
+		if actions_were_visible:
+			for control in action_controls:
+				control.reparent(original_actions,false)
+				control.custom_minimum_size=action_minimum[control.get_instance_id()]
+			original_actions.show()
+		for control in primary_buttons:
+			control.custom_minimum_size=primary_minimum[control.get_instance_id()]
+		layout_hint.text=wide_hint_text;layout_hint.tooltip_text=wide_hint_tooltip
+		layout_help.text=wide_help_text;layout_help.tooltip_text=wide_help_tooltip
+		_restore_column_spacing()
+		angle.custom_minimum_size=wide_dial_min;power.custom_minimum_size=wide_meter_min
+		heading.add_theme_font_size_override("font_size",18);energy.add_theme_font_size_override("font_size",18)
+		compact_layout_active=false;compact_short_active=false
+	if is_instance_valid(focus) and focus.is_visible_in_tree():focus.grab_focus()
 
 func synchronize(radial:bool,power_text:String,ready:bool)->void:
 	if not is_instance_valid(angle) or not is_instance_valid(power):return

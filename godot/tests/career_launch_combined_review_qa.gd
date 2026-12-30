@@ -11,6 +11,7 @@ var width:=960
 var height:=540
 var geometry:Array[Dictionary]=[]
 var samples:Array[Dictionary]=[]
+var original_action_identity:Array=[]
 func _initialize()->void:call_deferred("run")
 func check(v:bool,label:String)->void:
 	checks+=1;bad+=int(not v);print("PASS " if v else "FAIL ",label)
@@ -47,6 +48,17 @@ func ids(g:Node3D)->Array:return [g.aim_slider.get_instance_id(),g.power_slider.
 func signal_counts(g:Node3D)->Array:
 	var a:HSlider=g.aim_slider;var p:HSlider=g.power_slider;var b:Button=g.launch_button
 	return [a.value_changed.get_connections().size(),p.value_changed.get_connections().size(),b.pressed.get_connections().size()]
+func action_identity(inst:CareerLaunchInstrument)->Array:
+	var rows:Array=[]
+	for c in inst.action_controls:
+		var signals:Dictionary={}
+		for key in [&"pressed",&"item_selected"]:
+			if c.has_signal(key):signals[String(key)]=c.get_signal_connection_list(key).size()
+		rows.append([c.get_instance_id(),signals])
+	return rows
+func action_parents(inst:CareerLaunchInstrument,compact:bool)->bool:
+	var parent:Control=inst.compact_actions if compact else inst.original_actions
+	return inst.action_controls.all(func(c:Control)->bool:return c.get_parent()==parent)
 func measure(g:Node3D,label:String,original_ids:Array,original_signals:Array)->bool:
 	var view:=root.get_visible_rect();var dock:Control=g.launch_controls
 	var nav:Control=root.get_node("ModeNavigation").main_menu_button
@@ -59,6 +71,13 @@ func measure(g:Node3D,label:String,original_ids:Array,original_signals:Array)->b
 	if instrument_active:
 		check(g.career_launch_instrument.angle.source==g.aim_slider and g.career_launch_instrument.power.source==g.power_slider and g.launch_button.get_parent()==g.career_launch_instrument and not g.aim_slider.get_parent().visible and not g.power_slider.get_parent().visible,"actual instrument directly binds the original hidden Range nodes "+label)
 		if expected_stock:check(not g.career_stock_layout.applied and not g.career_stock_layout.compact.visible and not g.career_stock_layout.compact_special.visible,"actual stock helper stays released while instrument owns "+label)
+		var inst:CareerLaunchInstrument=g.career_launch_instrument
+		var compact_wanted:=view.size.x<900.
+		var action_flow:=compact_wanted and inst.actions_were_visible
+		if original_action_identity.is_empty():original_action_identity=action_identity(inst)
+		check(inst.compact_layout_active==compact_wanted and inst.compact_short_active==(compact_wanted and view.size.y<440.),"actual narrow instrument layout follows viewport "+label)
+		check(action_identity(inst)==original_action_identity and action_parents(inst,action_flow),"actual same original special action IDs/signals and one owner "+label)
+		check(inst.compact_actions.visible==action_flow and (not action_flow or not inst.original_actions.visible),"actual special action flow only under narrow instrument "+label)
 	elif stock_active:
 		check(g.aim_slider.get_parent().get_parent()==g.career_stock_layout.compact and g.power_slider.get_parent().get_parent()==g.career_stock_layout.compact and g.launch_button.get_parent()==g.career_stock_layout.compact,"actual stock original Range/Launch reflow ownership "+label)
 	else:
@@ -83,6 +102,8 @@ func measure(g:Node3D,label:String,original_ids:Array,original_signals:Array)->b
 	check(inside and no_overlap and menu_clear,"actual current owner controls contained, nonoverlap and nav clear "+label)
 	if instrument_active:
 		check(minf(g.career_launch_instrument.angle.size.x,g.career_launch_instrument.angle.size.y)>=44. and minf(g.career_launch_instrument.power.size.x,g.career_launch_instrument.power.size.y)>=44.,"actual interactive tool target minima "+label)
+		if view.size.x<900.:
+			check(targets.all(func(c:Control)->bool:return minf(c.size.x,c.size.y)>=44.),"actual all narrow visible launch and action pointer targets at least 44px "+label)
 	elif stock_active:
 		check(g.aim_slider.size.y>=44. and g.power_slider.size.y>=44. and g.launch_button.size.y>=44.,"actual original compact pointer minima "+label)
 	geometry.append({"label":label,"owner":owner,"requested":[expected_instrument,expected_stock],"viewport":[view.size.x,view.size.y],"dock":rect(dock),"nav":rect(nav),"launch":rect(g.launch_button),"targets":target_rows,"same_ids":ids(g)==original_ids,"inside":inside,"no_overlap":no_overlap,"nav_clear":menu_clear,"aim":g.aim_slider.value,"power":g.power_slider.value})
@@ -167,6 +188,9 @@ func run()->void:
 	await click(g.launch_button)
 	check(g.state=="RUNNING" and g.run_id==initial_run+1 and g.shots==initial_shots-1 and not g.tire.freeze,"actual original pointer launch once")
 	check(not g.career_launch_review_active() and (not is_instance_valid(g.career_stock_layout) or not g.career_stock_layout.applied) and g.launch_button.get_parent()==old_parent and g.aim_slider.get_parent().get_parent()==old_parent and g.power_slider.get_parent().get_parent()==old_parent and ids(g)==original_ids and signal_counts(g)==original_signals,"actual both helpers release and original non-READY controls restored")
+	if expected_instrument:
+		var inst:CareerLaunchInstrument=g.career_launch_instrument
+		check(not inst.compact_layout_active and not inst.compact_actions.visible and action_identity(inst)==original_action_identity and action_parents(inst,false),"actual instrument restores original special controls after actual launch")
 	for f in 360:
 		await physics_frame
 		if g.state!="RUNNING":break
