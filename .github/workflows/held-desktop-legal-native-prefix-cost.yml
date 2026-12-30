@@ -1,0 +1,223 @@
+# HELD workflow only. One genuine stock native acquisition diagnostic; no raster or publish.
+name: HELD desktop genuine native acquisition cost diagnostic
+'on':
+  push:
+    branches: ['godot/desktop-legal-native-prefix-cost-run']
+permissions:
+  contents: read
+concurrency:
+  group: held-desktop-legal-native-prefix-cost
+  cancel-in-progress: false
+jobs:
+  legal-contact-source:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/desktop-legal-native-prefix-cost-run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      QA_SOURCE: 'f792bcf2a744ca3545c3c8ffdf19f1db930b2c05'
+      QA_TREE: 'cad111292f078dd7141501ee404b81446e5ce09b'
+      QA_RUNTIME: '18837fd173b2529ee29340345fc80202096f698d'
+      QA_WORKFLOW: '.github/workflows/held-desktop-legal-native-prefix-cost.yml'
+      GODOT_ZIP_SHA: 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893'
+      GODOT_BIN_SHA: '282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: false
+      - name: Exact QA source parent and raw assets
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = 'refs/heads/godot/desktop-legal-native-prefix-cost-run'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object 'godot/scripts/experimental_features.gd')" = 'b2bf1668b9dfa0844c18a1bef372e1c11563ce86'
+          test "$(git hash-object 'godot/scripts/descent.gd')" = 'c93d1b180df27e025340efc77b55611ae9fd08c7'
+          test "$(git hash-object 'godot/scripts/tire_terrain_fx.gd')" = '80a49ff26ae64dbba16dce7e84154dd8e1e65dc7'
+          test "$(git hash-object 'godot/scripts/impact_contact_atlas.gd')" = '4171a102069e6c6c03f02471818e6cb8cafd9dd1'
+          test "$(git hash-object 'godot/scripts/impact_spectacle.gd')" = 'fb81e11dd333e3b3c8aea56a7e902c74267d1adc'
+          test "$(git hash-object 'godot/scripts/material_shard_fx.gd')" = '1916950ef5e1da8811d77a2d677de6c927bf157b'
+          test "$(git hash-object 'godot/shaders/impact_textured_dust.gdshader')" = 'ebf3c0f177bef7514b2e1d8735616c5e92b4e87d'
+          test "$(git hash-object 'godot/shaders/impact_textured_dust.gdshader.uid')" = '5ba565dddea89873fdf7902ce9b97b2bdd9ced23'
+          test "$(git hash-object 'godot/tests/test_impact_material_only_scope.gd')" = '761833017cd9c72b56dce6c5671a19da6e3c7024'
+          test "$(git hash-object 'godot/tests/test_impact_material_only_scope.gd.uid')" = '3bbbbc6035d2cdbdc3d8c07b6b719ca8b1bd08b8'
+          test "$(git hash-object 'godot/tests/current_impact_textured_dust_source_qa.gd')" = 'f23921f3d63124cbe3f222bc187172ccbcb7d576'
+          test "$(git hash-object 'godot/tests/current_impact_textured_dust_source_qa.gd.uid')" = 'd6d0f1ae336aa3b46040f1e28a081d6ccf2e96aa'
+          test "$(git hash-object 'godot/tests/current_impact_textured_dust_first_draw_qa.gd')" = '51379f3153a137ce7d3560c02491ed6047063dc6'
+          test "$(git hash-object 'godot/tools/compare_impact_textured_dust_first_draw.py')" = 'db5b269612524dc69345e6300b19dc02caf55e27'
+          test "$(git hash-object 'godot/tests/experimental_features_native_qa.gd')" = 'a6eaae89462ec5d1724acdd6a4b0e9c47105a4ce'
+          test "$(git hash-object 'godot/tools/test_experimental_features_web.py')" = '4d39aa574507e11f05be78ae71134db8bb601097'
+          test "$(git hash-object 'godot/tools/test_experimental_earned_career_web.py')" = '8ceab09821fb9a3d938ca469f09d16d4cad1437b'
+          test "$(git hash-object 'godot/docs/DESKTOP-HARD-CONTACT-MATERIALS-REVIEW.md')" = '61eb3749ac8dfca112cee6583aad5aedf6c745e5'
+          test "$(git hash-object 'godot/docs/DESKTOP-HARD-CONTACT-DUST-NATIVE-RED-READBACK.md')" = '9747b42c86692b7c06af3d561f86182e76eb25ab'
+          test "$(git hash-object 'godot/docs/DESKTOP-HARD-CONTACT-DUST-EXPIRY-RED.md')" = 'aa5e996ba2eacb6d70e118b659577c8645e77da1'
+          test "$(git hash-object 'godot/docs/DESKTOP-HARD-CONTACT-DUST-OPTICAL-CALIBRATION.md')" = '48a662aea89e156c06231e82b33c74a01a5fec9a'
+          test "$(git hash-object 'godot/tools/audit_desktop_dust_optical_depth.py')" = '424aac5fc484d326af49ae51b3f264674f8efbb4'
+          test "$(git hash-object 'godot/shaders/impact_dust.gdshader')" = '10a04b3e91df7c9ad60b764e690dbdc66614d386'
+          test "$(git hash-object 'godot/shaders/impact_air_ring.gdshader')" = '12f296aef1283bcbb502bd9ddbfb6c864ea1501c'
+          test "$(git hash-object 'godot/shaders/impact_air_ring_legacy.gdshader')" = '1c15aeefab948b16a9a440cde3751a5c1b051046'
+          test "$(git hash-object 'godot/scripts/surface_particle_atlas.gd')" = '64fcfc0a2f0632e9a072a176678683631532f985'
+          test "$(git hash-object 'godot/scripts/rolling_surface_particles.gd')" = 'd2fe9b605514b378b8ad831a4e6b4384ba5557cd'
+          test "$(git hash-object 'godot/scripts/tire_powers.gd')" = 'd8fd982288b4adb0a585a21decf8eb8b932ca2d6'
+          test "$(git hash-object 'godot/scripts/web_ground_flecks.gd')" = 'c67ddd34b6b2d2021b39fedddd38299800a90595'
+          test "$(git hash-object 'godot/scripts/player_settings.gd')" = 'fe514b00ec7df6b58cee1d7a94ea3c79db97e501'
+          test "$(git hash-object 'godot/scripts/web_status.gd')" = '960f0bf7c5d8d530f510d62d0e4738f9f5ab9928'
+          test "$(git hash-object 'godot/project.godot')" = 'ea29b8f6ef9dd252b7752f0157e5d4985cf7238f'
+          test "$(git hash-object 'godot/assets/impact_fx/contact_chips.png.import')" = 'e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3'
+          test "$(git hash-object 'godot/assets/surface_fx/contact_atlas.png.import')" = 'c742eafdd2f9a24a32c5adb117434e70f8d62269'
+          test "$(git hash-object 'godot/tests/current_legal_small_contact_material_qa.gd')" = '3f8a9305f5d13140c8d1f07b5962ee48be23ddb6'
+          test "$(git hash-object 'godot/tools/compare_current_legal_small_contact_material.py')" = 'f2b9b0753c928e2056bc75332a2da7d597cf4f2b'
+          test "$(git hash-object 'godot/docs/DESKTOP-LEGAL-SMALL-CONTACT-OWNERSHIP-RED.md')" = '9fa94541a9afb46beb897568773405090728c176'
+          test "$(git hash-object 'godot/scenes/descent_explore.tscn')" = '1f04fe7c81a569d14c92715a3b33a303ab277520'
+          test "$(git hash-object 'godot/scripts/career_movable_prop.gd')" = '8d3d4e60e0537063c23b036e7e4cd550f706d531'
+          test "$(git hash-object 'godot/scripts/free_explore_placement.gd')" = '132090d552598ae1063d3632ce3a733b6084dec5'
+          test "$(git hash-object 'godot/scripts/descent_camera.gd')" = '30cfa2c8c1761d2ad2c1e2cdb37a1d07d118d966'
+          test "$(git hash-object 'godot/scripts/impact_framing.gd')" = '3c02cf172e07234cb819b8550cec3ad4d9999c6b'
+          test "$(git hash-object 'godot/scripts/irish_regional_terrain.gd')" = '2b5974484c674aa6be7163f221ab9649b53a6918'
+          test "$(git hash-object 'godot/scripts/descent_target.gd')" = 'c52a76915717267de9485ce55c6d975e1edbacdb'
+          test "$(git hash-object 'godot/scripts/career_tire_art.gd')" = 'df04be240ce197cc0d9d4d7ccc504be1bb25f60b'
+          test "$(git hash-object 'godot/scripts/world_preview_profile.gd')" = 'bd6af2403c2ec5095af41bef101e27dd502be19d'
+          test "$(git hash-object 'godot/docs/DESKTOP-LEGAL-SMALL-CONTACT-MATERIAL-REVIEW.md')" = '2f3a491088bf2d608e5031945a5df2d6f917ab9e'
+          test "$(git hash-object 'godot/scripts/career_light_carton.gd')" = 'c7e7808e2ac76c08f25888933514a5d473e11dd8'
+          cat > review/independent-prior-local-stock.txt <<'EOF'
+          Actual local 162b3834 independently verified stock only, not current hosted outcome:
+          observations c6e8b16d533c095e8da1ed7e89706804b03a319302670f541cadc84252692b82
+          trace 0f9cd153dd00cf6578d1e263085452af23ce483eb74fbca4cb8e1a98f02d97f6
+          original RED 62354e7f preserved; current hosted must qualify every arm anew.
+          EOF
+          test "$(git hash-object 'godot/docs/DESKTOP-LEGAL-SMALL-CONTACT-NATIVE-SAMPLED.md')" = 'ff20b935674767199d09f5f9d804b0e55f14292f'
+          test "$(git hash-object 'godot/tests/current_legal_native_prefix_cost_qa.gd')" = '8dd8dfa1a5919cf991938b9788d4a7efe94284e9'
+          test "$(git hash-object 'godot/tools/compare_current_legal_native_prefix_cost.py')" = '51f5d74f2db19c6999ae8c7208dadd3d04f5597d'
+          test "$(git hash-object 'godot/docs/DESKTOP-LEGAL-NATIVE-PREFIX-COST-RED.md')" = 'e0bf950511133558060c7c02bef9f0962e733c2e'
+          cat > review/expected-source-assets.sha256 <<'EOF'
+          7d1dd0c1eecff2d269c02db96d3e4fcec9074316ccdb09a8bb1ea71a02ffc46a  godot/assets/impact_fx/contact_chips.png
+          019698992dea0123a6a278c7118fa17c9ed038f368afec3305d8eabbc46fa1f9  godot/assets/impact_fx/SOURCES.json
+          e982e09bc2a82b9c5c2103b2323fea659e046351221d582fb21646151e92350a  godot/assets/surface_fx/contact_atlas.png
+          5f621ce6901ca9f41bdb5ddaa045a9f6a23fba07b691417e9814210e30da8faf  godot/assets/surface_fx/SOURCES.json
+          e763f1257acdfdbb31764c9ec9d480fd4efa5cc008f8b63d73a916d53d938942  godot/assets/terrain/farm_wood_albedo.jpg
+          62feb27dfa9a0daf3f323fdc1ddc2d8e4a5996cf2c72fe50197b55c2b9cba7f3  godot/assets/models/barrel_barrel_03_diff_1k.jpg
+          c8d35e03a2d2b2dfb39d686e44e45b9ceff3bdc5e9ed9e82393997b1d2a48880  godot/assets/terrain/rock_ground_02_albedo.jpg
+          e2fad274ee1e0a81ec0e80bc5188d927e2768d6d5c8378c438f9854d0c46cef7  godot/assets/tires/tire_scan_color.jpg
+          EOF
+          sha256sum -c review/expected-source-assets.sha256 | tee review/source-assets.log
+          test -z "$(git status --porcelain --untracked-files=no)"
+          git rev-parse HEAD HEAD^ HEAD^{tree} > review/source-runner.txt
+          git status --porcelain --untracked-files=all -- godot > review/pre-import-total-source-status.txt
+          cat /etc/os-release >> review/source-runner.txt
+          uname -a >> review/source-runner.txt
+          free -m >> review/source-runner.txt
+          grep -Eq '^VERSION_ID="?26\.04"?$' /etc/os-release
+      - name: Exact official headless engine and source optical calibration
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools time unzip python3-pil python3-numpy
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools time unzip python3-pil python3-numpy | tee review/packages.txt
+          /usr/bin/python3 -c 'from PIL import Image; import numpy'
+          /usr/bin/python3 godot/tools/audit_desktop_dust_optical_depth.py --godot godot | tee review/measured-source-optical-depth.json
+          curl -fL --retry 2 --max-time 120 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "$GODOT_ZIP_SHA  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          echo "$GODOT_BIN_SHA  $G" | sha256sum -c -
+          test "$("$G" --version)" = '4.8.stable.official.6b1d9928d'
+          "$G" --version | tee review/godot-version.txt
+          echo "GODOT=$G" >> "$GITHUB_ENV"
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -maxdepth 1 -type f -name 'lvp_icd*.json' | sort)
+          printf '%s\n' "${icds[@]}" > review/vulkan-candidate-list.txt
+          valid=()
+          for icd in "${icds[@]}"; do
+            name="$(basename "$icd")"
+            if env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "review/$name.log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "review/$name.log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "review/$name.log"; then valid+=("$icd"); fi
+          done
+          test "${#valid[@]}" = 1
+          icd="${valid[0]}"
+          sha256sum "$icd" > review/actual-selected-icd.sha256
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+      - name: Fresh actual import and exact source fixture parsers
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          trap 'git status --porcelain --untracked-files=all -- godot > review/import-final-total-source-status.txt; git diff --binary HEAD -- > review/import-final-tracked.patch' EXIT
+          profile="$RUNNER_TEMP/import-profile"
+          mkdir -p "$profile"/{config,data,cache}
+          timeout --signal=TERM --kill-after=5 300 /usr/bin/time -v -o review/import-time.txt env XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' review/import.log
+          for script in test_impact_material_only_scope current_impact_textured_dust_source_qa current_legal_small_contact_material_qa current_legal_native_prefix_cost_qa; do
+            timeout 40s env XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" "$GODOT" --headless --path godot --check-only --script "res://tests/$script.gd" 2>&1 | tee "review/$script-parser.log"
+            ! grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' "review/$script-parser.log"
+          done
+          /usr/bin/python3 -B -c 'import ast,pathlib; ast.parse(pathlib.Path("godot/tools/compare_current_legal_native_prefix_cost.py").read_text())'
+          test -z "$(git status --porcelain --untracked-files=no)"
+          sha256sum -c review/expected-source-assets.sha256 | tee review/post-import-source-assets.log
+      - name: Actual one stock headless source prefix, verify historical exact 64
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/native-prefix-cost-headless"
+          test ! -e "$profile"
+          mkdir -p "$profile"/{config,data,cache} review/profile
+          dir="$PWD/review/profile/headless"
+          cmd=("$GODOT" --headless --path godot --fixed-fps 120 --script res://tests/current_legal_native_prefix_cost_qa.gd -- --v04-world-preview --review-native-acquisition-cost --review-physics-only "--review-revision=$QA_RUNTIME" "--capture-dir=$dir" "--trace=$dir/runtime.jsonl" --trace-stride=1)
+          printf '%q ' "${cmd[@]}" > review/profile/headless-command.txt
+          status=0
+          timeout --signal=TERM --kill-after=5 100 /usr/bin/time -v -o review/profile/headless-time.txt env XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" "${cmd[@]}" > review/profile/headless.log 2>&1 || status=$?
+          printf '%s\n' "$status" > review/profile/headless-exit.txt
+          test "$status" = 0
+          ! grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' review/profile/headless.log
+          /usr/bin/python3 -B - <<'PY' | tee review/profile/strict-headless-prefix.json
+          import importlib.util,json
+          from pathlib import Path
+          spec=importlib.util.spec_from_file_location("cost", "godot/tools/compare_current_legal_native_prefix_cost.py")
+          m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+          rows,result=m.verify(Path("review/profile/headless"),True)
+          assert len(rows)==64 and result["actual_64_solver_prefix_sha256"]=="0b939c01111576465ee65c2b3e8d5fe0b56c690bc150799029a18062a5d24b6c"
+          print(json.dumps(result,indent=2))
+          PY
+      - name: Actual one stock native no-present acquisition cost, bounded 64 solver rows
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/native-prefix-cost-native"
+          dir="$PWD/review/profile/native"
+          test ! -e "$profile"
+          test ! -e "$dir"
+          mkdir -p "$profile"/{config,data,cache}
+          cmd=("$GODOT" --path godot --fixed-fps 120 --resolution 960x540 --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --script res://tests/current_legal_native_prefix_cost_qa.gd -- --v04-world-preview --review-native-acquisition-cost "--review-revision=$QA_RUNTIME" "--capture-dir=$dir" "--trace=$dir/runtime.jsonl" --trace-stride=1)
+          printf '%q ' "${cmd[@]}" > review/profile/native-command.txt
+          status=0
+          timeout --signal=TERM --kill-after=5 180 /usr/bin/time -v -o review/profile/native-time.txt env XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" xvfb-run -a -s '-screen 0 1280x720x24' bash -c 'set -euo pipefail; xdpyinfo > "$1"; grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1"; shift; exec "$@"' bash "$PWD/review/profile/native-xdpyinfo.log" "${cmd[@]}" > review/profile/native.log 2>&1 || status=$?
+          printf '%s\n' "$status" > review/profile/native-exit.txt
+          cmp_status=0
+          /usr/bin/python3 -B godot/tools/compare_current_legal_native_prefix_cost.py --root review/profile > review/profile/strict-actual-acquisition-cost.json 2>&1 || cmp_status=$?
+          printf '%s\n' "$cmp_status" > review/profile/strict-actual-acquisition-cost.exit
+          cat review/profile/strict-actual-acquisition-cost.json
+          test "$status" = 0 && test "$cmp_status" = 0
+          ! grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' review/profile/native.log
+          grep -Eiq 'Vulkan.*(llvmpipe|lavapipe)' review/profile/native.log
+          test -z "$(find review/profile -name '*.png' -print)"
+      - name: Exact final tracked source and actual raw status
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          git status --porcelain --untracked-files=no > review/final-source.txt
+          git diff --binary HEAD -- > review/final-tracked.patch
+          git status --porcelain --untracked-files=all -- godot > review/final-total-source-status.txt
+          test ! -s review/final-source.txt && test ! -s review/final-tracked.patch
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-desktop-legal-native-prefix-cost-${{ github.run_id }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: review/
