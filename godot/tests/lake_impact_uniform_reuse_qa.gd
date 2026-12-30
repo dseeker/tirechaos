@@ -88,6 +88,18 @@ func legacy(shader:Shader)->void:
 func run()->void:
 	assert(DisplayServer.get_name()=="headless")
 	var args:=OS.get_cmdline_user_args()
+	var stored_off:bool="--lake-uniform-qa-stored-off" in args
+	var settings_path:="user://tirechaos-settings.cfg"
+	var config:=ConfigFile.new()
+	var loaded:=config.load(settings_path)==OK
+	var key_present:=loaded and config.has_section_key("experimental",String(ID))
+	var settings_before:=FileAccess.get_sha256(settings_path) if loaded else "absent"
+	var settings:Variant=root.get_node("PlayerSettings")
+	var status:Dictionary=settings.experimental_snapshot()[String(ID)]
+	assert(status.saved==false and status.cli_locked==("--lake-impact-uniform-reuse" in args or "--no-lake-impact-uniform-reuse" in args))
+	if stored_off:
+		assert(key_present and config.get_value("experimental",String(ID))==false and not status.cli_locked)
+	else:assert(not loaded and not key_present)
 	var expected:bool="--lake-impact-uniform-reuse" in args and "--no-lake-impact-uniform-reuse" not in args
 	assert(not ExperimentalFeatures.defaults()[String(ID)] and LakeImpactUniformsReview.enabled()==expected)
 	assert(not ExperimentalFeatures.requested(ID,PackedStringArray(["--lake-impact-uniform-reuse","--no-lake-impact-uniform-reuse"]),false))
@@ -96,5 +108,7 @@ func run()->void:
 	for row in summaries:
 		var a:Dictionary=row.audit
 		assert(a.packed_arrays<row.baseline_packs and a.impact_setters<row.baseline_impact_setters if expected else a.packed_arrays==row.baseline_packs and a.impact_setters==row.baseline_impact_setters)
-	print("LAKE IMPACT UNIFORM REUSE QA ",JSON.stringify({"requested":expected,"actual_shader_readback_rows":rows,"actual_rows_sha":digest(rows),"summaries":summaries,"hardware_claim":false,"actual_gameplay_claim":false}))
+	var settings_after:=FileAccess.get_sha256(settings_path) if FileAccess.file_exists(settings_path) else "absent"
+	assert(settings_after==settings_before and settings.experimental_snapshot()[String(ID)].saved==false)
+	print("LAKE IMPACT UNIFORM REUSE QA ",JSON.stringify({"requested":expected,"actual_stored_off_key_present":key_present,"actual_saved":status.saved,"actual_cli_locked":status.cli_locked,"actual_settings_hash_before":settings_before,"actual_settings_hash_after":settings_after,"actual_shader_readback_rows":rows,"actual_rows_sha":digest(rows),"summaries":summaries,"hardware_claim":false,"actual_gameplay_claim":false}))
 	quit(0)

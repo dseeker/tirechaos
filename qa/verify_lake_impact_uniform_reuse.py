@@ -10,6 +10,10 @@ for arm,active in (("stock",False),("positive",True),("negative",False),("saved-
  actual=[json.loads(line.split("LAKE IMPACT UNIFORM REUSE QA ",1)[1]) for line in lines if line.startswith("LAKE IMPACT UNIFORM REUSE QA ")]
  assert len(actual)==1,arm
  r=actual[0];assert r["requested"]==active and not r["hardware_claim"] and not r["actual_gameplay_claim"]
+ assert r["actual_stored_off_key_present"]==(arm=="saved-off") and r["actual_saved"] is False
+ assert r["actual_cli_locked"]==(arm in ("positive","negative"))
+ assert r["actual_settings_hash_before"]==r["actual_settings_hash_after"]
+ assert (r["actual_settings_hash_before"]!="absent")==(arm=="saved-off")
  assert len(r["actual_shader_readback_rows"])==762
  assert len(r["summaries"])==4
  for s in r["summaries"]:
