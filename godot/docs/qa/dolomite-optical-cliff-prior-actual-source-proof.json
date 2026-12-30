@@ -1,0 +1,218 @@
+{
+  "actual_all_three_assertions": 87,
+  "actual_all_three_identical": true,
+  "actual_source_commit": "a8838bbc3db9cdc540c78304a8f847c0c1d6f377",
+  "actual_source_readback": {
+    "actual_contrast_nonneutral": 78042,
+    "actual_headless_fallback": true,
+    "actual_nonzero_weight": 87012,
+    "actual_paired_known_outer": 585214,
+    "actual_runtime_cpu_mask_readback_sha": "6152ab3ef6b050bacaaebb832e2b7e9403055a058a93e8642bc312b68d8ad872",
+    "actual_source_material_gpu_claim": false,
+    "actual_source_shader_compile_claim": false,
+    "actual_source_slope_nonzero": 111562,
+    "actual_unknown_nonzero": 0,
+    "failures": 0,
+    "geology_claim": false,
+    "samples": [
+      {
+        "pixel": [
+          655,
+          875
+        ],
+        "rgba": [
+          255,
+          128,
+          173,
+          255
+        ],
+        "role": "actual nearest full-weight source bright rock",
+        "world_xz": [
+          4096.875,
+          5471.875
+        ]
+      },
+      {
+        "pixel": [
+          660,
+          768
+        ],
+        "rgba": [
+          243,
+          222,
+          135,
+          255
+        ],
+        "role": "actual positive bounded source contrast",
+        "world_xz": [
+          4128.125,
+          4803.125
+        ]
+      },
+      {
+        "pixel": [
+          858,
+          408
+        ],
+        "rgba": [
+          255,
+          1,
+          173,
+          255
+        ],
+        "role": "actual negative bounded source contrast",
+        "world_xz": [
+          5365.625,
+          2553.125
+        ]
+      },
+      {
+        "pixel": [
+          656,
+          880
+        ],
+        "rgba": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "role": "actual dark cast-shadow source known but no class/material",
+        "world_xz": [
+          4103.125,
+          5503.125
+        ]
+      },
+      {
+        "pixel": [
+          655,
+          878
+        ],
+        "rgba": [
+          0,
+          128,
+          142,
+          255
+        ],
+        "role": "actual bright candidate at class feather, no current material weight",
+        "world_xz": [
+          4096.875,
+          5490.625
+        ]
+      },
+      {
+        "pixel": [
+          1010,
+          1010
+        ],
+        "rgba": [
+          0,
+          128,
+          0,
+          0
+        ],
+        "role": "actual unknown source transparent corner",
+        "world_xz": [
+          6315.625,
+          6315.625
+        ]
+      },
+      {
+        "pixel": [
+          100,
+          100
+        ],
+        "rgba": [
+          0,
+          128,
+          0,
+          0
+        ],
+        "role": "outside exterior ring, unchanged",
+        "world_xz": [
+          628.125,
+          628.125
+        ]
+      },
+      {
+        "pixel": [
+          0,
+          900
+        ],
+        "rgba": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "role": "valid source boundary, unchanged",
+        "world_xz": [
+          3.125,
+          5628.125
+        ]
+      },
+      {
+        "pixel": [
+          639,
+          1004
+        ],
+        "rgba": [
+          255,
+          133,
+          229,
+          255
+        ],
+        "role": "actual steepest predeclared sunlit mapped-bare candidate",
+        "world_xz": [
+          3996.875,
+          6278.125
+        ]
+      },
+      {
+        "pixel": [
+          900,
+          900
+        ],
+        "rgba": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "role": "actual known unclassified source, unchanged",
+        "world_xz": [
+          5628.125,
+          5628.125
+        ]
+      },
+      {
+        "pixel": [
+          1023,
+          500
+        ],
+        "rgba": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "role": "valid source outer edge, unchanged",
+        "world_xz": [
+          6396.875,
+          3128.125
+        ]
+      }
+    ],
+    "tests": 29
+  },
+  "claims": "actual Godot4.8 headless source/readback/negative policy only; actual renderer first draw, native raster and art not established",
+  "prior_exact63bb_tracked_count_restored": 3870,
+  "temporary_exact_source_pins": {
+    "assets/elevation/dolomite_horizon_optical_cliff/manifest.json": "4fbb9638faf2b50dc306902cbf22619e0d7a4384",
+    "assets/elevation/dolomite_horizon_optical_cliff/southeast_optical_cliff_mask_rgba.bin": "04ab59eb35aa1b35fd65ab83b4ac0c34a50cb983",
+    "scripts/dolomite_geographic_horizon.gd": "f8b8d2cfd6c6d4b3cd46945c570a2932a86f0f16",
+    "scripts/dolomite_horizon_optical_cliff_review.gd": "7a837380144c7222c36bf84169ec76466c53e6e2",
+    "shaders/dolomite_geographic_horizon_optical_cliff_review.gdshader": "2e8b5ac0d2c02ef12691fb9168319440a59df184",
+    "tests/dolomite_horizon_optical_cliff_source_qa.gd": "0fbce56cfeee1d5ea47f1beb60d3614c7679eec1"
+  }
+}
