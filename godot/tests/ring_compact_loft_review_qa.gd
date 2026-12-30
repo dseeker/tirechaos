@@ -81,7 +81,19 @@ func run()->void:
 	check(not policy.default_on and policy.runtime_effective==expected and settings.experimental_controls.has(String(KEY)),"actual typed startup policy/UI")
 	check(not ExperimentalFeatures.requested(KEY,PackedStringArray(["--ring-compact-loft-hud","--no-ring-compact-loft-hud"]),false),"explicit negative wins")
 	if pref is bool:
-		check(settings.set_experimental_value(String(KEY),pref),"actual public preference setter")
+		var expect_locked:bool="--p0-expect-cli-lock" in args
+		check(bool(policy.cli_locked)==expect_locked,"actual explicit CLI lock matches independent expectation")
+		if expect_locked:
+			var cfg_path:="user://tirechaos-settings.cfg"
+			var cfg_before:=FileAccess.get_sha256(cfg_path)
+			check(pref==false and not expected and FileAccess.file_exists(cfg_path) and not cfg_before.is_empty() and not policy.saved,"actual stored OFF before locked setter attempts")
+			check(not settings.set_experimental_value(String(KEY),false),"actual locked OFF setter rejected")
+			check(not settings.set_experimental_value(String(KEY),true),"actual locked ON setter rejected")
+			var after:=ExperimentalFeatures.status(KEY,settings.experimental_values)
+			check(after.cli_locked and not after.saved and not after.runtime_effective and not after.next_effective,"actual locked saved/runtime/next OFF")
+			check(FileAccess.file_exists(cfg_path) and FileAccess.get_sha256(cfg_path)==cfg_before,"actual locked preference config bytes unchanged")
+		else:
+			check(settings.set_experimental_value(String(KEY),pref),"actual public preference setter")
 		check(settings.experimental_values[String(KEY)]==pref and settings.experimental_persistence_snapshot().config_matches_preferences,"actual ConfigFile persisted preference")
 		check(ExperimentalFeatures.runtime_requested(KEY)==expected,"saved toggle does not mutate live session")
 		print("RING COMPACT PREF ",JSON.stringify({"policy":ExperimentalFeatures.status(KEY,settings.experimental_values),"checks":checks,"failures":bad}))

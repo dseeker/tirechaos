@@ -8,7 +8,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[2]
 SIZES=("720x400","800x450","960x540","1280x720","1600x900","1920x810")
 MODES=["bowling","curling","derby","ring","golf","artist","speed"]
 UID_PATH_SHA="a12af9d3b120c87ea2f9af8920378b5114f743432bdaa886f33538fdfb5881da"
-UID_SOURCE_SHA="a47bada10e95210bc83db315c11b08ae85b05fa6dc47e3ddc89263ee9651d52d"
+UID_SOURCE_SHA="ae976c68062fb6255c5fb46a16defb35fa393a4b22e0c9299439938a878b889a"
 def require(ok,why):
     if not ok:raise AssertionError(why)
 def git(*args):
@@ -129,7 +129,7 @@ def native(godot,out,sizes):
                 ("trial_run_hud_review_qa","TRIAL HUD PREF ","--execute-trial-live-hud-qa",("--trial-live-hud-expect",),"--trial-live-hud-save",(T,)),
                 ("ring_compact_loft_review_qa","RING COMPACT PREF ","--execute-ring-compact-loft-qa",("--ring-compact-loft-qa-expect",),"--ring-compact-loft-qa-save",(R,))):
                 profile=out/"preferences"/script/"profile"
-                for name,on,set_value,extra in (("fresh-save-on",False,"on",[]),("reload-save-off",True,"off",[]),("reload-saved-off",False,"off",[]),("explicit-negative-save-off",False,"off",[*flags,*["--no-"+f[2:] for f in flags]])):
+                for name,on,set_value,extra in (("fresh-save-on",False,"on",[]),("reload-save-off",True,"off",[]),("reload-saved-off",False,"off",[]),("explicit-negative-save-off",False,"off",["--p0-expect-cli-lock",*flags,*["--no-"+f[2:] for f in flags]])):
                     row=arm(f"preferences/{script}/{name}",script,[execute,*[f"{a}={'on' if on else 'off'}" for a in expect],f"{save}={set_value}",*extra],prefix,profile)
                     prefs.append({"script":script,"arm":name,"checks":row["checks"] if row else None})
             report["preferences"]=prefs

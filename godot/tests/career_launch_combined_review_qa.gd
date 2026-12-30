@@ -142,7 +142,20 @@ func run()->void:
 	check(not ExperimentalFeatures.requested(INSTRUMENT,PackedStringArray(["--career-launch-instrument","--no-career-launch-instrument","--career-stock-compact-ready"]),false) and ExperimentalFeatures.requested(STOCK,PackedStringArray(["--career-launch-instrument","--no-career-launch-instrument","--career-stock-compact-ready"]),false),"instrument explicit negative does not erase stock request")
 	check(not ExperimentalFeatures.requested(STOCK,PackedStringArray(["--career-stock-compact-ready","--no-career-stock-compact-ready","--career-launch-instrument"]),false) and ExperimentalFeatures.requested(INSTRUMENT,PackedStringArray(["--career-stock-compact-ready","--no-career-stock-compact-ready","--career-launch-instrument"]),false),"stock explicit negative does not erase instrument request")
 	if pref is bool:
-		check(settings.set_experimental_value(String(INSTRUMENT),pref) and settings.set_experimental_value(String(STOCK),pref),"actual public setters store both independent preferences")
+		var expect_locked:bool="--p0-expect-cli-lock" in args
+		check(bool(i.cli_locked)==expect_locked and bool(s.cli_locked)==expect_locked,"actual explicit CLI lock matches independent expectation")
+		if expect_locked:
+			var cfg_path:="user://tirechaos-settings.cfg"
+			var cfg_before:=FileAccess.get_sha256(cfg_path)
+			check(pref==false and not expected_instrument and not expected_stock and FileAccess.file_exists(cfg_path) and not cfg_before.is_empty() and not i.saved and not s.saved,"actual stored OFF before locked setter attempts")
+			for k in [INSTRUMENT,STOCK]:
+				check(not settings.set_experimental_value(String(k),false),"actual locked OFF setter rejected "+String(k))
+				check(not settings.set_experimental_value(String(k),true),"actual locked ON setter rejected "+String(k))
+				var after:=ExperimentalFeatures.status(StringName(k),settings.experimental_values)
+				check(after.cli_locked and not after.saved and not after.runtime_effective and not after.next_effective,"actual locked saved/runtime/next OFF "+String(k))
+			check(FileAccess.file_exists(cfg_path) and FileAccess.get_sha256(cfg_path)==cfg_before,"actual locked preference config bytes unchanged")
+		else:
+			check(settings.set_experimental_value(String(INSTRUMENT),pref) and settings.set_experimental_value(String(STOCK),pref),"actual public setters store both independent preferences")
 		check(settings.experimental_values[String(INSTRUMENT)]==pref and settings.experimental_values[String(STOCK)]==pref and settings.experimental_persistence_snapshot().config_matches_preferences,"both exact persisted settings ConfigFile")
 		check(ExperimentalFeatures.runtime_requested(INSTRUMENT)==expected_instrument and ExperimentalFeatures.runtime_requested(STOCK)==expected_stock,"saved settings do not mutate current startup")
 		print("CAREER COMBINED PREF ",JSON.stringify({"instrument":ExperimentalFeatures.status(INSTRUMENT,settings.experimental_values),"stock":ExperimentalFeatures.status(STOCK,settings.experimental_values),"checks":checks,"failures":bad}))
