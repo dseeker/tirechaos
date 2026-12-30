@@ -12,6 +12,7 @@ var out:=""
 var arm:=""
 var gpu:=-1
 var failed:=0
+var requested_case:=-1
 func _initialize()->void:call_deferred("run")
 func check(ok:bool,label:String)->void:
 	failed+=int(not ok);print(("PASS " if ok else "FAIL ")+label)
@@ -24,9 +25,12 @@ func run()->void:
 	for a in args:
 		if a.begins_with("--optical-preflight-out="):out=a.trim_prefix("--optical-preflight-out=")
 		elif a.begins_with("--selected-cpu-index="):gpu=a.trim_prefix("--selected-cpu-index=").to_int()
+		elif a.begins_with("--optical-preflight-case="):
+			var value:=a.trim_prefix("--optical-preflight-case=")
+			if value in ["0","1","2"]:requested_case=value.to_int()
 	arm="positive" if Review.FLAG in args and Review.NEGATIVE not in args else ("negative" if Review.NEGATIVE in args else "stock")
 	var positive:=arm=="positive"
-	check(not out.is_empty() and DirAccess.dir_exists_absolute(out) and gpu>=0,"actual isolated native preflight context")
+	check(not out.is_empty() and DirAccess.dir_exists_absolute(out) and gpu>=0 and requested_case>=0 and requested_case<CASES.size(),"actual isolated native preflight context, one distinct case per process")
 	check(DisplayServer.get_name()=="X11" and RenderingServer.get_current_rendering_method()=="forward_plus" and RenderingServer.get_current_rendering_driver_name()=="vulkan" and RenderingServer.get_rendering_device()!=null and not OS.has_feature("web") and not OS.has_feature("mobile"),"actual native Forward+ rendering device")
 	if failed!=0:quit(failed);return
 	var mat:=ShaderMaterial.new();mat.shader=STOCK
@@ -67,10 +71,16 @@ func run()->void:
 	var mesh:=PlaneMesh.new();mesh.size=Vector2(4,4)
 	var m:=MeshInstance3D.new();m.mesh=mesh;m.material_override=mat;scene.add_child(m)
 	var rows:Array=[]
-	for q in CASES:
+	for q in [CASES[requested_case]]:
 		var label:String=q[0];var p:Vector2=q[1];var pixel:Vector2i=q[2]
 		var col:=source_image.get_pixel(pixel.x,pixel.y);var actual:Array=[roundi(col.r*255),roundi(col.g*255),roundi(col.b*255),roundi(col.a*255)]
 		check(actual==q[3],"actual source class control "+label)
+		var corner_rows:Array=[]
+		for delta in [Vector2(-2,-2),Vector2(-2,2),Vector2(2,-2),Vector2(2,2)]:
+			var corner:Vector2=p+delta
+			var cor_pixel:=Vector2i(floori(corner.x/6.25),floori(corner.y/6.25))
+			check(cor_pixel==pixel,"whole actual 4m plane corner within identical source pixel "+label)
+			corner_rows.append([corner.x,corner.y,cor_pixel.x,cor_pixel.y])
 		m.global_position=Vector3(p.x,0,p.y);c.global_position=m.global_position+Vector3(0,9,3);c.look_at(m.global_position,Vector3.UP)
 		for i in 12:await RenderingServer.frame_post_draw
 		var shot:=root.get_texture().get_image()
@@ -78,9 +88,9 @@ func run()->void:
 		if shot==null:break
 		var path:=out.path_join(label+".png")
 		check(shot.save_png(path)==OK,"actual native scratch PNG "+label)
-		rows.append({"name":label,"source_pixel":[pixel.x,pixel.y],"source_rgba":actual,"world_xz":[p.x,p.y],"sha256":FileAccess.get_sha256(path),"framebuffer":[shot.get_width(),shot.get_height()]})
-	check(rows.size()==3,"all actual scratch shader draws")
-	var report={"arm":arm,"actual_native_scratch_only":true,"actual_adapter":RenderingServer.get_video_adapter_name(),"requested_cpu_index":gpu,"actual_renderer":RenderingServer.get_current_rendering_method(),"actual_driver":RenderingServer.get_current_rendering_driver_name(),"shader":mat.shader.resource_path,"actual_texture_base_mip_sha":texture_readback,"actual_scan_bindings":scan_witness,"rows":rows,"failures":failed,"art_acceptance":false}
+		rows.append({"name":label,"source_pixel":[pixel.x,pixel.y],"source_rgba":actual,"actual_plane_corners":corner_rows,"world_xz":[p.x,p.y],"sha256":FileAccess.get_sha256(path),"framebuffer":[shot.get_width(),shot.get_height()]})
+	check(rows.size()==1,"one actual fresh scratch shader draw in this process")
+	var report={"arm":arm,"actual_native_scratch_only":true,"actual_adapter":RenderingServer.get_video_adapter_name(),"requested_cpu_index":gpu,"actual_renderer":RenderingServer.get_current_rendering_method(),"actual_driver":RenderingServer.get_current_rendering_driver_name(),"shader":mat.shader.resource_path,"actual_texture_base_mip_sha":texture_readback,"actual_scan_bindings":scan_witness,"rows":rows,"actual_fresh_single_case":requested_case,"failures":failed,"art_acceptance":false}
 	check(write_json(out.path_join("report.json"),report),"preflight raw report")
 	print("DOLOMITE_OPTICAL_CLIFF_NATIVE_FIRST_DRAW "+JSON.stringify({"arm":arm,"failures":failed,"actual_texture_base_mip_sha":texture_readback}))
 	quit(failed)
