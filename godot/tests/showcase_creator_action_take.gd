@@ -21,6 +21,7 @@ var flags:Array[String]=[]
 var errors:Array[String]=[]
 var rows:Array[Dictionary]=[]
 var direct:Array[Dictionary]=[]
+var acquisition_rows:Array[Dictionary]=[]
 var props_initial:Dictionary={}
 var initial:Dictionary={}
 var settings_values:Dictionary={}
@@ -74,7 +75,7 @@ func finish(code:int)->void:
 	if not out.is_empty() and DirAccess.dir_exists_absolute(out):
 		var f:=FileAccess.open(out.path_join("route-proof.json" if route_only else "capture.json"),FileAccess.WRITE)
 		if f!=null:
-			var q:Dictionary={"format":1,"source_commit":source,"release_tag":tag,"availability":"released","public_release_tag_verified":not receipt.is_empty(),"release_receipt":receipt,"release_receipt_sha256":FileAccess.get_sha256(receipt_path),"public_media_eligible":false,"editorial_accepted":false,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"High / native","quality_actual":Receipt.quality(root,settings_values),"flags":flags,"scene":"res://scenes/chaos_creator.tscn","world":"Original Creator legal user layout","tire":"suv","camera":["Skate","Formation Drone","Chase"][view],"camera_type":["skate","formation-drone","close-follow"][view],"seed":62005,"staged":false,"initial_pose":initial.get("pose",[]),"initial_velocity":initial.get("velocity",[]),"initial_spin":initial.get("spin",[]),"actual_source_launch":initial,"actual_initial_props":props_initial,"actual_direct_body_entered":direct,"fps":30,"frame_size":[1280,720],"frames":rows,"event":event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"lens_effects":LensObserver.aggregate(rows),"metrics":metrics,"diagnostics":{"errors":errors,"headless_route_only":route_only,"actual_capture_clock":clock.snapshot() if not route_only else {}},"technical_gate_passed":code==0 and not route_only and errors.is_empty()}
+			var q:Dictionary={"format":1,"source_commit":source,"release_tag":tag,"availability":"released","public_release_tag_verified":not receipt.is_empty(),"release_receipt":receipt,"release_receipt_sha256":FileAccess.get_sha256(receipt_path),"public_media_eligible":false,"editorial_accepted":false,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"quality":"High / native","quality_actual":Receipt.quality(root,settings_values),"flags":flags,"scene":"res://scenes/chaos_creator.tscn","world":"Original Creator legal user layout","tire":"suv","camera":["Skate","Formation Drone","Chase"][view],"camera_type":["skate","formation-drone","close-follow"][view],"seed":62005,"staged":false,"initial_pose":initial.get("pose",[]),"initial_velocity":initial.get("velocity",[]),"initial_spin":initial.get("spin",[]),"actual_source_launch":initial,"actual_initial_props":props_initial,"actual_direct_body_entered":direct,"actual_acquisition_rows":acquisition_rows,"fps":30,"frame_size":[1280,720],"frames":rows,"event":event,"trace":{"path":"runtime.jsonl","sha256":FileAccess.get_sha256(trace_path) if FileAccess.file_exists(trace_path) else ""},"lens_effects":LensObserver.aggregate(rows),"metrics":metrics,"diagnostics":{"errors":errors,"headless_route_only":route_only,"actual_capture_clock":clock.snapshot() if not route_only else {}},"technical_gate_passed":code==0 and not route_only and errors.is_empty()}
 			f.store_string(JSON.stringify(q,"\t")+"\n")
 	clock.restore();paused=false;RenderingServer.render_loop_enabled=original_render
 	print("CREATOR ACTUAL LEGAL CHAIN ","PASS" if code==0 and errors.is_empty() else "REJECT"," frames=",rows.size()," metrics=",metrics," errors=",errors)
@@ -159,13 +160,20 @@ func run()->void:
 	for i in view:
 		var key:=InputEventKey.new();key.keycode=KEY_C;key.pressed=true;g._unhandled_input(key)
 		await process_frame
+	var prelaunch_camera:Dictionary={"pose":pose(g.camera),"fov":g.camera.fov,"source_camera_choice":g.camera_choice,"actual_formation":g.formation.snapshot(),"actual_skate":g.skate.snapshot()}
 	if not need(g.camera_choice==view and g.launch(),"Actual original public camera and legal trial release"):finish(4);return
 	actor=g.tire;actor.body_entered.connect(body_contact)
-	initial={"pose":pose(actor),"velocity":vec(actor.linear_velocity),"spin":vec(actor.angular_velocity),"power_mps":g.power,"heading_deg":g.heading,"layout":g.layout.duplicate(true),"actual_tire_mass_kg":actor.mass,"no_camera_pose_write":true,"no_tire_pose_write":true,"no_target_write_after_launch":true}
+	initial={"pose":pose(actor),"velocity":vec(actor.linear_velocity),"spin":vec(actor.angular_velocity),"power_mps":g.power,"heading_deg":g.heading,"layout":g.layout.duplicate(true),"actual_tire_mass_kg":actor.mass,"no_camera_pose_write":true,"no_tire_pose_write":true,"no_target_write_after_launch":true,"actual_prelaunch_camera":prelaunch_camera}
 	var acquired:=false
 	for i in 30:
 		await process_frame
 		var fit:=Fit.projected(g.camera,actor.global_position,actor.global_basis,float(spec.radius),float(spec.width))
+		# Observational only: include the genuine contact frame even when the
+		# original acquisition exits without any captured gameplay frames.
+		var bounds:Rect2=fit.bounds
+		var cam:=g.camera
+		var actual_viewport:=cam.get_viewport().get_visible_rect().size
+		acquisition_rows.append({"index":i,"physics_tick":Engine.get_physics_frames(),"process_frame":Engine.get_process_frames(),"time_scale":Engine.time_scale,"source_camera_choice":g.camera_choice,"camera_pose":pose(cam),"camera_fov":cam.fov,"viewport":[actual_viewport.x,actual_viewport.y],"actual_formation":g.formation.snapshot(),"actual_skate":g.skate.snapshot(),"subject_pose":pose(actor),"subject_velocity":vec(actor.linear_velocity),"camera_distance_m":cam.global_position.distance_to(actor.global_position),"projection_valid":bool(fit.valid),"projection_full":bool(fit.full),"projected_bounds":[bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y],"height_ratio":bounds.size.y,"source_running":g.running,"source_contacts":g.last_hits,"criteria":{"precontact":g.last_hits==0,"running":g.running,"full":bool(fit.full),"height_09_to_80":bounds.size.y>=.09 and bounds.size.y<=.8,"past_x_minus_5":actor.global_position.x>=-5.}})
 		if g.last_hits>0:break
 		if g.running and fit.full and fit.bounds.size.y>=.09 and fit.bounds.size.y<=.8 and actor.global_position.x>=-5.:
 			acquired=true;break
