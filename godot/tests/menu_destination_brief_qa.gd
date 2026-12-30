@@ -47,21 +47,33 @@ func snap(name:String)->void:
 	var file:=capture.path_join(name+".png")
 	check(im.save_png(file)==OK,"actual native PNG")
 	rows.append({"name":name,"size":[im.get_width(),im.get_height()],"sha256":FileAccess.get_sha256(file),"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name()})
+func text_fits(c:Label)->bool:
+	var font:=c.get_theme_font("font")
+	var pixels:=font.get_string_size(c.text,HORIZONTAL_ALIGNMENT_LEFT,-1,c.get_theme_font_size("font_size")).x
+	return pixels<=c.size.x+.5
 func inspect(w:int,h:int)->void:
 	await set_view(w,h)
 	var effective:=expect_on and w>=960 and h>=540
 	check(hub.destination_brief_active==effective,"actual optional responsive activation %dx%d"%[w,h])
 	check(fits(hub.back_button) and fits(hub.scroll) and hub.cards.size()==12 and hub.artwork.size()==12,"original destinations and Return within viewport")
 	if effective:
-		check(fits(hub.destination_brief) and hub.destination_brief.mouse_filter==Control.MOUSE_FILTER_IGNORE and hub.destination_brief.get_global_rect().size.y<=76.,"compact noninteractive actual briefing")
+		check(fits(hub.destination_brief) and hub.destination_brief.mouse_filter==Control.MOUSE_FILTER_IGNORE and hub.destination_brief.get_global_rect().size.y<=76. and hub.destination_brief_host.get_global_rect().encloses(hub.destination_brief.get_global_rect()),"compact noninteractive actual briefing inside original header spacer")
+		check(hub.destination_brief.get_global_rect().encloses(hub.destination_title.get_global_rect()) and hub.destination_brief.get_global_rect().encloses(hub.destination_detail.get_global_rect()) and text_fits(hub.destination_title) and hub.destination_detail.get_line_count()<=2,"actual full header text within same header height")
 		check(not hub.scroll.get_global_rect().intersects(hub.destination_brief.get_global_rect()) and not hub.back_button.get_global_rect().intersects(hub.destination_brief.get_global_rect()),"brief leaves original scrolling art and Return clear")
 		for index in hub.destination_captions:
 			var c:Label=hub.destination_captions[index]
 			check(c.text==TireModeHub.OBJECTIVES[index] and c.get_theme_font_size("font_size")==14 and c.mouse_filter==Control.MOUSE_FILTER_IGNORE,"actual original card objective "+str(index))
+			var card:Button=hub.cards[int(index)]
+			var title:Label=hub.destination_names[index]
+			check(card.get_global_rect().grow(.5).encloses(c.get_global_rect()) and card.get_global_rect().grow(.5).encloses(title.get_global_rect()) and text_fits(c) and text_fits(title),"actual full title and caption fit original card "+str(index))
+			check(card.tooltip_text.is_empty(),"active no duplicate floating tooltip "+str(index))
+			if w>=1280 and h>=720 and int(index) in [11,1,4,5]:
+				check(hub.scroll.get_global_rect().grow(.5).encloses(c.get_global_rect()) and hub.scroll.get_global_rect().grow(.5).encloses(title.get_global_rect()),"actual first visible playground card title and objective fully visible "+str(index))
 	else:
 		check(not is_instance_valid(hub.destination_brief) or not hub.destination_brief.visible,"default/negative/narrow original footer")
 		if is_instance_valid(hub.destination_brief):
 			for c in hub.destination_captions.values():check(c.text=="SELECT MODE" and c.get_theme_font_size("font_size")==12,"actual narrow original caption")
+		for i in hub.cards.size():check(hub.cards[i].tooltip_text==TireModeHub.MODES[i][3],"original tooltip restored when inactive")
 	var graph:Array=[]
 	var ordered:Array[Control]=[hub.back_button]
 	for idx in TireModeHub.VISUAL_ORDER:ordered.append(hub.cards[idx])
@@ -71,7 +83,7 @@ func inspect(w:int,h:int)->void:
 		var p:=ordered[posmod(i-1,ordered.size())]
 		check(c.get_node(c.focus_next)==n and c.get_node(c.focus_previous)==p,"same original Tab graph")
 		graph.append({"path":str(c.get_path()),"next":str(c.focus_next),"previous":str(c.focus_previous)})
-	rows.append({"viewport":[w,h],"effective":effective,"hero":rect(hub.hero),"scroll":rect(hub.scroll),"back":rect(hub.back_button),"brief":rect(hub.destination_brief) if effective else [],"graph":graph})
+	rows.append({"viewport":[w,h],"effective":effective,"hero":rect(hub.hero),"scroll":rect(hub.scroll),"back":rect(hub.back_button),"brief":rect(hub.destination_brief) if effective else [],"graph":graph,"brief_host":rect(hub.destination_brief_host) if effective else [],"full_visible_labels":true if effective else null})
 	await snap("hub-%dx%d"%[w,h])
 func finish(before:String)->void:
 	check(save_hash()==before,"ordinary career save bytes unchanged")
@@ -147,15 +159,15 @@ func run()->void:
 	await key(KEY_F8);check(hub.cards[0].has_focus() and hub.visible,"actual keyboard entry original hero")
 	await key(KEY_TAB);check(hub.cards[11].has_focus(),"original first Tab reaches Free Exploration")
 	if expect_on:
-		check(hub.destination_brief_index==11 and hub.destination_title.text.ends_with("FREE EXPLORATION") and hub.destination_detail.text==TireModeHub.MODES[11][3],"actual focused source destination description")
+		check(hub.destination_brief_index==11 and hub.destination_title.text.ends_with("FREE EXPLORATION") and hub.destination_detail.text==TireModeHub.BRIEF[11],"actual focused source destination description")
 	await key(KEY_TAB);check(hub.cards[1].has_focus(),"original second Tab Avalanche")
 	if expect_on:
-		check(hub.destination_brief_index==1 and hub.destination_detail.text==TireModeHub.MODES[1][3],"actual keyboard destination briefing")
+		check(hub.destination_brief_index==1 and hub.destination_detail.text==TireModeHub.BRIEF[1],"actual keyboard destination briefing")
 		var other:=hub.cards[4].get_global_rect().intersection(hub.scroll.get_global_rect())
 		check(other.has_area(),"visible actual Creator pointer hover")
 		if other.has_area():
 			await move(other.get_center());await frames(12)
-			check(hub.destination_brief_index==4 and hub.destination_detail.text==TireModeHub.MODES[4][3] and hub.cards[1].has_focus(),"actual hover previews without changing focus or selection")
+			check(hub.destination_brief_index==4 and hub.destination_detail.text==TireModeHub.BRIEF[4] and hub.cards[1].has_focus(),"actual hover previews without changing focus or selection")
 			var art:TextureRect=hub.artwork.filter(func(e):return e.index==4)[0].rect
 			check(art.texture!=null and art.offset_right>1.0 and art.offset_right<=9.001,"actual bounded crop motion of existing art")
 			settings.set_value("reduce_motion",true,false);await frames(5)
@@ -167,7 +179,7 @@ func run()->void:
 		if hub.cards[2].has_focus():break
 		await key(KEY_TAB)
 	check(hub.cards[2].has_focus(),"actual original Tab reaches Bowling")
-	if expect_on:check(hub.destination_brief_index==2 and hub.destination_detail.text==TireModeHub.MODES[2][3],"focus changes briefing after pointer hover")
+	if expect_on:check(hub.destination_brief_index==2 and hub.destination_detail.text==TireModeHub.BRIEF[2],"focus changes briefing after pointer hover")
 	await snap("hub-bowling-brief")
 	await key(KEY_ENTER)
 	for i in 300:

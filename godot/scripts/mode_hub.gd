@@ -28,6 +28,8 @@ const GROUPS=[
 ]
 const VISUAL_ORDER=[0,11,1,4,5,2,3,7,8,6,9,10]
 const OBJECTIVES=["EARN YOUR COLLECTION","CHAIN REACTIONS","THREE TEN-PIN RACKS","OWN THE CENTRE","BUILD YOUR HILL","LEARN THE LAUNCH","DUMMY TUMBLE","LOFT THE RING","18-HOLE TOUR","CASCADE OBJECTS","BEAT THE CLOCK","NO CAREER RECORDS"]
+# Concise original mode descriptions for the fixed existing header space.
+const BRIEF=["Six mountains. Earn tires and chase scores.","Unleash hundreds of tires for chain reactions.","Three racks of ten pins. Strike or spare.","Two-player ice tactics. Own the centre.","Shape a hill, place targets and test a run.","Learn launch controls and inspect tires.","Spin an articulated passenger to score.","Loft a hollow tire over a moving target.","18 holes. Aim for the green under par.","One tire. Cascade physical destruction.","Ordered checkpoints. Beat local time.","Any tire, any safe start. No career records."]
 const INK=Color("#0b121a")
 const MIST=Color("#aebfca")
 const ICE=Color("#a2e8fa")
@@ -64,6 +66,9 @@ var destination_brief:PanelContainer
 var destination_title:Label
 var destination_detail:Label
 var destination_captions:Dictionary={}
+var destination_bottoms:Dictionary={}
+var destination_names:Dictionary={}
+var destination_brief_host:Control
 
 func _ready() -> void:
 	destination_brief_review=ExperimentalFeatures.runtime_requested(&"menu_destination_brief")
@@ -100,6 +105,7 @@ func _ready() -> void:
 	brand.add_child(_label("SELECT DESTINATION",13,MIST))
 	var space:=Control.new();space.size_flags_horizontal=Control.SIZE_EXPAND_FILL;space.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	header.add_child(space)
+	if destination_brief_review:_build_destination_brief(space)
 	back_button=Button.new()
 	back_button.name="ReturnToGame"
 	back_button.text="RETURN TO GAME   [ESC]"
@@ -133,7 +139,6 @@ func _ready() -> void:
 	scroll.add_child(content)
 	_build_hero()
 	for group in GROUPS:_build_group(group)
-	if destination_brief_review:_build_destination_brief(frame)
 	var footer:=HBoxContainer.new()
 	frame.add_child(footer)
 	var controls:=_label("↑ ↓ ← →   SELECT     •     ENTER   PLAY     •     ESC   BACK",14,MIST)
@@ -233,6 +238,8 @@ func _build_group(group:Array)->void:
 		if destination_brief_review:
 			caption.name="DestinationObjective"
 			destination_captions[index]=caption
+			destination_bottoms[index]=bottom
+			destination_names[index]=name_label
 		var arrow:=_label("▶",23,tint,true);arrow.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 		bottom.add_child(arrow)
 		_focus_outline(button,ICE)
@@ -432,30 +439,38 @@ func _process(_delta:float)->void:
 	content.modulate.a=1.0 if reduce else lerpf(.88,1.0,smoothstep(0.0,.18,t))
 	if destination_brief_active:_update_destination_art(_delta,reduce)
 
-# The briefing is compact, noninteractive and outside the scrolling art.
-# At small desktop layouts fall back to the original footer/labels.
-func _build_destination_brief(frame:VBoxContainer)->void:
+# Use the original flexible header spacer, not an extra footer row.
+# It cannot take vertical space from the original scrolling art or Return.
+func _build_destination_brief(host:Control)->void:
+	destination_brief_host=host
+	# Original spacer is still the Header's same expand-fill Control;
+	# optional child is clipped to its real allocation, no container minimum.
+	host.clip_contents=true
 	destination_brief=PanelContainer.new()
 	destination_brief.name="DestinationBrief"
 	destination_brief.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var style:=StyleBoxFlat.new();style.bg_color=Color("#14212b")
 	style.border_color=COPPER.darkened(.2);style.border_width_left=3
-	style.content_margin_left=12;style.content_margin_right=12
-	style.content_margin_top=5;style.content_margin_bottom=5
+	style.content_margin_left=11;style.content_margin_right=11
+	style.content_margin_top=3;style.content_margin_bottom=3
 	style.set_corner_radius_all(3)
 	destination_brief.add_theme_stylebox_override("panel",style)
-	frame.add_child(destination_brief)
-	var row:=HBoxContainer.new();row.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation",14)
+	host.add_child(destination_brief)
+	destination_brief.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	destination_brief.offset_top=3.;destination_brief.offset_bottom=-3.
+	var row:=VBoxContainer.new();row.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation",1)
+	row.alignment=BoxContainer.ALIGNMENT_CENTER
 	destination_brief.add_child(row)
-	destination_title=_label("",20,COPPER,true)
-	destination_title.custom_minimum_size.x=204.
-	destination_title.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	destination_title=_label("",18,COPPER,true)
+	destination_title.clip_text=true
+	destination_title.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	row.add_child(destination_title)
-	destination_detail=_label("",15,Color("#e0e6e9"))
+	destination_detail=_label("",14,Color("#e0e6e9"))
 	destination_detail.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	destination_detail.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	destination_detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	destination_detail.max_lines_visible=2
+	destination_detail.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	row.add_child(destination_detail)
 	destination_brief.hide()
 	_destination_select(0)
@@ -469,10 +484,19 @@ func _update_destination_layout(width:float)->void:
 	destination_brief.visible=active
 	for index in destination_captions:
 		var caption:Label=destination_captions[index]
+		var bottom:HBoxContainer=destination_bottoms[index]
 		caption.text=OBJECTIVES[index] if active else "SELECT MODE"
 		caption.clip_text=active
 		caption.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS if active else TextServer.OVERRUN_NO_TRIMMING
 		caption.add_theme_font_size_override("font_size",14 if active else 12)
+		# Both original title and useful caption fit inside the image;
+		# move the content upward, not the button/scroll geometry.
+		bottom.offset_top=-76. if active else -56.
+		bottom.offset_bottom=-15. if active else -9.
+	for i in cards.size():
+		# Active header already reports the destination. Avoid the old
+		# duplicate floating tooltip obscuring another illustrated card.
+		cards[i].tooltip_text="" if active else MODES[i][3]
 	if not active:_reset_destination_art()
 
 func _destination_select(index:int)->void:
@@ -482,7 +506,7 @@ func _destination_select(index:int)->void:
 	var mode:Array=MODES[index]
 	destination_title.text=mode[0]+"  /  "+mode[1]
 	destination_title.add_theme_color_override("font_color",Color(mode[5]))
-	destination_detail.text=mode[3]
+	destination_detail.text=BRIEF[index]
 
 func _destination_mouse_exit(index:int)->void:
 	if destination_brief_index!=index:return
