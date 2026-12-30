@@ -12,6 +12,7 @@ from playwright.sync_api import sync_playwright
 from web_touch_cdp_stream import InitialResponseStream
 from web_touch_transition_receipt import verify_transition_receipt
 from web_touch_avalanche_reset import verify_planning_return, verify_fresh_countdown
+from web_touch_settings_scroll import measured_scrollbar, verify_scroll_arbitration
 from web_touch_qa_server import PROTECTED_LARGE, copy_paced_large, verify_initial_large_pace
 from web_touch_cdp_surface import METHOD, screenshot_deadline, capture_page_surface, verify_same_target, bind_device_metrics
 
@@ -20,7 +21,7 @@ MODE_GROUPS={"playgrounds":("02","05","06","12"),"precision":("03","04","08","09
 ALL_MATRIX_MODE_IDS=tuple(f"{n:02d}" for n in range(2,13))
 assert sorted(n for group in MODE_GROUPS.values() for n in group)==list(ALL_MATRIX_MODE_IDS)
 UA="Mozilla/5.0 (iPad; CPU OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1"
-LAND=(1180,820);PORTRAIT=(820,1180);DPR=2;MIN_TARGET_CSS=44.0
+LAND=(1180,820);PORTRAIT=(820,1180);SHORT_SETTINGS=(960,540);DPR=2;MIN_TARGET_CSS=44.0
 BAD=("script error","shader error","failed to compile","uncaught runtimeerror","webgl: invalid_operation","webgl: context lost")
 DOM_OBSERVER="""(() => {
  const rows=[]; let seq=0;
@@ -640,7 +641,22 @@ class TouchDriver:
   z=self.wait(lambda x:x["w"].get("settings_visible") is True,"actual-touch-settings-responsive")
   self.rotate(PORTRAIT)
   z=self.wait(lambda x:controls(x).get("settings/value/master",{}).get("fully_visible"),"actual-portrait-settings-slider")
-  before=state(z);old=adapter(z)["scroll_drag_events"];scroll=self.target(z,"settings/touch_settings_scroll")
+  portrait=z;portrait_bar=measured_scrollbar(z)
+  self.evidence.append({"label":"actual-portrait-settings-scroll-capacity","actual":z,"actual_scrollbar":portrait_bar})
+  # Expanded portrait can genuinely fit the Settings body. Do not send a
+  # slider-origin scroll gesture on a non-scrollable panel. Preserve the
+  # actual portrait image, then use exactly one shorter legal viewport.
+  if portrait_bar["capacity"]<=.1:
+   self.snap("07a-settings-portrait-full-fit")
+   self.rotate(SHORT_SETTINGS)
+   def overflow_ready(x):
+    try:return bool(controls(x).get("settings/value/master",{}).get("fully_visible") and measured_scrollbar(x)["capacity"]>.1)
+    except (AssertionError,KeyError,TypeError):return False
+   z=self.wait(overflow_ready,"actual-settings-short-overflow",60)
+   assert z["viewport"]["inner"]==list(SHORT_SETTINGS) and state(z)["actual_render_scale_3d"]==1.0 and state(z)["settings_values"]==state(portrait)["settings_values"] and state(z)["settings_file_sha256"]==state(portrait)["settings_file_sha256"] and state(z)["career_save_sha256"]==state(portrait)["career_save_sha256"]
+   self.evidence[-1]["actual_scrollbar"]=measured_scrollbar(z)
+  scroll_geometry=measured_scrollbar(z);assert scroll_geometry["capacity"]>.1 and scroll_geometry["capacity"]-scroll_geometry["value"]>.1
+  before_readback=z;before=state(z);old=adapter(z)["scroll_drag_events"];scroll=self.target(z,"settings/touch_settings_scroll")
   u,v,w,h=scroll["rect_uv"];top=self.point(z,u+w*.5,v+h*.08)
   candidates=[]
   for key in ("master","impact","rolling","ambience"):
@@ -656,7 +672,8 @@ class TouchDriver:
   self.gesture(p,end)
   z=self.wait(lambda x:adapter(x)["scroll_drag_events"]>old and controls(x)["settings/touch_settings_scroll"]["scroll"]!=scroll["scroll"],"actual-slider-vertical-scroll-arbitration",45)
   assert state(z)["settings_values"]==before["settings_values"] and state(z)["settings_file_sha256"]==before["settings_file_sha256"] and state(z)["career_save_sha256"]==before["career_save_sha256"]
-  self.snap("07a-settings-portrait-scroll")
+  proof=verify_scroll_arbitration(before_readback,z);self.evidence[-1].update(actual_settings_scroll_before=before_readback,actual_settings_scroll_arbitration=proof)
+  self.snap("07a-settings-portrait-scroll" if z["viewport"]["inner"]==list(PORTRAIT) else "07a-settings-short-scroll")
   self.rotate(LAND)
   self.scroll_to("settings/experimental_button","settings/touch_settings_scroll")
   self.tap_key("settings/experimental_button","actual-open-experiments")

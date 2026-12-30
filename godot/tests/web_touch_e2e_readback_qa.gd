@@ -140,7 +140,10 @@ func _record(c:Control,vr:Rect2)->Dictionary:
 		var items:Array[Dictionary]=[]
 		for i in c.item_count:items.append({"index":i,"text":c.get_item_text(i),"disabled":c.is_item_disabled(i)})
 		row["items"]=items
-	if c is ScrollContainer:row["scroll"]=[c.scroll_horizontal,c.scroll_vertical]
+	if c is ScrollContainer:
+		row["scroll"]=[c.scroll_horizontal,c.scroll_vertical]
+		var bar:VScrollBar=(c as ScrollContainer).get_v_scroll_bar()
+		row["actual_vertical_scrollbar"]={"maximum":bar.max_value,"page":bar.page,"value":bar.value,"capacity":maxf(0.0,bar.max_value-bar.page),"visible":bar.is_visible_in_tree(),"mode":int((c as ScrollContainer).vertical_scroll_mode)}
 	return row
 
 func _add(out:Dictionary,key:String,value:Variant,vr:Rect2)->void:

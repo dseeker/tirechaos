@@ -3,6 +3,7 @@
 import argparse,hashlib,json,pathlib,struct
 from PIL import Image
 from web_touch_avalanche_reset import verify_planning_return, verify_fresh_countdown
+from web_touch_settings_scroll import measured_scrollbar, verify_scroll_arbitration
 RUNTIME="5e0d514239a48ffb754d41165f42832e9685fe7e"
 RTREE="55fc5f03c57701e8f558e773384cccd6bd5d91fe"
 GROUPS={"core":(),"playgrounds":("02","05","06","12"),"precision":("03","04","08","09"),"adrenaline":("07","10","11"),"preferences":(),"layout-default":(),"layout-negative":(),"geographic-swiss":(),"geographic-everest":()}
@@ -91,8 +92,18 @@ def verify_route(folder,group,seal,qa):
         assert w["actual_scroll_path"].endswith("/TouchActionsScroll") and w["actual_scroll_before"]!=w["actual_scroll_after"] and w["same_scene_no_action"] and w["actual_scroll_drag_events_delta"]>0
     if group=="core":
         assert len(rotation)>=8 and any(rot["requested_css_size"]==[1280,720] and rot["actual_owner_after"]["layout"]=="legacy" for rot in rotation),("missing actual core rotation settle witnesses",len(rotation))
-        needed={"actual-ready","actual-open-mode-hub","actual-hub-visible","actual-rotation-820x1180","actual-rotation-1180x820","actual-career-selection","actual-career-return","actual-garage","actual-tire-inspection","actual-detail-view","actual-true-scale","actual-choice-sheet","actual-stage-selected","actual-stage-loaded","actual-slider-vertical-scroll-arbitration","actual-category-selected-WORLD","actual-category-selected-LIGHTING","actual-category-selected-FX / HUD","actual-category-selected-TOUCH","actual-settings-responsive-return","owned-launch-gui-actual-dom-cancel","two-finger-owned-launch-actual-dom-cancel","actual-rotation-cancels-owner","actual-post-rotation-no-stuck-owner","actual-touch-slider-changed-scene/aim_slider","actual-touch-slider-restored-scene/aim_slider","actual-touch-slider-changed-scene/power_slider","actual-touch-slider-restored-scene/power_slider","actual-natural-motion","actual-natural-scored-hit","actual-touch-camera","actual-touch-retry","actual-return-ready"}
+        needed={"actual-ready","actual-open-mode-hub","actual-hub-visible","actual-rotation-820x1180","actual-rotation-1180x820","actual-career-selection","actual-career-return","actual-garage","actual-tire-inspection","actual-detail-view","actual-true-scale","actual-choice-sheet","actual-stage-selected","actual-stage-loaded","actual-portrait-settings-scroll-capacity","actual-slider-vertical-scroll-arbitration","actual-category-selected-WORLD","actual-category-selected-LIGHTING","actual-category-selected-FX / HUD","actual-category-selected-TOUCH","actual-settings-responsive-return","owned-launch-gui-actual-dom-cancel","two-finger-owned-launch-actual-dom-cancel","actual-rotation-cancels-owner","actual-post-rotation-no-stuck-owner","actual-touch-slider-changed-scene/aim_slider","actual-touch-slider-restored-scene/aim_slider","actual-touch-slider-changed-scene/power_slider","actual-touch-slider-restored-scene/power_slider","actual-natural-motion","actual-natural-scored-hit","actual-touch-camera","actual-touch-retry","actual-return-ready"}
         assert needed<=labels,("missing actual core witness",sorted(needed-labels))
+        portraits=[w for w in x["actual_state_evidence"] if w["label"]=="actual-portrait-settings-scroll-capacity"];assert len(portraits)==1
+        portrait=portraits[0];cap=measured_scrollbar(portrait["actual"]);assert cap==portrait["actual_scrollbar"] and portrait["actual"]["viewport"]["inner"]==[820,1180]
+        sw=[w for w in x["actual_state_evidence"] if w["label"]=="actual-slider-vertical-scroll-arbitration"];assert len(sw)==1
+        w=sw[0];proof=verify_scroll_arbitration(w["actual_settings_scroll_before"],w["actual"]);assert proof==w["actual_settings_scroll_arbitration"]
+        if cap["capacity"]<=.1:
+            short=[w for w in x["actual_state_evidence"] if w["label"]=="actual-settings-short-overflow"];assert len(short)==1 and measured_scrollbar(short[0]["actual"])==short[0]["actual_scrollbar"] and short[0]["actual_scrollbar"]["capacity"]>.1
+            assert proof["actual_viewport_css"]==[960,540] and any(r["path"]=="07a-settings-portrait-full-fit.png" for r in x["actual_screenshots"]) and any(r["path"]=="07a-settings-short-scroll.png" for r in x["actual_screenshots"])
+            original=portrait["actual"]["q"]["state"];short_state=short[0]["actual"]["q"]["state"]
+            assert all(original[k]==short_state[k] for k in ("settings_values","settings_file_sha256","career_save_sha256","actual_render_scale_3d"))
+        else:assert proof["actual_viewport_css"]==[820,1180] and any(r["path"]=="07a-settings-portrait-scroll.png" for r in x["actual_screenshots"])
     elif group=="preferences":
         assert {"actual-absent-default-on","actual-same-origin-restart-explicitFalse","actual-same-origin-restart-explicitTrue","actual-same-origin-restart-inheritNone","actual-legacy-settings-entry","actual-legacy-experiments-open","actual-legacy-category-touch","actual-legacy-category-ready","actual-legacy-save-preference-explicitTrue","actual-legacy-experiment-back","actual-legacy-settings-back","actual-legacy-settings-return","actual-legacy-settings-closed"}<=labels,labels
         legacy=x["actual_legacy_settings_witnesses"]
