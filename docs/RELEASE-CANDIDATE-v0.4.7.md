@@ -1,0 +1,35 @@
+# v0.4.7-preview — precision launch and clear-view Trials (held candidate)
+
+**Preparation status:** Not publicly released. The current independently verified public baseline is [v0.4.6-preview](https://github.com/dseeker/tirechaos/releases/tag/v0.4.6-preview) at 440c9b90f74aeed8bd1e540b7c3cb5632999c4ed. [Production #75](https://github.com/dseeker/tirechaos/actions/runs/52582498652) passed all nine exact jobs, all 308 native suites / 9,819 assertions / 100 trace validations, actual ordinary browser natural result and retry, three desktop packages and public byte/hash verification.
+
+## What's in this candidate
+
+Desktop-first incremental playability, not the photoreal flagship or a new physics engine. The original signed/regional and radial exploration launch paths, scoring, normal modes and desktop Forward+ renderer stay authoritative. Ordinary Web remains on its existing Compatibility profile. Four independent startup-latched options, **all OFF by default**:
+
+| Setting (F12 → Experimental Features, restart) | Session enable after `--` | Explicit negative after `--` |
+| --- | --- | --- |
+| Career / Exploration • interactive launch instrument | `--career-launch-instrument` | `--no-career-launch-instrument` |
+| Career • compact original launch controls | `--career-stock-compact-ready` | `--no-career-stock-compact-ready` |
+| Trials • clear-view live telemetry | `--trial-run-hud-review` | `--no-trial-run-hud-review` |
+| Ring Toss • compact loft controls | `--ring-compact-loft-hud` | `--no-ring-compact-loft-hud` |
+
+Interactive launch instrument wins ownership while both launch options are set; original stock compact path is the independent optional fallback. Settings stay saved when the game restarts; explicit negative flags win for that session without overwriting stored settings. To revert, switch the selected option OFF and restart; an explicit session negative permits testing original presentation. Known older narrow stock-off layout imperfections are not called fixed by these optional changes, and no existing preferences are silently changed. Standard public version and archive remain available via Releases.
+
+## Exact source scope and existing evidence
+
+- Formal integration source cc1f089cea795a10e41af45d866733f1c46e5e30 is direct to tested P0 short-fit 5bc56e13762ae59a27785029ae591441bcad63ac, with original ordinary pointer/keyboard driver and exact read-only observer from 2a16d50b70d6b7178ffd7b48b1cb72c0869c5c59. Observer uses packaged scripts path because original Web staging and all platform export presets exclude tests. It remains explicitly read-only within existing ?qa=1, no new game setter or ordinary-runtime mutation.
+- Prior Ring/Trials actual independent source36fa9d7: 36 arms across six sizes, 3,818 assertions, paired actual sampled physics exactly equal and every full Ring result100 identical. Official prior [run52808850037](https://github.com/dseeker/tirechaos/actions/runs/52808850037) remains RED only because final QA guard rejected 168 legitimate editor-generated UID files. All original raw independently verified. Formal new guard requires exact current editor-visible UID path and source hashes, actual generated valid bytes before and after route; no blanket ignore.
+- Earlier wide native actual geometry and actual matched native raster evidence apply to their exact source. Short fit was developed after real 720 geometry failure. Exact 5bc5 independent actual published WorldPreview native logical routes now all 12 green (720×400, 800×450 and 1600×900, 526 assertions, 720 real solver rows; each route 60 samples). Reverified raw source `res://scripts/irish_regional_terrain.gd`, identical actual body rows across arms, 27.835508m path and zero score, narrow dock y166 with Main Menu ending y160, 44px active controls. Separate legacy layout-only result retained, source before/after unchanged, independent local summary SHA256 1c55cd531943d99f1eb69451266e4ac2a1fd0405b83b292d9576f3548503aa0d. Full fresh formal integrated native/Web and matched current visual result still required. No prior evidence relabeled as this version's release.
+- The previous exact version's public packages and Pages were independently rehashed. That is not this candidate's publication. No new showcase accepted yet; genuine current-version gameplay clips and editorial review still needed. Do not relabel old or rejected clips or claim unimplemented cinematic/photoreal improvements.
+
+## Release gate
+
+- Existing original four native-regression shards (all original suites/trace validators), full original ordinary browser non-touch natural launch/hit/audio/rest/retry, exact native packages and final deployment/release guard remain unchanged and mandatory.
+- New mandatory exact desktop P0 natural logical gate: all six window sizes, original launch and genuine Ring/Trials routes, actual positive/negative/fallback preference state, legal signed published profile and actual recordless radial placement, exact solver/save evidence. Three size-pair matrix jobs. Native actual current Forward+ matched frame and UI review remain separate evidence requirements, not inferred from headless logical checks.
+- New independent ordinary Web P0 gate downloads the single **same** tested ordinary exported package from original build, rehashes all actual files/manifest before and after, then actual user-like Settings and pointer/keyboard play, real Ring100 result, input/return and saved OFF restart. No duplicate game export, no modified touch/mobile profile or fake logical narrow resize. If real ordinary Web does not reach claimed logical narrow sizes, remain RED, do not claim passed.
+- Required formal **preview** jobs now 11 (original 4 native shards + 3 P0 native partitions + original build/browser + P0 Web + desktop + macOS). Required fresh **production** jobs now 13 (same 11 + main-only Pages deploy + version release). Neither count alone signifies success. Preview must not publish Pages or release, and actual production does not run until exact source review and non-force promotion. Public release verification includes exact tag, full Pages payload and three native package SHA bytes independently compared against actual official build/package manifests.
+- The candidate changes `godot/VERSION` to v0.4.7-preview only in the held source. GitHub links continue to show public v0.4.6 until actual publication. No iPad aggregate, Safari, Apple signing/IPA, physical iPad or native mobile hardware is a desktop blocker.
+
+[Desktop-first next milestones](DESKTOP-FIRST-RELEASE-PLAN.md) · [Exact P0 formal gate scope](DESKTOP-P0-FORMAL-INTEGRATION-GATES.md) · [P0 short-fit evidence plan](DESKTOP-COMPACT-LAUNCH-INSTRUMENT-SHORT-FIT-REVIEW.md).
+
+Excluded from this release candidate: optional Foley, new particle materials, rolling debris, camera orbit prototype, scenic terrain/grass/ice, individual tire material overhaul, and separate efficiency/iPad work. They remain parallel, independently switchable workstreams and cannot be inferred as shipped from this release.
