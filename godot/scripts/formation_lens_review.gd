@@ -65,6 +65,6 @@ static func actual_framing(camera:Camera3D,subject:Vector3,envelope:float)->Dict
 	for x in [-1.0,1.0]:
 		for y in [-1.0,1.0]:
 			for z in [-1.0,1.0]:
-				var corner:=subject+basis.x*envelope*x+basis.y*envelope*y+basis.z*envelope*z
+				var corner:Vector3=subject+basis.x*envelope*float(x)+basis.y*envelope*float(y)+basis.z*envelope*float(z)
 				if camera.is_position_in_frustum(corner):count+=1
 	return {"all_corners":count==8,"count":count,"center":camera.is_position_in_frustum(subject)}
