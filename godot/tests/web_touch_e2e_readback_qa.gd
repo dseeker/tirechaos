@@ -258,12 +258,17 @@ func _state(scene:Node,nav:Node)->Dictionary:
 		if tire is RigidBody3D:s["body_velocity"]=_vec3(tire.linear_velocity);s["body_frozen"]=tire.freeze
 	var world:Variant=_member(scene,"world")
 	if is_instance_valid(world):s["world_instance_id"]=world.get_instance_id()
+	# The actual career save belongs to the project, not to the current
+	# scene. Record real presence and hash even in non-career modes. Never
+	# let missing readback masquerade as an observed absent file.
+	var career_file_exists:=FileAccess.file_exists(CareerProgress.SAVE_PATH)
+	s["career_save_file_exists"]=career_file_exists
+	s["career_save_sha256"]=FileAccess.get_sha256(CareerProgress.SAVE_PATH) if career_file_exists else ""
 	var career:Variant=_member(scene,"career")
 	if is_instance_valid(career):
 		s["career_selected_tire"]=career.selected_id
 		s["career_mode"]=career.mode
 		s["career_read_only"]=career.read_only
-		s["career_save_sha256"]=FileAccess.get_sha256(CareerProgress.SAVE_PATH) if FileAccess.file_exists(CareerProgress.SAVE_PATH) else ""
 	var ledger:Variant=_member(scene,"career_hits")
 	if is_instance_valid(ledger):s["career_unique_hits"]=ledger.hits.size()
 	var cam:Variant=_member(scene,"camera")
