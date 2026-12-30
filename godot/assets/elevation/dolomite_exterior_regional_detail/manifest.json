@@ -1,0 +1,140 @@
+{
+  "datum_offset_m": 900.0,
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "official_describe_coverage_sha256": "959102ddf00eb79e3b501c5aa3672ccb580a7cd94f05c5ec6d01ef4c82ed7b6b",
+  "official_metadata": "https://geonetwork1.civis.bz.it/geonetwork/geonetwork/api/records/p_bz%3AElevation%3ADigitalTerrainModel-2.5m",
+  "patches": [
+    {
+      "actual_source_absolute_height_range_m": [
+        2212.60009765625,
+        2797.7900390625
+      ],
+      "actual_source_geotransform": [
+        701316.2500008999,
+        2.5,
+        0.0,
+        5148993.749878633,
+        0.0,
+        -2.5
+      ],
+      "aligned_visual_patch_bounds_xz": [
+        3800,
+        5160,
+        4400,
+        5760
+      ],
+      "dimensions": [
+        256,
+        256
+      ],
+      "horizontal_crs": "EPSG:25832",
+      "name": "full_weight",
+      "official_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E%28701316.25%2C701956.25%29&subset=N%285148353.75%2C5148993.75%29",
+      "packed_bytes": 174963,
+      "packed_file": "full_weight_f32.deflate.bin",
+      "packed_sha256": "dc3ca77be780c10112eb5fb3057e42344e6e2aa9134c11a7922797022387f517",
+      "raw_float32_bytes": 262144,
+      "raw_sha256": "a556e8ffe000041bab7b2bfb8ec0e6796d16267b7ffe6aae9ca3665d7b265499",
+      "source_tiff_bytes": 262548,
+      "source_tiff_sha256": "c36958917c42700194de838a8995f943266ab749b6739ed12f7a03a02d9ad5fa",
+      "source_world_center_origin_xz": [
+        3778.0,
+        5152.5
+      ],
+      "spacing_m": 2.5,
+      "valid_pixels": 65536
+    },
+    {
+      "actual_source_absolute_height_range_m": [
+        2209.639892578125,
+        2681.77001953125
+      ],
+      "actual_source_geotransform": [
+        701348.7500008999,
+        2.5,
+        0.0,
+        5149661.249878633,
+        0.0,
+        -2.5
+      ],
+      "aligned_visual_patch_bounds_xz": [
+        3840,
+        4520,
+        4440,
+        5120
+      ],
+      "dimensions": [
+        256,
+        256
+      ],
+      "horizontal_crs": "EPSG:25832",
+      "name": "positive_contrast",
+      "official_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E%28701348.75%2C701988.75%29&subset=N%285149021.25%2C5149661.25%29",
+      "packed_bytes": 173977,
+      "packed_file": "positive_contrast_f32.deflate.bin",
+      "packed_sha256": "86304a300670b516214091c70fb99e3a2f25900b4925ca42cebff468171903c8",
+      "raw_float32_bytes": 262144,
+      "raw_sha256": "15a5ce32c15ce92bdbb5afe0f72bb494dabf6084b5dfc9b1566f0132f368f0a4",
+      "source_tiff_bytes": 262548,
+      "source_tiff_sha256": "6ce024c226ca44cb08544a618af3038e603f0041b8154b1c9b5dbf06017cef50",
+      "source_world_center_origin_xz": [
+        3810.5,
+        4485.0
+      ],
+      "spacing_m": 2.5,
+      "valid_pixels": 65536
+    },
+    {
+      "actual_source_absolute_height_range_m": [
+        2258.2900390625,
+        2779.93994140625
+      ],
+      "actual_source_geotransform": [
+        702586.2500008999,
+        2.5,
+        0.0,
+        5151911.249878633,
+        0.0,
+        -2.5
+      ],
+      "aligned_visual_patch_bounds_xz": [
+        5080,
+        2240,
+        5680,
+        2840
+      ],
+      "dimensions": [
+        256,
+        256
+      ],
+      "horizontal_crs": "EPSG:25832",
+      "name": "negative_contrast",
+      "official_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E%28702586.25%2C703226.25%29&subset=N%285151271.25%2C5151911.25%29",
+      "packed_bytes": 171224,
+      "packed_file": "negative_contrast_f32.deflate.bin",
+      "packed_sha256": "b2112245b257f853be7cd26e8014741feb30223c9bbf283885e15065ac3658d0",
+      "raw_float32_bytes": 262144,
+      "raw_sha256": "04083ff1c8d96bd04d96d7dfcf4a968977d0fe3fff50da3a7601b4dcafec8c14",
+      "source_tiff_bytes": 262548,
+      "source_tiff_sha256": "b21fabdaeef8fb04dc124c66c6947e6d20dc04618a9d8caf34584da8a487c5df",
+      "source_world_center_origin_xz": [
+        5048.0,
+        2235.0
+      ],
+      "spacing_m": 2.5,
+      "valid_pixels": 65536
+    }
+  ],
+  "schema": 1,
+  "scope": "three actual source raster patches; later visual-only exterior pilot, no physical terrain or runtime in archive",
+  "source": "Provincia Autonoma di Bolzano / Autonome Provinz Bozen official public 2.5m DTM",
+  "source_credit": "Provincia Autonoma di Bolzano / Autonome Provinz Bozen, official DTM 2.5m historical LiDAR terrain",
+  "source_epoch": "official DTM coverage existing prior Schlern source, historical LiDAR campaign 2004\u20132006; not current photo year",
+  "source_storage": "original numeric absolute elevation, little-endian Float32 deflate level9, no resample, no vertical shift",
+  "source_vertical_claim": "same prior official provincial DTM published as metres above sea level; no explicit vertical EPSG in returned GeoTIFF, generic WCS GRAY_INDEX uom inconsistent. Exact numeric source elevations retained, no datum transform. National20 comparison cross-source and cannot isolate datum vs source/resolution differences.",
+  "world_anchor_e_n": [
+    697539.5000008999,
+    5154144.999878633
+  ]
+}

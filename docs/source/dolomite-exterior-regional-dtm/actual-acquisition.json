@@ -1,0 +1,53 @@
+[
+  {
+    "name": "full_weight",
+    "requested_east": [
+      701316.25,
+      701956.25
+    ],
+    "requested_north": [
+      5148353.75,
+      5148993.75
+    ],
+    "url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E%28701316.25%2C701956.25%29&subset=N%285148353.75%2C5148993.75%29",
+    "bytes": 262548,
+    "sha256": "c36958917c42700194de838a8995f943266ab749b6739ed12f7a03a02d9ad5fa",
+    "content_type": "image/tiff",
+    "etag": null,
+    "last_modified": null
+  },
+  {
+    "name": "positive_contrast",
+    "requested_east": [
+      701348.75,
+      701988.75
+    ],
+    "requested_north": [
+      5149021.25,
+      5149661.25
+    ],
+    "url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E%28701348.75%2C701988.75%29&subset=N%285149021.25%2C5149661.25%29",
+    "bytes": 262548,
+    "sha256": "6ce024c226ca44cb08544a618af3038e603f0041b8154b1c9b5dbf06017cef50",
+    "content_type": "image/tiff",
+    "etag": null,
+    "last_modified": null
+  },
+  {
+    "name": "negative_contrast",
+    "requested_east": [
+      702586.25,
+      703226.25
+    ],
+    "requested_north": [
+      5151271.25,
+      5151911.25
+    ],
+    "url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E%28702586.25%2C703226.25%29&subset=N%285151271.25%2C5151911.25%29",
+    "bytes": 262548,
+    "sha256": "b21fabdaeef8fb04dc124c66c6947e6d20dc04618a9d8caf34584da8a487c5df",
+    "content_type": "image/tiff",
+    "etag": null,
+    "last_modified": null
+  }
+]
