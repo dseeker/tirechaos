@@ -62,13 +62,15 @@ func capture_actual_layout(phase:String)->void:
 	var expected_window: Array=[1600,900] if layout_arm=="default" else [960,540]
 	check(q.window_size==expected_window and q.logical_size==[1600,900] and q.content_scale_size==[1600,900] and q.content_scale_mode==int(Window.CONTENT_SCALE_MODE_CANVAS_ITEMS) and is_equal_approx(q.content_scale_factor,1.) and q.taa and q.msaa==1 and is_equal_approx(q.root_3d_scale,1.) and q.physical_lights,"actual authored root UI/quality unchanged "+phase)
 	var im:Image=root.get_texture().get_image()
+	var rs_tex:RID=RenderingServer.viewport_get_texture(root.get_viewport_rid())
+	var rs_image:Image=RenderingServer.texture_2d_get(rs_tex) if rs_tex.is_valid() else null
 	var draws:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 	var tris:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 	var name:="native-root-"+phase+".png"
 	var ok:=im!=null and not im.is_empty() and draws>0 and tris>0
 	if ok:ok=im.save_png(out.path_join(name))==OK
 	check(ok,"actual unmodified root native frame_post_draw full image "+phase)
-	record("native_layout",{"phase":phase,"quality":q,"actual_engine_drawn_frame":Engine.get_frames_drawn(),"actual_process_frame":Engine.get_process_frames(),"actual_engine_physics_frame":Engine.get_physics_frames(),"actual_draw_calls":draws,"actual_primitives":tris,"raw_png":name if ok else "","actual_image_size":[im.get_width(),im.get_height()] if im!=null else [],"actual_image_format":int(im.get_format()) if im!=null else -1,"actual_png_sha256":FileAccess.get_sha256(out.path_join(name)) if ok else "","actual_source_camera":free_camera_view(),"actual_player_ready":g.state=="READY","actual_tire":tf(g.tire.global_transform),"actual_tire_frozen":g.tire.freeze,"actual_ui_panel_visible":g.exploration_panel.visible},true)
+	record("native_layout",{"phase":phase,"quality":q,"actual_engine_drawn_frame":Engine.get_frames_drawn(),"actual_process_frame":Engine.get_process_frames(),"actual_engine_physics_frame":Engine.get_physics_frames(),"actual_draw_calls":draws,"actual_primitives":tris,"raw_png":name if ok else "","actual_image_size":[im.get_width(),im.get_height()] if im!=null else [],"actual_image_format":int(im.get_format()) if im!=null else -1,"actual_rs_texture_valid":rs_tex.is_valid(),"actual_rs_image_size":[rs_image.get_width(),rs_image.get_height()] if rs_image!=null else [],"actual_rs_image_format":int(rs_image.get_format()) if rs_image!=null else -1,"actual_rs_readback_equals_root":rs_image!=null and im!=null and rs_image.get_size()==im.get_size() and rs_image.get_format()==im.get_format() and rs_image.get_data()==im.get_data(),"actual_png_sha256":FileAccess.get_sha256(out.path_join(name)) if ok else "","actual_source_camera":free_camera_view(),"actual_player_ready":g.state=="READY","actual_tire":tf(g.tire.global_transform),"actual_tire_frozen":g.tire.freeze,"actual_ui_panel_visible":g.exploration_panel.visible},true)
 func run()->void:
 	var revision:="";var trace_path:=""
 	var args:=OS.get_cmdline_user_args()

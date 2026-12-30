@@ -38,13 +38,14 @@ def verify(folder,arm):
         assert q["content_scale_mode"]==1 and q["content_scale_factor"]==1 and q["taa"] and q["msaa"]==1 and q["root_3d_scale"]==1 and q["physical_lights"]
         assert f["actual_draw_calls"]>0 and f["actual_primitives"]>0 and f["actual_tire_frozen"] and f["actual_player_ready"] and f["actual_source_camera"]["camera_current"]
         assert all(n>0 for n in q["texture_size"]+f["actual_image_size"])
+        assert f["actual_rs_texture_valid"] and f["actual_rs_readback_equals_root"] and f["actual_rs_image_size"]==f["actual_image_size"] and f["actual_rs_image_format"]==f["actual_image_format"]
         path=folder/f["raw_png"]
         assert path.name==f"native-root-{f['phase']}.png" and sha(path)==f["actual_png_sha256"]
         with Image.open(path) as im:
             assert im.format=="PNG" and list(im.size)==f["actual_image_size"]
             im.load()
             assert max(ImageStat.Stat(im.convert("RGB")).stddev)>5
-        metrics.append({"phase":f["phase"],"actual_root_window":q["window_size"],"actual_root_logical":q["logical_size"],"actual_viewport_texture_reported":q["texture_size"],"actual_unmodified_root_png":f["actual_image_size"],"actual_image_format":f["actual_image_format"],"actual_png_sha256":f["actual_png_sha256"],"actual_readback_matches_window":f["actual_image_size"]==q["window_size"],"actual_texture_matches_image":q["texture_size"]==f["actual_image_size"],"actual_draw_calls":f["actual_draw_calls"],"actual_primitives":f["actual_primitives"]})
+        metrics.append({"phase":f["phase"],"actual_root_window":q["window_size"],"actual_root_logical":q["logical_size"],"actual_viewport_texture_reported":q["texture_size"],"actual_unmodified_root_png":f["actual_image_size"],"actual_image_format":f["actual_image_format"],"actual_rs_direct_image":f["actual_rs_image_size"],"actual_rs_direct_matches_root":f["actual_rs_readback_equals_root"],"actual_png_sha256":f["actual_png_sha256"],"actual_readback_matches_window":f["actual_image_size"]==q["window_size"],"actual_texture_matches_image":q["texture_size"]==f["actual_image_size"],"actual_draw_calls":f["actual_draw_calls"],"actual_primitives":f["actual_primitives"]})
         qualities.append({k:q[k] for k in ("content_scale_size","content_scale_mode","content_scale_aspect","content_scale_factor","taa","msaa","root_3d_scale","screen_space_aa","physical_lights")})
     assert qualities[0]==qualities[1]
     return {"actual_readback_diagnostic":True,"actual_frames":metrics,"actual_hardware":frames[0]["quality"]["adapter"],"actual_source_layout_unchanged":True,"art_accepted":False},(qualities[0],{k:v for k,v in ui.items() if k not in ("confirm_rect","confirm_center")},place)
