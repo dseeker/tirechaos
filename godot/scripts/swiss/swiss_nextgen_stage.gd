@@ -3,6 +3,8 @@ extends Node3D
 ## descent.tscn, change a legacy MountainWorld or grant any unlock.
 const STAGE:=4
 const GeographicRings=preload("res://scripts/geographic_route_rings.gd")
+const GeographicRouteCue=preload("res://scripts/geographic_route_cue.gd")
+var free_route_cue:Label
 var route_rings:Node3D
 var geographic_foley:Node3D
 var world:SwissTerrain
@@ -397,6 +399,9 @@ func _process(delta:float)->void:
 			exploration_launch_panel.summary.text="SESSION POINTS %d  •  HITS %d"%[stage_score,hit_ids.size()]
 			exploration_launch_panel.tip.text="F7 map placement  ·  A/D aim  ·  W/S power  ·  SPACE release  ·  no career records"
 			exploration_launch_panel.garage_button.text="MAP [F7]"
+	if is_instance_valid(free_route_cue):
+		GeographicRouteCue.update(free_route_cue,route_rings,career.exploring(),exploration_panel,state)
+		GeographicRouteCue.position_below(free_route_cue,controls,get_viewport().get_visible_rect().size.x)
 func _build_exploration_controls()->void:
 	if is_instance_valid(tire_picker):tire_picker.hide()
 	var layer:=CanvasLayer.new();layer.layer=5;add_child(layer);exploration_launch_panel=EverestLaunchPanel.new();layer.add_child(exploration_launch_panel)
@@ -412,6 +417,8 @@ func _build_exploration_controls()->void:
 	exploration_launch_panel.reset_pressed.connect(func():explore_ready())
 func _controls()->void:
 	var layer:=CanvasLayer.new();add_child(layer);controls=Label.new();controls.position=Vector2(20,18);controls.add_theme_font_size_override("font_size",18);controls.add_theme_constant_override("outline_size",8);controls.add_theme_color_override("font_outline_color",Color.BLACK);layer.add_child(controls)
+	free_route_cue=GeographicRouteCue.create()
+	if is_instance_valid(free_route_cue):layer.add_child(free_route_cue)
 	tire_picker=OptionButton.new();tire_picker.position=Vector2(20,80);layer.add_child(tire_picker);tire_picker.item_selected.connect(func(i):choose_tire(str(tire_picker.get_item_metadata(i))))
 func _refresh_picker()->void:
 	if tire_picker==null:return

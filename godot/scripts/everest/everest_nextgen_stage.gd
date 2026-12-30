@@ -3,6 +3,8 @@ extends Node3D
 ## descent.tscn, change a legacy MountainWorld or grant any unlock.
 const STAGE:=5
 const GeographicRings=preload("res://scripts/geographic_route_rings.gd")
+const GeographicRouteCue=preload("res://scripts/geographic_route_cue.gd")
+var free_route_cue:Label
 var route_rings:Node3D
 var geographic_foley:Node3D
 var world:EverestTerrain
@@ -637,6 +639,8 @@ func _controls()->void:
 	controls.add_theme_constant_override("outline_size",8)
 	controls.add_theme_color_override("font_outline_color",Color.BLACK)
 	status_stack.add_child(controls)
+	free_route_cue=GeographicRouteCue.create()
+	if is_instance_valid(free_route_cue):status_stack.add_child(free_route_cue)
 	launch_panel=EverestLaunchPanel.new();layer.add_child(launch_panel)
 	launch_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	launch_panel.offset_left=20;launch_panel.offset_right=-20
@@ -686,6 +690,7 @@ func _refresh_controls()->void:
 	if career.exploring():
 		launch_panel.summary.text="EXPLORATION  •  SESSION POINTS %d  •  HITS %d"%[stage_score,hit_ids.size()]
 		launch_panel.garage_button.text="MAP [F7]";launch_panel.reset_button.text="RETURN TO READY";launch_panel.tip.text="F7 map placement  ·  A/D aim  ·  W/S power  ·  SPACE release  ·  no career records"
+	if is_instance_valid(free_route_cue):GeographicRouteCue.update(free_route_cue,route_rings,career.exploring(),exploration_panel,state)
 	if is_instance_valid(hud):hud.reserve_bottom(launch_panel.size.y+12.0 if launch_panel.visible else 0.0)
 	if is_instance_valid(aim_preview):aim_preview.visible=state=="READY"
 
