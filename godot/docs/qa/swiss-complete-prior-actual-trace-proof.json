@@ -1,0 +1,146 @@
+{
+  "actual_legal_route_contexts": 12,
+  "actual_primary_source_arms": 3,
+  "actual_trace_event_counts": {
+    "negative/EN": {
+      "career_mechanical_fitting_launch": 1,
+      "exploration_placement": 1,
+      "launch": 1,
+      "ledger_reward": 21,
+      "route_ring_layout": 1,
+      "sample": 600,
+      "session_end": 1,
+      "session_start": 1,
+      "swiss_stage_loaded": 1
+    },
+    "negative/ES": {
+      "career_mechanical_fitting_launch": 1,
+      "exploration_placement": 1,
+      "launch": 1,
+      "ledger_reward": 29,
+      "route_ring_layout": 1,
+      "sample": 600,
+      "session_end": 1,
+      "session_start": 1,
+      "swiss_stage_loaded": 1
+    },
+    "negative/WN": {
+      "career_mechanical_fitting_launch": 1,
+      "exploration_placement": 1,
+      "launch": 1,
+      "ledger_reward": 39,
+      "route_ring_layout": 1,
+      "sample": 600,
+      "session_end": 1,
+      "session_start": 1,
+      "swiss_stage_loaded": 1
+    },
+    "negative/WS": {
+      "career_mechanical_fitting_launch": 1,
+      "exploration_placement": 1,
+      "launch": 1,
+      "ledger_reward": 59,
+      "route_ring_layout": 1,
+      "sample": 600,
+      "session_end": 1,
+      "session_start": 1,
+      "swiss_stage_loaded": 1
+    },
+    "positive/EN": {
+      "career_mechanical_fitting_launch": 1,
+      "exploration_placement": 1,
+      "launch": 1,
+      "ledger_reward": 30,
+      "route_ring_layout": 1,
+      "sample": 600,
+      "session_end": 1,
+      "session_start": 1,
+      "swiss_stage_loaded": 1
+    },
+    "positive/ES": {
+      "career_mechanical_fitting_launch": 1,
+      "exploration_placement": 1,
+      "launch": 1,
+      "ledger_reward": 16,
+      "route_ring_layout": 1,
+      "sample": 600,
+      "session_end": 1,
+      "session_start": 1,
+      "swiss_stage_loaded": 1
+    },
+    "positive/WN": {
+      "career_mechanical_fitting_launch": 1,
+      "exploration_placement": 1,
+      "launch": 1,
+      "ledger_reward": 49,
+      "route_ring_layout": 1,
+      "sample": 600,
+      "session_end": 1,
+      "session_start": 1,
+      "swiss_stage_loaded": 1
+    },
+    "positive/WS": {
+      "career_mechanical_fitting_launch": 1,
+      "exploration_placement": 1,
+      "launch": 1,
+      "ledger_reward": 66,
+      "route_ring_layout": 1,
+      "sample": 600,
+      "session_end": 1,
+      "session_start": 1,
+      "swiss_stage_loaded": 1
+    },
+    "stock/EN": {
+      "career_mechanical_fitting_launch": 1,
+      "exploration_placement": 1,
+      "launch": 1,
+      "ledger_reward": 21,
+      "route_ring_layout": 1,
+      "sample": 600,
+      "session_end": 1,
+      "session_start": 1,
+      "swiss_stage_loaded": 1
+    },
+    "stock/ES": {
+      "career_mechanical_fitting_launch": 1,
+      "exploration_placement": 1,
+      "launch": 1,
+      "ledger_reward": 29,
+      "route_ring_layout": 1,
+      "sample": 600,
+      "session_end": 1,
+      "session_start": 1,
+      "swiss_stage_loaded": 1
+    },
+    "stock/WN": {
+      "career_mechanical_fitting_launch": 1,
+      "exploration_placement": 1,
+      "launch": 1,
+      "ledger_reward": 39,
+      "route_ring_layout": 1,
+      "sample": 600,
+      "session_end": 1,
+      "session_start": 1,
+      "swiss_stage_loaded": 1
+    },
+    "stock/WS": {
+      "career_mechanical_fitting_launch": 1,
+      "exploration_placement": 1,
+      "launch": 1,
+      "ledger_reward": 59,
+      "route_ring_layout": 1,
+      "sample": 600,
+      "session_end": 1,
+      "session_start": 1,
+      "swiss_stage_loaded": 1
+    }
+  },
+  "actual_trace_samples": 7200,
+  "exact_qa_commit": "63bb977baca0ab45cc0e1b1623e0d8b5b2ad4675",
+  "exact_tree": "06d8c939a873b0abf917406b28b232cc305cc0f3",
+  "generated_uid_extras_final": 167,
+  "scope": "actual Godot 4.8 headless source+Jolt, no native raster/hardware/terminal/target hit/fps claim",
+  "stock_negative_actual_trace_physics_exact_all_four": true,
+  "tracked_before_after_sha256": "e1c1b2226f22909b3936ca88080a3b1d9e003bef79652477fc8f4722d85a252a",
+  "tracked_count": 3870
+}

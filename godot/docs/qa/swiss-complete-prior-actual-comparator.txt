@@ -1,0 +1,168 @@
+{
+  "routes": {
+    "EN": {
+      "negative": {
+        "actual_hits": 0,
+        "actual_path": 32.2058078506961,
+        "actual_score": 90,
+        "actual_solver_rows": 600,
+        "actual_state_only": "RUNNING",
+        "local_target_count": 0
+      },
+      "positive": {
+        "actual_hits": 0,
+        "actual_path": 34.1185163930058,
+        "actual_score": 99,
+        "actual_solver_rows": 600,
+        "actual_state_only": "RUNNING",
+        "local_target_count": 0
+      },
+      "stock": {
+        "actual_hits": 0,
+        "actual_path": 32.2058078506961,
+        "actual_score": 90,
+        "actual_solver_rows": 600,
+        "actual_state_only": "RUNNING",
+        "local_target_count": 0
+      }
+    },
+    "ES": {
+      "negative": {
+        "actual_hits": 0,
+        "actual_path": 61.2892585098743,
+        "actual_score": 98,
+        "actual_solver_rows": 600,
+        "actual_state_only": "RUNNING",
+        "local_target_count": 1
+      },
+      "positive": {
+        "actual_hits": 0,
+        "actual_path": 56.2305713817477,
+        "actual_score": 85,
+        "actual_solver_rows": 600,
+        "actual_state_only": "RUNNING",
+        "local_target_count": 1
+      },
+      "stock": {
+        "actual_hits": 0,
+        "actual_path": 61.2892585098743,
+        "actual_score": 98,
+        "actual_solver_rows": 600,
+        "actual_state_only": "RUNNING",
+        "local_target_count": 1
+      }
+    },
+    "WN": {
+      "negative": {
+        "actual_hits": 0,
+        "actual_path": 84.1959530413151,
+        "actual_score": 108,
+        "actual_solver_rows": 600,
+        "actual_state_only": "RUNNING",
+        "local_target_count": 2
+      },
+      "positive": {
+        "actual_hits": 0,
+        "actual_path": 89.3308710828424,
+        "actual_score": 118,
+        "actual_solver_rows": 600,
+        "actual_state_only": "RUNNING",
+        "local_target_count": 2
+      },
+      "stock": {
+        "actual_hits": 0,
+        "actual_path": 84.1959530413151,
+        "actual_score": 108,
+        "actual_solver_rows": 600,
+        "actual_state_only": "RUNNING",
+        "local_target_count": 2
+      }
+    },
+    "WS": {
+      "negative": {
+        "actual_hits": 0,
+        "actual_path": 90.5403598919511,
+        "actual_score": 227,
+        "actual_solver_rows": 600,
+        "actual_state_only": "RUNNING",
+        "local_target_count": 1
+      },
+      "positive": {
+        "actual_hits": 0,
+        "actual_path": 89.1615227907896,
+        "actual_score": 234,
+        "actual_solver_rows": 600,
+        "actual_state_only": "RUNNING",
+        "local_target_count": 1
+      },
+      "stock": {
+        "actual_hits": 0,
+        "actual_path": 90.5403598919511,
+        "actual_score": 227,
+        "actual_solver_rows": 600,
+        "actual_state_only": "RUNNING",
+        "local_target_count": 1
+      }
+    }
+  },
+  "sites": {
+    "EN": {
+      "actual_source_height_delta_m": 4.88357401150401,
+      "point": [
+        3114.69995117188,
+        -3949.39990234375
+      ]
+    },
+    "EN-secondary": {
+      "actual_source_height_delta_m": -4.34445074240989,
+      "point": [
+        2476.69995117188,
+        -877.400024414062
+      ]
+    },
+    "ES": {
+      "actual_source_height_delta_m": -4.737601624802096,
+      "point": [
+        544.700012207031,
+        3632.60009765625
+      ]
+    },
+    "ES-secondary": {
+      "actual_source_height_delta_m": -4.622004519660095,
+      "point": [
+        1644.69995117188,
+        3244.60009765625
+      ]
+    },
+    "WN": {
+      "actual_source_height_delta_m": 4.674560078490003,
+      "point": [
+        -4455.2998046875,
+        -1465.40002441406
+      ]
+    },
+    "WN-secondary": {
+      "actual_source_height_delta_m": 4.01094095487997,
+      "point": [
+        -3489.30004882812,
+        -2465.39990234375
+      ]
+    },
+    "WS": {
+      "actual_source_height_delta_m": 5.546069078770188,
+      "point": [
+        -3925.30004882812,
+        754.599975585938
+      ]
+    },
+    "WS-secondary": {
+      "actual_source_height_delta_m": 4.8664470160201745,
+      "point": [
+        -445.299987792969,
+        2768.60009765625
+      ]
+    }
+  },
+  "source_initial_exact_all": true
+}
+SWISS_COMPLETE_SOURCE_AND_LEGAL_SOLVER_GATE GREEN (bounded source/physics only)
