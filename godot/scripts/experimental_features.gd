@@ -40,6 +40,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"surface_fx_textured","Textured surface and contact effects","Real alpha-silhouette grass, dust, water, snow and impact particles instead of legacy decorative meshes.",false,Support.ANY,["--surface-fx-textured"],["--no-surface-fx-textured"],[],["res://assets/surface_fx/contact_atlas.png","res://assets/impact_fx/contact_chips.png"]),
 			Definition.new(&"material_shard_tier","Material-specific impact fragments","Irregular textured solid fragments tumble among fine contact particles. Requires textured surface effects.",false,Support.ANY,["--material-shard-tier"],["--legacy-decorative-contact-mesh","--no-material-shard-tier"],[],["res://assets/impact_fx/contact_chips.png"]),
 			Definition.new(&"irish_tevy_meadow_floor","Irish meadow ground source","Optional CC0 short-turf color from a 2 m meadow material; desktop also uses its native normal and occlusion/roughness maps. No change to ground classification, collision or vegetation.",false,Support.ANY,["--irish-tevy-meadow-floor"],["--no-irish-tevy-meadow-floor"],[],["res://assets/tevy_meadow_ground_v1/color_srgb.png"]),
+			Definition.new(&"irish_meadow_phase_blend","Irish meadow • natural material variation","Native Forward+ only. Breaks visible repetitions of the existing CC0 2 m meadow PBR source using coherent world-space texture phases. Requires Irish meadow ground source; physical terrain and vegetation remain unchanged.",false,Support.FORWARD_PLUS,["--irish-meadow-phase-blend"],["--no-irish-meadow-phase-blend"],[],["res://assets/tevy_meadow_ground_v1/color_srgb.png","res://assets/tevy_meadow_ground_v1/normal_gl.png","res://assets/tevy_meadow_ground_v1/orm.png"]),
 			Definition.new(&"stable_regional_ground_stream","Stable regional vegetation stream","Prefetches nearby ground ecology and avoids visible grass-root replacement around the tire on supported regional terrain.",false,Support.ANY,["--stable-regional-ground-stream"],["--legacy-ground-stream","--no-stable-regional-ground-stream"]),
 			Definition.new(&"hud_motion_review","Cinematic HUD refinement","Optional compact and higher-contrast HUD, accurate speed readout and restrained motion. Comfort settings still apply.",false,Support.ANY,["--hud-motion-review"],["--no-hud-motion-review"]),
 			Definition.new(&"real_carton_material","Source-textured cardboard","Real sourced cardboard albedo, normal and roughness on existing lightweight carton panels; original physics remains unchanged.",false,Support.ANY,["--real-carton-material"],["--no-real-carton-material"],[],["res://assets/carton_source/Cardboard001_1K-JPG_Color.jpg","res://assets/carton_source/Cardboard001_1K-JPG_NormalGL.jpg","res://assets/carton_source/Cardboard001_1K-JPG_Roughness.jpg","res://assets/carton_source/original_produce_ink.svg"])
@@ -70,7 +71,7 @@ static func begin_session(values:Dictionary)->void:
 	_session=validate(values)
 	for spec in definitions():_active[spec.id]=requested(spec.id)
 	for spec in definitions():
-		_effective[spec.id]=bool(_active[spec.id]) and (spec.id!=&"material_shard_tier" or bool(_active[&"surface_fx_textured"]))
+		_effective[spec.id]=bool(_active[spec.id]) and (spec.id!=&"material_shard_tier" or bool(_active[&"surface_fx_textured"])) and (spec.id!=&"irish_meadow_phase_blend" or bool(_active[&"irish_tevy_meadow_floor"]))
 	_latched=true
 
 static func _flag_matches(flag:String,args:PackedStringArray)->bool:
@@ -148,7 +149,7 @@ static func requested(id:StringName,args:PackedStringArray=OS.get_cmdline_user_a
 	return _requested_from(id,args,preferences,_session)
 
 static func effective_requested(id:StringName,args:PackedStringArray=OS.get_cmdline_user_args(),preferences:=true)->bool:
-	return requested(id,args,preferences) and (id!=&"material_shard_tier" or requested(&"surface_fx_textured",args,preferences))
+	return requested(id,args,preferences) and (id!=&"material_shard_tier" or requested(&"surface_fx_textured",args,preferences)) and (id!=&"irish_meadow_phase_blend" or requested(&"irish_tevy_meadow_floor",args,preferences))
 
 # Constant-time read during a hot terrain or particle path. The current
 # launch's CLI and saved choices are resolved once, before the game loads.
@@ -167,11 +168,11 @@ static func status(id:StringName,saved:Dictionary)->Dictionary:
 	var active:bool=bool(_active.get(id,false)) if _latched else requested(id)
 	var effective:=runtime_requested(id)
 	var next_requested:=_requested_from(id,args,true,saved)
-	var dependency_blocked:bool=id==&"material_shard_tier" and not _requested_from(&"surface_fx_textured",args,true,saved)
+	var dependency_blocked:bool=(id==&"material_shard_tier" and not _requested_from(&"surface_fx_textured",args,true,saved)) or (id==&"irish_meadow_phase_blend" and not _requested_from(&"irish_tevy_meadow_floor",args,true,saved))
 	var next_effective:bool=next_requested and not dependency_blocked
 	var locked:bool=override is bool or _qa_baseline(args)
 	var base_available:=reason.is_empty()
-	if dependency_blocked and base_available:reason="Enable Textured surface and contact effects first • saved fragment choice is retained"
+	if dependency_blocked and base_available:reason="Enable Irish meadow ground source first • saved variation choice is retained" if id==&"irish_meadow_phase_blend" else "Enable Textured surface and contact effects first • saved fragment choice is retained"
 	return {"id":String(id),"available":reason.is_empty(),"reason":reason,"default_on":spec.default_on,"persistent":persistent,"saved":stored,"session_requested":active,"runtime_effective":effective,"next_effective":next_effective,"dependency_blocked":dependency_blocked,"cli_locked":locked,"pending_restart":base_available and not locked and (stored!=active or effective!=next_effective),"apply":"next application startup"}
 
 static func snapshot(saved:Dictionary)->Dictionary:

@@ -78,6 +78,12 @@ func tevy_meadow_source_active(web:bool)->bool:
 	return web or (ResourceLoader.exists(TEVY_MEADOW_NORMAL) and ResourceLoader.exists(TEVY_MEADOW_ORM))
 func _tevy_meadow_valid_texture(tex:Texture2D)->bool:
 	return is_instance_valid(tex) and tex.get_width()==1024 and tex.get_height()==1024
+# Native capability, actual loaded Tevy class and latched preference must
+# all agree. Compatibility never binds the variation uniform. The explicit
+# renderer argument also lets the source test exercise capability refusal
+# without pretending its headless material is an active GPU backend.
+func meadow_phase_eligible(web:bool,tevy_loaded:bool,renderer:String)->bool:
+	return not web and not OS.has_feature("web") and renderer=="forward_plus" and is_instance_valid(profile) and profile.stage==0 and tevy_loaded and ExperimentalFeatures.runtime_requested(&"irish_meadow_phase_blend")
 func material(web:bool)->ShaderMaterial:
 	var mat:=ShaderMaterial.new()
 	mat.shader=_shader(web)
@@ -106,7 +112,9 @@ func material(web:bool)->ShaderMaterial:
 	var metric:=Vector4(1.35,2.0,2.0,1.0) if profile.stage==0 else Vector4(2.0,2.0,2.0,1.5)
 	if tevy_turf:metric.x=2.0
 	mat.set_shader_parameter("metric_scale",metric)
-	if not web:mat.set_shader_parameter("turf_source_orm",tevy_turf)
+	if not web:
+		mat.set_shader_parameter("turf_source_orm",tevy_turf)
+		mat.set_shader_parameter("use_meadow_phase_blend",meadow_phase_eligible(web,tevy_turf,str(RenderingServer.get_current_rendering_method())))
 	for k in 4:
 		mat.set_shader_parameter("color_"+str(k),load(bases[k]+"_albedo.jpg"))
 		if not web:
