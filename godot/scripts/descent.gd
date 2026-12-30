@@ -63,6 +63,7 @@ var slow_enabled:=true
 var wildlife_orbit:=WildlifeImpactOrbit.new()
 var impact_cinematic:=ImpactCinematic.new()
 var automatic_cinematics_used:=0
+var first_career_contact_used:bool=false
 const MAX_AUTO_CINEMATICS:=3
 var cinematic_clock_usec:=0
 var cinematic_factor:=1.0
@@ -424,6 +425,10 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	foley.reset_wildlife_calls()
 	campaign_powerups.start_stage(self)
 	challenges.build(self)
+	if next_gen_career and biome==0 and not exploration_mode and career.mode==CareerRuntimeProfile.Progress.Mode.CAREER and world.regional_profile is IrishRegionalTerrain and not world.regional_profile is IrishMappedTerrain and ExperimentalFeatures.runtime_requested(&"irish_starter_playfield") and ExperimentalFeatures.unavailable_reason(&"irish_starter_playfield").is_empty():
+		var protected_rings:Array[Vector3]=[]
+		protected_rings.append_array(challenges.ground_centers);protected_rings.append_array(challenges.air_centers)
+		event("irish_starter_playfield",IrishStarterPlayfield.build(world,protected_rings))
 	shots=MAX_SHOTS
 	stage_score=0
 	impact_count=0
@@ -598,6 +603,10 @@ func prepare() -> void:
 	camera.last_forward=Vector3(cos(aim),0,sin(aim))
 	camera.update_camera(0.016,tire.position,Vector3.ZERO,false,world)
 	event_label.text="LINE UP YOUR SHOT"
+	if next_gen_career and biome==0 and not exploration_mode and career.mode==CareerRuntimeProfile.Progress.Mode.CAREER and world.regional_profile is IrishRegionalTerrain and not world.regional_profile is IrishMappedTerrain and ExperimentalFeatures.runtime_requested(&"irish_starter_playfield") and ExperimentalFeatures.unavailable_reason(&"irish_starter_playfield").is_empty():
+		for target in world.regional_cartons:
+			if is_instance_valid(target) and not target.broken and target.has_meta("irish_starter_group"):
+				event_label.text="CHOOSE YOUR LINE  •  HIT TARGETS";break
 	_draw_aim()
 	_update_hud()
 
@@ -660,6 +669,7 @@ func launch() -> void:
 	shots-=1
 	state="RUNNING"
 	automatic_cinematics_used=0
+	first_career_contact_used=false
 	if exploration_mode:exploration_run_origin=Vector2(tire.position.x,tire.position.z)
 	_park_light_cartons(false)
 	aim_preview.hide()
@@ -870,7 +880,7 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 		event_label.text="%s  •  ALREADY COUNTED"%target.display_name() if career_hits.hits.has(target.target_id) else target.display_name()
 		event("career_target_fracture_no_score",{"target":target.target_id,"prior_hit":career_hits.hits.has(target.target_id),"physical_fracture":true,"direct":direct,"points":0,"score":stage_score,"position":LabTrace.vec(hit)})
 	if not light_hit.is_empty():
-		_release_light_carton(target,light_hit,direct)
+		_release_light_carton(target,light_hit,direct,awarded)
 		return
 	# Apply real incoming-mass limits regardless of earned equip. Powered
 	# effects are additional mechanics, not permission to bypass the finite
@@ -1126,6 +1136,7 @@ func _activate_regional_cartons(p:Vector3,v:Vector3)->void:
 func _moving_prop_contact(data:Dictionary,target:DescentTarget)->void:
 	if state!="RUNNING" or paused or not is_instance_valid(target) or target.broken or not is_instance_valid(target.moving_body):return
 	var body=target.moving_body
+	var irish_yielding:bool=body is IrishYieldingProp
 	var actor:RigidBody3D=data.actor
 	if not is_instance_valid(actor) or (data.direct and actor!=tire):return
 	var gate:Dictionary=body.fracture_gate(data,career)
@@ -1148,6 +1159,8 @@ func _moving_prop_contact(data:Dictionary,target:DescentTarget)->void:
 		event("score",{"target":target.target_id,"target_type":target.display_name(),"points":points,"combo":combo,"multiplier":multiplier,"direct":data.direct,"score":stage_score,"position":LabTrace.vec(point)})
 		challenges.target_hit(self,target,data.direct)
 	var measured:Dictionary={"target":target.target_id,"kind":"steel_barrel" if body.is_barrel else "timber_crate","direct":data.direct,"first_scored_hit":new_hit,"source_mass_kg":actor.mass,"body_mass_kg":body.mass,"impulse_ns":data.impulse_ns,"relative_energy_estimate_j":data.relative_energy_j,"body_before":LabTrace.vec(data.body_before),"body_after":LabTrace.vec(data.body_after),"body_spin":LabTrace.vec(data.body_spin),"dent_depth_m":data.get("dent_depth_m",0.0),"evidence_type":data.evidence_type,"position":LabTrace.vec(point),"visual_dent_rigid_collider":body.is_barrel}
+	if irish_yielding:
+		measured.kind=body.recipe_id;measured.material_role=body.material_role;measured.actual_shape=data.get("shape_index",-1);measured.actual_other_shape=data.get("other_shape_index",-1);measured.actual_physics_frame=data.get("actual_physics_frame",-1);measured.signed_gap_m=data.get("signed_gap_m",1.0);measured.physical_intact=true
 	measured.fracture_gate=gate
 	event("career_moving_prop_impact",measured)
 	if gate.stud_assisted:event("fitting_stud_moving_crate_yield",{"target":target.target_id,"original_yield_j":24.0,"yield_j":gate.threshold_j,"relative_energy_j":gate.relative_energy_j,"impulse_ns":gate.impulse_ns,"measured_tread_work_j":gate.measured_tread_work_j,"score_boost":false})
@@ -1165,15 +1178,18 @@ func _moving_prop_contact(data:Dictionary,target:DescentTarget)->void:
 			if data.direct:cinematic_fragments=fragments
 			while world.debris.get_child_count()>144:
 				var oldest:=world.debris.get_child(0);world.debris.remove_child(oldest);oldest.queue_free()
-	foley.impact(point,1 if body.is_barrel else 0,data.relative_speed)
+	var material_kind:int=body.foley_kind if irish_yielding else (1 if body.is_barrel else 0)
+	var first_cue:bool=_first_career_prop_feedback(body,target.target_id,point,data,new_hit,.55)
+	foley.impact(point,material_kind,data.relative_speed,FirstCareerImpactFeedback.AUDIO_ATTENTION_DB if first_cue else 0.)
+	if irish_yielding:event("audio_cue",{"cue":["wood","metal","stone"][material_kind],"actual_prop_role":body.material_role,"speed":data.relative_speed,"position":LabTrace.vec(point)})
 	if data.direct:
-		_record_impact(DescentTarget.KINDS[target.kind],data.relative_speed,data.impulse_ns,point)
-		if new_hit:_highlight(point,data.relative_speed,body,target.target_id)
+		_record_impact(target.display_name() if irish_yielding else DescentTarget.KINDS[target.kind],data.relative_speed,data.impulse_ns,point)
+		if new_hit and not first_cue:_highlight(point,data.relative_speed,body,target.target_id)
 		# Begin the newly accepted shot before registering its actual panels.
 		# Its physical shell is retired; no unrelated nearby hit may steal focus.
 		if not cinematic_fragments.is_empty() and impact_cinematic.active and impact_cinematic.trigger_id==target.target_id:
 			impact_cinematic.attach_fragments(point,cinematic_fragments)
-	_emit_impact_spectacle(point,data.body_after,1 if body.is_barrel else 0,data.relative_energy_j,data.impulse_ns)
+	_emit_impact_spectacle(point,data.body_after,material_kind,data.relative_energy_j,data.impulse_ns,first_cue)
 	_update_hud()
 
 func _light_carton_contact(target:DescentTarget,data:Dictionary)->void:
@@ -1183,7 +1199,7 @@ func _light_carton_contact(target:DescentTarget,data:Dictionary)->void:
 	if data.direct and actor!=tire:return
 	_break_target(target,data.incoming,data.direct,data.contact,actor.mass,actor,0.0,data)
 
-func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool)->void:
+func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool,new_hit:bool=false)->void:
 	var body:CareerLightCarton=target.light_body
 	var pose:Transform3D=data.transform
 	var v:Vector3=data.body_velocity
@@ -1236,21 +1252,25 @@ func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool)->vo
 		"fragment_momentum_error_ns":(total_momentum-body.mass*v).length(),"body_post_energy_j":energy_before,"fragment_release_energy_j":total_energy,"position":LabTrace.vec(pose.origin)}
 	last_career_prop_impact=measured.duplicate(true)
 	event("career_light_carton_impact",measured)
-	foley.impact(pose.origin,0,data.relative_speed)
+	var first_cue:bool=_first_career_prop_feedback(target,target.target_id,data.contact,data,new_hit,.22)
+	foley.impact(pose.origin,0,data.relative_speed,FirstCareerImpactFeedback.AUDIO_ATTENTION_DB if first_cue else 0.)
 	event("audio_cue",{"cue":"wood","speed":data.relative_speed,"position":LabTrace.vec(pose.origin)})
 	if direct:
 		_record_impact("LIGHT PRODUCE CARTON",data.relative_speed,data.impulse_ns,data.contact)
-		_highlight(data.contact,data.relative_speed,target)
+		if not first_cue:_highlight(data.contact,data.relative_speed,target)
 		impact_cinematic.attach_fragments(data.contact,cinematic_carton_panels)
-	_emit_impact_spectacle(pose.origin,data.incoming,0,data.relative_energy_j,data.impulse_ns)
+	_emit_impact_spectacle(pose.origin,data.incoming,0,data.relative_energy_j,data.impulse_ns,first_cue)
 	_update_hud()
 
-func _emit_impact_spectacle(point:Vector3,direction:Vector3,material_kind:int,energy:float,impulse:float)->void:
+func _emit_impact_spectacle(point:Vector3,direction:Vector3,material_kind:int,energy:float,impulse:float,first_cue:bool=false)->void:
 	var fx:=ImpactSpectacle.profile(energy,impulse,WebProfile.compatibility() or not quality,float(effective_spec().radius),material_kind)
 	fx.energy_j=energy
 	fx.impulse_ns=impulse
 	fx.material_kind=material_kind
 	fx.position=LabTrace.vec(point)
+	# Existing genuine source burst only; the close first-hit camera makes
+	# it readable, no additional fake particles or enlarged legacy blocks.
+	if first_cue:fx["first_career_feedback"]=true
 	if ImpactContactAtlas.enabled() or "--legacy-impact-flecks" in OS.get_cmdline_user_args():
 		var actual:=ImpactSpectacle.create(world,point,direction,material_kind,fx)
 		if not actual.is_empty():fx.actual_bound_chip_mesh=actual
@@ -1384,6 +1404,31 @@ func _start_wildlife_orbit(target: DescentTarget,point: Vector3,incoming: Vector
 	slow_time=WildlifeImpactOrbit.DURATION
 	Engine.time_scale=WildlifeImpactOrbit.SLOW_FACTOR
 	event("wildlife_orbit_enter",{"target":target.target_id,"duration_real_s":WildlifeImpactOrbit.DURATION,"factor":WildlifeImpactOrbit.SLOW_FACTOR,"contact":LabTrace.vec(point)})
+
+func _first_career_prop_feedback(target:Node3D,id:String,point:Vector3,data:Dictionary,new_hit:bool,span:float)->bool:
+	# Presentation-only: called solely after the actual source scored direct
+	# moving body/carton solver callback, never from approach/ground/chain.
+	if not FirstCareerImpactFeedback.enabled() or not next_gen_career or not is_instance_valid(target) or id.is_empty() or not is_instance_valid(tire):return false
+	var settings:=get_node_or_null("/root/PlayerSettings")
+	var comfort:bool=camera.reduce_motion or (is_instance_valid(settings) and bool(settings.get("values").get("reduce_motion",false)))
+	if not FirstCareerImpactFeedback.context(true,biome,career.mode==0 and not exploration_mode and not practice_mode,career.selected_id,state=="RUNNING",paused,first_career_contact_used,camera.manual,comfort,slow_enabled,wildlife_orbit.active or impact_cinematic.active or slow_time>0.,impact_cinematic.cooldown,automatic_cinematics_used):return false
+	var incoming:Vector3=data.get("incoming",pre_contact_dir*pre_contact_speed)
+	var contact_speed:float=float(data.get("relative_speed",0.))
+	var impulse:float=float(data.get("impulse_ns",0.))
+	var energy:float=float(data.get("relative_energy_j",0.))
+	var evidence:String=String(data.get("evidence_type",""))
+	if not FirstCareerImpactFeedback.accepted_contact(new_hit,bool(data.get("direct",false)),data.get("actor")==tire,evidence,contact_speed,impulse,energy,tire.mass,point,incoming):return false
+	if not impact_cinematic.begin(camera,tire.global_position,point,incoming,target,span,id,true):return false
+	first_career_contact_used=true
+	automatic_cinematics_used+=1
+	camera.water_shot=false
+	camera.hit_time=0.0
+	slow_time=impact_cinematic.sequence_duration
+	cinematic_factor=1.0
+	event("slow_motion_enter",{"factor":impact_cinematic.sequence_factor,"impact_speed":contact_speed,"kind":"FIRST_CAREER_IMPACT_ORBIT"})
+	event("impact_cinematic_enter",{"id":id,"contact":LabTrace.vec(point),"duration_real_s":impact_cinematic.sequence_duration,"tire_mass_kg":tire.mass,"first_career_contact":true})
+	event("first_career_impact_feedback",{"target":id,"evidence_type":evidence,"direct":true,"new_scored_hit":true,"relative_speed_mps":contact_speed,"impulse_ns":impulse,"relative_energy_j":energy,"actual_tire_mass_kg":tire.mass,"contact":LabTrace.vec(point),"duration_real_s":impact_cinematic.sequence_duration,"factor":impact_cinematic.sequence_factor,"existing_material_audio_boost_limit_db":FirstCareerImpactFeedback.AUDIO_ATTENTION_DB,"audio_muted":foley.muted,"uses_existing_material_particle_path":true,"presentation_only":true})
+	return true
 
 func _highlight(hit: Vector3,impact_speed: float,target:Node3D=null,id_override:String="") -> void:
 	if state!="RUNNING" or wildlife_orbit.active or camera.manual!=0 or camera.reduce_motion or not slow_enabled or automatic_cinematics_used>=MAX_AUTO_CINEMATICS:return
@@ -1733,13 +1778,13 @@ func _process(delta: float) -> void:
 	impact_cinematic.step_clock(cinematic_dt)
 	if impact_cinematic.active:
 		camera.update_impact_cinematic(impact_cinematic,cinematic_dt,tire.position,tire.linear_velocity,world,tire.global_basis,float(effective_spec().width))
-		slow_time=maxf(0.0,ImpactCinematic.DURATION-impact_cinematic.elapsed)
+		slow_time=maxf(0.0,impact_cinematic.sequence_duration-impact_cinematic.elapsed)
 		cinematic_factor=impact_cinematic.time_factor()
 		impact_cinematic.marker_clock-=cinematic_dt
 		if impact_cinematic.marker_clock<=0.0:
 			impact_cinematic.marker_clock=.20
 			event("impact_cinematic_sample",impact_cinematic.snapshot(camera,tire.position))
-		if impact_cinematic.elapsed>=ImpactCinematic.DURATION:
+		if impact_cinematic.elapsed>=impact_cinematic.sequence_duration:
 			_cancel_impact_cinematic("complete")
 	elif wildlife_orbit.active:
 		if not wildlife_orbit.update(cinematic_dt,camera,tire.global_position,world):

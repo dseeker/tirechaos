@@ -5,6 +5,11 @@ extends RefCounted
 const DURATION:=4.0
 const SLOW_FACTOR:=0.30
 const COOLDOWN:=4.5
+const FIRST_CAREER_DURATION:=1.65
+const FIRST_CAREER_FACTOR:=.52
+var sequence_duration:float=DURATION
+var sequence_factor:float=SLOW_FACTOR
+var first_career_contact:bool=false
 var active:=false
 var elapsed:=0.0
 var cooldown:=0.0
@@ -44,15 +49,19 @@ func reset()->void:
 	active=false
 	elapsed=0.0
 	cooldown=0.0
+	sequence_duration=DURATION;sequence_factor=SLOW_FACTOR;first_career_contact=false
 	tracked=null
 	bodies.clear()
 	trigger_id=""
 	polar_started=false;handoff_safety.clear()
 
-func begin(cam:Camera3D,p:Vector3,point:Vector3,incoming:Vector3,target:Node3D=null,span:float=.55,id:String="")->bool:
+func begin(cam:Camera3D,p:Vector3,point:Vector3,incoming:Vector3,target:Node3D=null,span:float=.55,id:String="",first_career:bool=false)->bool:
 	if active or cooldown>0.0 or not p.is_finite() or not point.is_finite():return false
 	active=true
 	elapsed=0.0
+	first_career_contact=first_career
+	sequence_duration=FIRST_CAREER_DURATION if first_career else DURATION
+	sequence_factor=FIRST_CAREER_FACTOR if first_career else SLOW_FACTOR
 	marker_clock=0.0
 	origin=point
 	contact=point
@@ -80,7 +89,7 @@ func attach_fragments(point:Vector3,fragments:Array)->void:
 		if part is Node3D and is_instance_valid(part):bodies.append(part)
 
 func step_clock(dt:float)->void:
-	if active:elapsed=minf(DURATION,elapsed+maxf(0.0,dt))
+	if active:elapsed=minf(sequence_duration,elapsed+maxf(0.0,dt))
 	else:cooldown=maxf(0.0,cooldown-maxf(0.0,dt))
 
 func stop()->void:
@@ -89,11 +98,15 @@ func stop()->void:
 	tracked=null
 	bodies.clear()
 
+func phase_elapsed()->float:
+	return elapsed*DURATION/sequence_duration if first_career_contact else elapsed
+
 func time_factor()->float:
 	if not active:return 1.0
-	var enter:=smoothstep(0.0,.16,elapsed)
-	var leave:=smoothstep(2.95,DURATION,elapsed)
-	return lerpf(1.0,SLOW_FACTOR,enter*(1.0-leave))
+	var phase:=phase_elapsed()
+	var enter:=smoothstep(0.0,.16,phase)
+	var leave:=smoothstep(2.95,DURATION,phase)
+	return lerpf(1.0,sequence_factor,enter*(1.0-leave))
 
 func _live_target(p:Vector3)->Vector3:
 	var t:=contact
@@ -205,23 +218,25 @@ func _career_handoff(cam:Camera3D,terrain:Node3D,p:Vector3,focus:Vector3,orbit:V
 func pose(dt:float,cam:Camera3D,terrain:Node3D,p:Vector3,radius:float,chase_position:Vector3,chase_focus:Vector3,chase_mm:float,polar_handoff:bool=false,tire_width:float=0.0)->Dictionary:
 	last_target=last_target.lerp(_live_target(p),1.0-exp(-maxf(.001,dt)*9.0))
 	var separation:=p.distance_to(last_target)
+	var phase:=phase_elapsed()
 	var carry:=1.0-smoothstep(maxf(6.0,radius*6.0),maxf(16.0,radius*16.0),separation)
-	var handoff:=smoothstep(2.9,DURATION,elapsed)
+	var handoff:=smoothstep(2.9,DURATION,phase)
 	paired=carry>.55 and handoff<.85
 	var focus:=p.lerp(last_target,.48*carry*(1.0-handoff))
-	var sweep:=smoothstep(.10,3.15,elapsed)
-	var angle:=start_angle+orbit_sign*2.15*sweep
-	var push:=smoothstep(.16,1.35,elapsed)
-	var mm:=lerpf(34.0,57.0,push)
+	var sweep:=smoothstep(.10,3.15,phase)
+	var angle:=start_angle+orbit_sign*(1.15 if first_career_contact else 2.15)*sweep
+	var push:=smoothstep(.16,1.35,phase)
+	var mm:=lerpf(42.0,65.0,push) if first_career_contact else lerpf(34.0,57.0,push)
 	mm=lerpf(mm,37.0,smoothstep(maxf(1.0,radius*2.0),maxf(5.5,radius*5.0),separation)*carry)
 	var half_fov:=atan(12.0/mm)
 	# Framing distance follows real tire scale and projected pair span,
 	# not score tier or mass. Small bicycles get the same visible spectacle.
 	var span:=maxf(radius,.12)+anchor_span*.55+separation*.47*carry
-	var distance:=maxf(maxf(2.2,radius*6.2),span/maxf(.16,tan(half_fov))*1.12)*lerpf(1.18,.92,push)
+	var minimum_eye:=maxf(1.15,radius*4.8) if first_career_contact else maxf(2.2,radius*6.2)
+	var distance:=maxf(minimum_eye,span/maxf(.16,tan(half_fov))*1.12)*lerpf(1.18,.92,push)
 	var dir:=Vector3(cos(angle),0,sin(angle))
-	var dest:=focus+dir*distance+Vector3.UP*maxf(.80,distance*.25)
-	var entrance:=smoothstep(0.0,.44,elapsed)
+	var dest:=focus+dir*distance+Vector3.UP*maxf(.55 if first_career_contact else .80,distance*.25)
+	var entrance:=smoothstep(0.0,.44,phase)
 	dest=(p+start_offset).lerp(dest,entrance)
 	focus=(p+start_focus_offset).lerp(focus,entrance)
 	mm=lerpf(initial_mm,mm,entrance)
@@ -237,5 +252,6 @@ func pose(dt:float,cam:Camera3D,terrain:Node3D,p:Vector3,radius:float,chase_posi
 
 func snapshot(cam:Camera3D,p:Vector3)->Dictionary:
 	var result:Dictionary={"id":trigger_id,"elapsed_real_s":elapsed,"active":active,"factor":time_factor(),"position":LabTrace.vec(cam.global_position),"focus":LabTrace.vec(last_focus),"target":LabTrace.vec(last_target),"tire":LabTrace.vec(p),"target_distance_m":p.distance_to(last_target),"desired_focal_mm":last_mm,"fov":cam.fov,"paired":paired,"both_framed":cam.is_position_in_frustum(p) and cam.is_position_in_frustum(last_target)}
+	if first_career_contact:result["first_career_contact"]=true;result["duration_real_s"]=sequence_duration
 	if not handoff_safety.is_empty():result["handoff_safety"]=handoff_safety.duplicate()
 	return result

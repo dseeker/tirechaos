@@ -4,8 +4,11 @@ extends RegionalTerrainScale
 ## an adapted existing Copernicus GLO-30 reference, not a 1:1 real location.
 ## 1 m world units; open fan and naturally varied rolling grass shoulders.
 const WICKLOW=preload("res://assets/elevation/wicklow_reference.tres")
+const STARTER_REVIEW=preload("res://scripts/irish_starter_terrain_review.gd")
+var starter_relief_active:=false
 func configure(_index:int=0)->void:
 	stage=0
+	starter_relief_active=STARTER_REVIEW.allowed()
 	minimum=Vector2(-160,-480)
 	maximum=Vector2(1280,480)
 	finish_x=900.0
@@ -49,7 +52,10 @@ func height(x:float,z:float)->float:
 	# Much smaller near-field irregularities relative to the 360g
 	# child's bicycle; no fake rail or speed boost down the easy lines.
 	var fine:=fine_noise.get_noise_2d(x,z)*.105*lerpf(1.0,.24,core)*(.42+.58*fan)
-	return base+flank+fine+authored_micro_relief(x,z,.024)
+	var original:float=base+flank+fine+authored_micro_relief(x,z,.024)
+	if not starter_relief_active:return original
+	var extra:=STARTER_REVIEW.relief(x,z)
+	return original if extra==0.0 else original+extra
 func destination(p:Vector3)->int:
 	if p.x<finish_x-55.0 or p.x>finish_x+190.0 or p.y>height(p.x,p.z)+3.0:return -1
 	for branch in 3:

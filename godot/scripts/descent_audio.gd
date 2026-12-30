@@ -222,9 +222,10 @@ func _play_voice(p: Vector3,stream: AudioStreamWAV,db:float,pitch:float) -> void
 	player.pitch_scale=pitch
 	player.play()
 
-func impact(p: Vector3,kind: int,power: float) -> void:
+func impact(p: Vector3,kind: int,power: float,attention_db:float=0.0) -> void:
 	var k:=clampi(kind,0,2)
 	var gain:=clampf(-18.0+power*0.78,-17.0,-4.0)
+	if attention_db>0.:gain=minf(-4.0,gain+clampf(attention_db,0.,FirstCareerImpactFeedback.AUDIO_ATTENTION_DB))
 	var pitch:=clampf(0.90+power*0.009,0.9,1.18)
 	_play_voice(p,samples[k],gain,pitch)
 	_play_voice(p,effects[["wood","metal","stone"][k]],gain-7.5,pitch*0.91)

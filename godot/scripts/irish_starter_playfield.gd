@@ -1,0 +1,135 @@
+class_name IrishStarterPlayfield
+extends RefCounted
+## Optional authored early field of genuine light targets. Stable locations
+## independent of the selected tire, launch heading, trajectory and score.
+## No barriers, rails, guided motion, guaranteed contacts or altered ground.
+const PROP_RADIUS_M:=.43
+const GROUP_CAPS:=[7,6,6,9]
+# Separate irregular approachable pockets, with clear open gaps. Coordinates
+# are authored offsets in original game world, not sampled from tire traces.
+# Local yaw is only pose; all physics is the existing target/recipe system.
+const POCKETS:=[
+	[
+		[Vector2(-7.3,-1.7),"farm_lath",18.],[Vector2(-6.2,2.1),"empty_pail",-27.],
+		[Vector2(-3.4,.15),"carton",10.],[Vector2(-1.3,-3.3),"carton",-25.],
+		[Vector2(.5,2.8),"farm_lath",71.],[Vector2(3.6,-.6),"empty_pail",15.],
+		[Vector2(6.2,2.4),"carton",-42.],[Vector2(8.4,-1.5),"carton",18.],
+		[Vector2(8.7,4.7),"orchard_apple",10.],[Vector2(4.5,-8.2),"loose_field_pebble",0.]
+	],
+	[
+		[Vector2(12.7,-1.4),"farm_lath",34.],[Vector2(14.2,3.8),"carton",-20.],
+		[Vector2(16.6,-5.7),"empty_pail",13.],[Vector2(18.7,1.3),"carton",61.],
+		[Vector2(21.5,-.2),"farm_lath",-46.],[Vector2(22.8,-11.8),"carton",28.],
+		[Vector2(24.3,9.2),"empty_pail",73.],[Vector2(25.5,-5.9),"orchard_apple",0.],
+		[Vector2(27.2,2.2),"carton",-35.],[Vector2(18.3,16.9),"farm_lath",22.]
+	],
+	[
+		[Vector2(31.7,.5),"empty_pail",0.],[Vector2(33.4,-12.5),"farm_lath",-23.],
+		[Vector2(36.8,5.6),"carton",52.],[Vector2(39.5,-3.4),"carton",15.],
+		[Vector2(42.2,8.0),"farm_lath",82.],[Vector2(46.8,-1.1),"carton",-31.],
+		[Vector2(49.3,14.4),"empty_pail",12.],[Vector2(53.5,-10.3),"loose_field_pebble",0.],
+		[Vector2(39.0,-20.4),"carton",41.],[Vector2(50.5,24.3),"farm_lath",-56.]
+	],
+	[
+		[Vector2(62.1,4.1),"carton",11.],[Vector2(66.9,-12.1),"empty_pail",-31.],
+		[Vector2(72.4,10.8),"farm_lath",63.],[Vector2(75.2,-4.7),"carton",-12.],
+		[Vector2(83.6,6.6),"carton",29.],[Vector2(88.5,-17.8),"farm_lath",44.],
+		[Vector2(96.2,-1.6),"empty_pail",19.],[Vector2(102.8,13.7),"carton",-42.],
+		[Vector2(113.4,3.2),"orchard_apple",0.],[Vector2(123.9,-8.8),"farm_lath",72.],
+		[Vector2(135.5,15.1),"carton",-50.],[Vector2(145.1,-3.6),"empty_pail",15.]
+	]
+]
+static func build(world:MountainWorld,protected_rings:Array[Vector3])->Dictionary:
+	var report:Dictionary={"accepted":[],"rejected":[],"group_counts":[0,0,0,0],"max_count":28,"placement_static":true}
+	if world.biome!=0 or not world.regional_profile is IrishRegionalTerrain or world.regional_profile is IrishMappedTerrain:return report
+	var index:=0
+	var bounds_cache:Dictionary={}
+	var obstacles:Array[Node]=world.get_tree().get_nodes_in_group("terrain_obstacle")
+	var ramps:Array[Node]=world.get_tree().get_nodes_in_group("trick_ramp")
+	var source_rings:Array=[]
+	for ring in protected_rings:source_rings.append(LabTrace.vec(ring))
+	report["original_protected_ring_centers"]=source_rings
+	report["actual_existing_ramp_count"]=ramps.filter(func(b):return world.is_ancestor_of(b)).size()
+	for group:int in POCKETS.size():
+		for recipe:Array in POCKETS[group]:
+			var p:Vector2=recipe[0]
+			var id:="B0-STARTER-%02d"%index
+			index+=1
+			if int(report.group_counts[group])>=GROUP_CAPS[group]:
+				report.rejected.append({"id":id,"site":[p.x,p.y],"reason":"authored pocket cap"});continue
+			var why:=clearance_reason(world,p,bounds_cache,obstacles,protected_rings,ramps)
+			if not why.is_empty():
+				report.rejected.append({"id":id,"site":[p.x,p.y],"reason":why});continue
+			var t:=DescentTarget.new();t.kind=0;t.career_light_mass=CareerLightCarton.MASS
+			t.target_id=id;t.name=id
+			# Recipe is merely a pre-add design label. Separate independently
+			# qualified physics flag owns whether it remains a real carton.
+			t.set_meta("irish_yielding_recipe",str(recipe[1]))
+			t.set_meta("irish_starter_group",group)
+			t.position=Vector3(p.x,world.surface_fx_height(p.x,p.y)+DescentTarget.LIGHT_SIZE.y*.5+.015,p.y)
+			var n:=world.normal_at(p.x,p.y)
+			var yaw:=deg_to_rad(float(recipe[2]))
+			var f:=Vector3(sin(yaw),0,cos(yaw)).slide(n).normalized()
+			if f.length_squared()>.1:t.basis=Basis(n.cross(f).normalized(),n,f)
+			world.targets.add_child(t)
+			world.regional_cartons.append(t)
+			world.target_count+=1
+			report.group_counts[group]=int(report.group_counts[group])+1
+			report.accepted.append({"id":id,"site":[p.x,p.y],"recipe":str(recipe[1]),"yaw_deg":recipe[2],"normal_y":n.y,"group":group,"actual_position":LabTrace.vec(t.global_position)})
+	return report
+
+static func clearance_reason(world:MountainWorld,p:Vector2,bounds_cache:Dictionary,obstacles:Array[Node],protected_rings:Array[Vector3],ramps:Array[Node])->String:
+	if p.distance_to(Vector2(world.START,0.))<4.2:return "clear original launch aperture"
+	# Preserve actual existing optional route layout and ramp access. The
+	# original challenge planner runs first, and never sees these additions.
+	for ring in protected_rings:
+		if p.distance_to(Vector2(ring.x,ring.z))<CampaignChallenges.RING_RADIUS+.75:return "original optional ring approach"
+	for ramp in ramps:
+		if ramp is Node3D and world.is_ancestor_of(ramp) and not body_clear(ramp,p,PROP_RADIUS_M+.65,bounds_cache):return "original actual skill ramp"
+	for delta:Vector2 in [Vector2.ZERO,Vector2.RIGHT*PROP_RADIUS_M,Vector2.LEFT*PROP_RADIUS_M,Vector2.UP*PROP_RADIUS_M,Vector2.DOWN*PROP_RADIUS_M]:
+		var q:=p+delta
+		var h:=world.surface_fx_height(q.x,q.y)
+		if not is_finite(h) or world.outside_map(Vector3(q.x,h,q.y)) or world.in_lake(q.x,q.y):return "invalid playable ground"
+		if world.surface_kind(q.x,q.y) in ["WATER","LAVA","ICE","BASALT"] or world.normal_at(q.x,q.y).y<.85:return "unsafe physical source ground"
+	for t in world.targets.get_children():
+		if not t is DescentTarget:continue
+		var other:=Vector2(t.global_position.x,t.global_position.z)
+		var gap:=3.2 if t.kind>=3 else (1.75 if t.career_light_mass>0. else 2.6)
+		if p.distance_to(other)<gap or not body_clear(t,p,PROP_RADIUS_M+.25,bounds_cache):return "existing target "+t.target_id
+	if is_instance_valid(world.scenery):
+		for b in world.scenery.fixed:
+			if p.distance_to(Vector2(b.global_position.x,b.global_position.z))<1.9 or not body_clear(b,p,PROP_RADIUS_M+.4,bounds_cache):return "existing fixed scenery"
+		for b in world.scenery.loose:
+			if p.distance_to(Vector2(b.global_position.x,b.global_position.z))<1.4 or not body_clear(b,p,PROP_RADIUS_M+.25,bounds_cache):return "existing loose scenery"
+	if is_instance_valid(world.irish_rock_field):
+		for record in world.irish_rock_field.records:
+			var b:Node3D=record.body
+			var span:Vector3=record.mesh.get_aabb().size*record.transform.basis.get_scale()
+			if p.distance_to(Vector2(b.global_position.x,b.global_position.z))<maxf(span.x,span.z)*.5+PROP_RADIUS_M+.4 or not body_clear(b,p,PROP_RADIUS_M+.4,bounds_cache):return "existing authored rock"
+	if is_instance_valid(world.farm_props):
+		for shelter in IrishFarmProps.SHELTER_SITES:
+			if p.distance_to(shelter)<4.7:return "existing farm shelter"
+		for b in world.farm_props.get_children():
+			if b is StaticBody3D and not body_clear(b,p,PROP_RADIUS_M+.55,bounds_cache):return "existing farm collision"
+	for b in obstacles:
+		if b is Node3D and world.is_ancestor_of(b) and not body_clear(b,p,PROP_RADIUS_M+.4,bounds_cache):return "existing terrain obstacle"
+	return ""
+
+static func body_clear(body:Node3D,p:Vector2,margin:float,bounds_cache:Dictionary)->bool:
+	# Synchronous source construction: geometry does not move between these
+	# candidate reads. Cache actual collision bounds once per stable body.
+	var key:=body.get_instance_id()
+	if not bounds_cache.has(key):
+		var bounds:Array[AABB]=[]
+		for child in body.find_children("*","CollisionShape3D",true,false):
+			var c:=child as CollisionShape3D
+			if not is_instance_valid(c) or c.disabled or not is_instance_valid(c.shape):continue
+			var mesh:=c.shape.get_debug_mesh()
+			if not is_instance_valid(mesh):continue
+			bounds.append(c.global_transform*mesh.get_aabb())
+		bounds_cache[key]=bounds
+	for b:AABB in bounds_cache[key]:
+		var end:=b.end
+		var nearest:=Vector2(clampf(p.x,b.position.x,end.x),clampf(p.y,b.position.z,end.z))
+		if p.distance_to(nearest)<margin:return false
+	return true

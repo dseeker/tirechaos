@@ -36,6 +36,8 @@ func run()->void:
 	game=load("res://scenes/descent_next_gen.tscn").instantiate()
 	root.add_child(game)
 	for i in 5:await physics_frame
+	if not is_instance_valid(game.world) or not is_instance_valid(game.tire):
+		check(false,"actual stage and physical tire failed to initialize");quit(1);return
 	check(game.next_gen_career and game.biome==0 and game.state=="READY","actual fresh Ireland career ready")
 	check(game.career.mode==0 and game.career.selected_id=="child_bike" and not game.career.progress.developer_sandbox,"actual clean child tire; no sandbox")
 	check(game.career.progress.available_tires()==["child_bike"],"only genuinely earned starter")

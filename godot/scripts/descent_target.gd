@@ -13,8 +13,12 @@ var prop_pieces:Array[Dictionary]=[]
 var prop_mass:=0.0
 
 func display_name()->String:
+	var yielding:=moving_body as IrishYieldingProp
+	if is_instance_valid(yielding):return yielding.label()
 	return RegionalTargetCatalog.label(prop_catalog_id) if not prop_catalog_id.is_empty() else ("LIGHT PRODUCE CARTON" if career_light_mass>0.0 else KINDS[kind])
 func impact_material_kind()->int:
+	var yielding:=moving_body as IrishYieldingProp
+	if is_instance_valid(yielding):return yielding.foley_kind
 	if prop_pieces.is_empty():return kind
 	var biggest:Dictionary={}
 	for part in prop_pieces:
@@ -96,6 +100,18 @@ func _ready() -> void:
 	mat=LabArena.material([Color("#886044"),Color("#365f85"),Color("#7e8583"),Color("#e7e0ce"),Color("#b28c5e"),Color("#bd9787"),Color("#d4cfc3"),Color("#896644"),Color("#c46e39")][kind],0.65 if kind==1 else 0.0,0.76)
 	trim=LabArena.material(Color("#343232"),0.7,0.56)
 	if career_light_mass>0.0:
+		# Explicit opt-in recipe identity supplied by lawful source layout.
+		# Original 180g carton remains the exact fallback; no site/seat change.
+		var recipe_id:=str(get_meta("irish_yielding_recipe",""))
+		if IrishYieldingProp.target_allowed(self,recipe_id):
+			var yielding:=IrishYieldingProp.new()
+			if yielding.setup_recipe(recipe_id):
+				collision_layer=0;collision_mask=0
+				moving_body=yielding;add_child(moving_body)
+				var owner_game=get_parent().get_parent().get_parent()
+				moving_body.solver_contact.connect(owner_game._moving_prop_contact.bind(self))
+				return
+			yielding.free()
 		# The logical stable target ID remains on this node. Its only
 		# physical shape/visual belongs to the actual movable 180g carton.
 		collision_layer=0
