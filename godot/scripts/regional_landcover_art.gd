@@ -10,6 +10,61 @@ var image:Image
 var light_normal_image:Image
 var weather:=FastNoiseLite.new()
 var patch:=FastNoiseLite.new()
+const OPENING_MIN:=Vector2(-20.0,-140.0)
+const OPENING_SPAN:=Vector2(220.0,280.0)
+const OPENING_STEP:=2.0
+const OPENING_SIZE:=Vector2i(111,141)
+var opening_atlas:Image
+var opening_origin:=Vector2i.ZERO
+
+# Use actual current authored geometry, slope and the world's physical
+# surface classification. This is moisture/ground-cover art, not a lane,
+# tire force, traction edit or a second elevation source.
+func opening_weights(source:Node3D,pos:Vector2)->Color:
+	var x:=pos.x
+	var z:=pos.y
+	var h:=profile.height(x,z)
+	var n:=profile.normal_at(x,z)
+	var around:float=(profile.height(x-4.0,z)+profile.height(x+4.0,z)+profile.height(x,z-4.0)+profile.height(x,z+4.0))*.25
+	var trough:=smoothstep(.012,.19,around-h)
+	var slope:=1.0-clampf(n.y,0.0,1.0)
+	var moisture:=clampf(.27+.52*trough-.40*smoothstep(.008,.04,slope)+.16*weather.get_noise_2dv(pos),0.0,1.0)
+	var dirt:bool=source.surface_kind(x,z)=="DIRT"
+	var exposure:float=source.earth_exposure(x,z)
+	var soil:=smoothstep(.57,.84,exposure) if dirt else 0.0
+	# All true grass points use only actual grass source scans. At genuine
+	# DIRT samples, sparse/compact soil weights grow softly, not as stripes.
+	var gravel:=.42*soil*soil
+	var sparse:=soil*.56*(1.0-.30*moisture)
+	var leafy:=(1.0-gravel-sparse)*clampf(.24+.54*moisture,.12,.80)
+	var short_grass:=1.0-gravel-sparse-leafy
+	return Color(short_grass,leafy,sparse,gravel)
+
+func _copy_padded(dest:Image,src:Image,origin:Vector2i)->void:
+	var size:=src.get_size()
+	dest.blit_rect(src,Rect2i(Vector2i.ZERO,size),origin)
+	# Replicate the texel border explicitly; no linear bleed between fields.
+	for x in range(-1,size.x+1):
+		dest.set_pixelv(origin+Vector2i(x,-1),src.get_pixel(clampi(x,0,size.x-1),0))
+		dest.set_pixelv(origin+Vector2i(x,size.y),src.get_pixel(clampi(x,0,size.x-1),size.y-1))
+	for y in range(size.y):
+		dest.set_pixelv(origin+Vector2i(-1,y),src.get_pixel(0,y))
+		dest.set_pixelv(origin+Vector2i(size.x,y),src.get_pixel(size.x-1,y))
+
+func configure_opening_fan(source:Node3D)->void:
+	if not profile is IrishRegionalTerrain or not ExperimentalFeatures.runtime_requested(&"irish_opening_habitat_review"):return
+	# One atlas, same linear non-mipped original weight sampler. Original
+	# bytes at their own extent and duplicated borders are left intact.
+	var near_field:=Image.create(OPENING_SIZE.x,OPENING_SIZE.y,false,Image.FORMAT_RGBA8)
+	for j in OPENING_SIZE.y:
+		for i in OPENING_SIZE.x:
+			var p:=OPENING_MIN+Vector2(i,j)*OPENING_STEP
+			near_field.set_pixel(i,j,opening_weights(source,p))
+	var base:=image.get_size()
+	opening_origin=Vector2i(1,base.y+3)
+	opening_atlas=Image.create(maxi(base.x,OPENING_SIZE.x)+2,base.y+OPENING_SIZE.y+4,false,Image.FORMAT_RGBA8)
+	_copy_padded(opening_atlas,image,Vector2i.ONE)
+	_copy_padded(opening_atlas,near_field,opening_origin)
 func configure(p:RegionalTerrainScale)->void:
 	profile=p
 	var footprint:=ScenicTerrainApron.bounds(p)
@@ -70,7 +125,14 @@ func _shader(web:bool)->Shader:
 func material(web:bool)->ShaderMaterial:
 	var mat:=ShaderMaterial.new()
 	mat.shader=_shader(web)
-	mat.set_shader_parameter("landcover_weights",ImageTexture.create_from_image(image))
+	mat.set_shader_parameter("landcover_weights",ImageTexture.create_from_image(opening_atlas if opening_atlas!=null else image))
+	if opening_atlas!=null:
+		mat.set_shader_parameter("irish_opening_atlas",true)
+		mat.set_shader_parameter("irish_atlas_size",Vector2(opening_atlas.get_size()))
+		mat.set_shader_parameter("irish_opening_origin",Vector2(opening_origin))
+		mat.set_shader_parameter("irish_opening_size",Vector2(OPENING_SIZE))
+		mat.set_shader_parameter("irish_opening_min",OPENING_MIN)
+		mat.set_shader_parameter("irish_opening_span",OPENING_SPAN)
 	mat.set_shader_parameter("landcover_min",lower)
 	mat.set_shader_parameter("landcover_span",span)
 	mat.set_shader_parameter("landcover_size",Vector2(image.get_size()))

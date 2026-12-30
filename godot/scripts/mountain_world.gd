@@ -569,6 +569,8 @@ func _terrain() -> void:
 	if regional_profile and biome in [0,1]:
 		regional_landcover_art=IrishMappedLandcoverArt.new() if regional_profile is IrishMappedTerrain else RegionalLandcoverArt.new()
 		regional_landcover_art.configure(regional_profile)
+		if regional_profile is IrishRegionalTerrain and WorldPreviewProfile.enabled("--regional-landcover-art") and not "--regional-legacy-material" in OS.get_cmdline_user_args():
+			regional_landcover_art.configure_opening_fan(self)
 	if HighlandHabitat.active(regional_profile):
 		var candidate:=HighlandHabitat.new()
 		if candidate.configure(regional_profile):

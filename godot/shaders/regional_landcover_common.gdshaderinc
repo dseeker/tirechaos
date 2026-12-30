@@ -5,6 +5,12 @@ uniform vec2 landcover_min;
 uniform vec2 landcover_span;
 uniform vec2 landcover_size;
 uniform bool highland=false;
+uniform bool irish_opening_atlas=false;
+uniform vec2 irish_atlas_size=vec2(1.0);
+uniform vec2 irish_opening_origin=vec2(0.0);
+uniform vec2 irish_opening_size=vec2(1.0);
+uniform vec2 irish_opening_min=vec2(0.0);
+uniform vec2 irish_opening_span=vec2(1.0);
 uniform bool distant_backdrop=false;
 uniform float wind_clock=0.0;
 uniform vec4 metric_scale=vec4(1.35,2.0,2.0,1.0);
@@ -21,7 +27,21 @@ vec2 cover_field_uv(vec3 p){
  return (uv*(landcover_size-1.0)+.5)/landcover_size;
 }
 vec4 cover_weights(vec3 p){
- vec4 w=texture(landcover_weights,cover_field_uv(p));
+ vec4 w;
+ if(irish_opening_atlas){
+  // Original texture posts remain byte-identical in the padded atlas.
+  vec2 u=clamp((p.xz-landcover_min)/landcover_span,vec2(0),vec2(1));
+  w=texture(landcover_weights,(u*(landcover_size-1.0)+vec2(1.5))/irish_atlas_size);
+  float wet_field=smoothstep(-20.0,-12.0,p.x)*(1.0-smoothstep(135.0,200.0,p.x))*(1.0-smoothstep(95.0,140.0,abs(p.z)));
+  if(wet_field>0.0){
+   vec2 f=clamp((p.xz-irish_opening_min)/irish_opening_span,vec2(0),vec2(1));
+   vec4 local_cover=texture(landcover_weights,(irish_opening_origin+f*(irish_opening_size-1.0)+.5)/irish_atlas_size);
+   // Normalize both byte fields independently before their smooth blend.
+   w=mix(w/max(.01,dot(w,vec4(1.0))),local_cover/max(.01,dot(local_cover,vec4(1.0))),wet_field);
+  }
+ }else{
+  w=texture(landcover_weights,cover_field_uv(p));
+ }
  return w/max(.01,dot(w,vec4(1.0)));
 }
 vec3 cover_light_normal(vec3 p,vec3 source_normal,float distance_m){
