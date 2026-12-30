@@ -353,7 +353,11 @@ func _input(event:InputEvent)->void:
 	elif control is Slider:
 		_slider(control,local)
 	elif control is LineEdit:
+		# Enter/Done unedits a LineEdit but can retain GUI focus. A valid
+		# second raw tap must explicitly resume the real editor, not just
+		# re-request its existing focus. Leave live edit/IME untouched.
 		control.grab_focus()
+		if not control.is_editing():control.edit()
 	_completed+=1
 
 func _drag_actual_scroll(point:Vector2)->void:
