@@ -75,12 +75,16 @@ var cinematic_review:=false
 var cinematic_clock_usec:=0
 var cinematic_owned:=false
 var cinematic_prior_scale:=1.0
+const SWISS_CONTACT_FX=preload("res://scripts/swiss/swiss_accepted_contact_fx.gd")
+var swiss_contact_fx_enabled:=false
+var swiss_contact_fx_root:Node3D
 
 func _ready()->void:
 	# Native Forward+ presentation only; saved option is resolved once by
 	# existing startup registry. Explicit unsupported CLI cannot activate
 	# this real camera/timing owner in the browser or Compatibility.
 	cinematic_review=ExperimentalFeatures.runtime_requested(&"swiss_impact_orbit") and ExperimentalFeatures.unavailable_reason(&"swiss_impact_orbit").is_empty()
+	swiss_contact_fx_enabled=SWISS_CONTACT_FX.enabled()
 	trace.start()
 	geographic_foley=preload("res://scripts/geographic_foley.gd").new();add_child(geographic_foley)
 	geographic_foley.reset_contact(STAGE)
@@ -124,6 +128,7 @@ func use_profile(progress:CareerProgress,mode:int,read_only:=true)->void:
 	_setup_stage()
 func _setup_stage()->void:
 	_end_swiss_impact("stage_reset")
+	_clear_swiss_contact_fx()
 	if is_instance_valid(route_rings):route_rings.dispose();route_rings=null
 	career.start_stage()
 	stage_score=0;shots_left=5;hit_ids.clear();pending_hits.clear();score_claims.clear();stage_result.clear();auto_return_remaining=-1.0
@@ -166,6 +171,7 @@ func choose_tire(id:String)->bool:
 	selected_tire_id=id;_reset_tire();return true
 func _reset_tire()->void:
 	_end_swiss_impact("tire_reset")
+	_clear_swiss_contact_fx()
 	geographic_foley.reset_contact(STAGE)
 	if is_instance_valid(tire):
 		tire.everest_target_contact_sink=Callable();tire.collision_layer=0;tire.queue_free()
@@ -260,10 +266,31 @@ func _apply_target_hits(allow_cinematic:=true)->void:
 			var base_points:int=h.body.get_meta("base_points",350)
 			stage_score+=base_points
 			_event("physical_target_hit",{"id":id,"category":category,"speed_mps":speed,"normal_impulse_ns":h.impulse,"base_points":base_points,"score":stage_score,"point":[h.point.x,h.point.y,h.point.z]})
+			_emit_swiss_contact_fx(id,category,h)
 			# Only an actual separately accepted primary tire manifold may
 			# trigger cinematic presentation. No contact/score is synthesized.
 			if allow_cinematic:_begin_swiss_impact(id,h,speed)
 	pending_hits.clear()
+func _clear_swiss_contact_fx()->void:
+	if is_instance_valid(swiss_contact_fx_root):
+		swiss_contact_fx_root.visible=false
+		swiss_contact_fx_root.queue_free()
+		swiss_contact_fx_root=null
+func _emit_swiss_contact_fx(id:String,category:String,h:Dictionary)->void:
+	if not swiss_contact_fx_enabled:return
+	var settings:=get_tree().root.get_node_or_null("PlayerSettings")
+	var low_cost:bool=WebProfile.compatibility() or (is_instance_valid(settings) and int(settings.values.get("quality",2))<2)
+	var plan:=SWISS_CONTACT_FX.plan(category,h.point,h.incoming,float(h.impulse),radius,low_cost)
+	if plan.is_empty():return
+	plan["id"]=id
+	plan["actual_native_spawn"]=false
+	if visual and DisplayServer.get_name()!="headless":
+		if not is_instance_valid(swiss_contact_fx_root):
+			swiss_contact_fx_root=Node3D.new();swiss_contact_fx_root.name="SwissAcceptedImpactFX";add_child(swiss_contact_fx_root)
+		var actual:=ImpactSpectacle.create(swiss_contact_fx_root,h.point,h.incoming,int(plan.material_kind),plan)
+		plan["actual_native_spawn"]=not actual.is_empty()
+		if not actual.is_empty():plan["actual_bound_chip_mesh"]=actual
+	_event("swiss_contact_fx",plan)
 func _claim()->void:
 	var rewards:Dictionary=ledger.call("claim_rewards")
 	for label in rewards:
@@ -360,6 +387,7 @@ func retry()->bool:
 	_reset_tire();return true
 func prepare_navigation_departure(reload:=false)->void:
 	_end_swiss_impact("navigation")
+	_clear_swiss_contact_fx()
 	# The authoritative same CareerRuntime travels in memory. An active
 	# abandoned launch is canceled; no score or award is manufactured.
 	career.cancel()
