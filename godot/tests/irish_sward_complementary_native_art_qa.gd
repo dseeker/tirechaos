@@ -179,6 +179,21 @@ func near_pressure_diagnostic()->void:
 	# Every camera-dependent legacy and lush material uses this same
 	# actual observer; underlying root residency and geometry stay fixed.
 	bind_observer_eye(eye)
+	# Exact actual tiny native transport proof 52838670947:
+	# logical transform alone can leave renderer at previous camera.
+	# Force actual transform notification, allow one real undrawn
+	# SceneTree frame, then sync. No rendering quality change.
+	var wanted_transform:Transform3D=g.camera.global_transform
+	var before_flush:int=observed_draws
+	var process_before:int=Engine.get_process_frames()
+	g.camera.force_update_transform()
+	await process_frame
+	if Engine.get_process_frames()==process_before:await process_frame
+	RenderingServer.force_sync()
+	var camera_flush:Dictionary={"draw_before":before_flush,"draw_after":observed_draws,"process_before":process_before,"process_after":Engine.get_process_frames(),"quality":actual_quality(),"loop_disabled":not RenderingServer.render_loop_enabled}
+	var flush_valid:bool=observed_draws==before_flush and Engine.get_process_frames()>process_before and actual_quality() and not RenderingServer.render_loop_enabled and state()==before_state and s.snapshot()==before_snapshot and g.camera.global_transform.is_equal_approx(wanted_transform) and g.camera.get_camera_transform().is_equal_approx(wanted_transform) and actual_bound_scope()
+	camera_flush["valid"]=flush_valid
+	check(flush_valid,"actual strictly undrawn real camera observer transform flush")
 	var pose:=str(g.camera.global_transform)
 	var uv:Vector2=g.camera.unproject_position(p)/root.get_visible_rect().size
 	var tire_uv:Vector2=g.camera.unproject_position(g.tire.global_position)/root.get_visible_rect().size
@@ -186,7 +201,7 @@ func near_pressure_diagnostic()->void:
 	var ray:=PhysicsRayQueryParameters3D.create(p+n*.02,eye)
 	ray.exclude=[g.tire.get_rid()]
 	var blocked:bool=not g.world.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
-	var valid:bool=uv.is_finite() and tire_uv.is_finite() and frame_rect.has_point(uv) and frame_rect.has_point(tire_uv) and not g.camera.is_position_behind(p) and not g.camera.is_position_behind(g.tire.global_position) and not blocked and actual_bound_scope()
+	var valid:bool=uv.is_finite() and tire_uv.is_finite() and frame_rect.has_point(uv) and frame_rect.has_point(tire_uv) and not g.camera.is_position_behind(p) and not g.camera.is_position_behind(g.tire.global_position) and not blocked and actual_bound_scope() and flush_valid
 	check(valid,"near diagnostic real source and tire framed, no terrain occlusion, true observer uniforms")
 	if valid:
 		var off:=PackedVector4Array();off.resize(32);off.fill(Vector4.ZERO)
@@ -213,13 +228,14 @@ func near_pressure_diagnostic()->void:
 			var name:String="close-pressure-phase-"+str(label)+".png"
 			var file:=capture_dir.path_join(name)
 			check(img.save_png(file)==OK,"actual native phase diagnostic PNG "+label)
-			close_frames.append({"file":name,"sha256":FileAccess.get_sha256(file),"label":label,"source_tick":witness.source_tick,"actual_tick":g.tick,"point":witness.point,"amount":witness.amount,"impulse":witness.impulse,"contact_uv":[uv.x,uv.y],"tire_uv":[tire_uv.x,tire_uv.y],"camera":pose,"fov":g.camera.fov,"pages_active":label!="off","state":before_state,"native_scale":root.scaling_3d_scale,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"taa":root.use_taa,"msaa":int(root.msaa_3d),"start_drawn":aligned,"end_drawn":observed_draws,"phase":observed_draws%16,"reset_without_draw":reset_without_draw,"draw_calls":draws,"primitives":primitives,"actual_bound_scope":actual_bound_scope(),"projected_overlap":projected_overlap()})
+			close_frames.append({"file":name,"sha256":FileAccess.get_sha256(file),"label":label,"source_tick":witness.source_tick,"actual_tick":g.tick,"point":witness.point,"amount":witness.amount,"impulse":witness.impulse,"contact_uv":[uv.x,uv.y],"tire_uv":[tire_uv.x,tire_uv.y],"camera":pose,"fov":g.camera.fov,"pages_active":label!="off","state":before_state,"native_scale":root.scaling_3d_scale,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"taa":root.use_taa,"msaa":int(root.msaa_3d),"start_drawn":aligned,"end_drawn":observed_draws,"phase":observed_draws%16,"reset_without_draw":reset_without_draw,"camera_flush":camera_flush,"draw_calls":draws,"primitives":primitives,"actual_bound_scope":actual_bound_scope(),"projected_overlap":projected_overlap()})
 	s.material.set_shader_parameter("tread_pages",pages)
 	s.material.set_shader_parameter("sward_eye",old_eye)
 	eco._stable_set_camera(old_stream_eye)
 	if s.complementary_coverage!=null:
 		for mat in eco.complementary_legacy_mats:s.complementary_coverage.bind(mat,old_eye)
 	g.camera.global_transform=old_transform;g.camera.fov=old_fov
+	g.camera.force_update_transform();RenderingServer.force_sync()
 	RenderingServer.render_loop_enabled=false
 	paused=false
 	check(state()==before_state and s.snapshot()==before_snapshot and s.material.get_shader_parameter("tread_pages")==pages and actual_appearance()==appearance and actual_quality() and actual_bound_scope(),"actual original contact, appearance, quality and real rolling camera restored")

@@ -29,6 +29,24 @@ def rms(a,b):
     return max(ImageStat.Stat(ImageChops.difference(a,b)).rms)
 
 
+def tire_raster_witness(image,uv):
+    # Independent actual rendered rubber silhouette: original validated
+    # automatic close had 2582 pixels at this true projected tire center,
+    # prior stale wide had zero. No image edit or source substitution.
+    x=round(uv[0]*1280); y=round(uv[1]*720)
+    roi=(max(0,x-40),max(0,y-40),min(1280,x+41),min(720,y+41))
+    crop=image.crop(roi); width=crop.width
+    positions=[]
+    for i,p in enumerate(crop.getdata()):
+        if max(p)<75 and max(p)-min(p)<35:
+            positions.append((i%width,i//width))
+    if positions:
+        span=[max(p[0] for p in positions)-min(p[0] for p in positions)+1,
+              max(p[1] for p in positions)-min(p[1] for p in positions)+1]
+    else:span=[0,0]
+    return {"roi":roi,"actual_dark_neutral_pixels":len(positions),"bbox_span":span}
+
+
 def physical_sward(s):
     return {k:v for k,v in s.items() if k!="complementary_coverage"}
 
@@ -68,13 +86,20 @@ for arm in arms:
         check(c[0]["actual_tick"]==80 and c[0]["amount"]>.05 and all(quality(r) for r in c),f"{arm} actual phase renderer/source quality")
         check(all(r["start_drawn"]%16==0 and r["end_drawn"]==r["start_drawn"]+3 and r["phase"]==3 and r["reset_without_draw"] for r in c),f"{arm} actual equal phase, undrawn history reset, three real draws")
         check(all(c[i]["start_drawn"]>=c[i-1]["end_drawn"] for i in [1,2,3]),f"{arm} actual ordered phase draw counters")
+        flush=c[0]["camera_flush"]
+        check(all(r["camera_flush"]==flush for r in c) and flush["valid"] and flush["draw_before"]==flush["draw_after"] and flush["process_after"]>flush["process_before"] and flush["quality"] and flush["loop_disabled"],f"{arm} actual strictly undrawn camera transform flush")
         images=[read_frame(root/arm,r) for r in c]
+        rolling80=read_frame(root/arm,f[1])
+        old_raster=tire_raster_witness(rolling80,c[0]["tire_uv"])
+        close_rasters=[tire_raster_witness(image,c[0]["tire_uv"]) for image in images]
+        raster_valid=all(w["actual_dark_neutral_pixels"]>=500 and min(w["bbox_span"])>=30 and w["actual_dark_neutral_pixels"]>=old_raster["actual_dark_neutral_pixels"]+300 for w in close_rasters)
+        check(raster_valid,f"{arm} actual projected close tire raster silhouette, not cached rolling view")
         x=round(c[0]["contact_uv"][0]*1280);y=round(c[0]["contact_uv"][1]*720)
         roi=(max(0,x-45),max(0,y-45),min(1280,x+46),min(720,y+46))
         crops=[im.crop(roi) for im in images]
         control=rms(crops[0],crops[1]);delta=rms(crops[0],crops[2]);restore=rms(crops[0],crops[3])
-        passed=control<2.0 and delta>.08 and restore<2.0 and delta>restore and delta>control
-        pressure.append({"arm":arm,"roi":roi,"same_state_rms":control,"on_off_rms":delta,"restored_rms":restore,"strict_prior_gate_pass":passed,"phase_ordinals":[[r["start_drawn"],r["end_drawn"]] for r in c]})
+        passed=raster_valid and control<2.0 and delta>.08 and restore<2.0 and delta>restore and delta>control
+        pressure.append({"arm":arm,"roi":roi,"same_state_rms":control,"on_off_rms":delta,"restored_rms":restore,"strict_prior_gate_pass":passed,"actual_close_raster_valid":raster_valid,"rolling_tire_raster":old_raster,"actual_close_rasters":close_rasters,"camera_flush":flush,"phase_ordinals":[[r["start_drawn"],r["end_drawn"]] for r in c]})
         check(passed,f"{arm} original strict physical pressure restoration and same-state control")
         if arm=="complementary":
             projected=[r["projected_overlap"]["strong"] for r in f]
