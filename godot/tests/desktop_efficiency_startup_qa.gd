@@ -18,7 +18,7 @@ func run()->void:
 	var lake:bool="--lake-impact-uniform-reuse" in args and "--no-lake-impact-uniform-reuse" not in args
 	var stored:bool="--desktop-efficiency-stored-off" in args
 	var defaults:=ExperimentalFeatures.defaults()
-	assert(defaults.size()==17 and defaults.has(String(R8)) and defaults.has(String(LAKE)) and not defaults[String(R8)] and not defaults[String(LAKE)])
+	assert(defaults.size()==24 and defaults.has(String(R8)) and defaults.has(String(LAKE)) and not defaults[String(R8)] and not defaults[String(LAKE)])
 	assert(ExperimentalFeatures.find(R8).support==ExperimentalFeatures.Support.DESKTOP and ExperimentalFeatures.find(LAKE).support==ExperimentalFeatures.Support.DESKTOP)
 	var config:=ConfigFile.new();var loaded:=config.load(SAVE)==OK
 	var before:=FileAccess.get_sha256(SAVE) if loaded else "absent"
