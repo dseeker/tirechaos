@@ -1,0 +1,119 @@
+name: Tiny actual ordinary Web viewport readback proof
+on:
+  push:
+    branches:
+      - godot/future-v047-ordinary-viewport-readback-actual-run
+permissions:
+  contents: read
+  actions: read
+jobs:
+  viewport-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Exact isolated source and trigger identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v047-ordinary-viewport-readback-actual-run
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 432abffe738427bcb4b448231d3ca9fa121dac24
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = .github/workflows/ordinary-viewport-tiny-actual.yml
+          test -z "$(git status --porcelain --untracked-files=all)"
+          test "$(git hash-object qa/desktop_web_viewport_probe/project.godot)" = 8bb7bb843da848e755790e6d92d200c7428de533
+          test "$(git hash-object qa/desktop_web_viewport_probe/probe.tscn)" = 5237172a5fd0524ef929534eadf76f0b9e5cf1cb
+          test "$(git hash-object qa/desktop_web_viewport_probe/export_presets.cfg)" = 24a9f0dd114dfec0cafb2e053568448201935e03
+          test "$(git hash-object qa/desktop_web_viewport_probe/probe.gd)" = 5c35899d42e500b0ebdb221af4c564128696dc82
+          test "$(git hash-object qa/desktop_web_viewport_probe/run.py)" = 355ab03989b36b54ae715f2b9bfc19feea31196b
+          test "$(git hash-object qa/desktop_web_viewport_probe/prepare.py)" = 44e2852f72a9e393242cadecd280c213e27af487
+          raw="$RUNNER_TEMP/viewport-probe-raw"; mkdir -p "$raw"
+          echo "VIEWPORT_RAW=$raw" >> "$GITHUB_ENV"
+          printf '%s\n' "$GITHUB_SHA" "$(git rev-parse HEAD^{tree})" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$raw/source.txt"
+      - name: Exact prior official ordinary export engine input
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: desktop-p0-ordinary-bundle-attempt-1
+          run-id: 52817617036
+          repository: dseeker/tirechaos
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/viewport-prior
+      - name: Install only exact Godot editor and actual tiny export pack
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/viewport-godot"; mkdir -p "$work"; cd "$work"
+          zip=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 300 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$zip" -o "$zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $zip" | sha256sum -c | tee "$VIEWPORT_RAW/godot-archive-sha.txt"
+          unzip -tq "$zip"; unzip -q "$zip"
+          godot="$work/Godot_v4.8-stable_linux.x86_64"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $godot" | sha256sum -c | tee "$VIEWPORT_RAW/godot-binary-sha.txt"
+          "$godot" --version | tee "$VIEWPORT_RAW/godot-version.txt"
+          grep -F '4.8.stable.official.6b1d9928d' "$VIEWPORT_RAW/godot-version.txt"
+          cp -a "$GITHUB_WORKSPACE/qa/desktop_web_viewport_probe" "$RUNNER_TEMP/viewport-project"
+          project="$RUNNER_TEMP/viewport-project"
+          timeout 90s "$godot" --headless --path "$project" --editor --import 2>&1 | tee "$VIEWPORT_RAW/import.log"
+          timeout 30s "$godot" --headless --path "$project" --check-only --script res://probe.gd 2>&1 | tee "$VIEWPORT_RAW/parser.log"
+          if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$VIEWPORT_RAW/import.log" "$VIEWPORT_RAW/parser.log"; then exit 1; fi
+          timeout 90s "$godot" --headless --path "$project" --export-pack Web "$RUNNER_TEMP/viewport-probe.pck" 2>&1 | tee "$VIEWPORT_RAW/tiny-pack.log"
+          test -s "$RUNNER_TEMP/viewport-probe.pck"
+          python3 "$GITHUB_WORKSPACE/qa/desktop_web_viewport_probe/prepare.py" --prior "$RUNNER_TEMP/viewport-prior" --pck "$RUNNER_TEMP/viewport-probe.pck" --dist "$RUNNER_TEMP/viewport-dist" --raw "$VIEWPORT_RAW"
+      - name: Install exact real Chrome and Python tools
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/viewport-chrome"; mkdir -p "$work"; cd "$work"
+          zip=chrome-headless-shell-linux64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 300 "https://storage.googleapis.com/chrome-for-testing-public/151.0.7922.34/linux64/$zip" -o "$zip"
+          test "$(stat -c %s "$zip")" = 120231126
+          echo "3cfc2bd00d1bafcf8a68dc74c9c92bb7150ddc8d26ade948a776316e1cec4f14  $zip" | sha256sum -c | tee "$VIEWPORT_RAW/chrome-archive-sha.txt"
+          unzip -tq "$zip"; unzip -q "$zip"
+          binary="$work/chrome-headless-shell-linux64/chrome-headless-shell"
+          test "$(stat -c %s "$binary")" = 196975952
+          echo "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f  $binary" | sha256sum -c | tee "$VIEWPORT_RAW/chrome-binary-sha.txt"
+          "$binary" --version | tee "$VIEWPORT_RAW/chrome-version.txt"
+          grep -F '151.0.7922.34' "$VIEWPORT_RAW/chrome-version.txt"
+          ldd "$binary" | tee "$VIEWPORT_RAW/chrome-dependencies.txt"
+          if grep -F 'not found' "$VIEWPORT_RAW/chrome-dependencies.txt"; then exit 1; fi
+          python3 -m venv "$RUNNER_TEMP/viewport-venv"
+          py="$RUNNER_TEMP/viewport-venv/bin/python"
+          "$py" -m pip install --disable-pip-version-check playwright==1.62.0 pillow==13.0.0
+          "$py" -c 'import importlib.metadata as m;assert m.version("playwright")=="1.62.0" and m.version("pillow")=="13.0.0"'
+          echo "VIEWPORT_PY=$py" >> "$GITHUB_ENV"
+          echo "VIEWPORT_CHROME=$binary" >> "$GITHUB_ENV"
+      - name: Actual independent browser stock and responsive viewport matrix
+        shell: bash
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          timeout --signal=INT --kill-after=20s 420s "$VIEWPORT_PY" qa/desktop_web_viewport_probe/run.py --dist "$RUNNER_TEMP/viewport-dist" --out "$VIEWPORT_RAW/browser" --chrome "$VIEWPORT_CHROME" 2>&1 | tee "$VIEWPORT_RAW/browser.log"
+          grep -Fx 'ACTUAL INDEPENDENT WEB VIEWPORT GREEN' "$VIEWPORT_RAW/browser.log"
+      - name: Final exact source guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git status --porcelain --untracked-files=all | tee "$VIEWPORT_RAW/final-status.txt"
+          test -z "$(cat "$VIEWPORT_RAW/final-status.txt")"
+          test "$(git hash-object qa/desktop_web_viewport_probe/project.godot)" = 8bb7bb843da848e755790e6d92d200c7428de533
+          test "$(git hash-object qa/desktop_web_viewport_probe/probe.tscn)" = 5237172a5fd0524ef929534eadf76f0b9e5cf1cb
+          test "$(git hash-object qa/desktop_web_viewport_probe/export_presets.cfg)" = 24a9f0dd114dfec0cafb2e053568448201935e03
+          test "$(git hash-object qa/desktop_web_viewport_probe/probe.gd)" = 5c35899d42e500b0ebdb221af4c564128696dc82
+          test "$(git hash-object qa/desktop_web_viewport_probe/run.py)" = 355ab03989b36b54ae715f2b9bfc19feea31196b
+          test "$(git hash-object qa/desktop_web_viewport_probe/prepare.py)" = 44e2852f72a9e393242cadecd280c213e27af487
+      - name: Preserve actual raw even on RED
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ordinary-web-viewport-readback-actual-attempt-1
+          path: ${{ runner.temp }}/viewport-probe-raw
+          if-no-files-found: error
