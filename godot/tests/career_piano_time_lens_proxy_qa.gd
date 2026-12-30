@@ -106,7 +106,15 @@ func _arm(g:Node3D,body:CareerIntactPiano,record:Dictionary,fps:int)->Dictionary
 	var both_count:=0
 	var finite:=true
 	var last_sample:Dictionary={}
-	var isolated:bool=vp.world_3d!=g.get_world_3d() and cam.get_world_3d()==vp.world_3d and tire_proxy.get_world_3d()==vp.world_3d and piano_proxy.get_world_3d()==vp.world_3d
+	# Exact Godot 4.8 getter returns assigned world_3d, while the actual
+	# active scenario and Node3D use find_world_3d() (own-world takes priority).
+	var source_world:World3D=g.get_world_3d()
+	var active_world:World3D=vp.find_world_3d()
+	var assigned_world:World3D=vp.world_3d
+	var valid_worlds:bool=is_instance_valid(source_world) and is_instance_valid(active_world)
+	var distinct_resources:bool=valid_worlds and source_world.get_instance_id()!=active_world.get_instance_id() and source_world.get_space().is_valid() and active_world.get_space().is_valid() and source_world.get_space()!=active_world.get_space() and source_world.get_scenario().is_valid() and active_world.get_scenario().is_valid() and source_world.get_scenario()!=active_world.get_scenario()
+	var isolated:bool=vp.own_world_3d and distinct_resources and cam.get_world_3d()==active_world and tire_proxy.get_world_3d()==active_world and piano_proxy.get_world_3d()==active_world
+	var world_receipt:Dictionary={"own_world":vp.own_world_3d,"old_assigned_getter_gate":assigned_world!=source_world and cam.get_world_3d()==assigned_world and tire_proxy.get_world_3d()==assigned_world and piano_proxy.get_world_3d()==assigned_world,"assigned_world_id":str(assigned_world.get_instance_id()) if is_instance_valid(assigned_world) else "null","source_world_id":str(source_world.get_instance_id()) if valid_worlds else "null","active_world_id":str(active_world.get_instance_id()) if valid_worlds else "null","camera_world_id":str(cam.get_world_3d().get_instance_id()),"tire_world_id":str(tire_proxy.get_world_3d().get_instance_id()),"piano_world_id":str(piano_proxy.get_world_3d().get_instance_id()),"source_space_rid":str(source_world.get_space().get_id()) if valid_worlds else "null","active_space_rid":str(active_world.get_space().get_id()) if valid_worlds else "null","source_scenario_rid":str(source_world.get_scenario().get_id()) if valid_worlds else "null","active_scenario_rid":str(active_world.get_scenario().get_id()) if valid_worlds else "null","distinct_resources":distinct_resources}
 	# Actual engine camera/optics run exactly one fixed internal tick
 	# per presentation substep. Outer groups are nominal display schedules,
 	# not measured frame pacing or physical display rendering.
@@ -148,7 +156,7 @@ func _arm(g:Node3D,body:CareerIntactPiano,record:Dictionary,fps:int)->Dictionary
 		var projection:=cam.get_camera_projection()
 		finite=finite and cam.global_transform.is_finite() and tire_proxy.global_transform.is_finite() and piano_proxy.global_transform.is_finite() and is_finite(cam.fov)
 		rows.append({"internal":last_internal,"nominal_s":float(last_internal)/120.0,"source_lo":last_sample.lo,"source_hi":last_sample.hi,"fraction":last_sample.fraction,"tire":_transform(tire_proxy.global_transform),"piano":_transform(piano_proxy.global_transform),"camera":_transform(cam.global_transform),"fov":cam.fov,"projection":[_v4(projection.x),_v4(projection.y),_v4(projection.z),_v4(projection.w)],"director":dir.snapshot(cam,tire_proxy.global_position),"optics":lens.snapshot(),"tire_framed":tire_framed,"piano_framed":piano_framed})
-	var result:Dictionary={"fps_schedule":fps,"actual_internal_steps":actual_steps,"mesh_identity":mesh_identity,"source_visual_count":visual_count,"separate_world":isolated,"began":began,"finite_actual":finite,"paired_count":paired_count,"both_framed_count":both_count,"rows":rows}
+	var result:Dictionary={"fps_schedule":fps,"actual_internal_steps":actual_steps,"mesh_identity":mesh_identity,"source_visual_count":visual_count,"separate_world":isolated,"world_receipt":world_receipt,"began":began,"finite_actual":finite,"paired_count":paired_count,"both_framed_count":both_count,"rows":rows}
 	vp.free()
 	return result
 func _run()->void:

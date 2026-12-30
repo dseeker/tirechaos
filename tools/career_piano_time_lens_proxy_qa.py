@@ -33,6 +33,12 @@ def main():
         arm=w["results"][str(fps)];rr=arm["rows"];rows[fps]=rr
         expect(arm["fps_schedule"]==fps and arm["actual_internal_steps"]==481 and len(rr)==4*fps+1,"actual fixed director step count")
         expect(arm["mesh_identity"] and arm["source_visual_count"]==30 and arm["separate_world"] and arm["began"] and arm["finite_actual"],"actual mesh/world/live camera identity")
+        world=arm.get("world_receipt",{})
+        active=world.get("active_world_id")
+        expect(world.get("own_world") is True and world.get("distinct_resources") is True and active not in ("null",None,"0") and world.get("source_world_id") not in ("null",None,"0",active) and all(world.get(k)==active for k in ("camera_world_id","tire_world_id","piano_world_id")),"actual effective isolated world all nodes")
+        for kind in ("space","scenario"):
+            src=world.get("source_"+kind+"_rid");dst=world.get("active_"+kind+"_rid")
+            expect(src not in ("null",None,"0") and dst not in ("null",None,"0",src),"actual distinct valid "+kind+" RID")
         paired=both=0
         for i,row in enumerate(rr):
             t=Fraction(i,fps);sample=film_time(t)*120
