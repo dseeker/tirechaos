@@ -1,0 +1,26 @@
+# Dedicated legacy Settings actual Web readback QA (held source only)
+
+Exact parent 113e2c2c04e1fdc2f53cc0da6a31bb11ecb7c2c8, the capability-gated legacy layout recovery. The prior official 52632147223 genuine preference route failed at the original 78×30 engine-unit SETTINGS entry (57.525×22.1167 CSS pixels) after actual explicit OFF recovered. This RED remains unchanged; no browser test, export or publication is authorized by this QA-only child.
+
+`legacy_tablet_settings_actual_probe.gd` is a read-only supplement for the existing external real game Web E2E readback. It does not instantiate a replacement layout/control or fake dependencies, inject an engine/browser event, emit signals, set a preference, alter render quality, or write a save. It only returns a packet for the explicit `?qa=1&touch-e2e=1` browser run. Existing real CDP touchscreen driver owns all actual interaction.
+
+## Exact integration contract
+
+The reviewed current driver/readback parent is separately held (3184089c0d0c7c28c14be279f8bdec0c399a2910, `godot/tests/web_touch_e2e_readback_qa.gd` blob 6586a97a473296f80268a3caa65e4aa0fe686053). After deliberate exact source composition, preload this helper into that existing temporary QA-only autoload and add one packet key:
+
+```gdscript
+packet["legacy_settings_actual"]=preload("res://tests/legacy_tablet_settings_actual_probe.gd").snapshot(root)
+```
+
+No second autoload, input owner or duplicate CDP runner is introduced. The external runner records the actual packet before/after each genuine touch and independently maps the same targets to CSS from its existing observed viewport transform and actual canvas bounds. This supplement reads genuine original Controls, all ancestor clips (including ScrollContainer), actual root final transform and actual CSS/backing/visual viewport. It reports both logical and projected CSS rectangles, actual visible/actionable 44 CSS qualification, exact Control IDs and original signal connection counts. Non-axis-aligned/invalid geometry remains unqualified for a 44px claim. It records actual footer containing the two original nodes, real scroll offset/capacity, current category, current original toggles and native quality PopupMenu state, actual adapter/emulation/capability/quality and persistence revision. It does not claim popup item-row geometry from an OptionButton minimum.
+
+## Actual saved-OFF route gate (external driver)
+
+1. Establish genuine same-origin saved OFF from previous actual direct touch session, then actual dedicated full-quality reload with no CLI direct touch force. Require actual persisted explicit false, current runtime direct requested false, adapter absent, actual standard emulated touch-to-mouse true, positive actual browser touch points, dedicated legacy owner active, real quality/scale 1.0, qualified actual axis-aligned transform and same ordinary career hash. Preserve previous official raw failure.
+2. Actual original `settings/web_entry` visible/actionable ≥44 CSS in both clipped dimensions, same original node and exactly one pressed callback. Genuine trusted CDP touch only; no direct method/signal, keyboard/mouse substitution, hidden click or scroll assignment. Actual Settings visible/paused afterward, same scene.
+3. Actual original `settings/experimental_button` and `settings/return` both fixed, visible ≥44 CSS, same sole two-child footer, exactly one original pressed callback each. Record actual Settings scroll - if testing a scroll gesture, require original ScrollContainer offset changes only where actual capacity exists and unrelated preference/quality unchanged. Real Return resumes same mode; re-enter via same original Settings action if exercised.
+4. Actual touch Experimental Features; verify actual settings page/category state and original revision unchanged. Real visible `settings/category/3` (TOUCH) tap, ≥44 CSS, same original category and exactly one callback. The original `settings/experiment/touch_first_controls` is immediately visible/actionable ≥44 CSS, original CheckButton and one toggled callback. Original Back/Reset also ≥44 CSS. Real Back returns to same Settings, keeps preference and original IDs if exercised.
+5. Real trusted touch of original Touch CheckButton ON: actual saved preference becomes explicit true through original callback/revision, current session adapter/request remains false until actual restart. No hidden helper to set value. Read exact raw provenance and unchanged other preferences/quality/career. Actual reload enables direct adapter (legacy owner inactive); existing actual direct-touch RESET/Back/Return checks remain strict. Normal Web/dedicated mouse-only and explicit layout-negative arms retain original policy and do not claim tablet geometry.
+6. If actual quality PopupMenu is exercised in legacy path, separately measure actual visible item-row hit geometry with genuine input and actual selection/persistence. Do not equate root control size/theme separation with popup item hit, and do not claim physical iPad hardware.
+
+This source-only fixture is not parser-tested in the unavailable cloud and does not qualify the actual game or browser until the exact combined QA readback, export bytes and trusted touch route have run under independent review. No production runtime/workflow changes.

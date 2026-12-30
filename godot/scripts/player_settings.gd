@@ -3,6 +3,7 @@ extends CanvasLayer
 ## F12 works across scenes and pauses the game without changing Engine.time_scale.
 const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
 const TouchPreference=preload("res://scripts/touch_preference_provenance.gd")
+const IpadPortraitReview=preload("res://scripts/ipad_web_portrait_viewport_review.gd")
 const SAVE_PATH="user://tirechaos-settings.cfg"
 const DEFAULTS={"master":1.0,"impact":1.0,"rolling":1.0,"ambience":1.0,"quality":2,"contact_shadows":false,"outdoor_atmosphere":0,"lens_strength":1.0,"film_look":false,"reduce_motion":false}
 const BUS_NAMES={"master":"Master","impact":"Impact","rolling":"Rolling","ambience":"Ambience"}
@@ -13,6 +14,7 @@ const QUALITY_MSAA=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X]
 var values:Dictionary=DEFAULTS.duplicate()
 var experimental_values:Dictionary=ExperimentalFeatures.defaults()
 var _touch_preference:Dictionary=TouchPreference.absent()
+var ipad_portrait_review:Variant
 var settings_column:VBoxContainer
 var touch_settings_scroll:ScrollContainer
 var touch_settings_card:PanelContainer
@@ -50,6 +52,13 @@ func _ready() -> void:
 	_ensure_audio_buses()
 	load_settings()
 	ExperimentalFeatures.begin_session(experimental_values)
+	# Only the explicit dedicated touch-active Web review may change layout;
+	# first possible portrait application precedes any scene/menu input.
+	if IpadPortraitReview.requested_now():
+		ipad_portrait_review=IpadPortraitReview.new()
+		ipad_portrait_review.name="IpadPortraitViewportReview"
+		add_child(ipad_portrait_review)
+		ipad_portrait_review.configure(get_tree().root)
 	_build_menu()
 	if DesktopVisualQuality.active(): get_tree().root.size_changed.connect(_resize_native_viewport)
 
@@ -279,7 +288,8 @@ func _build_menu() -> void:
 	panel.mouse_filter=Control.MOUSE_FILTER_STOP
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var touch_layout:=ExperimentalFeatures.runtime_requested(&"touch_first_controls")
+	var legacy_tablet:=LegacyTabletSettingsLayout.active()
+	var touch_layout:=ExperimentalFeatures.runtime_requested(&"touch_first_controls") or legacy_tablet
 	var card:=PanelContainer.new()
 	var center:CenterContainer
 	if touch_layout:
@@ -384,6 +394,12 @@ func _build_menu() -> void:
 	var actions:=HBoxContainer.new()
 	actions.add_theme_constant_override("separation",12 if touch_layout else 18)
 	col.add_child(actions)
+	var legacy_footer:HBoxContainer
+	if legacy_tablet:
+		legacy_footer=HBoxContainer.new()
+		legacy_footer.name="LegacyTabletSettingsFooter"
+		legacy_footer.add_theme_constant_override("separation",12)
+		settings_column.add_child(legacy_footer)
 	var reset:=Button.new()
 	reset.text="RESTORE DEFAULTS"
 	experimental_button=Button.new()
@@ -401,7 +417,8 @@ func _build_menu() -> void:
 		skin.bg_color=Color("#dc6d36") if b==back else Color("#29454a")
 		skin.set_corner_radius_all(7)
 		b.add_theme_stylebox_override("normal",skin)
-		if touch_layout and b==back:settings_column.add_child(b)
+		if legacy_tablet and (b==experimental_button or b==back):legacy_footer.add_child(b)
+		elif touch_layout and b==back:settings_column.add_child(b)
 		else:actions.add_child(b)
 	reset.pressed.connect(restore_defaults)
 	experimental_button.pressed.connect(func():_show_experimental(true))
@@ -416,6 +433,13 @@ func _build_menu() -> void:
 	_build_experimental_menu(card)
 	panel.hide()
 	_sync_controls()
+	if legacy_tablet:refresh_legacy_tablet_settings(float(LegacyTabletSettingsLayout.actual(self).minimum_logical))
+
+func refresh_legacy_tablet_settings(minimum:float)->void:
+	# Presentation-only: never enables the direct adapter, changes input
+	# emulation, invokes a preference callback or touches the renderer.
+	if LegacyTabletSettingsLayout.active() and is_instance_valid(panel):
+		LegacyTabletSettingsLayout.apply_tree(panel,minimum)
 
 func _link_focus(items:Array[Control])->void:
 	for i in items.size():
@@ -433,7 +457,7 @@ func _build_experimental_menu(card:PanelContainer)->void:
 	experimental_column.name="ExperimentalFeaturesPage"
 	experimental_column.add_theme_constant_override("separation",10)
 	card.add_child(experimental_column)
-	var touch_layout:=ExperimentalFeatures.runtime_requested(&"touch_first_controls")
+	var touch_layout:=ExperimentalFeatures.runtime_requested(&"touch_first_controls") or LegacyTabletSettingsLayout.active()
 	var heading:=_label("TIRE CHAOS  /  EXPERIMENTAL FEATURES",26 if touch_layout else 44,Color("#f5f8ee"),true)
 	if touch_layout:heading.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	experimental_column.add_child(heading)
@@ -648,7 +672,7 @@ func _row(col:VBoxContainer,text:String) -> HBoxContainer:
 	row.custom_minimum_size=Vector2(0,39)
 	col.add_child(row)
 	var title:=_label(text,19,Color("#eef4f1"))
-	if ExperimentalFeatures.runtime_requested(&"touch_first_controls"):title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	if ExperimentalFeatures.runtime_requested(&"touch_first_controls") or LegacyTabletSettingsLayout.active():title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	row.add_child(title)
 	return row
