@@ -67,7 +67,25 @@ def verify(folder,arm,native):
     cue=one(trace,lambda e:e.get("event")=="audio_cue" and e["physics_tick"]==tick and e["data"].get("cue")=="wood","actual same solver tick wood audio")
     burst=one(trace,lambda e:e.get("event")=="impact_spectacle" and e["physics_tick"]==tick and e["data"].get("position")==hit["position"],"actual same solver tick effect")
     b=burst["data"];assert b["visual_only"] and b["material_kind"]==0 and close(b["impulse_ns"],PRIOR_IMPULSE) and close(b["energy_j"],3.51885718023209) and b["dust"]==30 and b["chips"]==32
-    panels=first["fragments"];assert len(panels)==6 and close(sum(p["mass"] for p in panels),.18)
+    def by_id(pieces):
+        assert len({p["actual_instance_id"] for p in pieces})==len(pieces)
+        assert len({p["actual_name"] for p in pieces})==len(pieces)
+        assert all(p["actual_parent_is_world_debris"] and isinstance(p["actual_instance_id"],str) and p["actual_instance_id"].isdigit() and int(p["actual_instance_id"])>0 for p in pieces)
+        return {p["actual_instance_id"]:p for p in pieces}
+    prior=one(views,lambda v:v["tick"]==542,"actual last precontact source snapshot")["fragments"]
+    assert prior==first["preexisting_fragments"]
+    before_ids=by_id(prior);after_ids=by_id(first["fragments"])
+    assert len(before_ids)==4 and len(after_ids)==10
+    assert all(k in after_ids and after_ids[k]==p and close(p["mass"],3.,.00001) for k,p in before_ids.items())
+    new_ids=set(after_ids)-set(before_ids)
+    panels=first["released_panels"]
+    assert len(new_ids)==6 and by_id(panels)=={k:after_ids[k] for k in new_ids}
+    assert sorted(p["mass"] for p in panels)==sorted(p["mass"] for p in first["fragments"] if p["actual_instance_id"] in new_ids)
+    assert len(panels)==6 and close(sum(p["mass"] for p in panels),.18)
+    expected_mass=[.0208005849272013,.0208005849272013,.056421585381031,.056421585381031,.0127778295427561,.0127778295427561]
+    assert all(close(a,b,.000001) for a,b in zip(sorted(p["mass"] for p in panels),sorted(expected_mass)))
+    assert all(p["actual_name"].startswith("Fragment_") and p["actual_source_carton_board_bound"] and p["actual_collision_layer"]==8 and p["actual_collision_mask"]==15 and len(p["actual_shapes"])==1 and p["actual_shapes"][0]["class"]=="BoxShape3D" for p in panels)
+    assert all(by_id(v["fragments"]).keys()==after_ids.keys() for v in views if v["tick"]>=546),"same actual body identities throughout postcontact capture"
     com=[sum(p["mass"]*p["velocity"][j] for p in panels)/.18 for j in range(3)]
     assert dot(com,hit["tire_before"])>0, "actual released panels must progress forward"
     assert any(v["fragments"] for v in views if v["tick"]>546)
@@ -112,18 +130,24 @@ def verify(folder,arm,native):
         report.update({"actual_native_pngs":len(draws),"actual_paired_preframes":len(pre),"actual_visible_tire_frames":len(after),"actual_projected_dust_frames":visible,"actual_medium_shard_rows":len(mediums),"natural_emitter_seeds":[(t,z["dust"][0]["seed"],z["dust"][0]["fixed_seed"]) for t,z in bursts]})
     else:assert not draws and result["native_draw_count"]==0
     return {"setup":setup,"before":before,"launch":launch,"first":first,"rows":rows,"views":views,"physical_events":physical_events,"draws":draws,"report":report}
+def cross_arm(value):
+    # Instance IDs are authentic within each process, never stable across processes.
+    # Verify each actual set independently before normalizing this single field.
+    if isinstance(value,dict):return {k:cross_arm(v) for k,v in value.items() if k!="actual_instance_id"}
+    if isinstance(value,(list,tuple)):return [cross_arm(v) for v in value]
+    return value
 def compare(root,native,reference):
     verified={a:verify(root/a,a,native) for a in ARMS}
     base=verified["stock"]
     for a,q in verified.items():
         for k in ("before","launch","first","rows","physical_events","views"):
-            assert q[k]==base[k],(a,k,"exact actual physical route / source camera differs")
+            assert cross_arm(q[k])==cross_arm(base[k]),(a,k,"exact actual physical route / source camera differs")
         if native:
             assert reference is not None
             ref=verify(reference/a,a,False)
             for k in ("before","launch","first","rows","physical_events"):
-                assert q[k]==ref[k],(a,k,"actual native physical route differs from qualified headless")
-            assert [(r["tick"],r["actual_body"],r["actual_camera"],r["actual_fragments"]) for r in q["draws"]]==[(r["tick"],r["actual_body"],r["actual_camera"],r["actual_fragments"]) for r in base["draws"]],(a,"actual native camera/physics differs")
+                assert cross_arm(q[k])==cross_arm(ref[k]),(a,k,"actual native physical route differs from qualified headless")
+            assert cross_arm([(r["tick"],r["actual_body"],r["actual_camera"],r["actual_fragments"]) for r in q["draws"]])==cross_arm([(r["tick"],r["actual_body"],r["actual_camera"],r["actual_fragments"]) for r in base["draws"]]),(a,"actual native camera/physics differs")
     if native:
         def bindings(q):
             return [(r["tick"],z["position"],z["ring_shader"],z["dust"][0]["actual_shader"],z["dust"][0]["amount"],z["dust"][0]["base_size"]) for r in q["draws"] for z in r["actual_effects"]["actual_bursts"] if z["dust"]]

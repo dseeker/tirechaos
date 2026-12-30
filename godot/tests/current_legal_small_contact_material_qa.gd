@@ -134,8 +134,23 @@ func snapshot_body(b:RigidBody3D)->Dictionary:return {"transform":tf(b.global_tr
 func fragments()->Array[Dictionary]:
 	var list:Array[Dictionary]=[]
 	for b in g.world.debris.get_children():
-		if b is RigidBody3D:list.append(snapshot_body(b))
+		if not b is RigidBody3D:continue
+		var m:=snapshot_body(b)
+		var board_bound:=false
+		for child in b.get_children():
+			if child is MeshInstance3D and is_instance_valid(target) and is_instance_valid(target.light_body) and child.material_override==target.light_body.board:board_bound=true
+		m.merge({"actual_name":str(b.name),"actual_instance_id":str(b.get_instance_id()),"actual_parent_is_world_debris":b.get_parent()==g.world.debris,"actual_collision_layer":b.collision_layer,"actual_collision_mask":b.collision_mask,"actual_shapes":shapes(b),"actual_source_carton_board_bound":board_bound})
+		list.append(m)
 	return list
+func by_id(rows:Array)->Dictionary:
+	var d:Dictionary={}
+	for p in rows:d[str(p.actual_instance_id)]=p
+	return d
+func released_carton_panels(prior:Array,after:Array)->Array[Dictionary]:
+	var before_ids:=by_id(prior);var out_panels:Array[Dictionary]=[]
+	for p:Dictionary in after:
+		if not before_ids.has(str(p.actual_instance_id)):out_panels.append(p)
+	return out_panels
 func visual_source()->Dictionary:
 	var spec:Dictionary=g.effective_spec()
 	var f:=Fit.projected(g.camera,g.tire.global_position,g.tire.global_basis,float(spec.radius),float(spec.width))
@@ -224,6 +239,7 @@ func run()->void:
 	if bad:stop(4);return
 	if not headless:RenderingServer.frame_post_draw.connect(native_draw)
 	var first_hit:Dictionary={}
+	var prior_fragments:Array[Dictionary]=[]
 	var prefix:Array[int]=[]
 	var prefix_ok:=true
 	last_tick=0
@@ -237,10 +253,13 @@ func run()->void:
 			if g.tick>=56 and g.tick<=528 and g.tick%8==0:
 				prefix.append(g.tick);prefix_ok=prefix_ok and Engine.time_scale==1.0 and not paused and g.distance>=4.0
 			if g.tick in DRAW_TICKS:
-				record("source_view",{"tick":int(g.tick),"physical":row,"camera":visual_source(),"fragments":fragments()},true)
+				var all_fragments:=fragments()
+				record("source_view",{"tick":int(g.tick),"physical":row,"camera":visual_source(),"fragments":all_fragments},true)
+				if g.tick==542:prior_fragments=all_fragments
 		if not headless and g.tick>=510:RenderingServer.render_loop_enabled=true
 		if first_hit.is_empty() and not g.career_hits.hits.is_empty():
-			first_hit={"row":body_row(),"target":str(g.career_hits.hits.keys()[0]),"targets":target_snapshot(),"fragments":fragments()}
+			var after_fragments:=fragments()
+			first_hit={"row":body_row(),"target":str(g.career_hits.hits.keys()[0]),"targets":target_snapshot(),"fragments":after_fragments,"preexisting_fragments":prior_fragments,"released_panels":released_carton_panels(prior_fragments,after_fragments)}
 			record("first_hit",first_hit,true)
 		if g.state!="RUNNING" or g.tick>=STOP_TICK:break
 	check(prefix.size()==60 and prefix.front()==56 and prefix.back()==528 and prefix_ok,"same predeclared legal physical prefix")
@@ -248,7 +267,12 @@ func run()->void:
 	if not first_hit.is_empty():
 		var entry:Dictionary=first_hit.row.hits[first_hit.target]
 		check(entry.category=="BROKEN TARGET" and is_equal_approx(entry.evidence_ns,.942404806613922) and is_equal_approx(entry.speed_mps,7.65817308425903) and first_hit.row.score==320 and first_hit.row.audio_events==2,"actual original solver impulse, speed, score and audio")
-		check(first_hit.fragments.size()==6 and target.broken,"actual released six original carton panels (wood Foley)")
+		var earlier:Dictionary=by_id(first_hit.preexisting_fragments)
+		var later:Dictionary=by_id(first_hit.fragments)
+		var panels:Array=first_hit.released_panels
+		var kept:=earlier.size()==4 and later.size()==10 and earlier.keys().all(func(id):return later.has(id) and later[id]==earlier[id])
+		var panel_valid:=panels.size()==6 and panels.all(func(p):return str(p.actual_name).begins_with("Fragment_") and p.actual_parent_is_world_debris and p.actual_source_carton_board_bound and p.actual_collision_layer==8 and p.actual_collision_mask==15 and p.actual_shapes.size()==1 and p.actual_shapes[0]["class"]=="BoxShape3D")
+		check(kept and panel_valid and target.broken,"actual six new identity-distinct original carton panels; four earlier debris bodies exactly retained")
 	check(g.state=="RUNNING" and g.tick==STOP_TICK and saves()==setup.save_before,"actual bounded live source route, no persistent changes")
 	if not headless:
 		check(native_draw_error.is_empty() and native_draws.size()==DRAW_TICKS.size(),"actual predeclared draw frames only")
