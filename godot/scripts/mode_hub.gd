@@ -122,6 +122,7 @@ func _ready() -> void:
 	scroll.add_child(content)
 	_build_hero()
 	for group in GROUPS:_build_group(group)
+	if IrishSligoNativeGrid.requested():_build_sligo_native_card()
 	var footer:=HBoxContainer.new()
 	frame.add_child(footer)
 	var controls:=_label("↑ ↓ ← →   SELECT     •     ENTER   PLAY     •     ESC   BACK",14,MIST)
@@ -177,6 +178,18 @@ func _build_hero()->void:
 	inner.resized.connect(_schedule_hero_measure)
 	hero_desc.minimum_size_changed.connect(_schedule_hero_measure)
 	_focus_outline(hero,ICE)
+
+# Separate explicit native review, not one of the ordinary twelve mode
+# destinations or any career record path. No default/negative card.
+func _build_sligo_native_card()->void:
+	sligo_native_card=Button.new()
+	sligo_native_card.name="SligoNativeReview"
+	sligo_native_card.text="FREE EXPLORATION  /  SLIGO — NATIVE 1m SURVEY REVIEW\nReal terrain • recordless • physics and visual review"
+	sligo_native_card.custom_minimum_size=Vector2(0,92)
+	sligo_native_card.add_theme_font_size_override("font_size",21)
+	_skin_return(sligo_native_card)
+	content.add_child(sligo_native_card)
+	sligo_native_card.pressed.connect(func():choose("res://scenes/irish_sligo_native_free.tscn"))
 
 func _build_group(group:Array)->void:
 	var section:=VBoxContainer.new()
@@ -289,6 +302,7 @@ func _skin_return(button:Button)->void:
 func _link_focus()->void:
 	var ordered:Array[Control]=[back_button]
 	for i in VISUAL_ORDER:ordered.append(cards[i])
+	if is_instance_valid(sligo_native_card):ordered.append(sligo_native_card)
 	for i in ordered.size():
 		var item:=ordered[i]
 		item.focus_next=item.get_path_to(ordered[(i+1)%ordered.size()])
@@ -304,6 +318,7 @@ func _link_focus()->void:
 			var row:Array=[]
 			for i in range(start,mini(start+columns,indices.size())):row.append(cards[indices[i]])
 			rows.append(row)
+	if is_instance_valid(sligo_native_card):rows.append([sligo_native_card])
 	for r in rows.size():
 		var row:Array=rows[r]
 		for c in row.size():
