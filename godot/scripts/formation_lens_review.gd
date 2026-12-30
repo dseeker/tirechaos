@@ -49,14 +49,23 @@ static func plan(camera:Camera3D,subject:Vector3,physical_radius:float,envelope:
 	var near_m:=maxf(2.4,physical_radius*7.0)
 	var far_m:=maxf(7.5,physical_radius*17.0)
 	var excursion:=clampf(inverse_lerp(near_m,far_m,distance),0.0,1.0)
-	var detail:=smoothstep(.15,.43,excursion)*(1.0-smoothstep(.64,.90,excursion))*(1.0-smoothstep(29.0,48.0,elevation))
+	# Larger measured envelopes can make the original mid-orbit focal
+	# window too brief for the existing optical easing. Let the same
+	# detail lobe start its outward fade later only when the conservative
+	# nominal mid-orbit fit is constrained. Actual pose cap/frustum,
+	# elevation fade and full wide endpoints remain authoritative.
+	var nominal_mid_cap:=12.0*SAFE_NDC*(lerpf(near_m,far_m,.55)-envelope)/envelope
+	var constrained:=1.0-smoothstep(48.0,64.0,nominal_mid_cap)
+	var fade_start:=lerpf(.64,.83,constrained)
+	var fade_end:=lerpf(.90,.97,constrained)
+	var detail:=smoothstep(.15,.43,excursion)*(1.0-smoothstep(fade_start,fade_end,excursion))*(1.0-smoothstep(29.0,48.0,elevation))
 	var wide_mm:=lerpf(24.0,30.0,smoothstep(.65,1.0,excursion))
 	var target_mm:=clampf(minf(lerpf(wide_mm,MAX_MM,detail),cap),MIN_MM,MAX_MM)
 	# Hysteresis in actual measured optical fit. Lens itself eases focal
 	# length/focus/aperture; never cut or move the camera to force a shot.
 	var detail_next:=target_mm>=(46.0 if detail_active else 50.0) and detail>(.43 if detail_active else .52)
 	var aperture:=lerpf(9.0,3.8,detail) if detail_next else 9.0
-	return {"valid":true,"reason":"measured_optics","target_mm":target_mm,"aperture_f":aperture,"wide":not detail_next,"detail":detail_next,"detail_weight":detail,"excursion":excursion,"distance_m":distance,"elevation_deg":elevation,"cap_mm":cap,"depth_m":depth,"envelope_m":envelope,"aspect":aspect,"ndc_margin":SAFE_NDC}
+	return {"valid":true,"reason":"measured_optics","target_mm":target_mm,"aperture_f":aperture,"wide":not detail_next,"detail":detail_next,"detail_weight":detail,"nominal_mid_cap_mm":nominal_mid_cap,"constrained_weight":constrained,"detail_fade_start":fade_start,"detail_fade_end":fade_end,"excursion":excursion,"distance_m":distance,"elevation_deg":elevation,"cap_mm":cap,"depth_m":depth,"envelope_m":envelope,"aspect":aspect,"ndc_margin":SAFE_NDC}
 
 static func actual_framing(camera:Camera3D,subject:Vector3,envelope:float)->Dictionary:
 	var count:=0
