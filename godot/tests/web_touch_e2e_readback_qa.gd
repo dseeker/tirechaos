@@ -8,6 +8,8 @@ var next_sample:=0
 var seq:=0
 var input_seq:=0
 var input_log:Array[Dictionary]=[]
+const RAW_RECEIPT_HISTORY:=8
+var raw_receipt_log:Array[Dictionary]=[]
 var transition_log:Array[Dictionary]=[]
 var counters:Dictionary={"touch_press":0,"touch_release":0,"touch_cancel":0,"touch_drag":0,"mouse_button":0,"key":0}
 var prior_signature:Dictionary={}
@@ -36,6 +38,7 @@ func _ready()->void:
 	get_tree().root.add_child.call_deferred(observer)
 	get_tree().scene_changed.connect(_observer_last)
 	_observer_last.call_deferred()
+	_publish_raw_receipt()
 
 func _observer_last()->void:
 	if is_instance_valid(observer) and observer.get_parent()==get_tree().root:get_tree().root.move_child.call_deferred(observer,-1)
@@ -66,6 +69,20 @@ func observe_input(event:InputEvent)->void:
 	input_seq+=1
 	row.merge({"kind":kind,"seq":input_seq,"frame":Engine.get_process_frames(),"tick":Engine.get_physics_frames()})
 	_push(row)
+	# Receipt is published immediately in the raw observer, not on the
+	# next full-frame UI sample which may wait behind a scene constructor.
+	# It witnesses transport only; never signifies semantic completion.
+	if event is InputEventScreenTouch:
+		var receipt:=row.duplicate(true)
+		receipt["engine_monotonic_ms"]=Time.get_ticks_msec()
+		raw_receipt_log.append(receipt)
+		if raw_receipt_log.size()>RAW_RECEIPT_HISTORY:raw_receipt_log.pop_front()
+		_publish_raw_receipt()
+
+func _publish_raw_receipt()->void:
+	var packet:Dictionary={"schema":1,"seq":input_seq,"rows":raw_receipt_log,"counters":counters}
+	# A fresh frozen object per event, including nested rows and positions.
+	JavaScriptBridge.eval("(()=>{const freeze=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(freeze);Object.freeze(o);}return o;};window.__tireChaosTouchE2ERawReceipt=freeze("+JSON.stringify(packet)+");})()",true)
 
 func _member(node:Variant,key:String)->Variant:
 	if node is Object and is_instance_valid(node) and key in node:return node.get(key)

@@ -121,9 +121,27 @@ def verify_route(folder,group,seal,qa):
         assert len(rotation)==2 and {"actual-responsive-owner-ready","actual-control-hub-open","actual-control-hub-visible","actual-rotation-820x1180","actual-rotation-1180x820","actual-control-career-selection","actual-control-career-return"}<=labels
     elif group in ("geographic-swiss","geographic-everest"):
         index=geographic_expected[0];tag="geographic-"+str(index)
-        required={tag+"-"+s for s in ("hub","hub-open","explore","explore-loaded","map-open","stage-list","stage-list-open","select","stage-selected","load","true-scale-ready","map-close","actual-launch-panel","held-launch-actual-owner-start","held-launch-actual-dom-cancel","normal-launch","actual-motion","actual-camera","natural-result","actual-retry","map-reopened","map-closed","ready-back","return-hub","hub-return")}
+        required={tag+"-"+s for s in ("hub","hub-open","explore-loaded","map-open","stage-list","stage-list-open","select","stage-selected","true-scale-ready","map-close","actual-launch-panel","held-launch-actual-owner-start","held-launch-actual-dom-cancel","normal-launch","actual-motion","actual-camera","natural-result","actual-retry","map-reopened","map-closed","ready-back","return-hub","hub-return")}
         required|={"actual-touch-slider-changed-scale_launch/aim_slider","actual-touch-slider-restored-scale_launch/aim_slider","actual-touch-slider-changed-scale_launch/power_slider","actual-touch-slider-restored-scale_launch/power_slider"}
         assert required<=labels,(group,sorted(required-labels))
+        # One original trusted tap per heavyweight destination. The existing
+        # shared 300s load budget covers raw receipt and semantic result.
+        # Old split tap labels are superseded by these stronger paired witnesses.
+        for transition_label in (tag+"-explore-loaded",tag+"-true-scale-ready"):
+            matches=[w for w in x["actual_state_evidence"] if w["label"]==transition_label]
+            assert len(matches)==1
+            witness=matches[0];receipt=witness["actual_transition_raw_receipt"];page=witness["actual"];packet=page["raw_receipt"];q=page["q"]
+            elapsed=witness["actual_transition_elapsed_seconds"];assert 0<=elapsed<=300
+            assert receipt["actual_raw_receipt_schema"]==packet["schema"]==1 and receipt["actual_full_input_match"] and receipt["actual_counter_match"]
+            events=receipt["actual_events"];prev=receipt["prior_full_input_seq"]
+            assert len(events)==2 and [v["seq"] for v in events]==[prev+1,prev+2] and receipt["after_raw_seq"]==packet["seq"]==prev+2
+            assert [v["kind"] for v in events]==["touch_press","touch_release"] and events[0]["index"]==events[1]["index"] and [v["pressed"] for v in events]==[True,False] and all(not v["canceled"] for v in events)
+            assert [v for v in packet["rows"] if v["seq"]>prev]==events and packet["counters"]==q["input_counters"]
+            assert [{k:v for k,v in row.items() if k!="engine_monotonic_ms"} for row in events]==[row for row in q["input_history"] if row["seq"]>prev]
+            assert all(type(v["engine_monotonic_ms"]) is int and v["engine_monotonic_ms"]>=0 for v in events) and events[1]["engine_monotonic_ms"]>=events[0]["engine_monotonic_ms"]
+            normal=[w for w in x["actual_dom_cancel_witnesses"] if w["label"]==transition_label and w.get("kind")=="ordinary genuine release"];assert len(normal)==1
+            n=normal[0];assert n["dom_identifier"]==events[0]["index"] and n["engine_press"]==[{k:v for k,v in events[0].items() if k!="engine_monotonic_ms"}] and n["engine_release"]==[{k:v for k,v in events[1].items() if k!="engine_monotonic_ms"}]
+            assert len(n["actual_pointer_mapping"])==2 and all(v["error_logical"]<=2.5 for v in n["actual_pointer_mapping"])
         by={w["label"]:w["actual"]["q"]["state"] for w in x["actual_state_evidence"]}
         actual_panel=next(w["actual"]["q"]["controls"] for w in x["actual_state_evidence"] if w["label"]==tag+"-actual-launch-panel")
         assert actual_panel["scale_launch/tip"]["visible"] and "TAP LAUNCH" in actual_panel["scale_launch/tip"]["text"] and not any(k in actual_panel["scale_launch/tip"]["text"].upper() for k in ("F7","A/D","W/S","SPACE RELEASE","SPACE LAUNCH"))

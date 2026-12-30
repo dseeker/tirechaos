@@ -10,6 +10,7 @@ from urllib.parse import urlsplit, unquote, parse_qs
 from PIL import Image
 from playwright.sync_api import sync_playwright
 from web_touch_cdp_stream import InitialResponseStream
+from web_touch_transition_receipt import verify_transition_receipt
 from web_touch_qa_server import PROTECTED_LARGE, copy_paced_large, verify_initial_large_pace
 from web_touch_cdp_surface import METHOD, screenshot_deadline, capture_page_surface, verify_same_target, bind_device_metrics
 
@@ -36,7 +37,7 @@ DOM_OBSERVER="""(() => {
 })()"""
 READ="""() => {
  const canvas=document.querySelector('#canvas'), r=canvas?.getBoundingClientRect(), v=visualViewport;
- return {q:window.__tireChaosTouchE2EReadback||null,w:window.__tireChaosStatus||null,
+ return {q:window.__tireChaosTouchE2EReadback||null,w:window.__tireChaosStatus||null,raw_receipt:window.__tireChaosTouchE2ERawReceipt||null,
  dom:window.__tcTouchE2EDomInputs||[], canvas:r?{css:[r.left,r.top,r.width,r.height],backing:[canvas.width,canvas.height]}:null,
  viewport:{inner:[innerWidth,innerHeight],visual:v?[v.width,v.height,v.offsetLeft,v.offsetTop]:null,dpr:devicePixelRatio,maxTouchPoints:navigator.maxTouchPoints,orientation:screen.orientation?.type||null,visibility:document.visibilityState},
  shell:typeof window.__tireChaosIpadViewportSnapshot==='function'?window.__tireChaosIpadViewportSnapshot():null,
@@ -426,6 +427,23 @@ class TouchDriver:
   y=self.wait(lambda y:counter(y,"touch_press")>=press+1 and counter(y,"touch_release")>=release+1 and (not semantic or adapter(y).get("completed",0)==before+1),label or "actual-touch-"+key,30)
   self._normal_witness(x,y,label or key)
   return y
+ def tap_geographic_transition(self,key,label,pred):
+  # Only two known heavyweight scene transitions. The already-existing
+  # 300s load budget now covers one trusted tap, receipt and semantic
+  # destination together; no second tap or separate extra timeout.
+  assert key in ("hub/Destination_12","explore/stage_button"),key
+  x=self.read();before=adapter(x).get("completed",0);press=counter(x,"touch_press");release=counter(x,"touch_release")
+  deadline=time.monotonic()+300
+  self.tap(self.target_point(x,key))
+  remaining=deadline-time.monotonic()
+  assert remaining>0,("transition budget exhausted during input",label)
+  y=self.wait(lambda y:counter(y,"touch_press")>=press+1 and counter(y,"touch_release")>=release+1 and adapter(y).get("completed",0)==before+1 and pred(y),label,remaining)
+  assert time.monotonic()<=deadline,("actual transition exceeded shared 300s budget",label)
+  receipt=verify_transition_receipt(x,y)
+  self._normal_witness(x,y,label)
+  self.evidence[-1]["actual_transition_raw_receipt"]=receipt
+  self.evidence[-1]["actual_transition_elapsed_seconds"]=300-(deadline-time.monotonic())
+  return y
  def action(self,label):
   x=self.wait(lambda x:controls(x).get("touch/actions",{}).get("fully_visible") is True,"touch-actions-visible",30)
   self.tap_key("touch/actions","actual-touch-action-sheet")
@@ -754,8 +772,8 @@ class TouchDriver:
   x=self.ready();initial_save=state(x)["career_save_sha256"]
   self.tap_key("nav/main_menu_button",tag+"-hub")
   self.wait(lambda x:state(x).get("hub_visible"),tag+"-hub-open")
-  self.scroll_to("hub/Destination_12","hub/scroll");self.tap_key("hub/Destination_12",tag+"-explore")
-  x=self.wait(lambda x:state(x)["scene"].endswith("descent_explore.tscn") and not state(x).get("hub_visible"),tag+"-explore-loaded",300)
+  self.scroll_to("hub/Destination_12","hub/scroll")
+  x=self.tap_geographic_transition("hub/Destination_12",tag+"-explore-loaded",lambda x:state(x)["scene"].endswith("descent_explore.tscn") and not state(x).get("hub_visible"))
   if not state(x).get("explore_visible"):self.action("FREE EXPLORE MAP")
   x=self.wait(lambda x:state(x).get("explore_visible") and "explore/stage_open" in controls(x),tag+"-map-open")
   choice=state(x)["explore_stage_choice"];assert len(choice["items"])==6 and choice["items"][index]==name and choice["selected"]!=index
@@ -767,8 +785,7 @@ class TouchDriver:
   self.tap_key(key,tag+"-select")
   x=self.wait(lambda x:state(x)["explore_stage_choice"]["selected"]==index and not state(x)["explore_stage_choice"]["list_open"] and controls(x)["explore/stage_button"]["enabled"],tag+"-stage-selected")
   assert state(x)["career_save_sha256"]==initial_save
-  self.tap_key("explore/stage_button",tag+"-load")
-  x=self.wait(lambda x:state(x)["scene"].endswith(scene) and state(x).get("actual_geographic_stage")==index and state(x).get("state")=="READY" and state(x).get("explore_visible"),tag+"-true-scale-ready",300)
+  x=self.tap_geographic_transition("explore/stage_button",tag+"-true-scale-ready",lambda x:state(x)["scene"].endswith(scene) and state(x).get("actual_geographic_stage")==index and state(x).get("state")=="READY" and state(x).get("explore_visible"))
   s=state(x);assert s["career_mode"]==3 and s["career_save_sha256"]==initial_save and s["shots_left"]==5 and s["launch_serial"]==0 and s["body_frozen"] is True and s["selected_tire_id"]==s["career_selected_tire"]
   assert normal(self.target(x,"explore/cancel_button")["text"]) in (normal("RETURN"),normal("RETURN WITHOUT MOVING"))
   self.snap(tag+"-map-ready")
