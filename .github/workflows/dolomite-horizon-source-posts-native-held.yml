@@ -1,0 +1,321 @@
+name: Desktop Dolomite measured horizon actual native renderer proof (held)
+on:
+  push:
+    branches:
+      - godot/future-dolomite-horizon-source-posts-native-proof-20261230
+permissions:
+  contents: read
+concurrency:
+  group: dolomite-horizon-source-posts-native-single-attempt
+  cancel-in-progress: false
+env:
+  SOURCE: 7a42562fa869241208bfd2f9599a4b8ad07cc482
+  SOURCE_TREE: e2bbffc12b7be0295603ea8b07166a7a487a2391
+  BASE: 440c9b90f74aeed8bd1e540b7c3cb5632999c4ed
+  BASE_TREE: c29caf6c41eddaafee537fb3eb3ff2480bffb953
+  WORKFLOW_PATH: .github/workflows/dolomite-horizon-source-posts-native-held.yml
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  exact-desktop-forward-plus:
+    if: github.repository == 'dseeker/tirechaos' && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-dolomite-horizon-source-posts-native-proof-20261230' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Initialize isolated raw evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/tc-dolomite-horizon-native-posts-raw"
+          PROJECT="$RUNNER_TEMP/tc-dolomite-horizon-native-posts-project"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/tc-dolomite-horizon-native-posts-engine" >> "$GITHUB_ENV"
+          test "$GITHUB_REF" = refs/heads/godot/future-dolomite-horizon-source-posts-native-proof-20261230
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          printf '{"candidate":"%s","tree":"%s","public_base":"%s","workflow":"%s","run_id":"%s","attempt":"%s","actual_native_cpu_raster_requested":true,"physical_gpu":false,"actual_web":false,"actual_mobile":false,"public_artifact":false,"status":"RED_PENDING"}\n' "$SOURCE" "$SOURCE_TREE" "$BASE" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$RAW/identity.json"
+      - name: Checkout exact held workflow child
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Verify exact ancestor, known source blobs and full immutable overlay
+        id: exact_source
+        shell: bash
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE"
+          test "$(git rev-parse HEAD~2)" = 1d3adc89d25923784586cd67681f2ebd422f416c
+          test "$(git rev-parse HEAD~2^{tree})" = 436f6d416b10aa3960fa01693a7dc8fccd4d75f5
+          test "$(git rev-parse HEAD~3)" = "$BASE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$BASE^{tree}")" = "$BASE_TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$WORKFLOW_PATH"
+          test "$(git status --porcelain --untracked-files=all)" = ""
+          test "$(git rev-parse HEAD:godot/scripts/dolomite_geographic_horizon.gd)" = 960fc4c0d3e5944a8475ac5d635a504b6b70e86e
+          test "$(git rev-parse HEAD:godot/tests/dolomite_horizon_source_posts_review_qa.gd)" = d3db8afa7e4c529764f80a35d42d22bf7be06f5c
+          test "$(git rev-parse HEAD:qa/audit_dolomite_horizon_source_posts.py)" = cd8ad8549f9e46e5f884fd652976ae1886e65315
+          test "$(git rev-parse HEAD:docs/DOLOMITE-HORIZON-REGISTERED-SOURCE-ACTUAL.json)" = 27e1370de340834bc35e0d5b5b688143191c4955
+          test "$(git rev-parse HEAD:docs/DOLOMITE-HORIZON-TRUE-SOURCE-POSTS-HELD.md)" = 2d558d99d8974102517bab15f51d7039c20188f7
+          test "$(git rev-parse HEAD:godot/scripts/dolomite_survey_terrain.gd)" = 35a6f4306459c6049b51fb5f136b6e0e7b49167d
+          test "$(git rev-parse HEAD:godot/scripts/dolomite_survey_field.gd)" = 5fe49653157420f763cc02f6b77fbd4a496fe984
+          test "$(git rev-parse HEAD:godot/scripts/regional_terrain_stream.gd)" = e716702a5ead6d5ecb8511c76cf7d7def21e2a1a
+          test "$(git rev-parse HEAD:godot/scripts/world_preview_profile.gd)" = bd6af2403c2ec5095af41bef101e27dd502be19d
+          test "$(git rev-parse HEAD:godot/scripts/scenic_terrain_apron.gd)" = 924b9ba89aaa709ad8d7333bf5f2076e69e31f9f
+          test "$(git rev-parse HEAD:godot/scripts/dolomite_geographic_landcover.gd)" = d604e83be4f497bb42a1e0058c9be85a74d981ce
+          test "$(git rev-parse HEAD:godot/shaders/dolomite_geographic_horizon.gdshader)" = 8a14b99504c9d6691bf72bbd1afefd459bb213ec
+          test "$(git rev-parse HEAD:godot/assets/elevation/dolomite_geographic_horizon/schlern_far_80m.json)" = 9b880f1273d2c0f1a0e90299ec67007a502f5cd7
+          test "$(git rev-parse HEAD:godot/assets/elevation/dolomite_geographic_horizon/schlern_far_80m_u16.bin)" = dcfa35b5376d0df60a84bd5c6e58d69d3af4aa48
+          test "$(git rev-parse HEAD:godot/assets/elevation/dolomite_geographic_horizon/schlern_near_20m_u16.bin)" = bcf6886035e14155c6bd758021e5c8f870251a16
+          test "$(git rev-parse HEAD:godot/assets/elevation/dolomite_survey/manifest.json)" = d3bf6a6688f48fb3b72fdea5203e5d5cda3567ed
+          test "$(git rev-parse HEAD:godot/assets/elevation/dolomite_survey/schlern_lossless.bin)" = 973af22b41be788a40767094bd4a51cdc239630b
+          test "$(git rev-parse HEAD:godot/tests/dolomite_geographic_horizon_qa.gd)" = 6e8623b0a741947037fe46761df6395b7998edd6
+          test "$(git rev-parse HEAD:godot/tests/dolomite_geographic_profile_qa.gd)" = 0bb8e950a499ab2c63df30cec004ac93618d659f
+          test "$(git rev-parse HEAD:godot/project.godot)" = ea29b8f6ef9dd252b7752f0157e5d4985cf7238f
+          test "$(git rev-parse HEAD:godot/tests/dolomite_horizon_source_posts_native_qa.gd)" = 183c67c7ad36d53df823d71974a7ff40bc25a8d6
+          test "$(git rev-parse HEAD:qa/verify_dolomite_horizon_source_posts_native.py)" = 56051bae822702e5b3fce2973eba3fb6268e54de
+          test "$(git rev-parse HEAD:docs/DOLOMITE-HORIZON-ACTUAL-THREE-SOURCE-GREEN.json)" = 40b7d0b280f2eb52a77c22a3f77a228b63fdbf54
+          test "$(git rev-parse HEAD:docs/DOLOMITE-HORIZON-NATIVE-REVIEW-HELD.md)" = e929d7c40cfc3fc6748ea2636ea621595bb8a19b
+          test "$(sha256sum docs/DOLOMITE-HORIZON-ACTUAL-THREE-SOURCE-GREEN.json|cut -d' ' -f1)" = 8a3ee0da26e13c399b1d5c51fa5f367d259b61fceec63a3877178873f600cffc
+          printf '%s\n' 'Prior actual source-only run52814725609 GREEN, attempt1, exact workflow1202a1361a582d992f267538a587687dd2da6785, artifact18268200285 CRC37 size543060 SHAcd240e627237ab0d3d7a1352a6d2e0a06d8d6ac45b3f90f1e91a70f4710093c1. Original geography38/38 and stock full exterior502280, actual three source-array 11/11, actual float32 omitted146832 source posts and 68.25m max. Actual native renderer fallback in headless; no visual/physics/hardware claim.' > "$RAW/prior-source-identity.txt"
+          git show -s --format=%H%n%T%n%P HEAD | tee "$RAW/workflow-git.txt"
+          git diff --name-status HEAD~3 HEAD | tee "$RAW/public-to-workflow-diff.txt"
+          mkdir -p "$PROJECT"
+          git checkout-index --all --prefix="$PROJECT/"
+          cat > "$RAW/verify-tracked.py" <<'PY'
+          import hashlib,pathlib,subprocess,sys
+          root=pathlib.Path(sys.argv[1])
+          raw=subprocess.check_output(["git","ls-tree","-rlz","HEAD"])
+          rows=[];total=0
+          for line in raw.split(b"\0"):
+              if not line:continue
+              meta,path=line.split(b"\t",1)
+              mode,kind,want,size=meta.decode().split()
+              assert kind=="blob" and mode in ("100644","100755"),(path,mode,kind)
+              p=root/path.decode();n=int(size)
+              assert p.is_file() and not p.is_symlink() and p.stat().st_size==n,p
+              h=hashlib.sha1(f"blob {n}\0".encode())
+              with p.open("rb") as f:
+                  for chunk in iter(lambda:f.read(1024*1024),b""):h.update(chunk)
+              assert h.hexdigest()==want,(p,h.hexdigest(),want)
+              rows.append(f"{want}\t{n}\t{path.decode()}\n");total+=n
+          assert len(rows)==3697,(len(rows),total)
+          pathlib.Path(sys.argv[2]).write_text("".join(rows))
+          print("Actual exact tracked Git blob bytes",len(rows),total)
+          PY
+          python3 "$RAW/verify-tracked.py" "$GITHUB_WORKSPACE" "$RAW/checkout-before.tsv"
+          python3 "$RAW/verify-tracked.py" "$PROJECT" "$RAW/overlay-before.tsv"
+          cmp "$RAW/checkout-before.tsv" "$RAW/overlay-before.tsv"
+          cp "$PROJECT/docs/DOLOMITE-HORIZON-ACTUAL-THREE-SOURCE-GREEN.json" "$RAW/prior-actual-source-report.json"
+          cat > "$RAW/verify-generated-uids.py" <<'PY'
+          import hashlib,pathlib,re,subprocess,sys
+          root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2])
+          raw=subprocess.check_output(['git','ls-tree','-r','-z','HEAD'])
+          tracked={entry.split(b'\t',1)[1].decode() for entry in raw.split(b'\0') if entry}
+          allowed={p+'.uid' for p in tracked if p.startswith('godot/') and p.endswith(('.gd','.gdshader','.gdshaderinc')) and p+'.uid' not in tracked}
+          gd=subprocess.check_output(['git','rev-parse','--absolute-git-dir'],text=True).strip()
+          raw=subprocess.check_output(['git',f'--git-dir={gd}',f'--work-tree={root}','ls-files','--others','--exclude-standard','-z'])
+          names={s.decode() for s in raw.split(b'\0') if s}
+          assert {'godot/tests/dolomite_horizon_source_posts_review_qa.gd.uid','godot/tests/dolomite_horizon_source_posts_native_qa.gd.uid'}<=names<=allowed,(names-allowed)
+          old={(root/p).read_text().strip() for p in tracked if p.endswith('.uid')}
+          rows=[];values=[]
+          for p in sorted(names):
+              uid=(root/p).read_text().strip()
+              assert re.fullmatch(r'uid://[a-z0-9]+',uid) and uid not in old,(p,uid)
+              values.append(uid);rows.append(f'{p}\t{uid}\n')
+          assert len(set(values))==len(values)
+          out.write_text(''.join(rows));print('Actual generated source UID identities',len(rows),'accepted exact source paths only')
+          PY
+          python3 - <<'PY'
+          import ast
+          from pathlib import Path
+          for name in ("qa/audit_dolomite_horizon_source_posts.py","qa/verify_dolomite_horizon_source_posts_native.py"):
+              p=Path(name);ast.parse(p.read_text(),filename=str(p));print("Actual exact Python source parsed",p)
+          PY
+      - name: Install exact official Godot 4.8 native editor
+        shell: bash
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          mkdir -p "$GODOT_CI_BIN"
+          work="$RUNNER_TEMP/tc-dolomite-horizon-native-posts-engine-download"
+          mkdir -p "$work";cd "$work"
+          editor=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$editor" -o "$editor"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip' | sha256sum -c | tee "$RAW/editor-archive-sha.txt"
+          unzip -tq "$editor";unzip -q "$editor"
+          install -m755 Godot_v4.8-stable_linux.x86_64 "$GODOT_CI_BIN/godot"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$RAW/editor-binary-sha.txt"
+          "$GODOT_CI_BIN/godot" --version | tee "$RAW/editor-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$RAW/editor-version.txt"
+      - name: Actual exact native import and parser checks
+        id: native_import
+        shell: bash
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/tc-dolomite-horizon-native-posts-import-user"
+          mkdir -p "$P"/{data,config,cache,runtime};chmod 700 "$P/runtime"
+          export XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" XDG_RUNTIME_DIR="$P/runtime"
+          timeout --signal=INT --kill-after=20s 600s "$GODOT_CI_BIN/godot" --headless --path "$PROJECT/godot" --editor --import --quit 2>&1 | tee "$RAW/import.log"
+          if grep -E 'SCRIPT ERROR:|PARSE ERROR:' "$RAW/import.log"; then exit 1;fi
+          python3 "$RAW/verify-generated-uids.py" "$PROJECT" "$RAW/generated-uids-post-import.tsv"
+          for path in scripts/dolomite_geographic_horizon.gd tests/dolomite_horizon_source_posts_review_qa.gd tests/dolomite_geographic_horizon_qa.gd tests/dolomite_geographic_profile_qa.gd tests/dolomite_horizon_source_posts_native_qa.gd; do
+            name="${path##*/}"
+            timeout --signal=INT --kill-after=10s 60s "$GODOT_CI_BIN/godot" --headless --path "$PROJECT/godot" --check-only --script "$PROJECT/godot/$path" 2>&1 | tee "$RAW/$name-parse.log"
+            if grep -E 'SCRIPT ERROR:|PARSE ERROR:' "$RAW/$name-parse.log"; then exit 1;fi
+          done
+      - name: Genuine unique CPU Vulkan and live private X11 qualification
+        shell: bash
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil python3-numpy
+          mkdir -p "$RUNNER_TEMP/dolomite-vulkan-runtime";chmod 700 "$RUNNER_TEMP/dolomite-vulkan-runtime"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/dolomite-vulkan-runtime"
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -type f -name '*.json' | sort)
+          test "${#icds[@]}" -gt 0
+          selected="";selected_gpu="";valid_cpu=0;: > "$RAW/vulkan-candidates.tsv"
+          for icd in "${icds[@]}";do
+            log="$RAW/vulkan-$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1;then
+              gpu=$(python3 - "$log" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text(errors='replace');valid=[]
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',s):
+              block=m.group(2)
+              if re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',block) and re.search(r'deviceName\s*=.*(?:llvmpipe|lavapipe)',block,re.I):valid.append(m.group(1))
+          assert len(valid)<=1,'ambiguous actual CPU Vulkan index'
+          if valid:print(valid[0])
+          PY
+              )
+              printf '%s\t%s\n' "$icd" "${gpu:-not-cpu-llvmpipe}" >> "$RAW/vulkan-candidates.tsv"
+              if [[ -n "$gpu" ]];then valid_cpu=$((valid_cpu+1));selected="$icd";selected_gpu="$gpu";fi
+            else printf '%s\tprobe-failed\n' "$icd" >> "$RAW/vulkan-candidates.tsv";fi
+          done
+          test "$valid_cpu" = 1;test -n "$selected";test -n "$selected_gpu"
+          cp "$RAW/vulkan-$(basename "$selected").log" "$RAW/vulkan-selected-device.log"
+          printf 'ICD=%s\nGPU_INDEX=%s\n' "$selected" "$selected_gpu" > "$RAW/vulkan-selected.txt"
+          echo "VK_DRIVER_FILES=$selected" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$selected" >> "$GITHUB_ENV"
+          echo "DOLOMITE_CPU_GPU_INDEX=$selected_gpu" >> "$GITHUB_ENV"
+          xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' xdpyinfo > "$RAW/x11-preflight.txt"
+          grep -Eq 'dimensions:[[:space:]]+960x540 pixels' "$RAW/x11-preflight.txt"
+          /usr/bin/python3 -c 'import numpy,PIL;print(numpy.__version__,PIL.__version__)' > "$RAW/analysis-deps.txt"
+          # Fail promptly on genuine GDScript/shader errors, preserving stdout
+          # from every actually attempted process; independent timeout remains.
+          cat > "$RAW/run-native-fail-fast.py" <<'PY'
+          import pathlib,re,subprocess,sys,signal,os,time
+          ERROR=re.compile(rb'SCRIPT ERROR:|PARSE ERROR:|Shader compilation failed|shader error|ERROR:.*(?:invalid shader|shader compilation|shader parser|compiling shader|shader_rd\.cpp)',re.I)
+          path=pathlib.Path(sys.argv[1]);cmd=sys.argv[2:];stop=0
+          def on_signal(sig,_):
+              global stop;stop=sig
+          for sig in (signal.SIGTERM,signal.SIGINT):signal.signal(sig,on_signal)
+          def terminate(p):
+              try:os.killpg(p.pid,signal.SIGTERM)
+              except ProcessLookupError:return
+              try:p.wait(timeout=8)
+              except subprocess.TimeoutExpired:
+                  try:os.killpg(p.pid,signal.SIGKILL)
+                  except ProcessLookupError:pass
+                  p.wait(timeout=5)
+          rc=0
+          with path.open('wb',buffering=0) as writer,path.open('rb',buffering=0) as reader:
+              p=subprocess.Popen(cmd,stdout=writer,stderr=subprocess.STDOUT,start_new_session=True);tail=b''
+              while True:
+                  b=reader.read();tail+=b
+                  if ERROR.search(tail):
+                      writer.write(b'\nQA_FAIL_FAST actual original script/shader failure; raw preserved\n')
+                      terminate(p);rc=125;break
+                  tail=tail[-8192:]
+                  if stop:terminate(p);rc=128+stop;break
+                  r=p.poll()
+                  if r is not None:
+                      rc=125 if ERROR.search(tail+reader.read()) else r
+                      break
+                  time.sleep(.25)
+          raise SystemExit(rc)
+          PY
+      - name: Six actual independent native contexts, three matched parked views and three legal route prefixes
+        if: ${{ steps.native_import.outcome == 'success' }}
+        shell: bash
+        timeout-minutes: 46
+        run: |
+          set -euo pipefail
+          test -f "$VK_ICD_FILENAMES";test "$VK_ICD_FILENAMES" = "$VK_DRIVER_FILES"
+          [[ "$DOLOMITE_CPU_GPU_INDEX" =~ ^[0-9]+$ ]]
+          failed=0
+          for mode in inspection route;do
+            for arm in stock positive negative;do
+              OUT="$RAW/$mode/$arm";P="$RUNNER_TEMP/dolomite-native-$mode-$arm"
+              mkdir -p "$OUT" "$P"/{data,config,cache,runtime};chmod 700 "$P/runtime"
+              flags=(--v04-world-preview --dolomite-geographic-native --horizon-arm="$arm" --capture-dir="$OUT" --selected-cpu-index="$DOLOMITE_CPU_GPU_INDEX")
+              case "$arm" in stock);;positive)flags+=(--dolomite-horizon-source-posts-review);;negative)flags+=(--dolomite-horizon-source-posts-review --no-dolomite-horizon-source-posts-review);;esac
+              if [[ "$mode" == route ]];then flags+=(--horizon-legal-route-only);fi
+              printf '%s\n' "${flags[@]}" > "$OUT/actual-args.txt"
+              status=0
+              timeout --signal=TERM --kill-after=10 420 python3 "$RAW/run-native-fail-fast.py" "$OUT/godot.log" xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' env LIBGL_ALWAYS_SOFTWARE=1 XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" XDG_RUNTIME_DIR="$P/runtime" \
+                bash -ec 'xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+960x540 pixels" "$1";shift;exec "$@"' _ "$OUT/x11-live.txt" "$GODOT_CI_BIN/godot" --path "$PROJECT/godot" --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$DOLOMITE_CPU_GPU_INDEX" --display-driver x11 --audio-driver Dummy --resolution 960x540 --fixed-fps 120 --script "$PROJECT/godot/tests/dolomite_horizon_source_posts_native_qa.gd" -- "${flags[@]}" || status=$?
+              printf '%s\n' "$status" > "$OUT/exit-status.txt"
+              if [[ "$status" != 0 ]];then failed=1;continue;fi
+              if ! test -s "$OUT/initial.json" || ! test -s "$OUT/report.json" || ! test -s "$OUT/x11-live.txt";then failed=1;continue;fi
+              python3 - "$RAW" "$OUT" "$DOLOMITE_CPU_GPU_INDEX" <<'PYDEVICE' || failed=1
+          import json,re,pathlib,sys
+          root,out,idx=pathlib.Path(sys.argv[1]),pathlib.Path(sys.argv[2]),sys.argv[3]
+          selected=(root/'vulkan-selected-device.log').read_text();gpu=None
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',selected):
+              if m.group(1)==idx:
+                  assert re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',m.group(2))
+                  n=re.search(r'(?m)^\s*deviceName\s*=\s*(.+?)\s*$',m.group(2));assert n;gpu=n.group(1).strip();break
+          assert gpu and any(k in gpu.lower() for k in ('llvmpipe','lavapipe'))
+          log=(out/'godot.log').read_text(errors='replace');m=re.search(r'(?m)^Vulkan [^\n]*? - Forward\+ - Using Device #(\d+): [^\n]*? - (.+?)\s*$',log)
+          q=json.load(open(out/'initial.json'))
+          assert m and m.group(1)==idx and m.group(2).strip().lower()==gpu.lower() and q['actual_adapter'].strip().lower()==gpu.lower() and q['requested_cpu_index']==int(idx)
+          (out/'actual-selected-device-proof.json').write_text(json.dumps({'actual_index':int(m.group(1)),'actual_name':m.group(2).strip(),'actual_report_name':q['actual_adapter'],'selected_cpu_name':gpu,'requested_index':q['requested_cpu_index']},indent=2)+'\n')
+          PYDEVICE
+              if [[ "$mode" == inspection ]];then
+                test "$(find "$OUT" -maxdepth 1 -name '*.png' | wc -l)" = 3 || failed=1
+              else
+                test "$(find "$OUT" -maxdepth 1 -name '*.png' | wc -l)" = 0 || failed=1
+              fi
+            done
+          done
+          test "$failed" = 0
+      - name: Independent actual renderer geometry, matched source PNG and legal solver parity
+        if: always()
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          status=0
+          timeout 240 /usr/bin/python3 "$PROJECT/qa/verify_dolomite_horizon_source_posts_native.py" "$RAW" > "$RAW/native-independent-comparator.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$RAW/native-independent-comparator.exit"
+          test "$status" = 0
+      - name: Actual immutable checkout and native overlay post-check
+        if: always()
+        shell: bash
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          test -f "$RAW/verify-tracked.py"
+          python3 "$RAW/verify-tracked.py" "$GITHUB_WORKSPACE" "$RAW/checkout-after.tsv"
+          python3 "$RAW/verify-tracked.py" "$PROJECT" "$RAW/overlay-after.tsv"
+          cmp "$RAW/checkout-before.tsv" "$RAW/checkout-after.tsv"
+          cmp "$RAW/overlay-before.tsv" "$RAW/overlay-after.tsv"
+          python3 "$RAW/verify-generated-uids.py" "$PROJECT" "$RAW/generated-uids-final.tsv"
+          cmp "$RAW/generated-uids-post-import.tsv" "$RAW/generated-uids-final.tsv"
+          git status --porcelain --untracked-files=all | tee "$RAW/final-git-status.txt"
+          test ! -s "$RAW/final-git-status.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Retain native raw evidence including RED, no public artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dolomite-horizon-source-posts-native-raster-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tc-dolomite-horizon-native-posts-raw/
+          if-no-files-found: warn
+          retention-days: 7
