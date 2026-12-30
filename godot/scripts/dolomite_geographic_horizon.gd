@@ -9,6 +9,7 @@ const OUTER:=40000.0
 const SEAM_FADE:=480.0
 const FAR_PLANE:=65000.0
 const MATERIAL=preload("res://shaders/dolomite_geographic_horizon.gdshader")
+const OPTICAL_CLIFF_REVIEW=preload("res://scripts/dolomite_horizon_optical_cliff_review.gd")
 static var cached_far:=PackedFloat32Array()
 static var cached_near:=PackedFloat32Array()
 static var cached_manifest:Dictionary={}
@@ -131,6 +132,17 @@ func install(parent:Node3D,original_axis:PackedFloat32Array,original_mat:Materia
 	metrics["landcover_source"]= "ESA WorldCover 2021 v200, 80m sampled class fractions" if masks.size()==2 else "inferred altitude/slope palette"
 	if masks.size()==2:
 		far_mat.set_shader_parameter("landcover_a",masks[0]);far_mat.set_shader_parameter("landcover_b",masks[1]);far_mat.set_shader_parameter("has_landcover",true)
+	# Independent source-only material review; baseline source setup and
+	# all exterior geometry/collision are unchanged. Rebind exact original
+	# uniforms if and only if a fully qualified new shader is installed.
+	if OPTICAL_CLIFF_REVIEW.requested():
+		var optical:Dictionary={"active":false,"reason":"actual geographic landcover source unavailable"}
+		if masks.size()==2:
+			optical=OPTICAL_CLIFF_REVIEW.configure(far_mat)
+			if optical.get("active",false):
+				if source_macro!=null:far_mat.set_shader_parameter("regional_macro",source_macro);far_mat.set_shader_parameter("has_regional_macro",true)
+				far_mat.set_shader_parameter("landcover_a",masks[0]);far_mat.set_shader_parameter("landcover_b",masks[1]);far_mat.set_shader_parameter("has_landcover",true)
+		metrics["optical_cliff_review"]=optical
 	var a1:=axis(-4200,4200,40)
 	# First tiny bridge shares original regional material AND its old exact
 	# detailed boundary. Remaining far rings use separate palette, never
