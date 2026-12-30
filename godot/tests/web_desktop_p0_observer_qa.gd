@@ -34,7 +34,7 @@ static func body(b:Variant)->Dictionary:
 static func snapshot(scene:Node,viewport:Viewport)->Dictionary:
 	var vr:=viewport.get_visible_rect()
 	var xf:=viewport.get_final_transform()
-	var out:Dictionary={"scene_id":scene.get_instance_id(),"viewport":rect(vr),"transform":[xf.x.x,xf.x.y,xf.y.x,xf.y.y,xf.origin.x,xf.origin.y],"controls":{},"state":prop(scene,"state"),"aim":prop(scene,"aim"),"power":prop(scene,"power"),"pitch":prop(scene,"pitch"),"shot":prop(scene,"shot"),"score":prop(scene,"score"),"bowling_score":prop(scene,"bowling_score"),"stage_score":prop(scene,"stage_score"),"run_id":prop(scene,"run_id"),"top_speed":prop(scene,"top_speed"),"camera_choice":prop(scene,"camera_choice"),"mode":prop(scene,"mode"),"last_result":prop(scene,"last_result")}
+	var out:Dictionary={"scene_id":scene.get_instance_id(),"viewport":rect(vr),"transform":[xf.x.x,xf.x.y,xf.y.x,xf.y.y,xf.origin.x,xf.origin.y],"controls":{},"state":prop(scene,"state"),"aim":prop(scene,"aim"),"power":prop(scene,"power"),"career_speed":prop(scene,"speed"),"pitch":prop(scene,"pitch"),"shot":prop(scene,"shot"),"score":prop(scene,"score"),"bowling_score":prop(scene,"bowling_score"),"stage_score":prop(scene,"stage_score"),"run_id":prop(scene,"run_id"),"top_speed":prop(scene,"top_speed"),"camera_choice":prop(scene,"camera_choice"),"mode":prop(scene,"mode"),"last_result":prop(scene,"last_result")}
 	var controls:Dictionary=out.controls
 	var tire:Variant=prop(scene,"tire")
 	if not is_instance_valid(tire):tire=prop(scene,"active_tire")
@@ -57,6 +57,8 @@ static func snapshot(scene:Node,viewport:Viewport)->Dictionary:
 	out["ring_reflow"]=prop(timing,"ring_compact_reflow")==true if is_instance_valid(timing) else false
 	for key in ["aim_dial","power_meter","set_button","charge_button","loft_input","loft_minus","loft_plus","loft_box","control_row","power_column","aim_column","action_column"]:
 		controls["timing_"+key]=control(prop(timing,key),vr) if is_instance_valid(timing) else {"exists":false}
+	if is_instance_valid(timing):
+		out["timing_ranges"]={"power_min":prop(timing,"power_min"),"power_max":prop(timing,"power_max"),"power_value":prop(timing,"power_value"),"angle_value":prop(timing,"angle_value"),"offset":prop(timing,"offset_value")}
 	var rail:Variant=prop(scene,"live_trial_hud")
 	controls["trial_rail"]=control(rail,vr)
 	out["trial_rail_active"]=prop(rail,"active")==true if is_instance_valid(rail) else false

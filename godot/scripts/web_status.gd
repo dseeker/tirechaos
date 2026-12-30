@@ -104,6 +104,11 @@ func _process(delta:float) -> void:
 					disabled[id]=control.disabled
 					if graphics_settings.experimental_scroll.get_global_rect().has_point(control.get_global_rect().get_center()):
 						centers[id]=_normalized_center(control,vr)
+				var qa_actual_checks:Dictionary={}
+				var qa_rects=preload("res://tests/web_desktop_p0_observer_qa.gd")
+				for id in graphics_settings.experimental_controls:
+					qa_actual_checks[id]=qa_rects.control(graphics_settings.experimental_controls[id],vr)
+				status["qa_desktop_p0_experimental_controls"]=qa_actual_checks
 				status["experimental_feature_centers"]=centers
 				status["experimental_control_disabled"]=disabled
 				status["experimental_back_center"]=_normalized_center(graphics_settings.experimental_back,vr)
@@ -201,6 +206,11 @@ func _process(delta:float) -> void:
 		status["mode_cards"]=navigation.hub.cards.size()
 		if navigation.hub.visible and navigation.hub.cards.size()>1:
 			status["qa_mode_hub_scroll_center"]=_normalized_center(navigation.hub.scroll,get_viewport().get_visible_rect())
+			var qa_cards:Dictionary={}
+			var qa_observer=preload("res://tests/web_desktop_p0_observer_qa.gd")
+			for i in navigation.hub.cards.size():
+				qa_cards[str(i)]=qa_observer.control(navigation.hub.cards[i],get_viewport().get_visible_rect())
+			status["qa_desktop_p0_mode_cards"]=qa_cards
 			var card:Control=navigation.hub.cards[1]
 			if navigation.hub.scroll.get_global_rect().has_point(card.get_global_rect().get_center()):
 				status["qa_avalanche_card_center"]=_normalized_center(card,get_viewport().get_visible_rect())
@@ -226,7 +236,13 @@ func _process(delta:float) -> void:
 	if "foley" in scene and is_instance_valid(scene.foley):
 		status["audio_events"]=scene.foley.audio_events
 	# Read-only actual original P0 Controls, only inside existing explicit QA gate.
-	status["qa_desktop_p0"]=preload("res://tests/web_desktop_p0_observer_qa.gd").snapshot(scene,get_viewport())
+	var p0_observer=preload("res://tests/web_desktop_p0_observer_qa.gd")
+	status["qa_desktop_p0"]=p0_observer.snapshot(scene,get_viewport())
+	var p0_settings:Dictionary={}
+	if is_instance_valid(bar) and bar.get_child_count()>0:p0_settings["entry"]=p0_observer.control(bar.get_child(0),get_viewport().get_visible_rect())
+	if is_instance_valid(graphics_settings) and is_instance_valid(graphics_settings.panel):
+		p0_settings["experimental"]=p0_observer.control(graphics_settings.experimental_button,get_viewport().get_visible_rect())
+	status["qa_desktop_p0_settings"]=p0_settings
 	JavaScriptBridge.eval("window.__tireChaosStatus = "+JSON.stringify(status))
 
 func _normalized_center(control:Control,vr:Rect2)->Array[float]:
