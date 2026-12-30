@@ -52,6 +52,7 @@ var hero_shade:TextureRect
 var hero_measure_pending:=false
 var hero_base_height:=290.0
 var back_button:Button
+var sligo_native_card:Button
 var open_usec:=0
 var art_refresh_pending:=false
 
