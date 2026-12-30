@@ -71,6 +71,7 @@ func build()->void:
 	visual_material=ShaderMaterial.new()
 	visual_material.shader=preload("res://shaders/swiss_geospatial_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/swiss_geospatial.gdshader")
 	preload("res://scripts/swiss/swiss_surface_detail.gd").select_shader(visual_material,WorldPreviewProfile.enabled("--swiss-surface-detail"),WebProfile.compatibility())
+	preload("res://scripts/swiss/swiss_source_rock_reflectance.gd").select_shader(visual_material,WebProfile.compatibility())
 	visual_material.set_shader_parameter("leafy_meadow",preload("res://assets/terrain/leafy_grass_albedo.jpg"))
 	visual_material.set_shader_parameter("swiss_village_realist",WorldPreviewProfile.enabled("--swiss-village-realist"))
 	visual_material.set_shader_parameter("swiss_visual_grade","--baseline-swiss-visual" not in OS.get_cmdline_user_args())
