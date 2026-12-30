@@ -23,6 +23,8 @@ class PhaseProbe:
 	var callback:Callable
 	func _physics_process(_delta:float)->void:
 		if callback.is_valid():callback.call()
+var phase_probes:Array[PhaseProbe]=[]
+var phase_active:=false
 func _initialize()->void:call_deferred("run")
 func check(ok:bool,label:String)->void:
 	checks+=1;bad+=int(not ok);print(("PASS " if ok else "FAIL ")+label)
@@ -173,20 +175,28 @@ func observe_solver_phase(label:String,priority:int)->void:
 	# Two read-only probes bracket original source _physics_process. The
 	# real TireDeformableBody integration counter identifies which exact
 	# manifold generation was consumed; no time-shift assumption.
-	if not is_instance_valid(g) or g.state!="RUNNING" or g.tick>STOP_TICK:return
+	if not phase_active or output==null or not output.is_open() or not is_instance_valid(g) or g.state!="RUNNING" or g.tick>STOP_TICK:return
 	var ground:=actual_ground_observation()
 	ground["tick"]=int(g.tick)
 	record("dry_phase_"+label,{"game_tick":int(g.tick),"actual_engine_physics_frame":Engine.get_physics_frames(),"actual_manifold_generation":int(g.tire.fitting_contact_tick),"actual_tire_instance_id":str(g.tire.get_instance_id()),"actual_source_physics_priority":g.process_physics_priority,"observer_physics_priority":priority,"ground":ground,"support":actual_all_ground_support()},true)
 func install_phase_probes()->void:
+	phase_active=true
 	var pre:=PhaseProbe.new();pre.name="ReadOnlyDrySolverBeforeGame";pre.process_physics_priority=-100
 	pre.callback=observe_solver_phase.bind("before",pre.process_physics_priority)
-	root.add_child(pre)
+	root.add_child(pre);phase_probes.append(pre)
 	var post:=PhaseProbe.new();post.name="ReadOnlyDrySolverAfterGame";post.process_physics_priority=100
 	post.callback=observe_solver_phase.bind("after",post.process_physics_priority)
-	root.add_child(post)
+	root.add_child(post);phase_probes.append(post)
 func stop(code:int)->void:
+	# Final true bracket has already been recorded. Disable both callbacks
+	# synchronously before closing the file, even though quit is deferred.
+	phase_active=false
+	for probe in phase_probes:
+		if is_instance_valid(probe):
+			probe.set_physics_process(false);probe.callback=Callable();probe.queue_free()
+	phase_probes.clear()
 	if is_instance_valid(g):g.trace.close()
-	if output!=null:output.close()
+	if output!=null:output.close();output=null
 	print("NATURAL LEGAL DRY SOIL SOURCE checks=",checks," errors=",bad)
 	quit(code if bad==0 else 1)
 func run()->void:
