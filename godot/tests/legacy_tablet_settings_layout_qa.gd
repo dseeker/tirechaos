@@ -33,7 +33,7 @@ func run()->void:
 	var entry:=Button.new();entry.text="SETTINGS";entry.custom_minimum_size=Vector2(78,30)
 	entry.pressed.connect(func():callbacks+=1)
 	container.add_child(entry)
-	var slider:=HSlider.new();slider.custom_minimum_size=Vector2(255,32);slider.value=.5
+	var slider:=HSlider.new();slider.custom_minimum_size=Vector2(255,32);slider.step=.01;slider.value=.5
 	slider.value_changed.connect(func(_value:float):callbacks+=1)
 	container.add_child(slider)
 	var option:=OptionButton.new();option.custom_minimum_size=Vector2(330,42);option.add_item("Performance");option.add_item("Balanced");option.add_item("Full quality")
@@ -44,6 +44,7 @@ func run()->void:
 	container.add_child(check_button)
 	var label:=Label.new();label.custom_minimum_size=Vector2(7,9);container.add_child(label)
 	var ids:=[entry.get_instance_id(),slider.get_instance_id(),option.get_instance_id(),check_button.get_instance_id()]
+	check(is_equal_approx(slider.value,.5) and callbacks==0,"fixture real slider supports intended fractional initial state before layout")
 	var selected_before:=option.selected
 	Layout.apply_tree(container,float(witness.minimum_logical))
 	await process_frame

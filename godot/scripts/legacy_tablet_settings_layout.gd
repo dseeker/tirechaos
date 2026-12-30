@@ -33,11 +33,15 @@ static func from_geometry(transform:Transform2D,css:Vector2,backing:Vector2)->Di
 	var x:=transform.x*factor
 	var y:=transform.y*factor
 	if not x.is_finite() or not y.is_finite():return invalid
-	var trace:=x.length_squared()+y.length_squared()
-	var determinant:=absf(x.cross(y))
-	if not is_finite(trace) or not is_finite(determinant) or trace<=0.0 or determinant<=0.0:return invalid
-	var high:=sqrt(maxf(0.0,(trace+sqrt(maxf(0.0,trace*trace-4.0*determinant*determinant)))*.5))
-	if high<=0.0:return invalid
+	# Stable singular-value formula, avoiding cancellation when the two
+	# projected axes are nearly equal (common on tablet DPR surfaces).
+	var determinant:=absf(float(x.x)*float(y.y)-float(x.y)*float(y.x))
+	var sum_diagonal:=float(x.x)+float(y.y)
+	var diff_diagonal:=float(x.x)-float(y.y)
+	var sum_off:=float(x.y)+float(y.x)
+	var diff_off:=float(x.y)-float(y.x)
+	var high:=0.5*(sqrt(sum_diagonal*sum_diagonal+diff_off*diff_off)+sqrt(diff_diagonal*diff_diagonal+sum_off*sum_off))
+	if not is_finite(determinant) or determinant<=0.0 or not is_finite(high) or high<=0.0:return invalid
 	var lower:=determinant/high
 	if not is_finite(lower) or lower<=0.0:return invalid
 	var minimum:=ceilf(TARGET_CSS/lower)
