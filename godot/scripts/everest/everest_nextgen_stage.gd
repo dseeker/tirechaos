@@ -352,7 +352,7 @@ func _locked_preview()->void:
 		var p:=world.summit_position()
 		director.position=p+Vector3(-110,110,-140)
 		director.look_at(p+Vector3(550,-180,0))
-		if controls!=null:controls.text=("EVEREST | EQUIP UNAVAILABLE\nG returns to the garage. Select a consumable power or NO EQUIP; special tire variants are not supported here yet." if state=="EQUIP UNAVAILABLE" else "EVEREST | LOCKED\nClear the first five career stages to earn access. G returns to career. This preview grants no tires or scores.")
+		if controls!=null:controls.text=(TouchCopyReview.label("EVEREST | EQUIP UNAVAILABLE\nG returns to the garage. Select a consumable power or NO EQUIP; special tire variants are not supported here yet.","EVEREST | EQUIP UNAVAILABLE\nTouch Actions: RETURN TO CAREER. Select a consumable power or NO EQUIP; special tire variants are not supported here yet.") if state=="EQUIP UNAVAILABLE" else TouchCopyReview.label("EVEREST | LOCKED\nClear the first five career stages to earn access. G returns to career. This preview grants no tires or scores.","EVEREST | LOCKED\nClear the first five career stages to earn access. Touch Actions: RETURN TO CAREER. This preview grants no tires or scores."))
 func choose_tire(id:String)->bool:
 	if career.exploring():
 		if is_instance_valid(exploration_panel):exploration_panel.open()
@@ -677,15 +677,15 @@ func _refresh_controls()->void:
 	var label:String=CareerProgress.TIRE_LABELS[i] if i>=0 else "—"
 	controls.text="06 / 06   EVEREST  •  %s\n%s   •  SCORE %d / 4000   •  HITS %d / 8   •  THROWS %d"%[state,label,stage_score,hit_ids.size(),shots_left]
 	if is_instance_valid(route_rings):controls.text+="  •  "+route_rings.status()
-	if career.exploring():controls.text="FREE EXPLORATION  •  EVEREST  •  "+state+"\n"+label+"  •  F7 MAP  •  NO CAREER RECORD"
+	if career.exploring():controls.text="FREE EXPLORATION  •  EVEREST  •  "+state+"\n"+label+TouchCopyReview.label("  •  F7 MAP  •  NO CAREER RECORD","  •  EXPLORE MAP  •  NO CAREER RECORD")
 	if state=="LOCKED":controls.text+="\nClear the first five mountains to earn access."
 	elif state=="EQUIP UNAVAILABLE":controls.text+="\nChoose a supported consumable or NO EQUIP in the garage."
-	elif career.selected_choice!=0:controls.text+="\nQ  •  "+_power_status()
+	elif career.selected_choice!=0:controls.text+=TouchCopyReview.label("\nQ  •  ","\nPOWER-UP  •  ")+_power_status()
 	var speeds:=CareerLaunchProfile.speed_range(spec) if not spec.is_empty() else Vector2(0,1)
 	launch_panel.reflect(state,heading,power,speeds,career.stage_choice>=0,stage_score,hit_ids.size(),shots_left,bool(stage_result.get("passed",false)))
 	if career.exploring():
 		launch_panel.summary.text="EXPLORATION  •  SESSION POINTS %d  •  HITS %d"%[stage_score,hit_ids.size()]
-		launch_panel.garage_button.text="MAP [F7]";launch_panel.reset_button.text="RETURN TO READY";launch_panel.tip.text="F7 map placement  ·  A/D aim  ·  W/S power  ·  SPACE release  ·  no career records"
+		launch_panel.garage_button.text=TouchCopyReview.label("MAP [F7]","MAP");launch_panel.reset_button.text="RETURN TO READY";launch_panel.tip.text=TouchCopyReview.label("F7 map placement  ·  A/D aim  ·  W/S power  ·  SPACE release  ·  no career records",("EXPLORE MAP  ·  SET AIM / POWER  ·  TAP LAUNCH  ·  NO CAREER RECORDS" if state=="READY" and not launch_panel.launch_button.disabled else ("EXPLORE MAP  ·  NO CAREER RECORDS" if state in ["LOCKED","EQUIP UNAVAILABLE","READY"] else ("TAP CONTINUE  ·  NO CAREER RECORDS" if not launch_panel.launch_button.disabled else "EXPLORE MAP  ·  NO CAREER RECORDS"))))
 	if is_instance_valid(hud):hud.reserve_bottom(launch_panel.size.y+12.0 if launch_panel.visible else 0.0)
 	if is_instance_valid(aim_preview):aim_preview.visible=state=="READY"
 
