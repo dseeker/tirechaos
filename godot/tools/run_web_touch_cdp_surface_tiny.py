@@ -16,26 +16,27 @@ def main():
     p=argparse.ArgumentParser();p.add_argument("--chromium",type=pathlib.Path,required=True);p.add_argument("--out",type=pathlib.Path,required=True);a=p.parse_args()
     browser_file=a.chromium.resolve();assert browser_file.is_file() and browser_file.stat().st_size==CHROME_BYTES and sha_file(browser_file)==CHROME_SHA
     assert not a.out.exists();a.out.mkdir(parents=True)
-    report={"status":"RED","synthetic_surface_fixture":True,"actual_game":False,"actual_hardware_ipad":False,"shots":[]}
+    report={"status":"RED","synthetic_surface_fixture":True,"synthetic_webgl":True,"actual_game":False,"actual_hardware_ipad":False,"shots":[]}
     try:
         with sync_playwright() as pw:
-            browser=pw.chromium.launch(executable_path=str(browser_file),headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+            browser=pw.chromium.launch(executable_path=str(browser_file),headless=True,args=["--no-sandbox","--disable-dev-shm-usage","--use-angle=swiftshader","--enable-unsafe-swiftshader"])
             report["actual_browser_version"]=browser.version;assert browser.version==CHROME_VERSION
             ctx=browser.new_context(viewport={"width":1180,"height":820},screen={"width":1180,"height":820},device_scale_factor=2,is_mobile=True,has_touch=True)
             page=ctx.new_page();cdp=ctx.new_cdp_session(page)
             # Deliberately synthetic visual fixture only. Pixel changes are
             # scheduled in the real page's actual animation frame. The
             # game harness never sets visual or gameplay state.
-            page.set_content("""<!doctype html><meta name=viewport content="width=device-width, initial-scale=1"><style>html,body{margin:0;width:100%;height:100%;background:#000}</style><script>window.fixtureFrameCount=0;function tick(){window.fixtureFrameCount++;requestAnimationFrame(tick)}requestAnimationFrame(tick)</script>""")
+            page.set_content("""<!doctype html><meta name=viewport content="width=device-width, initial-scale=1"><style>html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id=surface></canvas><script>window.fixtureFrameCount=0;function tick(){window.fixtureFrameCount++;requestAnimationFrame(tick)}requestAnimationFrame(tick)</script>""")
             previous_frame=-1;previous_target=None
             for w,h,color in ((1180,820,[17,34,51]),(820,1180,[230,70,20])):
                 page.set_viewport_size({"width":w,"height":h})
                 cdp.send("Emulation.setDeviceMetricsOverride",{"width":w,"height":h,"deviceScaleFactor":2,"mobile":True,"screenWidth":w,"screenHeight":h,"screenOrientation":{"type":"landscapePrimary" if w>h else "portraitPrimary","angle":90 if w>h else 0}})
                 page.wait_for_function("([w,h]) => innerWidth===w && innerHeight===h",arg=[w,h],timeout=30000)
-                fresh=page.evaluate("rgb=>new Promise(resolve=>requestAnimationFrame(()=>{document.body.style.background='rgb('+rgb.join(',')+')';requestAnimationFrame(()=>resolve(window.fixtureFrameCount))}))",color)
+                fresh=page.evaluate("rgb=>new Promise(resolve=>requestAnimationFrame(()=>{const canvas=document.getElementById('surface');canvas.width=Math.round(innerWidth*devicePixelRatio);canvas.height=Math.round(innerHeight*devicePixelRatio);const gl=canvas.getContext('webgl',{preserveDrawingBuffer:true,antialias:false});if(!gl)throw Error('actual WebGL unavailable');gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(rgb[0]/255,rgb[1]/255,rgb[2]/255,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.finish();window.fixtureGL={version:gl.getParameter(gl.VERSION),renderer:gl.getParameter(gl.RENDERER),drawingBuffer:[gl.drawingBufferWidth,gl.drawingBufferHeight],error:gl.getError()};requestAnimationFrame(()=>resolve(window.fixtureFrameCount))}))",color)
                 assert fresh>previous_frame
-                v=page.evaluate("() => ({inner:[innerWidth,innerHeight],visual:[visualViewport.width,visualViewport.height,visualViewport.offsetLeft,visualViewport.offsetTop],dpr:devicePixelRatio})")
-                assert v["dpr"]==2
+                v=page.evaluate("() => ({inner:[innerWidth,innerHeight],visual:[visualViewport.width,visualViewport.height,visualViewport.offsetLeft,visualViewport.offsetTop],dpr:devicePixelRatio,canvas:[document.getElementById('surface').width,document.getElementById('surface').height],canvas_rect:[document.getElementById('surface').getBoundingClientRect().width,document.getElementById('surface').getBoundingClientRect().height],gl:window.fixtureGL})")
+                assert v["dpr"]==2 and v["canvas"]==[w*2,h*2] and v["canvas_rect"]==[w,h]
+                assert v["gl"]["version"].startswith("WebGL") and v["gl"]["drawingBuffer"]==[w*2,h*2] and v["gl"]["error"]==0 and v["gl"]["renderer"]
                 with screenshot_deadline(120.):
                     raw,rec=capture_page_surface(page,cdp,v["inner"],v["visual"],v["dpr"])
                     verify_same_target(page,cdp,rec)
@@ -45,7 +46,7 @@ def main():
                     rgb=list(im.convert("RGB").getpixel((im.width//2,im.height//2)))
                 assert rgb==color,("actual surface stale/wrong pixels",rgb,color)
                 out=a.out/f"actual-{w}x{h}.png";out.write_bytes(raw)
-                report["shots"].append({**rec,"fresh_actual_frame":fresh,"after_actual_frame":after,"expected_visible_rgb":color,"actual_visible_rgb":rgb,"image_sha256":sha_file(out),"path":out.name})
+                report["shots"].append({**rec,"actual_gl":v["gl"],"actual_canvas_backing":v["canvas"],"actual_canvas_css":v["canvas_rect"],"fresh_actual_frame":fresh,"after_actual_frame":after,"expected_visible_rgb":color,"actual_visible_rgb":rgb,"image_sha256":sha_file(out),"path":out.name})
                 previous_target=rec["target_id"];previous_frame=after
             assert len(report["shots"])==2 and report["shots"][0]["image_sha256"]!=report["shots"][1]["image_sha256"]
             browser.close();report["status"]="GREEN"
