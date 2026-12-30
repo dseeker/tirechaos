@@ -1,0 +1,153 @@
+name: Held actual direct-touch fixed run action source QA
+on:
+  push:
+    branches:
+      - godot/future-v046-ipad-touch-primary-footer-native-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-v046-ipad-touch-primary-footer-native-qa
+  cancel-in-progress: false
+env:
+  SOURCE: 8ccc1cddbba99356450cc6956531059bff916392
+  SOURCE_TREE: 646310006b879f2d669f60d5517d2a1462b095a1
+  QA_SOURCE: 7822f9132f4bfb137932c8bd5b0541c814633fb4
+  QA_TREE: ef9324448f943c3e1f398838edd5c370436d4286
+  RETAP: 5959e3fb4c04ececce258a656109b778ebbe3469
+  RETAP_TREE: 557fe86024915201922d4cd025ed6f08086adc8f
+  WORKFLOW_PATH: .github/workflows/held-ipad-touch-primary-footer-native-qa.yml
+jobs:
+  native-source:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v046-ipad-touch-primary-footer-native-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Initialize isolated raw evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/primary-footer-$GITHUB_RUN_ID"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nretap=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$RETAP" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact source and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-ipad-touch-primary-footer-native-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse HEAD~3)" = "$RETAP"
+          test "$(git rev-parse HEAD~4)" = 5e0d514239a48ffb754d41165f42832e9685fe7e
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$RETAP^{tree}")" = "$RETAP_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$WORKFLOW_PATH"
+          test "$(git diff --name-only "$SOURCE" "$QA_SOURCE")" = godot/tests/touch_primary_action_footer_qa.gd
+          git diff --name-only "$RETAP" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$WORKFLOW_PATH" godot/scripts/touch_first_controls.gd godot/scripts/experimental_features.gd godot/tests/touch_primary_action_footer_qa.gd godot/docs/TOUCH-PRIMARY-ACTION-FOOTER-REVIEW.md | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/scripts/touch_first_controls.gd)" = a60462c512a0b4a53cfd61f9f87453d84af2d8fd
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = b022c4496a2766f6875a04e7556ae521e5ac43f0
+          test "$(git hash-object godot/tests/touch_primary_action_footer_qa.gd)" = 2fd8da4e5535bffd5bb457e74aed3d6ebb1c226f
+          test "$(git hash-object godot/docs/TOUCH-PRIMARY-ACTION-FOOTER-REVIEW.md)" = 3a8829915f8a4de741b7c3ef85e953a8515d565d
+          test "$(git hash-object godot/scripts/avalanche.gd)" = 3b39a4a879451c239c1adba3b2b79e6dd3f48b6d
+          test "$(git hash-object godot/scripts/chaos_creator.gd)" = 81c1072c2db49f424b807925b23d4c90bd1773f7
+          test "$(git hash-object godot/scripts/tire_lab.gd)" = 2fa2aeb9896f1785a9f63112aea569b92efcf28c
+          test "$(git hash-object godot/tests/touch_creator_line_edit_retap_qa.gd)" = d6134780fa30abc47b13f508e8ca203093907a98
+          test "$(git hash-object godot/project.godot)" = ea29b8f6ef9dd252b7752f0157e5d4985cf7238f
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Clean exact source import and both actual parser gates
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 360 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          for fixture in touch_primary_action_footer_qa touch_creator_line_edit_retap_qa;do
+            if timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://tests/$fixture.gd" > "$RAW/$fixture-parser.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$RAW/$fixture-parser.exit";test "$rc" = 0
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/$fixture-parser.log"
+          done
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual raw touch action source routes, three logical sizes and controls
+        timeout-minutes: 14
+        shell: bash
+        run: |
+          set -euo pipefail
+          failed=0
+          for arm in short-positive landscape-positive portrait-positive short-stock short-negative ordinary parent-negative;do
+            P="$RUNNER_TEMP/footer-$arm"
+            mkdir -p "$P/data" "$P/config" "$P/cache" "$P/home" "$RAW/$arm"
+            flags=(--v04-world-preview)
+            case "$arm" in
+              short-positive) flags+=(--touch-first-controls --touch-primary-action-footer --touch-qa-size=720x400);;
+              landscape-positive) flags+=(--touch-first-controls --touch-primary-action-footer --touch-qa-size=1180x820);;
+              portrait-positive) flags+=(--touch-first-controls --touch-primary-action-footer --touch-qa-size=768x1024);;
+              short-stock) flags+=(--touch-first-controls --touch-qa-size=720x400);;
+              short-negative) flags+=(--touch-first-controls --touch-primary-action-footer --no-touch-primary-action-footer --touch-qa-size=720x400);;
+              ordinary) flags+=(--touch-primary-action-footer --touch-qa-size=720x400);;
+              parent-negative) flags+=(--touch-first-controls --touch-primary-action-footer --no-touch-first-controls --touch-qa-size=720x400);;
+            esac
+            printf '%s\n' "${flags[@]}" > "$RAW/$arm/flags.txt"
+            if HOME="$P/home" XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 100 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/touch_primary_action_footer_qa.gd -- "${flags[@]}" > "$RAW/$arm/route.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$RAW/$arm/route.exit"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:|^FAIL ' "$RAW/$arm/route.log";then failed=1;continue;fi
+            grep -E '^TOUCH PRIMARY FOOTER QA [0-9]+/[0-9]+$' "$RAW/$arm/route.log" || failed=1
+            if [[ "$arm" = ordinary || "$arm" = parent-negative ]];then
+              grep -Fx 'PASS actual fixed run action requested with active parent only' "$RAW/$arm/route.log" || failed=1
+            else
+              for label in 'PASS actual canceled START no launch, world or layout mutation' 'PASS one actual natural countdown, no early release, original layout preserved' 'PASS actual original layout restored after countdown cancellation' 'PASS one genuine Creator launch unchanged original layout' 'PASS actual Creator return to preserved editor' 'PASS one actual Tire Lab launch replaces body within same ready trial' 'PASS actual Lab reset returns ready and advances trial identity';do
+                grep -Fx "$label" "$RAW/$arm/route.log" || failed=1
+              done
+              if [[ "$arm" = *-positive ]];then
+                test "$(grep -c '^PASS actual primary and Back fixed outside scroll$' "$RAW/$arm/route.log")" -ge 5 || failed=1
+                test "$(grep -c '^PASS actual no scrolling required for primary$' "$RAW/$arm/route.log")" -ge 5 || failed=1
+              else
+                grep -Fx 'PASS actual original short Avalanche launch not initially reachable' "$RAW/$arm/route.log" || failed=1
+                if grep -Fq 'PASS actual primary and Back fixed outside scroll' "$RAW/$arm/route.log";then failed=1;fi
+              fi
+            fi
+          done
+          test "$failed" = 0
+      - name: Final exact tracked source, even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-ipad-touch-primary-footer-native-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
