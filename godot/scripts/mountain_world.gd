@@ -82,6 +82,7 @@ var sky_sun_direction:=Vector3(0,1,0)
 var lake_y:=-999.0 # Compatibility alias: lower pool only; gameplay queries water_surface_at.
 var lake_materials: Array[ShaderMaterial]=[]
 var lake_impacts: Array[Vector4]=[]
+var _lake_impact_uniforms:LakeImpactUniformsReview=LakeImpactUniformsReview.new() if ExperimentalFeatures.desktop_efficiency_supported() else null
 var lake_fx: Array[LakeSplash]=[]
 var lake_records: Array[Dictionary]=[]
 var lake_render_clock:=0.0
@@ -931,6 +932,7 @@ func add_lake_impulse(p: Vector3,velocity: Vector3,radius: float,skip: bool) -> 
 	if biome!=4: return
 	var strength:=clampf(0.40+velocity.length()*0.035,0.45,1.15)*(1.0 if skip else 0.75)
 	lake_impacts.append(Vector4(p.x,p.z,life_clock,strength))
+	if _lake_impact_uniforms!=null:_lake_impact_uniforms.invalidate()
 	lake_records.append({"position":p,"velocity":velocity,"radius":radius,"skip":skip,"born":life_clock})
 	if lake_impacts.size()>MAX_LAKE_IMPACTS:
 		lake_impacts.pop_front()
@@ -943,6 +945,7 @@ func lake_snapshot() -> Dictionary:
 func apply_lake_snapshot(frame: Dictionary) -> void:
 	if biome!=4: return
 	lake_impacts.assign(frame.impacts)
+	if _lake_impact_uniforms!=null:_lake_impact_uniforms.invalidate()
 	lake_records.assign(frame.records)
 	_update_lake_material_at(float(frame.clock))
 
@@ -954,6 +957,7 @@ func _update_lake_material_at(clock: float) -> void:
 	lake_render_clock=clock
 	while not lake_impacts.is_empty() and clock-lake_impacts[0].z>4.0:
 		lake_impacts.pop_front()
+		if _lake_impact_uniforms!=null:_lake_impact_uniforms.invalidate()
 		lake_records.pop_front()
 	for i in range(lake_fx.size()-1,-1,-1):
 		var fx:=lake_fx[i]
@@ -978,13 +982,17 @@ func _update_lake_material_at(clock: float) -> void:
 				fx.configure(record.position,record.velocity,record.radius,record.skip,record.born)
 				fx.step(clock)
 				lake_fx.append(fx)
-	var ripples:=PackedVector4Array()
-	for impact in lake_impacts: ripples.append(impact)
-	while ripples.size()<MAX_LAKE_IMPACTS: ripples.append(Vector4(0,0,-100,0))
-	for mat in lake_materials:
-		mat.set_shader_parameter("lake_clock",clock)
-		mat.set_shader_parameter("impact_count",lake_impacts.size())
-		mat.set_shader_parameter("impacts",ripples)
+	if _lake_impact_uniforms!=null:
+		_lake_impact_uniforms.sync(lake_materials,lake_impacts,clock,true,LakeImpactUniformsReview.enabled())
+	else:
+		# Existing Web/mobile uniform upload path unchanged.
+		var ripples:=PackedVector4Array()
+		for impact in lake_impacts: ripples.append(impact)
+		while ripples.size()<MAX_LAKE_IMPACTS: ripples.append(Vector4(0,0,-100,0))
+		for mat in lake_materials:
+			mat.set_shader_parameter("lake_clock",clock)
+			mat.set_shader_parameter("impact_count",lake_impacts.size())
+			mat.set_shader_parameter("impacts",ripples)
 
 func _irish_regional_scatter(detailed:bool)->void:
 	_landmarks()

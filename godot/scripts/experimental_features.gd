@@ -24,6 +24,10 @@ static var _effective:Dictionary={}
 static var _latched:=false
 static var _web_hud_opt_in:=-1
 
+# Desktop-only review keys must not change the existing Web/mobile menu.
+static func desktop_efficiency_supported_for(web:bool,mobile:bool)->bool:return not web and not mobile
+static func desktop_efficiency_supported()->bool:return desktop_efficiency_supported_for(OS.has_feature("web"),OS.has_feature("mobile"))
+
 static func definitions()->Array[Definition]:
 	if _items.is_empty():
 		_items=[
@@ -43,6 +47,9 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"hud_motion_review","Cinematic HUD refinement","Optional compact and higher-contrast HUD, accurate speed readout and restrained motion. Comfort settings still apply.",false,Support.ANY,["--hud-motion-review"],["--no-hud-motion-review"]),
 			Definition.new(&"real_carton_material","Source-textured cardboard","Real sourced cardboard albedo, normal and roughness on existing lightweight carton panels; original physics remains unchanged.",false,Support.ANY,["--real-carton-material"],["--no-real-carton-material"],[],["res://assets/carton_source/Cardboard001_1K-JPG_Color.jpg","res://assets/carton_source/Cardboard001_1K-JPG_NormalGL.jpg","res://assets/carton_source/Cardboard001_1K-JPG_Roughness.jpg","res://assets/carton_source/original_produce_ink.svg"])
 		]
+		if desktop_efficiency_supported():
+			_items.append(Definition.new(&"tire_height_r8_review","Compact tire mesh source memory","Optional CPU-only tread height cache. Same tire detail, geometry, textures and handling. Default off; restart game or reload this tab to apply.",false,Support.DESKTOP,["--tire-height-r8-review"],["--no-tire-height-r8-review"],[],["res://assets/career_tires/career_tread.png"]))
+			_items.append(Definition.new(&"lake_impact_uniform_reuse","Lake ripple data reuse","Optional exact CPU reuse of unchanged lake contact data. Water visuals, splashes and buoyancy unchanged; restart to apply.",false,Support.DESKTOP,["--lake-impact-uniform-reuse"],["--no-lake-impact-uniform-reuse"]))
 	return _items
 
 static func find(id:StringName)->Definition:
