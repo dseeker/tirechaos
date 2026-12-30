@@ -17,6 +17,16 @@ var loaded:=false
 var metrics:Dictionary={}
 static func allowed()->bool:return not OS.has_feature("web") and WorldPreviewProfile.enabled("--dolomite-survey-geographic-horizon")
 static func active(p:RegionalTerrainScale)->bool:return p is DolomiteSurveyTerrain and (p as DolomiteSurveyTerrain).loaded and allowed() and ensure()
+# Explicit desktop-native geometric review only. The existing named geographic
+# route and all original source/physical terrain still own the playable area.
+const NEAR_POSTS_FLAG:="--dolomite-horizon-source-posts-review"
+const NEAR_POSTS_NEGATIVE:="--no-dolomite-horizon-source-posts-review"
+static func exterior_near_spacing(args:PackedStringArray,geographic_named:bool,web:bool,mobile:bool,renderer:String,actual_device:bool)->float:
+	if NEAR_POSTS_NEGATIVE in args or NEAR_POSTS_FLAG not in args or not geographic_named or web or mobile or renderer!="forward_plus" or not actual_device:return 40.0
+	return 20.0
+static func native_near_spacing()->float:
+	return exterior_near_spacing(OS.get_cmdline_user_args(),WorldPreviewProfile.dolomite_geographic_active(),OS.has_feature("web"),OS.has_feature("mobile"),RenderingServer.get_current_rendering_method(),RenderingServer.get_rendering_device()!=null)
+
 static func _decode(entry:Dictionary,width:int)->PackedFloat32Array:
 	var p:=PATH+str(entry.encoded_file)
 	if not FileAccess.file_exists(p) or FileAccess.get_sha256(p)!=str(entry.encoded_sha256):return PackedFloat32Array()
@@ -131,12 +141,14 @@ func install(parent:Node3D,original_axis:PackedFloat32Array,original_mat:Materia
 	metrics["landcover_source"]= "ESA WorldCover 2021 v200, 80m sampled class fractions" if masks.size()==2 else "inferred altitude/slope palette"
 	if masks.size()==2:
 		far_mat.set_shader_parameter("landcover_a",masks[0]);far_mat.set_shader_parameter("landcover_b",masks[1]);far_mat.set_shader_parameter("has_landcover",true)
-	var a1:=axis(-4200,4200,40)
+	var near_spacing:=native_near_spacing()
+	var a1:=axis(-4200,4200,near_spacing)
+	if near_spacing==20.0:metrics["actual_render_only_near_source_post_spacing_m"]=near_spacing
 	# First tiny bridge shares original regional material AND its old exact
 	# detailed boundary. Remaining far rings use separate palette, never
 	# clamp the local surveyed normal/albedo atlas over 80km.
 	for s in 4:_attach(parent,build_bridge(INNER,4200.0,original_axis,a1,s),original_mat,"GeographicHorizonSurveySeam_%d"%s)
-	var phases:=[[4200.0,6400.0,40.0],[6480.0,12800.0,80.0],[12960.0,25600.0,160.0],[25920.0,40000.0,320.0]]
+	var phases:=[[4200.0,6400.0,near_spacing],[6480.0,12800.0,80.0],[12960.0,25600.0,160.0],[25920.0,40000.0,320.0]]
 	for j in phases.size():
 		var phase:Array=phases[j];var ms:=build_ring(phase[0],phase[1],phase[2])
 		for s in ms.size():_attach(parent,ms[s],far_mat,"GeographicHorizonLOD_%d_%d"%[j,s])

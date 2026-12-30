@@ -1,0 +1,93 @@
+{
+  "scope": "actual packaged registered 20m source relative to original40m exterior triangulation; excludes 480m datum seam; not original10m observations or physical collision/render",
+  "existing_source_notice": "Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1). Istituto Nazionale di Geofisica e Vulcanologia (INGV). https://doi.org/10.13127/tinitaly/1.1. Modified via WCS sampling, horizontal reprojection, fusion at NoData boundary and quantization.",
+  "source_near_uncompressed_sha256": "4859edd05352cc9a577a08532d8b54e4644d330fb1d1cc80f52c5a67198fb413",
+  "source_far_uncompressed_sha256": "3bcf939e5cd8f7d71c1e533f27e8aafa9780c50afdc88b10fdb0d03cbfa2bdf8",
+  "metrics_all": {
+    "samples": 146832,
+    "rms_m": 2.150059555946496,
+    "absolute_error_m_percentiles_50_90_95_99_100": [
+      0.3999999999998636,
+      2.25,
+      3.698952636718685,
+      8.900000000000091,
+      68.25
+    ],
+    "count_ge5m": 4432,
+    "count_ge10m": 1152,
+    "count_ge20m": 211
+  },
+  "metrics_steep_ge35": {
+    "samples": 27793,
+    "rms_m": 4.018076893427371,
+    "absolute_error_m_percentiles_50_90_95_99_100": [
+      1.0,
+      5.050000000000182,
+      7.849999999999909,
+      17.39999999999967,
+      68.25
+    ],
+    "count_ge5m": 2865,
+    "count_ge10m": 890,
+    "count_ge20m": 186
+  },
+  "metrics_steep_ge50": {
+    "samples": 6018,
+    "rms_m": 6.923050767684684,
+    "absolute_error_m_percentiles_50_90_95_99_100": [
+      2.450000000000273,
+      10.31500000000011,
+      14.807500000000124,
+      26.233000000000008,
+      68.25
+    ],
+    "count_ge5m": 1657,
+    "count_ge10m": 634,
+    "count_ge20m": 153
+  },
+  "metrics_pure20_no_far_blend": {
+    "samples": 88400,
+    "rms_m": 2.4355042183316615,
+    "absolute_error_m_percentiles_50_90_95_99_100": [
+      0.5,
+      2.7000000000000455,
+      4.349999999999909,
+      10.25,
+      68.25
+    ],
+    "count_ge5m": 3479,
+    "count_ge10m": 937,
+    "count_ge20m": 157
+  },
+  "maximum_absolute_error_source_post": {
+    "world_xz": [
+      4100,
+      5500
+    ],
+    "source_absolute_elevation_m": 2570.0,
+    "old40_triangle_absolute_elevation_m": 2638.25,
+    "signed_source_minus_stock_m": -68.25,
+    "measured_slope_deg": 66.66844593037838
+  },
+  "world_y_float32_model": {
+    "rms_m": 2.1500594958315276,
+    "max_m": 68.25,
+    "thresholds": {
+      "5": {
+        "count": 4414,
+        "predeclared_1mm_representation_lower": 4368,
+        "predeclared_1mm_representation_upper": 4440
+      },
+      "10": {
+        "count": 1149,
+        "predeclared_1mm_representation_lower": 1141,
+        "predeclared_1mm_representation_upper": 1152
+      },
+      "20": {
+        "count": 211,
+        "predeclared_1mm_representation_lower": 210,
+        "predeclared_1mm_representation_upper": 211
+      }
+    }
+  }
+}
