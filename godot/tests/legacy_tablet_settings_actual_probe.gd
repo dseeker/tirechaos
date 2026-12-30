@@ -72,7 +72,7 @@ static func _record(control:Control,viewport_rect:Rect2,geometry:Dictionary)->Di
 	if control is Button:row["text"]=control.text;row["button_pressed"]=control.button_pressed
 	if control is OptionButton:row["selected"]=control.selected;row["item_count"]=control.item_count;row["popup_visible"]=control.get_popup().visible
 	if control is ScrollContainer:
-		var bar:=control.get_v_scroll_bar()
+		var bar:VScrollBar=(control as ScrollContainer).get_v_scroll_bar()
 		row["scroll_vertical"]=control.scroll_vertical
 		row["scroll_capacity"]=maxf(0.0,bar.max_value-bar.page)
 	return row
