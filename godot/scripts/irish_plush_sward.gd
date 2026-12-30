@@ -20,6 +20,7 @@ const FINE_LEAVES:=3
 var fine_active:=false
 var lush_active:=false
 var complementary_coverage:IrishSwardComplementaryCoverage
+var interstitial_layer:IrishSwardInterstitialLayer
 const LUSH_LEAVES:=3
 const LUSH_TRIS_PER_LEAF:=7
 var eco:Node
@@ -64,6 +65,11 @@ func configure(owner:Node)->bool:
 	material.set_shader_parameter("tread_pages",trail.uploaded_metadata)
 	material.set_shader_parameter("trail_span",OpenGrassTreadAtlas.SPAN)
 	material.set_shader_parameter("trail_recovery",OpenGrassTreadAtlas.RECOVERY)
+	if IrishSwardInterstitialLayer.eligible(OS.has_feature("web"),RenderingServer.get_current_rendering_method(),eco.low,profile.stage,ExperimentalFeatures.runtime_requested(&"irish_sward_interstitial_density"),complementary_coverage!=null,lush_active):
+		var layer:=IrishSwardInterstitialLayer.new()
+		if layer.configure(self,lush_blade_mesh()):
+			interstitial_layer=layer;add_child(interstitial_layer)
+		else:layer.free()
 	return true
 static func blade_mesh()->ArrayMesh:
 	# Units are the exact normalized blade coordinates used by the shader:
@@ -149,6 +155,7 @@ func _key(p:Vector2)->Vector2i:return Vector2i((p/CELL).floor())
 func _center(k:Vector2i)->Vector2:return (Vector2(k)+Vector2.ONE*.5)*CELL
 func _drop(k:Vector2i)->void:
 	if complementary_coverage!=null:complementary_coverage.remove_cell(k)
+	if interstitial_layer!=null:interstitial_layer.drop_parent_cell(k)
 	var part:Dictionary=cells[k];var n:MultiMeshInstance3D=part.node
 	roots-=int(part.count);remove_child(n);n.queue_free();cells.erase(k);retires+=1
 func _add(k:Vector2i)->void:
@@ -173,6 +180,12 @@ func _add(k:Vector2i)->void:
 	inst.multimesh=mm;inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(inst);inst.position=origin
 	cells[k]={"node":inst,"count":data.size(),"root_sha":hash_context.finish().hex_encode()}
+	# Only the optional dense layer retains compact actual parent positions;
+	# original RNG, transforms, charge and root hash are unchanged.
+	if interstitial_layer!=null:
+		var base_roots:=PackedVector3Array();base_roots.resize(data.size())
+		for i in data.size():base_roots[i]=data[i].root
+		cells[k]["interstitial_base_roots"]=base_roots
 	roots+=data.size();peak_roots=maxi(peak_roots,roots);builds+=1
 	if complementary_coverage!=null:
 		var counts:=IrishSwardComplementaryCoverage.root_counts(k,data)
@@ -226,9 +239,11 @@ func step(delta:float,eye:Vector3)->void:
 	material.set_shader_parameter("trail_now",trail.now)
 	material.set_shader_parameter("tread_pages",trail.uploaded_metadata)
 	sync(eye)
+	if interstitial_layer!=null:interstitial_layer.step(eye)
 func snapshot()->Dictionary:
 	var hashes:Dictionary={}
 	for k in cells:hashes[str(k)]=cells[k].root_sha
 	var result:Dictionary={"enabled":true,"resident_cells":cells.size(),"roots":roots,"peak_roots":peak_roots,"triangles":roots*(LUSH_LEAVES*LUSH_TRIS_PER_LEAF if lush_active else (FINE_LEAVES*5 if fine_active else 5)),"individual_leaves":roots*(LUSH_LEAVES if lush_active else (FINE_LEAVES if fine_active else 1)),"fine_active":fine_active,"lush_active":lush_active,"builds":builds,"retires":retires,"refused":refused,"root_hashes":hashes,"cell_m":CELL,"grid":GRID,"fade_m":[FINE_FADE_START,FINE_FADE_END] if fine_active else [FADE_IN_M,FADE_OUT_M],"load_m":_load_m(),"retire_m":_exit_m(),"max_cells":_maximum_cells(),"contact":trail.snapshot(),"source_leaf":IrishLushSource.LEAF_COLOR if lush_active else (FINE_SOURCE_COLOR if fine_active else SOURCE_COLOR)}
 	if complementary_coverage!=null:result["complementary_coverage"]=complementary_coverage.snapshot()
+	if interstitial_layer!=null:result["interstitial_density"]=interstitial_layer.snapshot()
 	return result
