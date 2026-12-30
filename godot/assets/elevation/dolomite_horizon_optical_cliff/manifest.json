@@ -1,0 +1,68 @@
+{
+  "source": "Provincia Autonoma di Bolzano \u2014 Ufficio Pianificazione territoriale e cartografia, Orthophoto 2023 RGB/CIR; ESA WorldCover 2021 v200; existing TINITALY registered 20m source; generic authored CC0 cliff scan material analogue (NOT mapped geology)",
+  "source_ortho_license": "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "source_ortho_metadata": [
+    "https://data.civis.bz.it/it/dataset/ortofoto-2023",
+    "https://data.civis.bz.it/it/dataset/ortofoto-2023-cir"
+  ],
+  "source_ortho_urls": [
+    "https://geoservices.buergernetz.bz.it/mapproxy/service?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=p_bz-Orthoimagery%3AAerial-2023-RGB&STYLES=&SRS=EPSG%3A25832&BBOX=697539.5%2C5147745%2C703939.5%2C5154145&WIDTH=1024&HEIGHT=1024&FORMAT=image%2Fpng&TRANSPARENT=TRUE",
+    "https://geoservices.buergernetz.bz.it/mapproxy/service?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=p_bz-Orthoimagery%3AAerial-2023-CIR&STYLES=&SRS=EPSG%3A25832&BBOX=697539.5%2C5147745%2C703939.5%2C5154145&WIDTH=1024&HEIGHT=1024&FORMAT=image%2Fpng&TRANSPARENT=TRUE"
+  ],
+  "source_rgb_sha256": "26f091b3c515a15cedb081022c1e1769dcc6baf150d58cee2f06a629ae955d58",
+  "source_cir_sha256": "bdb89cb6e59fd61dbabda104d9e781c09a404f5a6e7a46c03f49dfe53c8cb63d",
+  "source_rgb_bytes": 2410443,
+  "source_cir_bytes": 2461526,
+  "source_provenance_sha256": "f6b934e1e6edfa923748e31ad7d2419903a54d2acc450e89d72ca618b1d4e466",
+  "worldcover_license": "CC BY 4.0 \u00a9 ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+  "worldcover_raw_sha256": [
+    "e34781830eb97cfdd388935e03de030d63cfb32871c2a472d89c4b7cad80b646",
+    "f431e02e28cf0015b5ed7302f3b2c18704e38d4ae744a87ae2e4594649daf88f"
+  ],
+  "worldcover_resolution_m": 80,
+  "dem_raw_sha256": "4859edd05352cc9a577a08532d8b54e4644d330fb1d1cc80f52c5a67198fb413",
+  "dem_spacing_m": 20,
+  "source_bbox_epsg25832": [
+    697539.5,
+    5147745,
+    703939.5,
+    5154145
+  ],
+  "world_extent_xz": [
+    0,
+    0,
+    6400,
+    6400
+  ],
+  "pixel_m": 6.25,
+  "width": 1024,
+  "height": 1024,
+  "photo_alpha_valid_policy": "both RGB/CIR source alpha exactly255; outside southeast exterior ring or missing/fractional alpha unchanged; no black pixel inference",
+  "encoded_file": "southeast_optical_cliff_mask_rgba.bin",
+  "encoded_sha256": "c503dccbaf8d8bad2b068608dae3d0b740318f5aee82ba0cae5e93c2ef138909",
+  "encoded_bytes": 315368,
+  "raw_sha256": "6152ab3ef6b050bacaaebb832e2b7e9403055a058a93e8642bc312b68d8ad872",
+  "raw_bytes": 4194304,
+  "channels": [
+    "R source confirmed bright bare+slope feathered confidence, 0 outside candidate",
+    "G bounded high-pass source intensity contrast signed around byte128, scale +/-0.065, NOT albedo",
+    "B actual interpolated measured-source slope deg/90, 0 outside candidate",
+    "A exact fully paired valid alpha inside exterior ring only, 0 elsewhere"
+  ],
+  "bare_gate": "paired alpha, actual southeast exterior ring, RGB luminance>=.45, RGB chroma span<=.25, CIR red excess<=.08 (uncalibrated visual indicator), actual WorldCover bare_sparse>=.5 and snow_ice<=.10, actual registered20m gradient slope>=30deg",
+  "contrast_gate": "same bare only; masked 4px Gaussian local support>=.65; residual*0.20 bounded +/-0.065; not physical reflectance",
+  "feather": "strict interior source candidate distance minus one pixel, smoothstep0..18.75m; southeast extent and inner ring edge100m, no dilation",
+  "actual_outer_ring_pixels": 605020,
+  "actual_known_outer_pixels": 585214,
+  "actual_unknown_outer_pixels": 19806,
+  "actual_bare_candidate_pixels": 111562,
+  "actual_nonzero_weight_pixels": 87012,
+  "actual_vegetation_agreement_pixels_not_used": 241110,
+  "actual_dark_excluded_from_bare": 237389,
+  "actual_contrast_support_pixels": 79688,
+  "actual_nonzero_weight_in_unknown_or_dark": 0,
+  "actual_contrast_unknown_nonzero_pixels": 0,
+  "actual_contrast_quantization_max": 0.0002559031861483034,
+  "geology": "rejected official geological class raster style mismatch; no geology input or mapped limestone claim; no artificial exposed-rock class beyond actual WorldCover/bright optical/slope evidence",
+  "limits": "2023 6.25m sampled WMS RGB/CIR, illumination-contaminated and not albedo; existing 2021 80m source fractions uncertain; measured 20m numeric slope not exact overhangs; no runtime geometry/physical target/score/collision change; southeast exterior pilot only"
+}

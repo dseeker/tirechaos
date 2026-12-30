@@ -1,0 +1,37 @@
+{
+  "terrain_source_encoded_sha256": "526972dc6e0aba4053a0a2969cf11f55a3e257aaa4e1b5dafd2a621355721388",
+  "terrain_source_raw_sha256": "4859edd05352cc9a577a08532d8b54e4644d330fb1d1cc80f52c5a67198fb413",
+  "source_anchor_difference_m": [
+    8.998904377222061e-07,
+    -0.00012136716395616531
+  ],
+  "pair_known": 1028770,
+  "pair_unknown": 19806,
+  "pair_known_fraction": 0.9811115264892578,
+  "outer_ring_pixels": 605020,
+  "outer_ring_known": 585214,
+  "outer_ring_known_fraction": 0.9672638921027404,
+  "source_max_point_world": [
+    4100,
+    5500
+  ],
+  "source_max_pixel": [
+    656,
+    880
+  ],
+  "source_max_pixel_known": true,
+  "source_rgb": [
+    29,
+    23,
+    35,
+    255
+  ],
+  "source_cir": [
+    16,
+    23,
+    20,
+    255
+  ],
+  "actual_20m_source_slope_p95_deg": 60.797046210698895,
+  "limits": "official map registration and actual encoded 20m DEM; hillshade diagnostic, not game screenshot or photometric albedo."
+}

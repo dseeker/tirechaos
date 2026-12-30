@@ -1,0 +1,24 @@
+{
+  "source_rgb_sha256": "26f091b3c515a15cedb081022c1e1769dcc6baf150d58cee2f06a629ae955d58",
+  "source_cir_sha256": "bdb89cb6e59fd61dbabda104d9e781c09a404f5a6e7a46c03f49dfe53c8cb63d",
+  "actual_20m_dem_raw_sha256": "4859edd05352cc9a577a08532d8b54e4644d330fb1d1cc80f52c5a67198fb413",
+  "worldcover_raw_sha256": [
+    "e34781830eb97cfdd388935e03de030d63cfb32871c2a472d89c4b7cad80b646",
+    "f431e02e28cf0015b5ed7302f3b2c18704e38d4ae744a87ae2e4594649daf88f"
+  ],
+  "outer_ring_pixels": 605020,
+  "outer_ring_paired_alpha_known": 585214,
+  "outer_ring_alpha_unknown": 19806,
+  "sunlit_mapped_bare_steep_candidate_pixels": 111562,
+  "vegetation_high_confidence_optical_and_mapped_pixels": 241110,
+  "dark_rgb_lum_under_0p45_pixels_excluded_from_bare": 237389,
+  "highpass_support_pixels": 79688,
+  "contrast_range": [
+    -0.065,
+    0.05772465520581813
+  ],
+  "contrast_unknown_nonzero_pixels": 0,
+  "geology": "not used; actual official class mask rejected due style mismatch; no mapped limestone claim",
+  "contrast": "bounded high-pass source intensity variation on known bright mapped-bare steep candidates, not albedo or calibrated reflectance; no cast shadow mapped as bare",
+  "worldcover": "80m source-derived class fractions; optical match only, not current scientific crop/forest map"
+}

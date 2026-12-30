@@ -1,0 +1,44 @@
+{
+  "source": "Provincia Autonoma di Bolzano \u2014 INSPIRE Geologic Unit, Ufficio Pianificazione territoriale e cartografia",
+  "metadata": "https://data.civis.bz.it/dataset/inspire-unita-geologiche-geologic-unit",
+  "license": "CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/",
+  "exact_source_url": "https://geoservices8.civis.bz.it/geoserver/p_bz-Inspire/ows?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=p_bz-Inspire%3AGE.GeologicUnit&STYLES=&SRS=EPSG%3A25832&BBOX=697539.5%2C5147745%2C703939.5%2C5154145&WIDTH=1024&HEIGHT=1024&FORMAT=image%2Fpng&TRANSPARENT=TRUE&CQL_FILTER=LITHOLOGY_VALUE%3D%27carbonateSedimentaryRock%27&SLD_BODY=%3Csld%3AStyledLayerDescriptor+version%3D%221.0.0%22+xmlns%3Asld%3D%22http%3A%2F%2Fwww.opengis.net%2Fsld%22+xmlns%3Aogc%3D%22http%3A%2F%2Fwww.opengis.net%2Fogc%22%3E%3Csld%3ANamedLayer%3E%3Csld%3AName%3Ep_bz-Inspire%3AGE.GeologicUnit%3C%2Fsld%3AName%3E%3Csld%3AUserStyle%3E%3Csld%3ATitle%3ECarbonate+source+mask%3C%2Fsld%3ATitle%3E%3Csld%3AFeatureTypeStyle%3E%3Csld%3ARule%3E%3Cogc%3AFilter%3E%3Cogc%3APropertyIsEqualTo%3E%3Cogc%3APropertyName%3ELITHOLOGY_VALUE%3C%2Fogc%3APropertyName%3E%3Cogc%3ALiteral%3EcarbonateSedimentaryRock%3C%2Fogc%3ALiteral%3E%3C%2Fogc%3APropertyIsEqualTo%3E%3C%2Fogc%3AFilter%3E%3Csld%3APolygonSymbolizer%3E%3Csld%3AFill%3E%3Csld%3ACssParameter+name%3D%22fill%22%3E%2319D3B4%3C%2Fsld%3ACssParameter%3E%3Csld%3ACssParameter+name%3D%22fill-opacity%22%3E1%3C%2Fsld%3ACssParameter%3E%3C%2Fsld%3AFill%3E%3C%2Fsld%3APolygonSymbolizer%3E%3C%2Fsld%3ARule%3E%3C%2Fsld%3AFeatureTypeStyle%3E%3C%2Fsld%3AUserStyle%3E%3C%2Fsld%3ANamedLayer%3E%3C%2Fsld%3AStyledLayerDescriptor%3E",
+  "actual_raw_bytes": 57125,
+  "actual_raw_sha256": "195b686ef274c3a2f8d5728c9d18c2ec742a64068bb22ff80d7ea2cd2757f7ba",
+  "actual_source_mode": "RGBA",
+  "actual_dimensions": [
+    1024,
+    1024
+  ],
+  "actual_opaque_pixels": 624805,
+  "actual_transparent_pixels": 418619,
+  "actual_fractional_alpha": 5152,
+  "expected_exact_opaque_rgb": [
+    25,
+    211,
+    180
+  ],
+  "actual_dominant_opaque_rgb": [
+    52,
+    197,
+    202
+  ],
+  "actual_dominant_opaque_count": 620410,
+  "actual_predeclared_feature_info_pixel": [
+    655,
+    878
+  ],
+  "actual_source_pixel_rgba": [
+    52,
+    197,
+    202,
+    255
+  ],
+  "actual_feature_info_positive": "ID = 25; LITHOLOGY_VALUE = carbonateSedimentaryRock",
+  "actual_feature_info_negative": "no features were found",
+  "actual_feature_info_positive_bytes": 197,
+  "actual_feature_info_negative_bytes": 23,
+  "strict_gate": "RED: explicit requested one-color SLD style not honored. No classification or shader use; raw source preserved; no retry or style reinterpretation.",
+  "unavailable_wfs_geometry": "Actual IncompleteRead(8184 bytes read), no complete source geometry; no retry.",
+  "unavailable_wms_full_capabilities": "Actual IncompleteRead(8184 bytes read), no full capabilities claimed."
+}
