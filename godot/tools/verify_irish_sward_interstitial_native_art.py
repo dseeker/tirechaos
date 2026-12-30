@@ -58,6 +58,10 @@ def appearance(s):
     return {k:v for k,v in s.items() if k!="dense_active"}
 
 
+def real_dust(d,contact=True):
+    return d['ordinary_source'] and d['source_shape'] and d['visible'] and d['fixed_seed'] and d['seed']==712094 and d['speed_scale']==1 and (not contact or d['contact_frames']>0)
+
+
 def quality(frame):
     return frame["renderer"]=="forward_plus" and frame["driver"]=="vulkan" and frame["native_scale"]==1 and frame["taa"] and frame["msaa"]==1 and frame["draw_calls"]>0 and frame["primitives"]>0 and frame["actual_bound_scope"]
 
@@ -69,6 +73,9 @@ for arm in arms:
         continue
     q=json.loads(route.read_text());reports[arm]=q
     check(q["revision"]==rev and q["arm"]==arm and q["failures"]==0 and len(q["rows"])==120 and q["common_changed"]==0,f"{arm} actual complete physical route")
+    seed=q["dust_seed_setup"];before=seed["before"];after=seed["after"]
+    old={k:v for k,v in before.items() if k not in ("seed","fixed_seed")};new={k:v for k,v in after.items() if k not in ("seed","fixed_seed")}
+    check(seed["valid"] and seed["physical_unchanged"] and seed["common_source_unchanged"] and old==new and not before["fixed_seed"] and not before["emitting"] and before["contact_frames"]==0 and real_dust(after,False),f"{arm} actual seeded existing visible ordinary dust before legal launch only")
     check([r["tick"] for r in q["rows"]]==list(range(1,121)),f"{arm} exact actual ticks")
     check(hashlib.sha256(json.dumps(q["rows"],sort_keys=True).encode()).hexdigest()==KNOWN_SOLVER,f"{arm} exact prior genuine native solver route bytes")
     s=q["sward"]; check(s.get("fine_active") and s.get("lush_active") and s.get("roots",0)>1000 and s.get("refused")==0,f"{arm} actual root residency")
@@ -79,7 +86,7 @@ for arm in arms:
     check(len(f)==3 and len(c)==4,f"{arm} actual three rolling + complete phase quartet")
     for i,r in enumerate(f):
         try:
-            check(i<3 and r["tick"]==(40,80,120)[i] and r["pixels"]==[1280,720] and quality(r),f"{arm} actual native rolling frame quality {i}")
+            check(i<3 and r["tick"]==(40,80,120)[i] and r["pixels"]==[1280,720] and quality(r) and real_dust(r["dust"]),f"{arm} actual native rolling frame quality and real dust {i}")
             read_frame(root/arm,r)
             sample=r["dense_sample"];tick=r["tick"];dense=sample["dense"]
             check(sample["mask_native_exact"] and sample["mask"]==MASK.get(tick),f"{arm}/{tick} exact actual original R8 bytes")
@@ -92,9 +99,9 @@ for arm in arms:
     if len(c)!=4:continue
     try:
         check([x["label"] for x in c]==["on","control","off","restored"] and [x["pages_active"] for x in c]==[True,True,False,True],f"{arm} phase quartet original contact toggles")
-        keys=("source_tick","actual_tick","point","amount","impulse","contact_uv","tire_uv","camera","fov","state","native_scale","renderer","driver","adapter","taa","msaa")
+        keys=("source_tick","actual_tick","point","amount","impulse","contact_uv","tire_uv","camera","fov","state","native_scale","renderer","driver","adapter","taa","msaa","dust")
         check(all(c[0][k]==b[k] for b in c[1:] for k in keys),f"{arm} actual phase invariant body/camera/settings")
-        check(c[0]["actual_tick"]==80 and c[0]["source_tick"]==72 and c[0]["amount"]>.05 and all(quality(r) and r["dense_material_active"]==(arm=="interstitial") and r["dense_pages_match"] for r in c),f"{arm} actual phase renderer/source quality")
+        check(c[0]["actual_tick"]==80 and c[0]["source_tick"]==72 and c[0]["amount"]>.05 and all(quality(r) and r["dense_material_active"]==(arm=="interstitial") and r["dense_pages_match"] and real_dust(r["dust"]) for r in c),f"{arm} actual phase renderer/source quality")
         check(all(r["start_drawn"]%16==0 and r["end_drawn"]==r["start_drawn"]+3 and r["phase"]==3 and r["reset_without_draw"] for r in c),f"{arm} actual equal phase, undrawn history reset, three real draws")
         check(all(c[i]["start_drawn"]>=c[i-1]["end_drawn"] for i in [1,2,3]),f"{arm} actual ordered phase draw counters")
         flush=c[0]["camera_flush"]
@@ -126,11 +133,12 @@ if len(reports)==3:
     for q in (b,c):
         check(physical_sward(a["sward"])==physical_sward(q["sward"]),"original sward pressure, roots, source and geometry exactly equal")
         check(appearance(a["actual_appearance"])==appearance(q["actual_appearance"]),"actual original complementary source appearance exact")
+    check(a["dust_seed_setup"]["after"]==b["dust_seed_setup"]["after"]==c["dust_seed_setup"]["after"],"same existing actual seeded dust source in all arms")
     check(a["actual_appearance"]==c["actual_appearance"],"explicit negative true original complementary material source")
     if all(len(q["frames"])==3 and len(q["close_frames"])==4 for q in (a,b,c)):
         for i in range(3):
             try:
-                keys=("tick","camera","fov","pixels","renderer","driver","adapter","native_scale","taa","msaa","state")
+                keys=("tick","camera","fov","pixels","renderer","driver","adapter","native_scale","taa","msaa","state","dust")
                 check(all(a["frames"][i][k]==q["frames"][i][k] for q in (b,c) for k in keys),f"rolling {i} actual view/solver parity")
                 check(all(physical_sward(a["frames"][i]["sward"])==physical_sward(q["frames"][i]["sward"]) for q in (b,c)),f"rolling {i} original actual pressure/root/R8 parity")
                 images=[read_frame(root/arm,reports[arm]["frames"][i]) for arm in arms]
@@ -139,7 +147,7 @@ if len(reports)==3:
                 check(passed,f"rolling {a['frames'][i]['tick']} original raster gate")
             except Exception as exc:fail.append(f"rolling {i} comparison: {exc}")
         try:
-            keys=("source_tick","actual_tick","point","amount","impulse","contact_uv","tire_uv","camera","fov","state","native_scale","renderer","driver","adapter","taa","msaa","phase")
+            keys=("source_tick","actual_tick","point","amount","impulse","contact_uv","tire_uv","camera","fov","state","native_scale","renderer","driver","adapter","taa","msaa","phase","dust")
             check(all(a["close_frames"][0][k]==q["close_frames"][0][k] for q in (b,c) for k in keys),"close art actual same contact, view, solver settings and phase")
             images=[read_frame(root/arm,reports[arm]["close_frames"][0]) for arm in arms]
             delta=rms(images[0],images[1]);restore=rms(images[0],images[2]);passed=delta>.1 and restore<2.0

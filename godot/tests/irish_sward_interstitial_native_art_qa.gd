@@ -8,6 +8,8 @@ var fine_expected:=true
 var lush_expected:=true
 var complementary_expected:=true
 var dense_expected:=false
+const REVIEW_DUST_SEED:int=712094
+var dust_seed_setup:Dictionary={}
 const PRESSURE_ROOT:=Vector3(-15.0504503250122,155.430221557617,5.81380128860474)
 const DENSE_NATIVE_HASHES:={40:"62fb652952c301269376dc5c3b03fb29c7ae884f0d00f8fbbf0e9f83bf3ba3e1",80:"811da9f57d4c37c91562845810f29715d3129afec056baf1b82b5c35c09cf931",120:"d0d52291a8068b76316339f40b1e90f0d8f78340cde16657f83b6d88b3abeaaf"}
 const MASK_NATIVE_HASHES:={40:"32507bf2a05659fc95b18e270b392de2b7a244ae5174cb57a7f61dcfdcd9961a",80:"0002a50786f5aa31035ceb67279cc7b99381b0dba9ad4a0ceef4de5e671cc3f8",120:"3e115cebe3ccf9998a58aece64482e2b700a5c6d9edb8fb25146724913085741"}
@@ -26,6 +28,36 @@ var previous_roots:Dictionary={}
 var common_changed:=0
 func _initialize()->void:call_deferred("run")
 func on_draw()->void:observed_draws+=1
+func actual_dust_receipt()->Dictionary:
+	var fx:TireTerrainFX=g.terrain_fx
+	var dust:CPUParticles3D=fx.dust
+	var quad:=dust.mesh as QuadMesh
+	var mat:=quad.material as ShaderMaterial
+	return {"ordinary_source":not SurfaceParticleAtlas.enabled() and fx.surface_sprites==null,"source_shape":dust.amount==42 and is_equal_approx(dust.lifetime,.82) and quad!=null and mat!=null and mat.shader.resource_path=="res://shaders/impact_dust.gdshader","seed":dust.seed,"fixed_seed":dust.use_fixed_seed,"emitting":dust.emitting,"visible":dust.visible and dust.is_visible_in_tree(),"contact_frames":fx.dust_contact_frames,"amount":dust.amount,"lifetime":dust.lifetime,"quad":[quad.size.x,quad.size.y],"tint":str(mat.get_shader_parameter("tint")),"position":str(dust.global_position),"direction":str(dust.direction),"velocity_min":dust.initial_velocity_min,"velocity_max":dust.initial_velocity_max,"scale_min":dust.scale_amount_min,"scale_max":dust.scale_amount_max,"speed_scale":dust.speed_scale,"fixed_fps":dust.fixed_fps,"cast_shadow":int(dust.cast_shadow),"local_coords":dust.local_coords}
+func actual_seeded_dust()->bool:
+	var d:=actual_dust_receipt()
+	return bool(d.ordinary_source) and bool(d.source_shape) and bool(d.visible) and bool(d.fixed_seed) and int(d.seed)==REVIEW_DUST_SEED and float(d.speed_scale)==1.0
+func setup_actual_seeded_dust()->void:
+	# Actual existing ordinary native emitter. Tiny exact-constructor replay
+	# 52845661420 proved visible fixed seed equality, not a game raster pass.
+	# Only QA control initial randomization before legal launch; retain emitter,
+	# source shape, current actual source emission, real gameplay and all quality.
+	var fx:TireTerrainFX=g.terrain_fx
+	check(is_instance_valid(fx) and is_instance_valid(fx.dust),"actual existing native game dust emitter")
+	if failures>0:return
+	var dust:CPUParticles3D=fx.dust
+	var before:Dictionary=actual_dust_receipt();var physical:Dictionary=state()
+	check(bool(before.ordinary_source) and bool(before.source_shape) and bool(before.visible) and not bool(before.emitting) and not bool(before.fixed_seed) and int(before.contact_frames)==0 and g.state=="READY","actual original visible source dust is inactive before legal launch")
+	if failures>0:return
+	dust.use_fixed_seed=true;dust.seed=REVIEW_DUST_SEED
+	# Same production visual-only restart semantics; no gameplay or atlas reset.
+	dust.restart();dust.emitting=false
+	var after:Dictionary=actual_dust_receipt()
+	var old_common:Dictionary=before.duplicate();old_common.erase("seed");old_common.erase("fixed_seed")
+	var new_common:Dictionary=after.duplicate();new_common.erase("seed");new_common.erase("fixed_seed")
+	var valid:bool=actual_seeded_dust() and old_common==new_common and state()==physical and actual_quality()
+	dust_seed_setup={"before":before,"after":after,"physical_unchanged":state()==physical,"common_source_unchanged":old_common==new_common,"valid":valid}
+	check(valid,"actual QA-only seed control before legal launch, source/emitter/physics unchanged")
 func actual_quality()->bool:
 	return root.use_taa and root.msaa_3d==Viewport.MSAA_2X and is_equal_approx(root.scaling_3d_scale,1.0) and DisplayServer.get_name()!="headless" and RenderingServer.get_current_rendering_method()=="forward_plus" and RenderingServer.get_current_rendering_driver_name()=="vulkan"
 func phase_draw()->void:
@@ -161,7 +193,7 @@ func state()->Dictionary:
 func write_summary()->void:
 	var f:=FileAccess.open(capture_dir.path_join("route.json"),FileAccess.WRITE)
 	if f==null:failures+=1;return
-	f.store_string(JSON.stringify({"revision":revision,"arm":arm,"checks":checks,"failures":failures,"rows":rows,"frames":frames,"close_frames":close_frames,"actual_appearance":appearance,"common_changed":common_changed,"sward":eco.plush_sward.snapshot() if is_instance_valid(eco) and is_instance_valid(eco.plush_sward) else {},"editorial_accepted":false}));f.close()
+	f.store_string(JSON.stringify({"revision":revision,"arm":arm,"checks":checks,"failures":failures,"rows":rows,"frames":frames,"close_frames":close_frames,"actual_appearance":appearance,"dust_seed_setup":dust_seed_setup,"common_changed":common_changed,"sward":eco.plush_sward.snapshot() if is_instance_valid(eco) and is_instance_valid(eco.plush_sward) else {},"editorial_accepted":false}));f.close()
 func record()->void:
 	var r:=state()
 	var ground:Array[Dictionary]=[]
@@ -187,6 +219,8 @@ func native_frame()->void:
 	var saved:=state();var transform:Transform3D=g.camera.global_transform;var fov:float=g.camera.fov
 	var root_snapshot:Dictionary=eco.plush_sward.snapshot() if candidate else {}
 	var dense_sample:Dictionary=actual_dense_sample()
+	var dust_before:Dictionary=actual_dust_receipt()
+	check(actual_seeded_dust() and int(dust_before.contact_frames)>0,"actual visible seeded ordinary dust with real contact emission history")
 	paused=true
 	RenderingServer.render_loop_enabled=true
 	for i in 3:
@@ -195,7 +229,7 @@ func native_frame()->void:
 	var img:=root.get_texture().get_image()
 	var draws:=root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 	var tris:=root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
-	var good:bool=img!=null and not img.is_empty() and img.get_size()==Vector2i(1280,720) and draws>0 and tris>0 and root.get_camera_3d()==g.camera and g.camera.global_transform==transform and g.camera.fov==fov and state()==saved and actual_quality() and actual_bound_scope()
+	var good:bool=img!=null and not img.is_empty() and img.get_size()==Vector2i(1280,720) and draws>0 and tris>0 and root.get_camera_3d()==g.camera and g.camera.global_transform==transform and g.camera.fov==fov and state()==saved and actual_quality() and actual_bound_scope() and actual_dust_receipt()==dust_before
 	check(good,"actual unchanged native camera and physics full raster tick "+str(g.tick))
 	if good:
 		var name:="tick-%03d.png"%g.tick
@@ -216,7 +250,7 @@ func native_frame()->void:
 					var uv:Vector2=g.camera.unproject_position(pos)/root.get_visible_rect().size
 					witness={"source_tick":c.tick,"point":vec(pos),"impulse":c.impulse,"amount":amount,"visible":not g.camera.is_position_behind(pos) and Rect2(Vector2.ZERO,Vector2.ONE).has_point(uv),"uv":[uv.x,uv.y]}
 			check(s.snapshot()==root_snapshot,"same paused actual root and pressure state")
-		frames.append({"tick":g.tick,"file":name,"sha256":FileAccess.get_sha256(p),"camera":str(transform),"fov":fov,"pixels":[1280,720],"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"draw_calls":draws,"primitives":tris,"native_scale":root.scaling_3d_scale,"taa":root.use_taa,"msaa":int(root.msaa_3d),"state":saved,"sward":root_snapshot,"pressure_witness":witness,"actual_bound_scope":actual_bound_scope(),"projected_overlap":projected_overlap(),"observed_draws":observed_draws,"dense_sample":dense_sample})
+		frames.append({"tick":g.tick,"file":name,"sha256":FileAccess.get_sha256(p),"camera":str(transform),"fov":fov,"pixels":[1280,720],"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"draw_calls":draws,"primitives":tris,"native_scale":root.scaling_3d_scale,"taa":root.use_taa,"msaa":int(root.msaa_3d),"state":saved,"sward":root_snapshot,"pressure_witness":witness,"actual_bound_scope":actual_bound_scope(),"projected_overlap":projected_overlap(),"observed_draws":observed_draws,"dense_sample":dense_sample,"dust":dust_before})
 	RenderingServer.render_loop_enabled=false
 	paused=false
 	write_summary()
@@ -252,6 +286,8 @@ func near_pressure_diagnostic()->void:
 	var old_eye:Vector3=s.material.get_shader_parameter("sward_eye")
 	var old_stream_eye:Vector3=eco.stream_camera
 	var before_state:=state();var before_snapshot:=s.snapshot()
+	var dust_before:Dictionary=actual_dust_receipt()
+	check(actual_seeded_dust() and int(dust_before.contact_frames)>0,"actual real visible dust source remains at close pressure sample")
 	var pages:PackedVector4Array=s.material.get_shader_parameter("tread_pages")
 	check(pages==atlas.uploaded_metadata and actual_quality() and actual_bound_scope(),"actual current contact mapping and full native source quality")
 	if failures>0:return
@@ -282,7 +318,7 @@ func near_pressure_diagnostic()->void:
 	var ray:=PhysicsRayQueryParameters3D.create(p+n*.02,eye)
 	ray.exclude=[g.tire.get_rid()]
 	var blocked:bool=not g.world.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
-	var valid:bool=uv.is_finite() and tire_uv.is_finite() and frame_rect.has_point(uv) and frame_rect.has_point(tire_uv) and not g.camera.is_position_behind(p) and not g.camera.is_position_behind(g.tire.global_position) and not blocked and actual_bound_scope() and flush_valid
+	var valid:bool=uv.is_finite() and tire_uv.is_finite() and frame_rect.has_point(uv) and frame_rect.has_point(tire_uv) and not g.camera.is_position_behind(p) and not g.camera.is_position_behind(g.tire.global_position) and not blocked and actual_bound_scope() and flush_valid and actual_dust_receipt()==dust_before
 	check(valid,"near diagnostic real source and tire framed, no terrain occlusion, true observer uniforms")
 	if valid:
 		var off:=PackedVector4Array();off.resize(32);off.fill(Vector4.ZERO)
@@ -304,13 +340,13 @@ func near_pressure_diagnostic()->void:
 			var img:=root.get_texture().get_image()
 			var draws:int=root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 			var primitives:int=root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
-			var good:bool=img!=null and not img.is_empty() and img.get_size()==Vector2i(1280,720) and draws>0 and primitives>0 and s.material.get_shader_parameter("tread_pages")==v and g.camera.global_transform!=old_transform and str(g.camera.global_transform)==pose and state()==before_state and s.snapshot()==before_snapshot and observed_draws==aligned+3 and actual_quality() and actual_bound_scope()
+			var good:bool=img!=null and not img.is_empty() and img.get_size()==Vector2i(1280,720) and draws>0 and primitives>0 and s.material.get_shader_parameter("tread_pages")==v and g.camera.global_transform!=old_transform and str(g.camera.global_transform)==pose and state()==before_state and s.snapshot()==before_snapshot and observed_draws==aligned+3 and actual_quality() and actual_bound_scope() and actual_dust_receipt()==dust_before
 			check(good,"same actual solver, roots, camera, contact and renderer phase "+label)
 			if not good:break
 			var name:String="close-pressure-phase-"+str(label)+".png"
 			var file:=capture_dir.path_join(name)
 			check(img.save_png(file)==OK,"actual native phase diagnostic PNG "+label)
-			close_frames.append({"file":name,"sha256":FileAccess.get_sha256(file),"label":label,"source_tick":witness.source_tick,"actual_tick":g.tick,"point":witness.point,"amount":witness.amount,"impulse":witness.impulse,"contact_uv":[uv.x,uv.y],"tire_uv":[tire_uv.x,tire_uv.y],"camera":pose,"fov":g.camera.fov,"pages_active":label!="off","state":before_state,"native_scale":root.scaling_3d_scale,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"taa":root.use_taa,"msaa":int(root.msaa_3d),"start_drawn":aligned,"end_drawn":observed_draws,"phase":observed_draws%16,"reset_without_draw":reset_without_draw,"camera_flush":camera_flush,"draw_calls":draws,"primitives":primitives,"actual_bound_scope":actual_bound_scope(),"projected_overlap":projected_overlap(),"dense_material_active":dense_expected,"dense_pages_match":not dense_expected or s.interstitial_layer.material.get_shader_parameter("tread_pages")==v})
+			close_frames.append({"file":name,"sha256":FileAccess.get_sha256(file),"label":label,"source_tick":witness.source_tick,"actual_tick":g.tick,"point":witness.point,"amount":witness.amount,"impulse":witness.impulse,"contact_uv":[uv.x,uv.y],"tire_uv":[tire_uv.x,tire_uv.y],"camera":pose,"fov":g.camera.fov,"pages_active":label!="off","state":before_state,"native_scale":root.scaling_3d_scale,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"taa":root.use_taa,"msaa":int(root.msaa_3d),"start_drawn":aligned,"end_drawn":observed_draws,"phase":observed_draws%16,"reset_without_draw":reset_without_draw,"camera_flush":camera_flush,"draw_calls":draws,"primitives":primitives,"actual_bound_scope":actual_bound_scope(),"projected_overlap":projected_overlap(),"dust":dust_before,"dense_material_active":dense_expected,"dense_pages_match":not dense_expected or s.interstitial_layer.material.get_shader_parameter("tread_pages")==v})
 	s.material.set_shader_parameter("tread_pages",pages)
 	if s.interstitial_layer!=null:s.interstitial_layer.material.set_shader_parameter("tread_pages",pages)
 	s.material.set_shader_parameter("sward_eye",old_eye)
@@ -322,7 +358,7 @@ func near_pressure_diagnostic()->void:
 	g.camera.force_update_transform();RenderingServer.force_sync()
 	RenderingServer.render_loop_enabled=false
 	paused=false
-	check(state()==before_state and s.snapshot()==before_snapshot and s.material.get_shader_parameter("tread_pages")==pages and actual_appearance()==appearance and actual_quality() and actual_bound_scope(),"actual original contact, appearance, quality and real rolling camera restored")
+	check(state()==before_state and s.snapshot()==before_snapshot and s.material.get_shader_parameter("tread_pages")==pages and actual_appearance()==appearance and actual_quality() and actual_bound_scope() and actual_dust_receipt()==dust_before,"actual original contact, appearance, quality and real rolling camera restored")
 	write_summary()
 func actual_appearance()->Dictionary:
 	var s:IrishPlushSward=eco.plush_sward
@@ -371,6 +407,8 @@ func run()->void:
 	if failures>0:write_summary();quit(1);return
 	g.slow_enabled=false;g.camera.manual=DescentCamera.Shot.SKATE;g.power_slider.value=g.power_slider.max_value
 	for i in 8:await physics_frame
+	setup_actual_seeded_dust()
+	if failures>0:write_summary();quit(1);return
 	g.launch()
 	for i in range(1,121):
 		while g.tick<i:await physics_frame
