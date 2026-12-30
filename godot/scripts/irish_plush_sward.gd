@@ -10,6 +10,14 @@ const LOAD_M:=11.5
 const EXIT_M:=13.0
 const MAX_CELLS:=180
 const SOURCE_COLOR:="res://assets/irish_surface/grass_medium_01_color.png"
+const FINE_SOURCE_COLOR:="res://assets/irish_surface/grass_medium_02_color.png"
+const FINE_FADE_START:=3.4
+const FINE_FADE_END:=12.5
+const FINE_LOAD_M:=14.8
+const FINE_EXIT_M:=16.5
+const FINE_MAX_CELLS:=240
+const FINE_LEAVES:=3
+var fine_active:=false
 var eco:Node
 var world:MountainWorld
 var profile:RegionalTerrainScale
@@ -29,11 +37,12 @@ static func eligible(web:bool,renderer:String,low:bool,stage:int,requested:bool)
 	return requested and not web and renderer=="forward_plus" and not low and stage==0
 func configure(owner:Node)->bool:
 	eco=owner;world=eco.world;profile=eco.profile
-	var tex:=load(SOURCE_COLOR) as Texture2D
+	fine_active=ExperimentalFeatures.runtime_requested(&"irish_plush_fine_sward")
+	var tex:=load(FINE_SOURCE_COLOR if fine_active else SOURCE_COLOR) as Texture2D
 	if tex==null or tex.get_width()!=1024 or tex.get_height()!=1024:return false
-	material=ShaderMaterial.new();material.shader=preload("res://shaders/irish_plush_sward.gdshader")
+	material=ShaderMaterial.new();material.shader=preload("res://shaders/irish_plush_fine_sward.gdshader") if fine_active else preload("res://shaders/irish_plush_sward.gdshader")
 	material.set_shader_parameter("leaf_source",tex)
-	mesh=blade_mesh();mesh.surface_set_material(0,material)
+	mesh=fine_blade_mesh() if fine_active else blade_mesh();mesh.surface_set_material(0,material)
 	trail=OpenGrassTreadAtlas.new(false)
 	trail.configure_index(Rect2(profile.minimum,profile.dimensions()))
 	material.set_shader_parameter("page_index",trail.page_index_texture)
@@ -61,6 +70,27 @@ static func blade_mesh()->ArrayMesh:
 	arr[Mesh.ARRAY_INDEX]=PackedInt32Array([0,2,1,1,2,3,2,4,3,3,4,5,4,6,5])
 	var result:=ArrayMesh.new();result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
 	return result
+static func fine_blade_mesh()->ArrayMesh:
+	# Three distinct short leaf ribbons per rooted crown. UV2.x is the
+	# leaf index; shader spreads them into low opposing natural arch shapes.
+	var vertices:=PackedVector3Array();var normals:=PackedVector3Array()
+	var uv:=PackedVector2Array();var uv2:=PackedVector2Array()
+	var indices:=PackedInt32Array()
+	for leaf in FINE_LEAVES:
+		var offset:=vertices.size()
+		for t in [0.0,.38,.76]:
+			for side in [0,1]:
+				vertices.append(Vector3(float(side)-.5,float(t),0))
+				normals.append(Vector3.UP);uv.append(Vector2(float(side),float(t)));uv2.append(Vector2(float(leaf),0.))
+		vertices.append(Vector3(0,1,0));normals.append(Vector3.UP);uv.append(Vector2(.5,1.));uv2.append(Vector2(float(leaf),0.))
+		for ix in [0,2,1,1,2,3,2,4,3,3,4,5,4,6,5]:indices.append(offset+int(ix))
+	var arr:Array=[];arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX]=vertices;arr[Mesh.ARRAY_TEX_UV]=uv;arr[Mesh.ARRAY_TEX_UV2]=uv2;arr[Mesh.ARRAY_NORMAL]=normals;arr[Mesh.ARRAY_INDEX]=indices
+	var result:=ArrayMesh.new();result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
+	return result
+func _maximum_cells()->int:return FINE_MAX_CELLS if fine_active else MAX_CELLS
+func _load_m()->float:return FINE_LOAD_M if fine_active else LOAD_M
+func _exit_m()->float:return FINE_EXIT_M if fine_active else EXIT_M
 func valid_site(p:Vector2)->bool:
 	if not Rect2(profile.minimum,profile.dimensions()).has_point(p) or world.in_lake(p.x,p.y) or not eco._is_clear(p):return false
 	if profile is IrishMappedTerrain and not (profile as IrishMappedTerrain).class_at(p) in [1,2,3,4]:return false
@@ -89,7 +119,7 @@ func _drop(k:Vector2i)->void:
 	var part:Dictionary=cells[k];var n:MultiMeshInstance3D=part.node
 	roots-=int(part.count);remove_child(n);n.queue_free();cells.erase(k);retires+=1
 func _add(k:Vector2i)->void:
-	if cells.size()>=MAX_CELLS:refused+=1;return
+	if cells.size()>=_maximum_cells():refused+=1;return
 	var data:=records(k)
 	if data.is_empty():empty_cells[k]=true;return
 	var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_custom_data=true;mm.mesh=mesh;mm.instance_count=data.size()
@@ -117,15 +147,15 @@ func sync(eye:Vector3)->void:
 	if last_focus.is_finite() and p.distance_to(last_focus)<.65:return
 	last_focus=p
 	for k:Vector2i in cells.keys():
-		if _center(k).distance_to(p)>EXIT_M:_drop(k)
+		if _center(k).distance_to(p)>_exit_m():_drop(k)
 	for k:Vector2i in empty_cells.keys():
-		if _center(k).distance_to(p)>EXIT_M:empty_cells.erase(k)
-	var a:=_key(p-Vector2.ONE*LOAD_M);var b:=_key(p+Vector2.ONE*LOAD_M)
+		if _center(k).distance_to(p)>_exit_m():empty_cells.erase(k)
+	var a:=_key(p-Vector2.ONE*_load_m());var b:=_key(p+Vector2.ONE*_load_m())
 	var wanted:Array[Vector2i]=[]
 	for x in range(a.x,b.x+1):
 		for z in range(a.y,b.y+1):
 			var k:=Vector2i(x,z)
-			if _center(k).distance_to(p)<=LOAD_M and not cells.has(k) and not empty_cells.has(k):wanted.append(k)
+			if _center(k).distance_to(p)<=_load_m() and not cells.has(k) and not empty_cells.has(k):wanted.append(k)
 	wanted.sort_custom(func(x,y):return _center(x).distance_squared_to(p)<_center(y).distance_squared_to(p))
 	for k in wanted:_add(k)
 func observe(tire:TireDeformableBody,spec:Dictionary,active:bool)->void:
@@ -140,4 +170,4 @@ func step(delta:float,eye:Vector3)->void:
 func snapshot()->Dictionary:
 	var hashes:Dictionary={}
 	for k in cells:hashes[str(k)]=cells[k].root_sha
-	return {"enabled":true,"resident_cells":cells.size(),"roots":roots,"peak_roots":peak_roots,"triangles":roots*5,"builds":builds,"retires":retires,"refused":refused,"root_hashes":hashes,"cell_m":CELL,"grid":GRID,"fade_m":[FADE_IN_M,FADE_OUT_M],"load_m":LOAD_M,"retire_m":EXIT_M,"contact":trail.snapshot(),"source_leaf":SOURCE_COLOR}
+	return {"enabled":true,"resident_cells":cells.size(),"roots":roots,"peak_roots":peak_roots,"triangles":roots*(FINE_LEAVES*5 if fine_active else 5),"individual_leaves":roots*(FINE_LEAVES if fine_active else 1),"fine_active":fine_active,"builds":builds,"retires":retires,"refused":refused,"root_hashes":hashes,"cell_m":CELL,"grid":GRID,"fade_m":[FINE_FADE_START,FINE_FADE_END] if fine_active else [FADE_IN_M,FADE_OUT_M],"load_m":_load_m(),"retire_m":_exit_m(),"max_cells":_maximum_cells(),"contact":trail.snapshot(),"source_leaf":FINE_SOURCE_COLOR if fine_active else SOURCE_COLOR}
