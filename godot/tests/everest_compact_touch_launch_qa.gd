@@ -55,13 +55,20 @@ func reveal(c:Control)->bool:
 			if r.size.y<56.0:continue
 			var target:=c.get_global_rect()
 			if r.intersection(target).size.y>=44.0:continue
-			var direction:=1.0 if target.get_center().y<r.get_center().y else -1.0
-			var start:=r.get_center()-Vector2(0,direction*r.size.y*.30)
-			var end:=r.get_center()+Vector2(0,direction*r.size.y*.30)
+			# 98d8 actual 720x400 RED: an 86-high scroll viewport and 44-high
+			# target allowed offsets 60..102, but fixed 52-unit swipes went
+			# 52 <-> 104 forever. Choose the next genuine drag from measured
+			# target/scroll centers, retaining the actual binder drag threshold
+			# and all real clipping/44-unit gates. Never set scroll directly.
+			var center_delta:=target.get_center().y-r.get_center().y
+			var direction:=1.0 if center_delta<0.0 else -1.0
+			var travel:=clampf(absf(center_delta),14.0,r.size.y*.60)
+			var start:=r.get_center()-Vector2(0,direction*travel*.5)
+			var end:=r.get_center()+Vector2(0,direction*travel*.5)
 			var before:=scroll.scroll_vertical
 			await touch(start,8,true);await drag(end,8,end-start);await touch(end,8,false)
 			raw_swipes+=1
-			print("EVEREST TOUCH SCROLL ",before," -> ",scroll.scroll_vertical," target ",c.name," visible ",visible_rect(c))
+			print("EVEREST TOUCH SCROLL ",before," -> ",scroll.scroll_vertical," target ",c.name," requested_raw_travel ",travel," center_delta ",center_delta," visible ",visible_rect(c))
 			if scroll.scroll_vertical!=before:moved=true;break
 		if not moved:return false
 	return safe(c)
