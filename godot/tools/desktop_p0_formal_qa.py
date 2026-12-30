@@ -7,8 +7,8 @@ import argparse,hashlib,json,os,pathlib,re,shutil,subprocess,sys
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 SIZES=("720x400","800x450","960x540","1280x720","1600x900","1920x810")
 MODES=["bowling","curling","derby","ring","golf","artist","speed"]
-UID_PATH_SHA="a12af9d3b120c87ea2f9af8920378b5114f743432bdaa886f33538fdfb5881da"
-UID_SOURCE_SHA="ae976c68062fb6255c5fb46a16defb35fa393a4b22e0c9299439938a878b889a"
+UID_PATH_SHA="eb899c0551e00500a1fc1e146d8e07e2196aa06a29fb9d0260779ef46e4ce28f"
+UID_SOURCE_SHA="25ea6dc49b5a34137bba7339bf7d17a6d1020170e9746fb2da7c487091408456"
 def require(ok,why):
     if not ok:raise AssertionError(why)
 def git(*args):
@@ -32,13 +32,13 @@ def guard(out,phase):
     expected=sorted(n+".uid" for n in blobs if n.startswith("godot/") and n.endswith((".gd",".gdshader",".gdshaderinc")) and n+".uid" not in blobs and not ignored(n))
     path_bytes="".join(n+"\n" for n in expected).encode()
     pins="".join(f"{n}\t{blobs[n[:-4]][1]}\n" for n in expected).encode()
-    require(len(expected)==176 and sha(path_bytes)==UID_PATH_SHA and sha(pins)==UID_SOURCE_SHA,"exact reviewed current editor-visible missing sidecar inventory; review future source drift")
+    require(len(expected)==177 and sha(path_bytes)==UID_PATH_SHA and sha(pins)==UID_SOURCE_SHA,"exact reviewed current editor-visible missing sidecar inventory; review future source drift")
     rows=sorted(git("ls-files","--others","--exclude-standard").decode().splitlines())
     if phase=="pre":
         require(not rows,("unexpected untracked before import",rows))
         (out/"expected-uid-paths.txt").write_bytes(path_bytes)
         (out/"expected-uid-source-pins.tsv").write_bytes(pins)
-        print("Exact reviewed 176 missing UID paths; no untracked pre-import")
+        print("Exact reviewed 177 missing UID paths; no untracked pre-import")
         return
     require(rows==expected,("generated UID path set differs",sorted(set(rows)-set(expected)),sorted(set(expected)-set(rows))))
     results={}
@@ -52,7 +52,7 @@ def guard(out,phase):
     packed=(json.dumps(results,sort_keys=True,indent=2)+"\n").encode()
     (out/f"generated-uid-{phase}.json").write_bytes(packed)
     if phase=="final":require(packed==(out/"generated-uid-post.json").read_bytes(),"actual editor UID sidecar bytes unchanged through routes")
-    print("Exact actual 176 generated UID paths/bytes",phase,sha(packed))
+    print("Exact actual 177 generated UID paths/bytes",phase,sha(packed))
 
 def native(godot,out,sizes):
     out.mkdir(parents=True,exist_ok=True);identity()
