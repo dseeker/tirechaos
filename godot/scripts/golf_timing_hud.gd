@@ -54,6 +54,13 @@ var loft_minus:Button
 var loft_plus:Button
 var control_row:HBoxContainer
 var aim_column:VBoxContainer
+var power_column:VBoxContainer
+var loft_steps:HBoxContainer
+var loft_caption:Label
+var loft_inline:HBoxContainer
+var ring_compact_reflow:=false
+var ring_touch_reflow_visited:=false
+var ring_timing_shell:PanelContainer
 var action_column:VBoxContainer
 var layout_signature:=""
 
@@ -227,6 +234,8 @@ func _button(words:String,accent:=false)->Button:
 func _ready()->void:
 	custom_minimum_size=Vector2(495,166);size_flags_horizontal=Control.SIZE_EXPAND_FILL;mouse_filter=Control.MOUSE_FILTER_PASS
 	var shell:=PanelContainer.new();shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);shell.add_theme_stylebox_override("panel",_style(Color("#101820ee"),LINE));add_child(shell)
+	ring_timing_shell=shell
+	shell.minimum_size_changed.connect(_sync_ring_touch_minimum)
 	var body:=VBoxContainer.new();body.add_theme_constant_override("separation",3);shell.add_child(body)
 	var header:=HBoxContainer.new();body.add_child(header)
 	var title:=_label(TouchCopyReview.label("SHOT CONTROL  /  MANUAL","SHOT CONTROL  /  TOUCH"),15,CYAN);header.add_child(title)
@@ -236,7 +245,7 @@ func _ready()->void:
 	var aim_box:=VBoxContainer.new();aim_column=aim_box;aim_box.custom_minimum_size.x=238;aim_box.size_flags_horizontal=Control.SIZE_SHRINK_CENTER;aim_box.add_theme_constant_override("separation",1);row.add_child(aim_box)
 	angle_readout=_label("AIM   0.0°",20);angle_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;aim_box.add_child(angle_readout)
 	_build_aim_dial()
-	var power_box:=VBoxContainer.new();power_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;power_box.add_theme_constant_override("separation",1);row.add_child(power_box)
+	var power_box:=VBoxContainer.new();power_column=power_box;power_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;power_box.add_theme_constant_override("separation",1);row.add_child(power_box)
 	power_readout=_label("POWER   3.00 m/s",20);power_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;power_box.add_child(power_readout)
 	power_meter=PowerMeter.new();power_meter.size_flags_horizontal=Control.SIZE_EXPAND_FILL;power_box.add_child(power_meter)
 	power_meter.selected.connect(func(t:float):_set_power(lerpf(power_min,power_max,t)))
@@ -246,9 +255,9 @@ func _ready()->void:
 	var range_space:=Control.new();range_space.size_flags_horizontal=Control.SIZE_EXPAND_FILL;power_range.add_child(range_space)
 	power_max_label=_label("MAX",14,MUTED);power_range.add_child(power_max_label)
 	loft_box=VBoxContainer.new();loft_box.custom_minimum_size.x=170;loft_box.add_theme_constant_override("separation",4);row.add_child(loft_box)
-	var loft_label:=_label("TOSS LOFT",18,CYAN);loft_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;loft_box.add_child(loft_label)
+	loft_caption=_label("TOSS LOFT",18,CYAN);loft_caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;loft_box.add_child(loft_caption)
 	loft_input=SpinBox.new();loft_input.custom_minimum_size=Vector2(170,40);loft_input.suffix="°";loft_input.tooltip_text="Set toss elevation in degrees. Edit the numeric value or use the buttons.";loft_input.get_line_edit().add_theme_font_size_override("font_size",20);loft_input.get_line_edit().alignment=HORIZONTAL_ALIGNMENT_CENTER;loft_box.add_child(loft_input)
-	var loft_steps:=HBoxContainer.new();loft_steps.add_theme_constant_override("separation",6);loft_box.add_child(loft_steps)
+	loft_steps=HBoxContainer.new();loft_steps.add_theme_constant_override("separation",6);loft_box.add_child(loft_steps)
 	loft_minus=_button("− 1°");loft_minus.custom_minimum_size=Vector2(80,34);loft_steps.add_child(loft_minus);loft_minus.pressed.connect(func():loft_input.value-=loft_input.step)
 	loft_plus=_button("+ 1°");loft_plus.custom_minimum_size=Vector2(80,34);loft_steps.add_child(loft_plus);loft_plus.pressed.connect(func():loft_input.value+=loft_input.step)
 	loft_box.hide()
@@ -347,6 +356,62 @@ func _notification(what:int)->void:
 	if is_instance_valid(power_meter):power_meter.dragging=false
 func _ratio(value:float,low:float,high:float)->float:
 	return clampf((value-low)/maxf(.001,high-low),0.,1.)
+func _set_ring_compact_reflow(enabled:bool)->void:
+	if ring_compact_reflow==enabled:return
+	# Existing actual SpinBox/buttons are reparented, never replaced; their
+	# settings, input signals and editable state remain authoritative.
+	var focus:=get_viewport().gui_get_focus_owner()
+	var keep_focus:=is_instance_valid(focus) and (focus==loft_input or loft_input.is_ancestor_of(focus) or focus==loft_plus or focus==loft_minus)
+	if enabled:
+		loft_box.reparent(power_column,false)
+		loft_inline=HBoxContainer.new()
+		loft_inline.add_theme_constant_override("separation",4)
+		loft_box.add_child(loft_inline)
+		loft_input.reparent(loft_inline,false)
+		loft_steps.reparent(loft_inline,false)
+		loft_box.custom_minimum_size.x=222.
+		# The compact numeric input identifies itself; no extra caption row.
+		loft_caption.hide()
+		loft_input.prefix="LOFT"
+		loft_input.custom_minimum_size=Vector2(124,44)
+		loft_input.get_line_edit().add_theme_font_size_override("font_size",18)
+		loft_minus.custom_minimum_size=Vector2(45,44)
+		loft_plus.custom_minimum_size=Vector2(45,44)
+		loft_minus.text="−1°"
+		loft_plus.text="+1°"
+		loft_steps.add_theme_constant_override("separation",4)
+		custom_minimum_size.y=184.
+		power_meter.custom_minimum_size.y=54.
+		offset_minus.custom_minimum_size=Vector2(44,44)
+		offset_plus.custom_minimum_size=Vector2(44,44)
+		set_button.custom_minimum_size.y=44.
+	else:
+		loft_input.reparent(loft_box,false)
+		loft_steps.reparent(loft_box,false)
+		if is_instance_valid(loft_inline):
+			loft_box.remove_child(loft_inline)
+			loft_inline.queue_free()
+			loft_inline=null
+		loft_box.reparent(control_row,false)
+		control_row.move_child(loft_box,2)
+		loft_box.custom_minimum_size.x=170.
+		loft_caption.show()
+		loft_input.prefix=""
+		loft_input.custom_minimum_size=Vector2(170,40)
+		loft_input.get_line_edit().add_theme_font_size_override("font_size",20)
+		loft_minus.custom_minimum_size=Vector2(80,34)
+		loft_plus.custom_minimum_size=Vector2(80,34)
+		loft_minus.text="− 1°"
+		loft_plus.text="+ 1°"
+		loft_steps.add_theme_constant_override("separation",6)
+		custom_minimum_size.y=166.
+		power_meter.custom_minimum_size.y=62.
+		offset_minus.custom_minimum_size=Vector2(43,30)
+		offset_plus.custom_minimum_size=Vector2(43,30)
+		set_button.custom_minimum_size.y=40.
+	ring_compact_reflow=enabled
+	if keep_focus and is_instance_valid(focus):focus.grab_focus()
+
 func _layout_for_width()->void:
 	if not built:return
 	# A compact no-offset golf dock needs a genuinely compact minimum,
@@ -354,13 +419,15 @@ func _layout_for_width()->void:
 	# Preserve the large desktop dial, readable actions and extra loft /
 	# offset controls whenever actual width permits.
 	var has_loft:=loft_box.visible
-	var compact:=size.x<720.0
-	var signature:="%s:%s:%s"%[compact,offset_enabled,has_loft]
+	var reflow:=has_loft and ExperimentalFeatures.runtime_requested(&"ring_compact_loft_hud") and get_viewport().get_visible_rect().size.x<900.
+	var compact:=size.x<720.0 or reflow
+	var signature:="%s:%s:%s:%s"%[compact,offset_enabled,has_loft,reflow]
 	if signature==layout_signature:return
 	layout_signature=signature
-	custom_minimum_size.x=(560.0 if offset_enabled else 495.0)+(178.0 if has_loft else 0.0)
+	_set_ring_compact_reflow(reflow)
+	custom_minimum_size.x=620.0 if reflow else ((560.0 if offset_enabled else 495.0)+(178.0 if has_loft else 0.0))
 	control_row.add_theme_constant_override("separation",8 if compact else 14)
-	aim_column.custom_minimum_size.x=(223.0 if offset_enabled else 145.0) if compact else 238.0
+	aim_column.custom_minimum_size.x=(225.0 if reflow else 223.0) if compact and offset_enabled else (145.0 if compact else 238.0)
 	aim_dial.custom_minimum_size.x=145.0 if compact else 228.0
 	power_meter.custom_minimum_size.x=145.0 if compact else 240.0
 	action_column.custom_minimum_size.x=158.0 if compact else 180.0
@@ -368,6 +435,31 @@ func _layout_for_width()->void:
 	set_button.custom_minimum_size.x=action_column.custom_minimum_size.x
 	angle_readout.add_theme_font_size_override("font_size",17 if compact else 20)
 	power_readout.add_theme_font_size_override("font_size",16 if compact else 20)
+## Numeric target policy for the real adapter's measured logical floor.
+## Does not claim a native device when a test supplies a larger number.
+static func ring_touch_target_minima(minimum:float,compact:bool)->Dictionary:
+	var floor_size:=maxf(44.0,minimum) if is_finite(minimum) else 44.0
+	return {
+		"floor":floor_size,
+		"offset":Vector2(maxf(44.0 if compact else 43.0,floor_size),floor_size),
+		"loft_input":Vector2(maxf(124.0 if compact else 170.0,floor_size),floor_size),
+		"loft_step":Vector2(maxf(45.0 if compact else 80.0,floor_size),floor_size),
+		"power_y":maxf(54.0 if compact else 62.0,floor_size),
+		"manual_y":floor_size,
+		"charge_y":maxf(58.0,floor_size)
+	}
+
+func _sync_ring_touch_minimum()->void:
+	# The original fixed Control minimum can lag the actual nested shell
+	# minimum after touch target sizing (observed wide offset bottom +4px).
+	# Advertise the real content height to the parent dock, never reduce a
+	# target or normalize an unrelated/desktop/negative presentation.
+	if not built or not is_instance_valid(ring_timing_shell) or not loft_box.visible:return
+	if not ExperimentalFeatures.runtime_requested(&"ring_compact_loft_hud") or not ExperimentalFeatures.runtime_requested(&"touch_first_controls"):return
+	if not is_instance_valid(TouchFirstProfile.adapter(self)):return
+	var required:=maxf(184.0 if ring_compact_reflow else 166.0,ring_timing_shell.get_combined_minimum_size().y)
+	if not is_equal_approx(custom_minimum_size.y,required):custom_minimum_size.y=required
+
 func _refresh()->void:
 	if not built:return
 	_layout_for_width()
@@ -383,7 +475,26 @@ func _refresh()->void:
 		if is_instance_valid(touch):
 			var minimum:float=touch.target_minimum()
 			aim_dial.custom_minimum_size.y=maxf(aim_dial.custom_minimum_size.y,minimum)
-			power_meter.custom_minimum_size.y=maxf(62.0,minimum)
+			if ring_compact_reflow:ring_touch_reflow_visited=true
+			if ring_touch_reflow_visited and ExperimentalFeatures.runtime_requested(&"ring_compact_loft_hud"):
+				# Only a real visited Ring reflow may override the generic
+				# meter baseline. On widening restore the original wide bases
+				# with the same real touch floor, never compact-normalize
+				# stock, explicit-negative or an initially wide session.
+				var target:=ring_touch_target_minima(minimum,ring_compact_reflow)
+				offset_minus.custom_minimum_size=target.offset;offset_plus.custom_minimum_size=target.offset
+				loft_input.custom_minimum_size=target.loft_input
+				loft_minus.custom_minimum_size=target.loft_step;loft_plus.custom_minimum_size=target.loft_step
+				power_meter.custom_minimum_size.y=float(target.power_y)
+				set_button.custom_minimum_size.y=float(target.manual_y)
+				charge_button.custom_minimum_size.y=float(target.charge_y)
+				var compact_width:=size.x<720.0 or ring_compact_reflow
+				var measured_floor:float=target.floor
+				aim_dial.custom_minimum_size.x=maxf(145.0 if compact_width else 228.0,measured_floor)
+				power_meter.custom_minimum_size.x=maxf(145.0 if compact_width else 240.0,measured_floor)
+				set_button.custom_minimum_size.x=maxf(action_column.custom_minimum_size.x,measured_floor)
+				charge_button.custom_minimum_size.x=maxf(action_column.custom_minimum_size.x,measured_floor)
+			else:power_meter.custom_minimum_size.y=maxf(62.0,minimum)
 	aim_dial.fraction=_ratio(angle_value,angle_min,angle_max);aim_dial.enabled=launch_enabled and not charging
 	if not aim_dial.enabled:aim_dial.dragging=false
 	aim_dial.queue_redraw()
@@ -394,3 +505,4 @@ func _refresh()->void:
 	charge_button.disabled=not launch_enabled;charge_button.text="RELEASE\nTO LAUNCH" if charging else "HOLD TO\nCHARGE"
 	set_button.disabled=not launch_enabled or charging
 	loft_input.editable=launch_enabled and not charging;loft_minus.disabled=not launch_enabled or charging;loft_plus.disabled=not launch_enabled or charging
+	_sync_ring_touch_minimum()

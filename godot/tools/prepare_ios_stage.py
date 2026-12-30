@@ -18,13 +18,13 @@ OLD_PRESETS_PREFIX_SHA256 = "28d424eaad35afa7cf7e7c3a22ca25db74139506b61d74c358e
 BASE_PROJECT_SHA256 = "ee3536e20431934c61ba4b422f9cf80914db169d077e174d70a3eafb2fa3f9e5"
 # Exact reviewed runtime source pins, not proof this composition ran on device.
 TOUCH_RUNTIME_PINS = {
-    "scripts/advanced_trials.gd": "62569c95ddefa569aee6d20dca6e00878efb22fa",
+    "scripts/advanced_trials.gd": "815698445cdb42670d304a658a7f8c12d02edb7c",
     "scripts/avalanche.gd": "3b39a4a879451c239c1adba3b2b79e6dd3f48b6d",
     "scripts/chaos_creator.gd": "81c1072c2db49f424b807925b23d4c90bd1773f7",
     "scripts/descent.gd": "a7ec10742a98cc2fc6f6f79fe92c41c4c810feb5",
     "scripts/everest/everest_nextgen_stage.gd": "bad244ffdf61c3162d410605c28836f02fc332ab",
-    "scripts/experimental_features.gd": "dac9d1bc5e744363b9c1de271f8d313300243552",
-    "scripts/golf_timing_hud.gd": "5edd510d275391db169cf653fb1a0092557aaff1",
+    "scripts/experimental_features.gd": "fb02d9d78caa42b6c82040bd7e3dc4352a877d9e",
+    "scripts/golf_timing_hud.gd": "f4a6404aee4b27ed59d93324a363b64ad5c6617c",
     "scripts/mode_hub.gd": "7f4e27291cdc014dd1fc979b7350236d5b868b5a",
     "scripts/mode_navigation.gd": "026b2681323dde84662b197d10329b8c9dfeed2c",
     "scripts/swiss/swiss_nextgen_stage.gd": "9bc5592de2d0347c8d3180da3765d2e0b1f85b94",

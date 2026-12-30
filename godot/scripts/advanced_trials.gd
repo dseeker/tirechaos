@@ -135,6 +135,8 @@ var trial_controls:PanelContainer
 var dock_tire_row:HBoxContainer
 var trial_status:PanelContainer
 var trial_progress:ProgressBar
+var ring_short_header_applied:=false
+var ring_short_header_original_skin:StyleBox
 
 func _ready() -> void:
 	trace.start()
@@ -1302,7 +1304,49 @@ func _sync_timing_hud(available:bool)->void:
 	var width:float=(1100. if mode==Mode.RING else 1030.) if ready else ((720. if mode in [Mode.DERBY,Mode.SPEED] else 570.) if state==State.RUNNING else 760.)
 	width=minf(width,get_viewport().get_visible_rect().size.x-32.)
 	var height:=224. if ready else (82. if state==State.RUNNING else 92.)
+	# Only the selected Ring reflow needs the slightly taller aim panel.
+	# Its own content minimum grows upward from the same bottom margin;
+	# all wider and other mode docks retain the exact released offsets.
+	if ready and mode==Mode.RING and ExperimentalFeatures.runtime_requested(&"ring_compact_loft_hud") and get_viewport().get_visible_rect().size.x<900.:
+		height=242.
 	trial_controls.offset_left=-width*.5;trial_controls.offset_right=width*.5;trial_controls.offset_top=-height;trial_controls.offset_bottom=-18.
+func _refresh_ring_touch_header()->void:
+	# Measured 720x400 source: the left stage header min125 (top19,
+	# bottom144) drives both header cards; actual dock starts at134.
+	# Trim decorative title/stage/hint typography and padding only.
+	if mode!=Mode.RING or not ExperimentalFeatures.runtime_requested(&"ring_compact_loft_hud") or not ExperimentalFeatures.runtime_requested(&"touch_first_controls"):return
+	if not is_instance_valid(TouchFirstProfile.adapter(self)):return
+	var view:=get_viewport().get_visible_rect().size
+	var wanted:=state==State.AIM and view.x<900.0 and view.y<=420.0
+	if wanted==ring_short_header_applied:return
+	ring_short_header_applied=wanted
+	var stage_column:=top_label.get_parent() as VBoxContainer
+	var stage_card:=stage_column.get_parent() as PanelContainer
+	var title:=stage_column.get_child(0) as Label
+	var bar:=stage_card.get_parent() as HBoxContainer
+	if wanted:
+		ring_short_header_original_skin=stage_card.get_theme_stylebox("panel")
+		var compact_skin:=ring_short_header_original_skin.duplicate() as StyleBoxFlat
+		compact_skin.content_margin_top=6.0;compact_skin.content_margin_bottom=6.0
+		stage_card.add_theme_stylebox_override("panel",compact_skin)
+		title.add_theme_font_size_override("font_size",29)
+		top_label.add_theme_font_size_override("font_size",20)
+		input_hint.add_theme_font_size_override("font_size",13)
+		stage_column.add_theme_constant_override("separation",2)
+	else:
+		stage_card.add_theme_stylebox_override("panel",ring_short_header_original_skin)
+		title.add_theme_font_size_override("font_size",35)
+		top_label.add_theme_font_size_override("font_size",23)
+		input_hint.add_theme_font_size_override("font_size",14)
+		stage_column.remove_theme_constant_override("separation")
+	# The original top-wide bar (previous min125) need not retain its
+	# cached grown height after contents shrink. Use its actual computed
+	# combined minimum, not a guessed card size, on each transition.
+	_fit_ring_touch_header.call_deferred(bar)
+
+func _fit_ring_touch_header(bar:HBoxContainer)->void:
+	if is_instance_valid(bar):bar.offset_bottom=bar.offset_top+bar.get_combined_minimum_size().y
+
 func _update_ui() -> void:
 	if not is_instance_valid(launch_button): return
 	var playable:=state==State.AIM
@@ -1348,6 +1392,7 @@ func _update_ui() -> void:
 			launch_button.text="PLAY AGAIN"
 	if TouchCopyReview.active() and is_instance_valid(input_hint):
 		input_hint.text=TouchCopyReview.trial_hint(state==State.AIM,state==State.RUNNING,mode!=Mode.GOLF,mode==Mode.RING,is_instance_valid(timing_hud),playable and fit_ok,launch_button.text)
+	_refresh_ring_touch_header()
 
 func touch_review_actions()->Dictionary:
 	return {"camera":"CHANGE CAMERA","retry":"RETRY CURRENT TRIAL"}
