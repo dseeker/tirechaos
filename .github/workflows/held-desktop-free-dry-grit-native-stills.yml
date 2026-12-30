@@ -1,0 +1,215 @@
+# HELD workflow-only. Actual three matched native Free Exploration dry rolling still arms; never publish.
+name: HELD desktop genuine free dry rolling native still review
+'on':
+  push:
+    branches: ['godot/desktop-free-dry-grit-native-stills-run']
+permissions:
+  contents: read
+concurrency:
+  group: held-desktop-free-dry-grit-native-stills
+  cancel-in-progress: false
+jobs:
+  native-free-dry-stills:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/desktop-free-dry-grit-native-stills-run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 34
+    env:
+      QA_SOURCE: 'df57ceff2a95db8a8730421ebf5aa5e3e4a52aaa'
+      QA_TREE: 'c9c9df25f8b36ff6ccb365edc2feca1e0aab2753'
+      QA_RUNTIME: 'dd07b04f681842775796edee46d57fba90e19275'
+      QA_WORKFLOW: '.github/workflows/held-desktop-free-dry-grit-native-stills.yml'
+      GODOT_ZIP_SHA: 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893'
+      GODOT_BIN_SHA: '282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: false
+      - name: Exact source parent, source art and immutable local qualification
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = 'refs/heads/godot/desktop-free-dry-grit-native-stills-run'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object 'godot/scripts/dry_soil_grit.gd')" = 'ce5595520c6d58e735097af4614a023553cdd254'
+          test "$(git hash-object 'godot/scripts/tire_terrain_fx.gd')" = 'ffe77e0ed8ff322fcaa202cbe1547d71bf27e213'
+          test "$(git hash-object 'godot/scripts/material_shard_fx.gd')" = '1916950ef5e1da8811d77a2d677de6c927bf157b'
+          test "$(git hash-object 'godot/scripts/experimental_features.gd')" = '5c55426ae4eaab6d446044e1488c46f54984a23a'
+          test "$(git hash-object 'godot/scripts/descent.gd')" = 'c93d1b180df27e025340efc77b55611ae9fd08c7'
+          test "$(git hash-object 'godot/scripts/player_settings.gd')" = 'fe514b00ec7df6b58cee1d7a94ea3c79db97e501'
+          test "$(git hash-object 'godot/scripts/impact_framing.gd')" = '3c02cf172e07234cb819b8550cec3ad4d9999c6b'
+          test "$(git hash-object 'godot/scripts/free_explore_placement.gd')" = '132090d552598ae1063d3632ce3a733b6084dec5'
+          test "$(git hash-object 'godot/scripts/free_explore_panel.gd')" = '83ec9087a200e24c1337934d100482d7a1e82493'
+          test "$(git hash-object 'godot/scripts/free_explore_map.gd')" = '0ae20d4f024aedada325185c5387bdd4a1f17076'
+          test "$(git hash-object 'godot/scripts/descent_camera.gd')" = '30cfa2c8c1761d2ad2c1e2cdb37a1d07d118d966'
+          test "$(git hash-object 'godot/scripts/world_preview_profile.gd')" = 'bd6af2403c2ec5095af41bef101e27dd502be19d'
+          test "$(git hash-object 'godot/scripts/irish_regional_terrain.gd')" = '2b5974484c674aa6be7163f221ab9649b53a6918'
+          test "$(git hash-object 'godot/scenes/descent_explore.tscn')" = '1f04fe7c81a569d14c92715a3b33a303ab277520'
+          test "$(git hash-object 'godot/shaders/impact_dust.gdshader')" = '10a04b3e91df7c9ad60b764e690dbdc66614d386'
+          test "$(git hash-object 'godot/project.godot')" = 'ea29b8f6ef9dd252b7752f0157e5d4985cf7238f'
+          test "$(git hash-object 'godot/tests/current_free_early_dry_soil_route_qa.gd')" = 'd6b5602405100955759d38263fa862046f95f759'
+          test "$(git hash-object 'godot/tools/compare_current_free_early_dry_soil_route.py')" = '250563db14fc91fad152ab5c8359af3b19f931c0'
+          test "$(git hash-object 'godot/tests/current_free_early_dry_soil_native_qa.gd')" = 'bb0e54daa5fc55553e73c42578a7e7453e8bcd32'
+          test "$(git hash-object 'godot/tools/compare_current_free_early_dry_soil_native.py')" = '72993f851651e3d6349795abb9b3a7311abe2874'
+          test "$(git hash-object 'godot/docs/DESKTOP-DRY-GRIT-NATIVE-FREE-REVIEW.md')" = '5923229f3a8d27ae31f7491eaaf407025241b7c4'
+          cat > review/expected-source-assets.sha256 <<'EOF'
+          e6b353085d0fc0062832e70cfdf1b77f8b886a1fbb303541479e4f99a3b3ee79  godot/assets/terrain/grass_path_2_albedo.jpg
+          c8d35e03a2d2b2dfb39d686e44e45b9ceff3bdc5e9ed9e82393997b1d2a48880  godot/assets/terrain/rock_ground_02_albedo.jpg
+          EOF
+          sha256sum -c review/expected-source-assets.sha256 | tee review/source-assets.log
+          cat > review/independent-prior-actual-local.txt <<'EOF'
+          05d34e48 actual 3 x 77/77 and corrected exact 72bf independent source parity:
+          stock obs 525d30d5e6facea27d660c4f12cf73d6577325f88c8669c9931c11cfdec43298
+          stock trace 767a6dc6aafff865c8d624a7adf27c9951d7bda52b1465a39aafab2c0f3fcbf6
+          grit obs f56f1de2646341c4d8a000f1e92c9fd3bed74acae7488cefeecf54c2a93719f9
+          grit trace 4ce2651c516e4c4c24e768a6bf565d4e83848eb5fee176aa3f9f839e8bfc6bfa
+          negative obs a3404ce333cb8c6754a6c9e3ea4fcdfb3722086b466f26954b7d393dfa4f448d
+          negative trace 2e715108f412a26070e2d8b5ea5f60ade46f1b55f1474cb3c99b1d39e439af40
+          cross backend canonical source SHA256 3df2c3fe55f75e01883e3b2aa53a7459d2478789e5dd6db9facec523d4efc712
+          Fresh hosted reference required; these prior receipts are not hosted outcomes.
+          EOF
+          test -z "$(git status --porcelain --untracked-files=no)"
+          git rev-parse HEAD HEAD^ HEAD^{tree} > review/source-runner.txt
+          git ls-tree -r -l "$QA_SOURCE" -- godot > review/exact-source-tree.txt
+          test "$(wc -l < review/exact-source-tree.txt)" = 3679
+          git status --porcelain --untracked-files=all -- godot > review/pre-import-total-source-status.txt
+          cat /etc/os-release >> review/source-runner.txt
+          uname -a >> review/source-runner.txt
+          free -m >> review/source-runner.txt
+          grep -Eq '^VERSION_ID="?26\.04"?$' /etc/os-release
+      - name: Exact official engine and actual CPU Vulkan adapter
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools time unzip python3-pil
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools time unzip python3-pil | tee review/packages.txt
+          /usr/bin/python3 -c 'from PIL import Image,ImageStat'
+          curl -fL --retry 2 --max-time 120 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "$GODOT_ZIP_SHA  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          echo "$GODOT_BIN_SHA  $G" | sha256sum -c -
+          test "$("$G" --version)" = '4.8.stable.official.6b1d9928d'
+          "$G" --version | tee review/godot-version.txt
+          echo "GODOT=$G" >> "$GITHUB_ENV"
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -maxdepth 1 -type f -name 'lvp_icd*.json' | sort)
+          printf '%s\n' "${icds[@]}" > review/vulkan-candidate-list.txt
+          valid=()
+          for icd in "${icds[@]}"; do
+            name="$(basename "$icd")"
+            if env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "review/$name.log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "review/$name.log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "review/$name.log"; then valid+=("$icd"); fi
+          done
+          test "${#valid[@]}" = 1
+          icd="${valid[0]}"
+          sha256sum "$icd" > review/actual-selected-icd.sha256
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+      - name: Fresh actual import and exact source fixture parsers
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          trap 'git status --porcelain --untracked-files=all -- godot > review/import-final-total-source-status.txt; git diff --binary HEAD -- > review/import-final-tracked.patch' EXIT
+          profile="$RUNNER_TEMP/import-profile"
+          mkdir -p "$profile"/{config,data,cache}
+          timeout --signal=TERM --kill-after=5 300 /usr/bin/time -v -o review/import-time.txt env XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' review/import.log
+          for script in current_free_early_dry_soil_route_qa current_free_early_dry_soil_native_qa; do
+            timeout 40s env XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" "$GODOT" --headless --path godot --check-only --script "res://tests/$script.gd" 2>&1 | tee "review/$script-parser.log"
+            ! grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' "review/$script-parser.log"
+          done
+          /usr/bin/python3 -B -c 'import ast,pathlib; [ast.parse(pathlib.Path("godot/tools/"+f).read_text()) for f in ("compare_current_free_early_dry_soil_route.py","compare_current_free_early_dry_soil_native.py")]'
+          test -z "$(git status --porcelain --untracked-files=no)"
+          sha256sum -c review/expected-source-assets.sha256 | tee review/post-import-source-assets.log
+      - name: Fresh actual three legal Free map headless reference arms
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          mkdir -p review/headless
+          failures=0
+          for arm in stock grit negative; do
+            profile="$RUNNER_TEMP/free-dry-headless-$arm"
+            dir="$PWD/review/headless/$arm"
+            test ! -e "$profile" && test ! -e "$dir"
+            mkdir -p "$profile"/{config,data,cache}
+            flags=()
+            if [[ "$arm" != stock ]]; then flags+=(--dry-soil-grit); fi
+            if [[ "$arm" = negative ]]; then flags+=(--no-dry-soil-grit); fi
+            cmd=("$GODOT" --headless --path godot --fixed-fps 120 --script res://tests/current_free_early_dry_soil_route_qa.gd -- --v04-world-preview --review-physics-only "--review-arm=$arm" "--review-revision=$QA_RUNTIME" "--capture-dir=$dir" "--trace=$dir/runtime.jsonl" --trace-stride=1 "${flags[@]}")
+            printf '%q ' "${cmd[@]}" > "review/headless/$arm-command.txt"
+            status=0
+            timeout --signal=TERM --kill-after=5 100 /usr/bin/time -v -o "review/headless/$arm-time.txt" env XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" "${cmd[@]}" > "review/headless/$arm.log" 2>&1 || status=$?
+            printf '%s\n' "$status" > "review/headless/$arm-exit.txt"
+            cmp_status=0
+            /usr/bin/python3 -B godot/tools/compare_current_free_early_dry_soil_route.py --root "$dir" --single "$arm" > "review/headless/$arm-report.json" 2>&1 || cmp_status=$?
+            printf '%s\n' "$cmp_status" > "review/headless/$arm-compare-exit.txt"
+            if [[ "$status" != 0 || "$cmp_status" != 0 ]] || grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' "review/headless/$arm.log"; then failures=$((failures+1)); fi
+          done
+          printf '%s\n' "$failures" > review/headless/actual-arm-failures.txt
+          /usr/bin/python3 -B godot/tools/compare_current_free_early_dry_soil_route.py --root review/headless | tee review/headless/strict-reference.json
+          test "$failures" = 0
+          /usr/bin/python3 -B - <<'PY' | tee review/headless/strict-independent-historical-source.json
+          import importlib.util,json,hashlib
+          from pathlib import Path
+          spec=importlib.util.spec_from_file_location('dry','godot/tools/compare_current_free_early_dry_soil_native.py')
+          m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+          q={arm:m.verify(Path('review/headless')/arm,arm) for arm in m.ARMS}
+          assert all(x[1]==q['stock'][1] for x in q.values())
+          raw=json.dumps(m.canonical_cross_backend(q['stock'][1]),sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()
+          digest=hashlib.sha256(raw).hexdigest()
+          assert digest=='3df2c3fe55f75e01883e3b2aa53a7459d2478789e5dd6db9facec523d4efc712',digest
+          assert all(x[0]['actual_dry_solver_samples']==28 and x[0]['actual_high_support_frames']==9 and x[0]['source_skate_whole_clear_frames']==7 for x in q.values())
+          assert [q['grit'][0][k] for k in ('actual_soil_births','actual_mineral_births','actual_pressure_pulses','actual_peak_live')]==[7,3,3,10]
+          print(json.dumps({'actual_historical_physical_source_sha256':digest,'actual_fresh_headless_reference':True,'arms':{a:x[0] for a,x in q.items()}},indent=2))
+          PY
+      - name: Actual native continuous seven stills each, three isolated arms
+        timeout-minutes: 13
+        run: |
+          set -euo pipefail
+          mkdir -p review/native
+          failures=0
+          for arm in stock grit negative; do
+            profile="$RUNNER_TEMP/free-dry-native-$arm"
+            dir="$PWD/review/native/$arm"
+            test ! -e "$profile" && test ! -e "$dir"
+            mkdir -p "$profile"/{config,data,cache}
+            flags=()
+            if [[ "$arm" != stock ]]; then flags+=(--dry-soil-grit); fi
+            if [[ "$arm" = negative ]]; then flags+=(--no-dry-soil-grit); fi
+            cmd=("$GODOT" --path godot --fixed-fps 120 --resolution 960x540 --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --script res://tests/current_free_early_dry_soil_native_qa.gd -- --v04-world-preview --review-native-stills "--review-arm=$arm" "--review-revision=$QA_RUNTIME" "--capture-dir=$dir" "--trace=$dir/runtime.jsonl" --trace-stride=1 "${flags[@]}")
+            printf '%q ' "${cmd[@]}" > "review/native/$arm-command.txt"
+            status=0
+            timeout --signal=TERM --kill-after=5 215 /usr/bin/time -v -o "review/native/$arm-time.txt" env XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" xvfb-run -a -s '-screen 0 1280x720x24' bash -c 'set -euo pipefail; xdpyinfo > "$1"; grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1"; shift; exec "$@"' bash "$PWD/review/native/$arm-xdpyinfo.log" "${cmd[@]}" > "review/native/$arm.log" 2>&1 || status=$?
+            printf '%s\n' "$status" > "review/native/$arm-exit.txt"
+            if [[ "$status" != 0 ]] || grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' "review/native/$arm.log" || ! grep -Eiq 'Vulkan.*(llvmpipe|lavapipe)' "review/native/$arm.log"; then failures=$((failures+1)); fi
+          done
+          printf '%s\n' "$failures" > review/native/actual-arm-failures.txt
+          cmp_status=0
+          /usr/bin/python3 -B godot/tools/compare_current_free_early_dry_soil_native.py --root review/native --headless-reference review/headless > review/native/strict-native-comparator.json 2>&1 || cmp_status=$?
+          printf '%s\n' "$cmp_status" > review/native/strict-native-comparator.exit
+          cat review/native/strict-native-comparator.json
+          test "$failures" = 0 && test "$cmp_status" = 0
+          test "$(find review/native -type f -name 'native-*.png' | wc -l)" = 21
+      - name: Exact final tracked source and raw status
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          git status --porcelain --untracked-files=no > review/final-source.txt
+          git diff --binary HEAD -- > review/final-tracked.patch
+          git status --porcelain --untracked-files=all -- godot > review/final-total-source-status.txt
+          test ! -s review/final-source.txt && test ! -s review/final-tracked.patch
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-desktop-free-dry-grit-native-stills-${{ github.run_id }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: review/
