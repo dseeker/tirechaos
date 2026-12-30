@@ -127,7 +127,7 @@ func actual_ground_observation()->Dictionary:
 	for m in g.tire.surface_manifolds:
 		if not is_instance_valid(m.collider) or m.collider!=g.world.surface or float(m.impulse)<=0. or not m.point.is_finite() or not m.velocity.is_finite():continue
 		if best.is_empty() or float(m.impulse)>float(best.impulse):best=m
-	var current:=g.world.surface_kind(g.tire.global_position.x,g.tire.global_position.z)
+	var current:String=g.world.surface_kind(g.tire.global_position.x,g.tire.global_position.z)
 	var stats:Dictionary=g.terrain_fx.dry_grit_snapshot()
 	if best.is_empty():return {"current_surface":current,"actual_terrain_positive":false,"actual_source":{},"stats":stats}
 	var p:Vector3=best.point;var n:Vector3=g.world.normal_at(p.x,p.z);var velocity:Vector3=best.velocity
