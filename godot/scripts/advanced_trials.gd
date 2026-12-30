@@ -1304,6 +1304,11 @@ func _sync_timing_hud(available:bool)->void:
 	var width:float=(1100. if mode==Mode.RING else 1030.) if ready else ((720. if mode in [Mode.DERBY,Mode.SPEED] else 570.) if state==State.RUNNING else 760.)
 	width=minf(width,get_viewport().get_visible_rect().size.x-32.)
 	var height:=224. if ready else (82. if state==State.RUNNING else 92.)
+	# Only the selected Ring reflow needs the slightly taller aim panel.
+	# Its own content minimum grows upward from the same bottom margin;
+	# all wider and other mode docks retain the exact released offsets.
+	if ready and mode==Mode.RING and ExperimentalFeatures.runtime_requested(&"ring_compact_loft_hud") and get_viewport().get_visible_rect().size.x<900.:
+		height=242.
 	trial_controls.offset_left=-width*.5;trial_controls.offset_right=width*.5;trial_controls.offset_top=-height;trial_controls.offset_bottom=-18.
 func _update_ui() -> void:
 	if not is_instance_valid(launch_button): return
