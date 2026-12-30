@@ -144,7 +144,7 @@ func _draw() -> void:
 	else:
 		txt(Vector2(28,154),TireSpec.SPECS[game.tire_index].name.to_upper()+"  ·  "+game.powers.status(game.tire_index),13,tire_style)
 	if game.tire_index==TireSpec.Type.ROCKET and running:
-		txt(Vector2(w*0.5,h-45),"PRESS B IN MID-AIR" if game.powers.boost_left else "ROCKET BOOST SPENT",19,BLUE,true,1)
+		txt(Vector2(w*0.5,h-45),TouchCopyReview.label("PRESS B IN MID-AIR","BOOST IN MID-AIR") if game.powers.boost_left else "ROCKET BOOST SPENT",19,BLUE,true,1)
 	for i in 0 if game.exploration_mode else 5:
 		tire_icon(Vector2(w-312+i*23,49),7.3,WHITE if i<game.shots else Color(0.42,0.51,0.57,0.45))
 	# Only localized dark radial rings: no box surrounding telemetry.

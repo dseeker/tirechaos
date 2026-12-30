@@ -1691,7 +1691,7 @@ func _build_hud() -> void:
 	controls.add_child(action_bar)
 	new_plan_button=_button(action_bar,"NEW PLAN",reset_planning)
 	stop_button=_button(action_bar,"STOP RUN",stop_storm)
-	camera_button=_button(action_bar,"CAMERA  [C]",cycle_camera)
+	camera_button=_button(action_bar,TouchCopyReview.label("CAMERA  [C]","CAMERA"),cycle_camera)
 	camera_button.custom_minimum_size.x=132
 	replay_button=_button(action_bar,"HIGHLIGHT",play_highlight)
 	_button(action_bar,"CAMPAIGN",func():get_node("/root/ModeNavigation").select_mode(return_scene))
@@ -1763,7 +1763,7 @@ func _update_hud() -> void:
 	if planning:
 		status_label.text="PLAN  /  "+_course_name()
 		count_label.text="BEST %d  ·  %d TIRES"%[local_best,tire_count]
-		help_label.text="Click place  ·  Right remove  ·  1/2/3 sections  ·  WASD pan  ·  Q/E rotate  ·  ←/→ orbit  ·  Wheel zoom"
+		help_label.text=TouchCopyReview.label("Click place  ·  Right remove  ·  1/2/3 sections  ·  WASD pan  ·  Q/E rotate  ·  ←/→ orbit  ·  Wheel zoom","TAP SITE  ·  TOUCH ACTIONS: PLACE / ERASE, ROTATE, VIEW")
 		map_menu.tooltip_text="Summit storm · 434m release above three physical impact terraces" if summit_active() else _profile().description
 		if preview_score>0:
 			results_label.text="Preview: %d points. Adjust your plan, then release the full storm."%preview_score
@@ -1771,7 +1771,7 @@ func _update_hud() -> void:
 	elif phase=="COUNTDOWN":
 		status_label.text="RELEASE IN   %d  /  %s"%[ceili(countdown),_course_name()]
 		count_label.text="%d TIRES READY"%(5 if preview_mode else tire_count)
-		help_label.text="Storm ready  ·  C camera  ·  F8 menu"
+		help_label.text=TouchCopyReview.label("Storm ready  ·  C camera  ·  F8 menu","STORM READY  ·  TOUCH ACTIONS: CAMERA  ·  MAIN MENU")
 	elif results:
 		status_label.text=finish_reason+"  /  "+_course_name()
 		count_label.text="%d HITS  ·  %d CHAIN"%[hits,chains]

@@ -23,6 +23,9 @@ static var _active:Dictionary={}
 static var _effective:Dictionary={}
 static var _latched:=false
 static var _web_hud_opt_in:=-1
+# -2 is uncached; -1 is no recognized query, 0 negative, 1 positive.
+static var _web_touch_copy_override:=-2
+const TOUCH_COPY_QUERY_JS="(()=>{const p=new URLSearchParams(location.search);const v=p.getAll('touch-copy-review');if(v.includes('0')||p.getAll('no-touch-copy-review').includes('1'))return 0;return v.includes('1')?1:-1;})()"
 
 static func definitions()->Array[Definition]:
 	if _items.is_empty():
@@ -42,6 +45,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"stable_regional_ground_stream","Stable regional vegetation stream","Prefetches nearby ground ecology and avoids visible grass-root replacement around the tire on supported regional terrain.",false,Support.ANY,["--stable-regional-ground-stream"],["--legacy-ground-stream","--no-stable-regional-ground-stream"]),
 			Definition.new(&"hud_motion_review","Cinematic HUD refinement","Optional compact and higher-contrast HUD, accurate speed readout and restrained motion. Comfort settings still apply.",false,Support.ANY,["--hud-motion-review"],["--no-hud-motion-review"]),
 			Definition.new(&"touch_first_controls","Touch-first controls","Direct touch UI and large action targets. Dedicated tablet profile defaults on; existing saved OFF is retained.",TouchFirstProfile.default_requested(),Support.ANY,["--touch-first-controls"],["--no-touch-first-controls"]),
+			Definition.new(&"touch_copy_review","Touch-first instruction polish","Optional touch-only wording, clear direct launch action and menu labels. Requires Touch-first controls; input, layout and scores are unchanged.",false,Support.ANY,["--touch-copy-review"],["--no-touch-copy-review"]),
 			Definition.new(&"real_carton_material","Source-textured cardboard","Real sourced cardboard albedo, normal and roughness on existing lightweight carton panels; original physics remains unchanged.",false,Support.ANY,["--real-carton-material"],["--no-real-carton-material"],[],["res://assets/carton_source/Cardboard001_1K-JPG_Color.jpg","res://assets/carton_source/Cardboard001_1K-JPG_NormalGL.jpg","res://assets/carton_source/Cardboard001_1K-JPG_Roughness.jpg","res://assets/carton_source/original_produce_ink.svg"])
 		]
 	return _items
@@ -70,7 +74,7 @@ static func begin_session(values:Dictionary)->void:
 	_session=validate(values)
 	for spec in definitions():_active[spec.id]=requested(spec.id)
 	for spec in definitions():
-		_effective[spec.id]=bool(_active[spec.id]) and (spec.id!=&"material_shard_tier" or bool(_active[&"surface_fx_textured"]))
+		_effective[spec.id]=bool(_active[spec.id]) and (spec.id!=&"material_shard_tier" or bool(_active[&"surface_fx_textured"])) and (spec.id!=&"touch_copy_review" or bool(_active[&"touch_first_controls"]))
 	_latched=true
 
 static func _flag_matches(flag:String,args:PackedStringArray)->bool:
@@ -84,14 +88,30 @@ static func cli_decision(id:StringName,args:PackedStringArray=OS.get_cmdline_use
 	if spec==null:return null
 	for flag in spec.negative:
 		if _flag_matches(flag,args):return false
+	# Query is read only for the actual Web launch, never synthetic CLI tests
+	# or native/ordinary launch. Any explicit negative beats any positive.
+	var touch_web:=(id==&"touch_copy_review" and OS.has_feature("web") and args==OS.get_cmdline_user_args())
+	if touch_web:
+		if _web_touch_copy_override==-2:
+			_web_touch_copy_override=touch_copy_query_number(JavaScriptBridge.eval(TOUCH_COPY_QUERY_JS))
+		if _web_touch_copy_override==0:return false
 	for flag in spec.positive:
 		if _flag_matches(flag,args):return true
+	if touch_web and _web_touch_copy_override==1:return true
 	# Preserve the existing read-only explicit Web review URL. It never writes
 	# preferences; a negative launch argument still wins.
 	if id==&"hud_motion_review" and OS.has_feature("web") and args==OS.get_cmdline_user_args():
 		if _web_hud_opt_in<0:_web_hud_opt_in=int(bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('hud-motion-review') === '1'")))
 		if _web_hud_opt_in==1:return true
 	return null
+
+# JSBridge numbers may be int or float depending on engine/runtime. Do not
+# pass strings, truthy bools, null or other bridge types as a valid override.
+static func touch_copy_query_number(raw:Variant)->int:
+	if not (raw is int or raw is float):return -1
+	if raw==0:return 0
+	if raw==1:return 1
+	return -1
 
 static func _qa_baseline(args:PackedStringArray)->bool:
 	# Preserve all established capture/regression invocations. Explicit
@@ -148,7 +168,7 @@ static func requested(id:StringName,args:PackedStringArray=OS.get_cmdline_user_a
 	return _requested_from(id,args,preferences,_session)
 
 static func effective_requested(id:StringName,args:PackedStringArray=OS.get_cmdline_user_args(),preferences:=true)->bool:
-	return requested(id,args,preferences) and (id!=&"material_shard_tier" or requested(&"surface_fx_textured",args,preferences))
+	return requested(id,args,preferences) and (id!=&"material_shard_tier" or requested(&"surface_fx_textured",args,preferences)) and (id!=&"touch_copy_review" or requested(&"touch_first_controls",args,preferences))
 
 # Constant-time read during a hot terrain or particle path. The current
 # launch's CLI and saved choices are resolved once, before the game loads.
@@ -167,11 +187,11 @@ static func status(id:StringName,saved:Dictionary)->Dictionary:
 	var active:bool=bool(_active.get(id,false)) if _latched else requested(id)
 	var effective:=runtime_requested(id)
 	var next_requested:=_requested_from(id,args,true,saved)
-	var dependency_blocked:bool=id==&"material_shard_tier" and not _requested_from(&"surface_fx_textured",args,true,saved)
+	var dependency_blocked:bool=(id==&"material_shard_tier" and not _requested_from(&"surface_fx_textured",args,true,saved)) or (id==&"touch_copy_review" and not _requested_from(&"touch_first_controls",args,true,saved))
 	var next_effective:bool=next_requested and not dependency_blocked
 	var locked:bool=override is bool or _qa_baseline(args)
 	var base_available:=reason.is_empty()
-	if dependency_blocked and base_available:reason="Enable Textured surface and contact effects first • saved fragment choice is retained"
+	if dependency_blocked and base_available:reason="Enable Touch-first controls first • saved wording choice is retained" if id==&"touch_copy_review" else "Enable Textured surface and contact effects first • saved fragment choice is retained"
 	return {"id":String(id),"available":reason.is_empty(),"reason":reason,"default_on":spec.default_on,"persistent":persistent,"saved":stored,"session_requested":active,"runtime_effective":effective,"next_effective":next_effective,"dependency_blocked":dependency_blocked,"cli_locked":locked,"pending_restart":base_available and not locked and (stored!=active or effective!=next_effective),"apply":"next application startup"}
 
 static func snapshot(saved:Dictionary)->Dictionary:

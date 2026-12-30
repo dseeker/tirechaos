@@ -27,7 +27,7 @@ var heading_font:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
 func _ready()->void:
 	layer=95
 	process_mode=Node.PROCESS_MODE_ALWAYS
-	main_menu_button=_button("☰  MAIN MENU  [F8]",Vector2(190,42))
+	main_menu_button=_button(TouchCopyReview.label("☰  MAIN MENU  [F8]","☰  MAIN MENU"),Vector2(190,42))
 	main_menu_button.name="MainMenuButton"
 	add_child(main_menu_button)
 	main_menu_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -295,16 +295,16 @@ func _build_pause_panel()->void:
 	title.add_theme_font_size_override("font_size",46)
 	title.add_theme_color_override("font_color",Color("#f4e3bf"))
 	col.add_child(title)
-	resume_button=_button("RESUME  [Esc]",Vector2(0,54))
+	resume_button=_button(TouchCopyReview.label("RESUME  [Esc]","RESUME"),Vector2(0,54))
 	col.add_child(resume_button)
 	resume_button.pressed.connect(resume)
 	restart_button=_button("RESTART THIS MODE",Vector2(0,54))
 	col.add_child(restart_button)
 	restart_button.pressed.connect(restart)
-	choose_button=_button("MAIN MENU / MODE SELECTION  [F8]",Vector2(0,54))
+	choose_button=_button(TouchCopyReview.label("MAIN MENU / MODE SELECTION  [F8]","MAIN MENU / MODE SELECTION"),Vector2(0,54))
 	col.add_child(choose_button)
 	choose_button.pressed.connect(open_modes)
-	var settings_button:=_button("SETTINGS  [F12]",Vector2(0,48))
+	var settings_button:=_button(TouchCopyReview.label("SETTINGS  [F12]","SETTINGS"),Vector2(0,48))
 	col.add_child(settings_button)
 	settings_button.pressed.connect(func():
 		var settings:=get_node_or_null("/root/PlayerSettings")

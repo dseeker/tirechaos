@@ -92,7 +92,7 @@ func _ready() -> void:
 	header.add_child(space)
 	back_button=Button.new()
 	back_button.name="ReturnToGame"
-	back_button.text="RETURN TO GAME   [ESC]"
+	back_button.text=TouchCopyReview.label("RETURN TO GAME   [ESC]","RETURN TO GAME")
 	back_button.custom_minimum_size=Vector2(225,46)
 	back_button.add_theme_font_override("font",display_font)
 	back_button.add_theme_font_size_override("font_size",22)

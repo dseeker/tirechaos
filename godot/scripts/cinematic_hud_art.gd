@@ -162,7 +162,7 @@ func _draw()->void:
 	elif ready:
 		paint_text(Vector2(w*.5,h-138.),"PICK A DIRECTION  /  RELEASE TO ROLL",17,SECONDARY,true,1)
 	if game.tire_index==TireSpec.Type.ROCKET and running:
-		paint_text(Vector2(w*.5,h-45.),"PRESS B IN MID-AIR" if game.powers.boost_left else "ROCKET BOOST SPENT",19,TURQUOISE,true,1)
+		paint_text(Vector2(w*.5,h-45.),TouchCopyReview.label("PRESS B IN MID-AIR","BOOST IN MID-AIR") if game.powers.boost_left else "ROCKET BOOST SPENT",19,TURQUOISE,true,1)
 	if running and not game.paused:
 		paint_text(Vector2(w*.5,h-15.),"C  CAMERA      P  PAUSE      M  AUDIO",12,SECONDARY,false,1)
 
