@@ -26,10 +26,20 @@ func run()->void:
  var stock_ring:=horizon.build_ring(4200.,6400.,40.,false)
  var review_ring:=horizon.build_ring(4200.,6400.,40.,true)
  var stock_tris:=0;var review_tris:=0
+ var original_outer:Dictionary={}
+ var original_duplicate_mismatch:=0
  for i in stock_ring.size():
   var x:=stock_ring[i].surface_get_arrays(0);var y:=review_ring[i].surface_get_arrays(0)
   check(x[Mesh.ARRAY_VERTEX]==y[Mesh.ARRAY_VERTEX] and x[Mesh.ARRAY_NORMAL]==y[Mesh.ARRAY_NORMAL] and x[Mesh.ARRAY_TEX_UV]==y[Mesh.ARRAY_TEX_UV],"actual original retained ring vertices/normals unchanged")
   var vs:PackedVector3Array=x[Mesh.ARRAY_VERTEX];var old_ix:PackedInt32Array=x[Mesh.ARRAY_INDEX];var new_ix:PackedInt32Array=y[Mesh.ARRAY_INDEX]
+  var osn:PackedVector3Array=x[Mesh.ARRAY_NORMAL]
+  for j in vs.size():
+   var p:=Vector2(vs[j].x,vs[j].z)
+   for patch in detail.patches:
+    var rect:Rect2=patch.rect
+    if p.x>=rect.position.x and p.x<=rect.end.x and p.y>=rect.position.y and p.y<=rect.end.y and absf(H.edge_distance(p,rect))<.0001:
+     if original_outer.has(p) and original_outer[p]!=[vs[j],osn[j]]:original_duplicate_mismatch+=1
+     original_outer[p]=[vs[j],osn[j]]
   var expected:=PackedInt32Array()
   for j in range(0,old_ix.size(),6):
    var q0:=vs[old_ix[j]];var q1:=vs[old_ix[j+4]]
@@ -37,12 +47,14 @@ func run()->void:
   check(expected==new_ix,"actual retained old cell index order exact, no overlay")
   stock_tris+=old_ix.size()/3;review_tris+=new_ix.size()/3
  check(stock_tris-review_tris==1350 and horizon.regional_cells_replaced==675,"actual 675 old40m cells removed exactly")
+ check(original_outer.size()==180 and original_duplicate_mismatch==0,"actual exact original ArrayMesh on all three original perimeter sets")
  var rows:Array=[]
  for patch in detail.patches:
   var rect:Rect2=patch.rect;var inner:=rect.grow(-H.EDGE_STRIP);var origin:Vector2=patch.origin
   var meshes:=horizon.build_regional_patch(patch)
   check(meshes.size()==5,"actual one detailed source grid and four topology strips "+str(patch.name))
   var outer:Dictionary={};var inner_seam:Dictionary={};var area:=0.0;var exact_outer:=true;var exact_inner:=true;var exact_source:=true;var actual_source_posts:=0;var opposite_winding:=0;var mesh_rows:Array=[]
+  var raw_position_max:=0.0;var raw_normal_max:=0.0;var actual_position_max:=0.0;var actual_normal_max:=0.0;var analytic_mismatch:=0;var actual_mismatch:=0;var missing_outer:=0
   for mesh in meshes:
    var a:=mesh.surface_get_arrays(0);var vs:PackedVector3Array=a[Mesh.ARRAY_VERTEX];var ns:PackedVector3Array=a[Mesh.ARRAY_NORMAL];var ix:PackedInt32Array=a[Mesh.ARRAY_INDEX]
    mesh_rows.append({"actual_vertices":vs.size(),"actual_indices":ix.size(),"actual_arrays_sha256":digest(a)})
@@ -50,7 +62,15 @@ func run()->void:
     var v:=vs[i];var point:=Vector2(v.x,v.z);var edge:=H.edge_distance(point,rect)
     if absf(edge)<.0001:
      outer[point]=[v,ns[i]]
-     exact_outer=exact_outer and is_equal_approx(fposmod(point.x,40.),0.) and is_equal_approx(fposmod(point.y,40.),0.) and v==Vector3(point.x,horizon.height(point),point.y) and ns[i]==horizon.normal(point)
+     var raw_pos:=Vector3(point.x,horizon.height(point),point.y);var raw_norm:=horizon.normal(point)
+     raw_position_max=maxf(raw_position_max,v.distance_to(raw_pos));raw_normal_max=maxf(raw_normal_max,ns[i].distance_to(raw_norm))
+     analytic_mismatch+=int(v!=raw_pos or ns[i]!=raw_norm)
+     if not original_outer.has(point):missing_outer+=1;exact_outer=false
+     else:
+      var original:Array=original_outer[point];var ov:Vector3=original[0];var on:Vector3=original[1]
+      actual_position_max=maxf(actual_position_max,v.distance_to(ov));actual_normal_max=maxf(actual_normal_max,ns[i].distance_to(on))
+      actual_mismatch+=int(v!=ov or ns[i]!=on)
+      exact_outer=exact_outer and is_equal_approx(fposmod(point.x,40.),0.) and is_equal_approx(fposmod(point.y,40.),0.) and v==ov and ns[i]==on
     if absf(H.edge_distance(point,inner))<.0001:
      if inner_seam.has(point):
       exact_inner=exact_inner and inner_seam[point][0]==v and inner_seam[point][1]==ns[i];inner_seam[point][2]+=1
@@ -67,12 +87,12 @@ func run()->void:
     area+=absf(signed)*.5
   var expected_inner:=2*H.native_axis(inner.position.x,inner.end.x,origin.x).size()+2*H.native_axis(inner.position.y,inner.end.y,origin.y).size()-4
   for x in inner_seam.values():exact_inner=exact_inner and int(x[2])>=2
-  check(exact_outer and outer.size()==60,"actual only original 40m outer vertices, position/normal exact no fine T-junction")
+  check(exact_outer and outer.size()==60,"actual patch outer ArrayMesh vertex+normal exactly match original emitted stock ArrayMesh, no fine T-junction")
   check(exact_inner and inner_seam.size()==expected_inner,"actual shared detailed inner perimeter and strip corners exact")
   check(exact_source and actual_source_posts>25000,"actual native interior 2.5m source posts unchanged")
   check(opposite_winding==0 and absf(area-360000.)<.01,"actual all triangle winding and exactly covered 600m square")
   var target:Array=TARGETS[patch.name];var y:=horizon.regional_patch_height(target[0],patch)+profile.datum_m
   check(absf(y-float(target[1]))<.005,"actual prior matched source target raw extent")
-  rows.append({"name":patch.name,"actual_outer_vertices":outer.size(),"actual_inner_seam_vertices":inner_seam.size(),"actual_source_posts":actual_source_posts,"actual_projected_area_m2":area,"actual_target_source_height_absolute_m":y,"actual_meshes":mesh_rows})
+  rows.append({"name":patch.name,"actual_outer_vertices":outer.size(),"original_actual_outer_missing":missing_outer,"original_actual_outer_mismatch":actual_mismatch,"original_actual_outer_position_max":actual_position_max,"original_actual_outer_normal_max":actual_normal_max,"analytic_outer_mismatches":analytic_mismatch,"analytic_outer_position_max":raw_position_max,"analytic_outer_normal_max":raw_normal_max,"actual_inner_seam_vertices":inner_seam.size(),"actual_source_posts":actual_source_posts,"actual_projected_area_m2":area,"actual_target_source_height_absolute_m":y,"actual_meshes":mesh_rows})
  print("DOLOMITE_EXTERIOR_2P5M_SOURCE "+JSON.stringify({"checks":checks,"failures":failed,"actual_source_patch_rows":rows,"actual_headless_runtime_fallback":true,"actual_raster_claim":false,"actual_source_cell_plan":horizon.regional_original_cell_plan(),"actual_stock_ring_triangles":stock_tris,"actual_retained_ring_triangles":review_tris}))
  quit(failed)
