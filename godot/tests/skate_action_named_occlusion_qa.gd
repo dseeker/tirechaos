@@ -142,13 +142,14 @@ func run()->void:
 		if not need(not panel.visible and not panel.busy and g.exploration_origin==POINT and g.career.selected_id==tire_id and g.tire.freeze and Vector2(g.tire.global_position.x,g.tire.global_position.z)==POINT,"actual public confirmed physical seat and no auto launch"):finish(4);return
 	for t in g.world.targets.get_children():
 		if t is DescentTarget and t.target_id==SITE:target=t;break
-	if not need(is_instance_valid(target) and not target.broken and target.collision_layer==2 and target.global_position.distance_to(Vector3(4.12738943099976,142.580947875977,7.80050754547119))<.005,"actual unchanged predeclared static source occluder"):finish(4);return
+	var authored:Vector3=Vector3(4.,g.world.height(4.,7.8),7.8)+g.world.normal_at(4.,7.8)*.53
+	if not need(is_instance_valid(target) and not target.broken and target.kind==6 and target.collision_layer==2 and target.has_meta("career_wildlife_foreground") and target.graze_origin.distance_to(authored)<.005,"actual unchanged authored source sheep habitat and current collider"):finish(4);return
 	var actual_box:BoxShape3D
 	for child in target.get_children():
 		if child is CollisionShape3D and child.shape is BoxShape3D and not child.disabled:
 			actual_box=child.shape;break
 	if not need(is_instance_valid(actual_box) and actual_box.size.is_equal_approx(Vector3(.5,.85,1.21)),"actual original source box geometry and collision layer"):finish(4);return
-	target_shape={"id":target.target_id,"layer":target.collision_layer,"pose":tf(target.global_transform),"box_size":vec(actual_box.size)}
+	target_shape={"id":target.target_id,"kind":target.kind,"foreground":target.has_meta("career_wildlife_foreground"),"authored_seed":[4.,7.8],"authored_ground_pose":vec(authored),"graze_origin":vec(target.graze_origin),"layer":target.collision_layer,"pose":tf(target.global_transform),"box_size":vec(actual_box.size)}
 	if not need(mesh_source(),"actual live source tire mesh rest vertex readback"):finish(4);return
 	var spec:Dictionary=g.effective_spec()
 	var expected_speed:=4.

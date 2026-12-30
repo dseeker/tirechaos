@@ -37,7 +37,7 @@ try:
         need(d["route"]=="child-occlusion" and d["arm"]==arm and d["headless_only"] and not d["native_shader_or_raster_proven"] and not d["errors"] and d["actual_save_before"]==d["actual_save_after"],"actual complete real predeclared original route "+arm)
         need(len(d["actual_rows"])==240,"actual all bounded solver ticks")
         t=d["actual_named_target"]
-        need(t["id"]=="B0-SITE-88" and t["layer"]==2 and equal(t["box_size"],[.5,.85,1.21]) and equal(t["pose"]["origin"],[4.12738943099976,142.580947875977,7.80050754547119]),"actual named original scene target collider/geometry")
+        need(t["id"]=="B0-SITE-88" and t["kind"]==6 and t["foreground"] and t["authored_seed"]==[4.,7.8] and t["layer"]==2 and equal(t["box_size"],[.5,.85,1.21]) and math.dist(t["graze_origin"],t["authored_ground_pose"])<.005,"actual named original scene target collider/geometry")
         launch=d["actual_source_launch"]
         need(launch["tire"]=="child_bike" and launch["confirm_presses"]==1 and launch["recordless"] and launch["power"]==4 and launch["aim"]==0 and equal(launch["actual_body"]["pose"]["origin"][0],6) and equal(launch["actual_body"]["pose"]["origin"][2],5),"actual predeclared correct original public launch")
         by[arm]=d
