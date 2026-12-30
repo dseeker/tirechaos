@@ -109,12 +109,15 @@ func material(web:bool)->ShaderMaterial:
 			tevy_normal=load(TEVY_MEADOW_NORMAL) as Texture2D
 			tevy_orm=load(TEVY_MEADOW_ORM) as Texture2D
 			tevy_turf=_tevy_meadow_valid_texture(tevy_normal) and _tevy_meadow_valid_texture(tevy_orm)
+	var lush_turf:=IrishLushSource.ready(web,profile.stage)
 	var metric:=Vector4(1.35,2.0,2.0,1.0) if profile.stage==0 else Vector4(2.0,2.0,2.0,1.5)
 	if tevy_turf:metric.x=2.0
+	if lush_turf:metric.x=IrishLushSource.METRIC_M
 	mat.set_shader_parameter("metric_scale",metric)
 	if not web:
-		mat.set_shader_parameter("turf_source_orm",tevy_turf)
-		mat.set_shader_parameter("use_meadow_phase_blend",meadow_phase_eligible(web,tevy_turf,str(RenderingServer.get_current_rendering_method())))
+		mat.set_shader_parameter("turf_source_orm",tevy_turf or lush_turf)
+		mat.set_shader_parameter("use_lush_source_grade",lush_turf)
+		mat.set_shader_parameter("use_meadow_phase_blend",meadow_phase_eligible(web,tevy_turf or lush_turf,str(RenderingServer.get_current_rendering_method())))
 	for k in 4:
 		mat.set_shader_parameter("color_"+str(k),load(bases[k]+"_albedo.jpg"))
 		if not web:
@@ -127,6 +130,10 @@ func material(web:bool)->ShaderMaterial:
 		if not web:
 			mat.set_shader_parameter("normal_0",tevy_normal)
 			mat.set_shader_parameter("orm_0",tevy_orm)
+	if lush_turf:
+		mat.set_shader_parameter("color_0",IrishLushSource.texture(IrishLushSource.GROUND_COLOR))
+		mat.set_shader_parameter("normal_0",IrishLushSource.texture(IrishLushSource.GROUND_NORMAL))
+		mat.set_shader_parameter("orm_0",IrishLushSource.texture(IrishLushSource.GROUND_ORM))
 	mat.set_shader_parameter("macro_15",load(t+"regional_aerial_15m_albedo.jpg"))
 	mat.set_shader_parameter("macro_90",load(t+"regional_aerial_90m_albedo.jpg"))
 	return mat

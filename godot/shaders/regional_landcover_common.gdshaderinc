@@ -6,6 +6,7 @@ uniform vec2 landcover_span;
 uniform vec2 landcover_size;
 uniform bool highland=false;
 uniform bool distant_backdrop=false;
+uniform bool use_lush_source_grade=false;
 uniform float wind_clock=0.0;
 uniform vec4 metric_scale=vec4(1.35,2.0,2.0,1.0);
 uniform sampler2D color_0:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
@@ -61,5 +62,7 @@ vec3 macro_grade(vec3 base,vec3 p,float distance_m,bool web){
   vec3 tone=highland?vec3(.91,.93,.97):vec3(.82,.93,.90);
   return mix(c,vec3(lum),highland?.24:.35)*tone*(highland?.94:.76);
  }
+ // Keep the new source's measured chroma; default grade is exact prior.
+ if(use_lush_source_grade)return c;
  return mix(c,vec3(lum),.18)*(highland?vec3(.96,.98,1.0):vec3(.91,1.0,.94));
 }

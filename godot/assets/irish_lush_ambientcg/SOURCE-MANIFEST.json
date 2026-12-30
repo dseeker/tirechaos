@@ -1,0 +1,437 @@
+{
+  "license": "CC0-1.0",
+  "license_url": "https://docs.ambientcg.com/license/",
+  "retrieved_utc": "2026-12-30T19:24:04Z",
+  "source_assets": [
+    {
+      "asset": "Grass001",
+      "page": "https://ambientcg.com/view?id=Grass001",
+      "technique": "PBRProcedural; provider page procedural, do not claim scanned",
+      "metric_m": [
+        1.4,
+        1.4
+      ],
+      "original_request": "https://ambientcg.com/get?file=Grass001_1K-JPG.zip",
+      "final_url": "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/Grass001_lmIxuoR7/Grass001_1K-JPG.zip",
+      "http_status": 200,
+      "archive_bytes": 10710313,
+      "archive_sha256": "902f447a64171c8099589642d5bf2d1d6e52c40e94d957eb78eae722084b0cfb",
+      "metadata_url": "https://ambientcg.com/api/v2/full_json?id=grass001&sort=popular&limit=100&include=statisticsData%2ClabelData%2CpreviewData%2CtechnicalData%2CfileData",
+      "metadata_sha256": "b696aa81e4c2f77ae3fd836886ef1a7ec39b90e57eaf576aeb14c7fb2f5fb67d",
+      "color_mean_srgb": [
+        68.13771915,
+        91.5167942,
+        40.3419981
+      ],
+      "color_green_greater_red_fraction": 0.9936847686767578
+    },
+    {
+      "asset": "Foliage008",
+      "page": "https://ambientcg.com/view?id=Foliage008",
+      "technique": "PBRMultiAngle; official asset page photometric stereo",
+      "metric_m": [
+        0.06,
+        0.06
+      ],
+      "original_request": "https://ambientcg.com/get?file=Foliage008_1K-PNG.zip",
+      "final_url": "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/Foliage008_roTw6kuj/Foliage008_1K-PNG.zip",
+      "http_status": 200,
+      "archive_bytes": 6814258,
+      "archive_sha256": "19ec8ed8e1c383e91a3ff3750fd709b53d77721c0234346ec8c32b1a3186d859",
+      "metadata_url": "https://ambientcg.com/api/v2/full_json?id=foliage008&sort=popular&limit=100&include=statisticsData%2ClabelData%2CpreviewData%2CtechnicalData%2CfileData",
+      "metadata_sha256": "ab201f8436737c634695c2448ed16f5cbff4578f522a911ac1eaac303b820563",
+      "opaque_color_mean_srgb": [
+        82.85852852,
+        104.04288227,
+        39.79152922
+      ],
+      "opaque_green_greater_red_fraction": 0.9756414224141184
+    }
+  ],
+  "runtime_files": [
+    {
+      "path": "grass001_color.jpg",
+      "source_member": "Grass001_1K-JPG_Color.jpg",
+      "source_archive": "Grass001_1K-JPG.zip",
+      "bytes": 1764300,
+      "sha256": "b9b6d61bc3b6137b868a3447eef18737896acd26d58fe2f4b83ce8c0e9d3f8ad",
+      "git_blob": "bcf62fb9984391be18968aabd63e2c755cab8e8e",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source_exact": true
+    },
+    {
+      "path": "grass001_normal_gl.jpg",
+      "source_member": "Grass001_1K-JPG_NormalGL.jpg",
+      "source_archive": "Grass001_1K-JPG.zip",
+      "bytes": 2338245,
+      "sha256": "eef0b56db5f00a6fcb3d0e0f8463e4e141e88aa85b26527a04d617b75a4ab5d2",
+      "git_blob": "fc06369a459d617856e7aed7088b232690bac3e5",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source_exact": true
+    },
+    {
+      "path": "grass001_orm.png",
+      "source_member": "ORM",
+      "source_archive": "Grass001_1K-JPG.zip",
+      "bytes": 2080170,
+      "sha256": "8bba6448da7c2f498e78ea7a6ca0f3bfee90f69c8064b4949cdf36d0a027be73",
+      "git_blob": "335e4c88d6a9cefa94c9cd74b0588d5725f648cc",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source_exact": false
+    },
+    {
+      "path": "foliage008_color.png",
+      "source_member": "Foliage008_1K-PNG_Color.png",
+      "source_archive": "Foliage008_1K-PNG.zip",
+      "bytes": 410353,
+      "sha256": "548f315bedb74b9a14746b6a8ea0c0bb2feb6e9e62ee1e2120d9bf181f51a1f7",
+      "git_blob": "d5f23f662e12f647a5df5f749e2e5d2b40614c39",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source_exact": true
+    },
+    {
+      "path": "foliage008_opacity.png",
+      "source_member": "Foliage008_1K-PNG_Opacity.png",
+      "source_archive": "Foliage008_1K-PNG.zip",
+      "bytes": 39001,
+      "sha256": "c98c555d09174c554a33223cc0e05162108f14a1dab6a5c9ed4832b1750d5221",
+      "git_blob": "c700354318298b01980ff742060475742da5f3c5",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source_exact": true
+    },
+    {
+      "path": "foliage008_normal_gl.png",
+      "source_member": "Foliage008_1K-PNG_NormalGL.png",
+      "source_archive": "Foliage008_1K-PNG.zip",
+      "bytes": 1846285,
+      "sha256": "60229807146dfd0db9b7733408b9fde52f073688bbcee7bcfb802453f657e2a7",
+      "git_blob": "896d1ff746240df69e2811c1c21884ef363e3adf",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source_exact": true
+    },
+    {
+      "path": "foliage008_roughness.png",
+      "source_member": "Foliage008_1K-PNG_Roughness.png",
+      "source_archive": "Foliage008_1K-PNG.zip",
+      "bytes": 91744,
+      "sha256": "42e28003c3c0b98f09dbb059ce636daa0e639fd84c0cdd38bc97b7e1247c5abc",
+      "git_blob": "389f0214a2482824ff3c13357aaacec946aeb443",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source_exact": true
+    },
+    {
+      "path": "foliage008_scattering.png",
+      "source_member": "Foliage008_1K-PNG_Scattering.png",
+      "source_archive": "Foliage008_1K-PNG.zip",
+      "bytes": 415769,
+      "sha256": "bc2aa7c148ffbadff1e073f281de87659e0bb864cc82e947100aef69dda817c8",
+      "git_blob": "a3eed1e3d721a5fabf730cca363187cf7ea7e050",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source_exact": true
+    }
+  ],
+  "orm_derivation": {
+    "pillow": "13.0.0",
+    "zlib": "1.4",
+    "source_ambient_occlusion_sha256": "a5e6e6a1c4329562e99f009313f09e44dd179dedbfb5dd679feeaf17ca122ab9",
+    "source_roughness_sha256": "8810effd44756341170d551501b7d0c645dc2395dbce46a8c7f1e61045258a06",
+    "channels": "Decoded original grayscale AO and roughness bytes copied exactly into RGB R and G; B=0 nonmetal. PNG lossless compress_level9, no color remap."
+  },
+  "leaf_profiles": {
+    "source": "Foliage008_1K-PNG_Opacity.png",
+    "opacity_threshold": 128,
+    "connected_components": [
+      1,
+      3,
+      2
+    ],
+    "layout": "x, midpoint_y, half-width of contiguous opaque source component at column; 17 equally spaced longitudinal knots, x0=bbox.min+6, x16=bbox.max-6",
+    "profiles": [
+      [
+        [
+          55,
+          75.5,
+          5
+        ],
+        [
+          113,
+          88,
+          8.5
+        ],
+        [
+          171,
+          97.5,
+          9
+        ],
+        [
+          229,
+          106,
+          9.5
+        ],
+        [
+          287,
+          111.5,
+          10
+        ],
+        [
+          345,
+          115.5,
+          11
+        ],
+        [
+          403,
+          116.5,
+          13
+        ],
+        [
+          461,
+          116.5,
+          15
+        ],
+        [
+          518,
+          117.5,
+          16
+        ],
+        [
+          576,
+          118,
+          17.5
+        ],
+        [
+          634,
+          118,
+          18.5
+        ],
+        [
+          692,
+          115.5,
+          19
+        ],
+        [
+          750,
+          112,
+          18.5
+        ],
+        [
+          808,
+          106.5,
+          18
+        ],
+        [
+          866,
+          99,
+          17.5
+        ],
+        [
+          924,
+          89.5,
+          15
+        ],
+        [
+          982,
+          76,
+          6.5
+        ]
+      ],
+      [
+        [
+          111,
+          458.5,
+          6
+        ],
+        [
+          158,
+          441.5,
+          6
+        ],
+        [
+          206,
+          431.5,
+          6
+        ],
+        [
+          253,
+          421.5,
+          7
+        ],
+        [
+          300,
+          410,
+          8.5
+        ],
+        [
+          348,
+          398.5,
+          10
+        ],
+        [
+          395,
+          389,
+          12.5
+        ],
+        [
+          443,
+          382,
+          14.5
+        ],
+        [
+          490,
+          377.5,
+          16
+        ],
+        [
+          537,
+          376.5,
+          18
+        ],
+        [
+          585,
+          380,
+          19.5
+        ],
+        [
+          632,
+          386.5,
+          20
+        ],
+        [
+          680,
+          396.5,
+          19
+        ],
+        [
+          727,
+          409,
+          19.5
+        ],
+        [
+          774,
+          423.5,
+          18
+        ],
+        [
+          822,
+          439.5,
+          16
+        ],
+        [
+          869,
+          455,
+          7.5
+        ]
+      ],
+      [
+        [
+          66,
+          209,
+          5.5
+        ],
+        [
+          122,
+          220,
+          7.5
+        ],
+        [
+          177,
+          243,
+          7.5
+        ],
+        [
+          232,
+          257.5,
+          7
+        ],
+        [
+          288,
+          266,
+          6.5
+        ],
+        [
+          344,
+          271.5,
+          7
+        ],
+        [
+          399,
+          276.5,
+          9
+        ],
+        [
+          454,
+          281,
+          10.5
+        ],
+        [
+          510,
+          285.5,
+          14
+        ],
+        [
+          566,
+          286,
+          16.5
+        ],
+        [
+          621,
+          284,
+          16.5
+        ],
+        [
+          676,
+          279.5,
+          17
+        ],
+        [
+          732,
+          272,
+          17.5
+        ],
+        [
+          788,
+          260.5,
+          17
+        ],
+        [
+          843,
+          242,
+          15.5
+        ],
+        [
+          898,
+          213.5,
+          14
+        ],
+        [
+          954,
+          174.5,
+          6
+        ]
+      ]
+    ]
+  }
+}

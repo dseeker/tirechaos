@@ -18,6 +18,9 @@ const FINE_EXIT_M:=16.5
 const FINE_MAX_CELLS:=240
 const FINE_LEAVES:=3
 var fine_active:=false
+var lush_active:=false
+const LUSH_LEAVES:=3
+const LUSH_TRIS_PER_LEAF:=7
 var eco:Node
 var world:MountainWorld
 var profile:RegionalTerrainScale
@@ -38,11 +41,17 @@ static func eligible(web:bool,renderer:String,low:bool,stage:int,requested:bool)
 func configure(owner:Node)->bool:
 	eco=owner;world=eco.world;profile=eco.profile
 	fine_active=ExperimentalFeatures.runtime_requested(&"irish_plush_fine_sward")
-	var tex:=load(FINE_SOURCE_COLOR if fine_active else SOURCE_COLOR) as Texture2D
+	lush_active=fine_active and IrishLushSource.ready(false,profile.stage) and IrishLushSource.ground_bound(world.ground_material)
+	var tex:=load(IrishLushSource.LEAF_COLOR if lush_active else (FINE_SOURCE_COLOR if fine_active else SOURCE_COLOR)) as Texture2D
 	if tex==null or tex.get_width()!=1024 or tex.get_height()!=1024:return false
-	material=ShaderMaterial.new();material.shader=preload("res://shaders/irish_plush_fine_sward.gdshader") if fine_active else preload("res://shaders/irish_plush_sward.gdshader")
+	material=ShaderMaterial.new();material.shader=preload("res://shaders/irish_plush_lush_sward.gdshader") if lush_active else (preload("res://shaders/irish_plush_fine_sward.gdshader") if fine_active else preload("res://shaders/irish_plush_sward.gdshader"))
 	material.set_shader_parameter("leaf_source",tex)
-	mesh=fine_blade_mesh() if fine_active else blade_mesh();mesh.surface_set_material(0,material)
+	if lush_active:
+		material.set_shader_parameter("leaf_opacity",IrishLushSource.texture(IrishLushSource.LEAF_OPACITY))
+		material.set_shader_parameter("leaf_normal",IrishLushSource.texture(IrishLushSource.LEAF_NORMAL))
+		material.set_shader_parameter("leaf_roughness",IrishLushSource.texture(IrishLushSource.LEAF_ROUGH))
+		material.set_shader_parameter("leaf_scattering",IrishLushSource.texture(IrishLushSource.LEAF_SCATTER))
+	mesh=lush_blade_mesh() if lush_active else (fine_blade_mesh() if fine_active else blade_mesh());mesh.surface_set_material(0,material)
 	trail=OpenGrassTreadAtlas.new(false)
 	trail.configure_index(Rect2(profile.minimum,profile.dimensions()))
 	material.set_shader_parameter("page_index",trail.page_index_texture)
@@ -86,6 +95,26 @@ static func fine_blade_mesh()->ArrayMesh:
 		for ix in [0,2,1,1,2,3,2,4,3,3,4,5,4,6,5]:indices.append(offset+int(ix))
 	var arr:Array=[];arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX]=vertices;arr[Mesh.ARRAY_TEX_UV]=uv;arr[Mesh.ARRAY_TEX_UV2]=uv2;arr[Mesh.ARRAY_NORMAL]=normals;arr[Mesh.ARRAY_INDEX]=indices
+	var result:=ArrayMesh.new();result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
+	return result
+static func lush_blade_mesh()->ArrayMesh:
+	# Two source UV axes are longitudinal x and transverse y. Three
+	# individual leaves per crown; four width rings and real taper tip.
+	var vertices:=PackedVector3Array();var normals:=PackedVector3Array()
+	var uv:=PackedVector2Array();var uv2:=PackedVector2Array()
+	var tangents:=PackedFloat32Array();var indices:=PackedInt32Array()
+	for leaf in LUSH_LEAVES:
+		var offset:=vertices.size()
+		for t in [0.0,.28,.56,.82]:
+			for side in [0,1]:
+				vertices.append(Vector3(float(side)-.5,float(t),0))
+				normals.append(Vector3.UP);uv.append(Vector2(float(t),float(side)));uv2.append(Vector2(float(leaf),0.))
+				tangents.append_array(PackedFloat32Array([1.,0.,0.,1.]))
+		vertices.append(Vector3(0,1,0));normals.append(Vector3.UP);uv.append(Vector2(1.,.5));uv2.append(Vector2(float(leaf),0.))
+		tangents.append_array(PackedFloat32Array([1.,0.,0.,1.]))
+		for ix in [0,2,1,1,2,3,2,4,3,3,4,5,4,6,5,5,6,7,6,8,7]:indices.append(offset+int(ix))
+	var arr:Array=[];arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX]=vertices;arr[Mesh.ARRAY_TEX_UV]=uv;arr[Mesh.ARRAY_TEX_UV2]=uv2;arr[Mesh.ARRAY_NORMAL]=normals;arr[Mesh.ARRAY_TANGENT]=tangents;arr[Mesh.ARRAY_INDEX]=indices
 	var result:=ArrayMesh.new();result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
 	return result
 func _maximum_cells()->int:return FINE_MAX_CELLS if fine_active else MAX_CELLS
@@ -170,4 +199,4 @@ func step(delta:float,eye:Vector3)->void:
 func snapshot()->Dictionary:
 	var hashes:Dictionary={}
 	for k in cells:hashes[str(k)]=cells[k].root_sha
-	return {"enabled":true,"resident_cells":cells.size(),"roots":roots,"peak_roots":peak_roots,"triangles":roots*(FINE_LEAVES*5 if fine_active else 5),"individual_leaves":roots*(FINE_LEAVES if fine_active else 1),"fine_active":fine_active,"builds":builds,"retires":retires,"refused":refused,"root_hashes":hashes,"cell_m":CELL,"grid":GRID,"fade_m":[FINE_FADE_START,FINE_FADE_END] if fine_active else [FADE_IN_M,FADE_OUT_M],"load_m":_load_m(),"retire_m":_exit_m(),"max_cells":_maximum_cells(),"contact":trail.snapshot(),"source_leaf":FINE_SOURCE_COLOR if fine_active else SOURCE_COLOR}
+	return {"enabled":true,"resident_cells":cells.size(),"roots":roots,"peak_roots":peak_roots,"triangles":roots*(LUSH_LEAVES*LUSH_TRIS_PER_LEAF if lush_active else (FINE_LEAVES*5 if fine_active else 5)),"individual_leaves":roots*(LUSH_LEAVES if lush_active else (FINE_LEAVES if fine_active else 1)),"fine_active":fine_active,"lush_active":lush_active,"builds":builds,"retires":retires,"refused":refused,"root_hashes":hashes,"cell_m":CELL,"grid":GRID,"fade_m":[FINE_FADE_START,FINE_FADE_END] if fine_active else [FADE_IN_M,FADE_OUT_M],"load_m":_load_m(),"retire_m":_exit_m(),"max_cells":_maximum_cells(),"contact":trail.snapshot(),"source_leaf":IrishLushSource.LEAF_COLOR if lush_active else (FINE_SOURCE_COLOR if fine_active else SOURCE_COLOR)}
