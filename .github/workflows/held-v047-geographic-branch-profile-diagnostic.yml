@@ -1,0 +1,213 @@
+name: Held geographic branch corridor exact cached-vs-uncached profile diagnostic
+# Inert source only; unique reviewed activation and attempt1.
+on:
+  push:
+    branches:
+      - godot/future-v047-geographic-branch-profile-diagnostic-hosted-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-v047-geographic-branch-profile-diagnostic
+  cancel-in-progress: false
+env:
+  FORMAL: 288ddc91b0488c4c94ec1976d49e5660bc032036
+  FORMAL_TREE: 9415a5b8912909096e8e5ba2377d7bf26f90afc9
+  QA_SOURCE: 432482002989b92838d2cb8335ff1312a3c294a6
+  QA_TREE: c17e021c9127771ff44ccad8da170dd676f27abd
+  QA_WORKFLOW: .github/workflows/held-v047-geographic-branch-profile-diagnostic.yml
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  source:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v047-geographic-branch-profile-diagnostic-hosted-qa' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Initialize exact headless evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/geographic-branch-profile-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$EVIDENCE"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/geographic-branch-profile-engine/bin" >> "$GITHUB_ENV"
+          printf '{"run":"%s","attempt":"%s","ref":"%s","workflow":"%s","formal":"%s","formal_tree":"%s","qa":"%s","qa_tree":"%s","status":"RED_PENDING","native_raster_proven":false,"public_media_eligible":false}\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" "$FORMAL" "$FORMAL_TREE" "$QA_SOURCE" "$QA_TREE" > "$EVIDENCE/identity.json"
+      - name: Checkout exact held workflow child
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 6
+          persist-credentials: false
+      - name: Verify exact candidate ancestry, source blobs and full tracked manifest
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          exec > >(tee "$EVIDENCE/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v047-geographic-branch-profile-diagnostic-hosted-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$FORMAL^{tree}")" = "$FORMAL_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git rev-parse HEAD~2)" = 8c8eef56e370624b77f71770b976d93afd06aacd
+          test "$(git rev-parse HEAD~3)" = 8f1420effac193d01c7b69a7551e93704cd8d36c
+          test "$(git rev-parse HEAD~4)" = f7d1764a305bcee34761af14a381e94027a20251
+          test "$(git rev-parse HEAD~5)" = "$FORMAL"
+          test "$(git diff --name-only HEAD~2 "$QA_SOURCE")" = godot/tests/geographic_branch_ring_resource_qa.gd
+          for spec in "godot/scripts/geographic_route_ring_plan.gd:404aea044a7f885ffe64cebf426c71b763129c79" "godot/scripts/geographic_route_rings.gd:91fdadd40a79b11375e7670c72315ae39d1332f2" "godot/scripts/campaign_challenges.gd:91dbb11497193a8e047651420c2b06062494e13e" "godot/scripts/experimental_features.gd:d0a7def935724d9f2c15cbb581dacb887355f25e" "godot/tests/geographic_branch_ring_resource_qa.gd:782e8e68eb16f5465b23f0865b5ecf48e70f806e" "godot/tests/geographic_branch_ring_public_qa.gd:fb33f8e97d668418edbb09b789df8c3100894bba" "godot/tests/geographic_branch_ring_preferences_qa.gd:40a6f528e6f9e2f3236c8e1f86e07e0430618fb5" "godot/tools/verify_geographic_branch_ring_public.py:c3738bd78b9a8dcbefeb93bef63264af52f7e7f0" "docs/GEOGRAPHIC-BRANCH-GROUND-CORRIDOR-REVIEW.md:978eabac4f93f838d2433a5c0a34659962e25528";do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git rev-parse "$QA_SOURCE:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          test "$(git rev-parse HEAD:godot/assets/impact_fx/contact_chips.png.import)" = e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+          test -z "$(git status --porcelain --untracked-files=all)"
+          python3 -c 'import ast,pathlib;ast.parse(pathlib.Path("godot/tools/verify_geographic_branch_ring_public.py").read_text())'
+          cat > "$EVIDENCE/rehash-source.py" <<'PY'
+          import hashlib,json,pathlib,subprocess,sys
+          root=pathlib.Path('.').resolve(); dest=pathlib.Path(sys.argv[1])
+          rows=[];bad=[]
+          for record in subprocess.check_output(['git','ls-tree','-rz','--full-tree','HEAD']).split(b'\0'):
+              if not record:continue
+              meta,raw=record.split(b'\t',1);mode,kind,expected=meta.decode().split();name=raw.decode()
+              path=root/name
+              assert kind=='blob' and mode in ('100644','100755') and path.is_file() and not path.is_symlink(),name
+              size=path.stat().st_size
+              git_hash=hashlib.sha1(b'blob '+str(size).encode()+b'\0');sha=hashlib.sha256()
+              with path.open('rb') as f:
+                  for chunk in iter(lambda:f.read(1024*1024),b''):git_hash.update(chunk);sha.update(chunk)
+              actual=git_hash.hexdigest()
+              rows.append({'path':name,'mode':mode,'expected_git_blob':expected,'actual_git_blob':actual,'bytes':size,'sha256':sha.hexdigest()})
+              if actual!=expected:bad.append(name)
+          dest.write_text(json.dumps(rows,sort_keys=True,separators=(',',':'))+'\n')
+          print('actual tracked source files',len(rows),'bytes',sum(r['bytes'] for r in rows),'mismatches',bad)
+          assert not bad,bad
+          PY
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-pre.json"
+          sha256sum "$EVIDENCE/source-pre.json" | tee "$EVIDENCE/source-pre.sha256"
+      - name: Install exact pinned Godot editor only
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p "$GODOT_CI_BIN"
+          work="$RUNNER_TEMP/geographic-source-qa-engine-download"
+          mkdir -p "$work"
+          cd "$work"
+          archive=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$archive" -o "$archive"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip' | sha256sum -c | tee "$EVIDENCE/editor-archive-sha256.log"
+          unzip -tq "$archive"
+          unzip -q "$archive"
+          install -m755 Godot_v4.8-stable_linux.x86_64 "$GODOT_CI_BIN/godot"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$EVIDENCE/engine-executable-sha256.log"
+          "$GODOT_CI_BIN/godot" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+      - name: Clean exact import, actual parser and strict post-import source bytes
+        id: imported
+        shell: bash
+        timeout-minutes: 13
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/geographic-source-import-profile"
+          mkdir -p "$profile/config" "$profile/data" "$profile/cache"
+          mkdir -m 700 "$profile/runtime"
+          export XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime"
+          timeout --kill-after=10 660 "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee "$EVIDENCE/import.log"
+          git status --porcelain --untracked-files=all > "$EVIDENCE/post-import-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/post-import-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/post-import-staged.patch"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-post-import.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-post-import.json"
+          test ! -s "$EVIDENCE/post-import-tracked.patch"
+          test ! -s "$EVIDENCE/post-import-staged.patch"
+          if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log"; then exit 1;fi
+          for script in tests/geographic_branch_ring_resource_qa.gd tests/geographic_branch_ring_public_qa.gd tests/geographic_branch_ring_preferences_qa.gd tests/experimental_features_native_qa.gd;do
+            test -f "godot/$script"
+            timeout --kill-after=5 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://$script" 2>&1 | tee "$EVIDENCE/parse-$(basename "$script").log"
+            if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/parse-$(basename "$script").log";then exit 1;fi
+          done
+      - name: Single actual previously RED positive resource arm and unchanged strict gates
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+          for arm in positive;do
+            case "$arm" in
+              stock) flags=(--geographic-branches-expect=off);;
+              positive) flags=(--geographic-branches-expect=on --geographic-branch-ring-routes);;
+              negative) flags=(--geographic-branches-expect=off --geographic-branch-ring-routes --no-geographic-branch-ring-routes);;
+            esac
+            dir="$EVIDENCE/resource-$arm";mkdir -p "$dir"
+            profile="$RUNNER_TEMP/geographic-branch-qa-resource-$arm"
+            cmd=("$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 30 --script res://tests/geographic_branch_ring_resource_qa.gd -- "${flags[@]}")
+            mkdir -p "$profile"/{data,config,cache,runtime};chmod 700 "$profile/runtime"
+            printf '%q ' "${cmd[@]}" > "$dir/command.txt";printf '\n' >> "$dir/command.txt"
+            set +e
+            XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" timeout --signal=INT --kill-after=10 180 "${cmd[@]}" > "$dir/engine.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" > "$dir/exit-code.txt";tail -20 "$dir/engine.log"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$dir/engine.log";then fail=1;fi
+          done
+          exit "$fail"
+      - name: Independently quantify actual stored and uncached corridor profile without relaxing limits
+        if: always() && steps.imported.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$EVIDENCE" <<'PY'
+          import json,math,pathlib,re,sys
+          root=pathlib.Path(sys.argv[1]);d=root/'resource-positive'
+          log=(d/'engine.log').read_text();prefix="GROUND CORRIDOR PROFILE "
+          def unique(rows):
+              out={}
+              for k,v in rows:
+                  if k in out:raise ValueError("duplicate key "+k)
+                  out[k]=v
+              return out
+          profiles=[json.loads(line[len(prefix):],object_pairs_hook=unique) for line in log.splitlines() if line.startswith(prefix)]
+          assert len(profiles)==4 and len({(r["stage"],r["sequence"]) for r in profiles})==4
+          for row in profiles:
+              a,b=row["actual_planned"],row["actual_uncached_replay"]
+              def within(v):
+                  return bool(v) and v.get("samples")==20 and 0<=v.get("max_downhill_grade",9)<=.50 and 0<=v.get("max_adjacent_grade_change",9)<=.18 and 0<=v.get("max_crossfall",9)<=.32 and all(math.isfinite(x) for x in v.values())
+              row["actual_both_profiles_within_original_limits"]=within(a) and within(b)
+              row["actual_absolute_numeric_deltas"]={k:abs(a[k]-b[k]) for k in a} if a.keys()==b.keys() else None
+          failures=[l for l in log.splitlines() if l.startswith("FAIL ")]
+          assert not re.search(r"SCRIPT ERROR:|Parse Error:|Failed to load script",log,re.I)
+          matches=re.findall(r"(?m)^GEOGRAPHIC BRANCH RINGS (\d+)/(\d+) \((\d+) failed\)$",log)
+          assert len(matches)==1
+          passed,total,failed=map(int,matches[0])
+          strict=(d/'exit-code.txt').read_text().strip()=='0' and failed==0 and passed==total and not failures and all(r["exact_profile_equality"] and r["actual_both_profiles_within_original_limits"] for r in profiles)
+          result={"actual_strict_resource_green":strict,"actual_numeric_profiles":profiles,"actual_assertions":{"passed":passed,"total":total,"failed":failed},"actual_failures":failures,"native_raster_proven":False,"public_media_eligible":False}
+          (root/'profile-diagnostic.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
+          print(result);sys.exit(not strict)
+          PY
+      - name: Strict final source manifest and identity guard (including failed runs)
+        if: always()
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$EVIDENCE/final-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-final.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-final.json"
+          test ! -s "$EVIDENCE/final-tracked.patch"
+          test ! -s "$EVIDENCE/final-staged.patch"
+      - name: Preserve actual raw source, source route, parser and independent comparison evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v047-geographic-branch-profile-diagnostic-raw
+          path: ${{ env.EVIDENCE }}/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
