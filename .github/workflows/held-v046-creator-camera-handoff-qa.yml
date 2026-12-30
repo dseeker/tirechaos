@@ -1,0 +1,229 @@
+name: Held Creator real launch camera handoff source QA
+# INACTIVE DRAFT. Root must activate exact immutable workflow-only child once.
+on:
+  push:
+    branches:
+      - godot/future-v046-creator-camera-handoff-hosted-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-v046-creator-camera-handoff
+  cancel-in-progress: false
+env:
+  SOURCE: 440c9b90f74aeed8bd1e540b7c3cb5632999c4ed
+  QA_SOURCE: ec8c697cc825eb5e40aadc8ea9bfcb1b02340274
+  QA_TREE: 94c6fe4b519ed6b6bb7ffcce50b64c9e3b54b376
+  QA_WORKFLOW: .github/workflows/held-v046-creator-camera-handoff-qa.yml
+jobs:
+  headless:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v046-creator-camera-handoff-hosted-qa' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Initialize isolated raw evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/creator-energy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$EVIDENCE"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          printf 'run=%s\nattempt=%s\nref=%s\nworkflow_sha=%s\nsource=%s\nqa_source=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" "$SOURCE" "$QA_SOURCE" > "$EVIDENCE/run-identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Check immutable workflow-only child and exact published baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee "$EVIDENCE/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-creator-camera-handoff-hosted-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse HEAD^^)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = c29caf6c41eddaafee537fb3eb3ff2480bffb953
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          diff -u <(printf "%s\n" docs/DESKTOP-CREATOR-CAMERA-HANDOFF-REVIEW.md godot/scripts/chaos_creator.gd godot/scripts/experimental_features.gd godot/tests/showcase_creator_camera_handoff_qa.gd godot/tests/creator_camera_preferences_qa.gd godot/tools/verify_creator_camera_handoff.py godot/tests/experimental_features_native_qa.gd godot/tools/test_experimental_features_web.py godot/tools/test_experimental_earned_career_web.py | sort) <(git diff --name-only "$SOURCE" "$QA_SOURCE" | sort)
+          for spec in "godot/scripts/chaos_creator.gd:2257ff6a95bb5582a543d15ac32d38227a7c8c50" "godot/scripts/experimental_features.gd:6709b73cb6f0250828dfb5bed81963cf39968e07" "godot/tests/showcase_creator_camera_handoff_qa.gd:52c89107d1f6b450a40f183e7b9f18c8bea7077e" "godot/tests/creator_camera_preferences_qa.gd:2e0d3f1e2cc41eea5969ab2d7a322ec4624d7e8b" "godot/tools/verify_creator_camera_handoff.py:8ab115cc28facc07a60ec8e13c6645024caa95db" "godot/tests/experimental_features_native_qa.gd:26584c39796a135993dae7bcb88b8525fb601453" "godot/tools/test_experimental_features_web.py:90ae9e9da1df4479c4b9b63b69c77fdf967b8f1a" "godot/tools/test_experimental_earned_career_web.py:5b7c0b233c83f7e1b1e31b1a33e9573d312efe9e" "docs/DESKTOP-CREATOR-CAMERA-HANDOFF-REVIEW.md:d9e7d2ad1da168b79200e9a0164a183c606f3b43";do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git rev-parse "$QA_SOURCE:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          git fetch --depth=1 origin tag v0.4.6-preview
+          test "$(git rev-parse 'v0.4.6-preview^{commit}')" = "$SOURCE"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          test "$(git rev-parse HEAD:godot/assets/impact_fx/contact_chips.png.import)" = e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+          cat > "$EVIDENCE/rehash-source.py" <<'PY'
+          import hashlib,json,pathlib,subprocess,sys
+          root=pathlib.Path('.').resolve(); dest=pathlib.Path(sys.argv[1])
+          rows=[];bad=[]
+          for record in subprocess.check_output(['git','ls-tree','-rz','--full-tree','HEAD']).split(b'\0'):
+              if not record:continue
+              meta,raw=record.split(b'\t',1);mode,kind,expected=meta.decode().split();name=raw.decode()
+              path=root/name
+              assert kind=='blob' and mode in ('100644','100755') and path.is_file() and not path.is_symlink(),name
+              size=path.stat().st_size
+              git_hash=hashlib.sha1(b'blob '+str(size).encode()+b'\0');sha=hashlib.sha256()
+              with path.open('rb') as f:
+                  for chunk in iter(lambda:f.read(1024*1024),b''):git_hash.update(chunk);sha.update(chunk)
+              actual=git_hash.hexdigest()
+              rows.append({'path':name,'mode':mode,'expected_git_blob':expected,'actual_git_blob':actual,'bytes':size,'sha256':sha.hexdigest()})
+              if actual!=expected:bad.append(name)
+          dest.write_text(json.dumps(rows,sort_keys=True,separators=(',',':'))+'\n')
+          print('actual tracked source files',len(rows),'bytes',sum(r['bytes'] for r in rows),'mismatches',bad)
+          assert not bad,bad
+          PY
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-pre.json"
+          sha256sum "$EVIDENCE/source-pre.json" | tee "$EVIDENCE/source-pre.sha256"
+      - name: Install exact official Godot editor only
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GODOT_CI_BIN"
+          work="$RUNNER_TEMP/creator-energy-engine-download"
+          mkdir -p "$work"
+          cd "$work"
+          archive=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$archive" -o "$archive"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip' | sha256sum -c | tee "$EVIDENCE/editor-archive-sha256.log"
+          unzip -tq "$archive"
+          unzip -q "$archive"
+          install -m755 Godot_v4.8-stable_linux.x86_64 "$GODOT_CI_BIN/godot"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$EVIDENCE/engine-executable-sha256.log"
+          "$GODOT_CI_BIN/godot" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+      - name: Import exact source and parse actual runtime/QA
+        id: parser
+        timeout-minutes: 13
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_CI_BIN/godot" --version | tee "$EVIDENCE/engine-version.txt"
+          timeout 660 "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee "$EVIDENCE/import.log"
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log"; then exit 1;fi
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-import.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-import.json"
+          for script in tests/showcase_creator_camera_handoff_qa.gd tests/creator_camera_preferences_qa.gd;do
+            timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://$script" 2>&1 | tee "$EVIDENCE/parse-$(basename "$script").log"
+            if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/parse-$(basename "$script").log";then exit 1;fi
+          done
+      - name: Nine independent actual legal Creator camera and physical route arms
+        if: ${{ !cancelled() && steps.parser.outcome == 'success' }}
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+          for view in 0 1 2;do
+            for arm in stock positive negative;do
+              dir="$EVIDENCE/$arm-$view";mkdir -p "$dir"
+              profile="$RUNNER_TEMP/creator-camera-handoff-qa-$arm-$view"
+              mkdir -p "$profile"/{data,config,cache,runtime};chmod 700 "$profile/runtime"
+              opts=()
+              if [[ "$arm" == positive ]];then opts=(--creator-camera-handoff --creator-camera-handoff-expect-on);fi
+              if [[ "$arm" == negative ]];then opts=(--creator-camera-handoff --no-creator-camera-handoff);fi
+              cmd=("$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 30 --script res://tests/showcase_creator_camera_handoff_qa.gd -- "--capture-source-sha=$SOURCE" --capture-release-tag=v0.4.6-preview "--capture-dir=$dir/raw" "--trace=$dir/raw/runtime.jsonl" --dev-trial-tires --creator-energy-recipe=control-v2 "--creator-energy-camera=$view" "${opts[@]}")
+              printf '%q ' "${cmd[@]}" > "$dir/command.txt"
+              printf '\n' >> "$dir/command.txt"
+              set +e
+              XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" timeout --kill-after=5 110 "${cmd[@]}" > "$dir/engine.log" 2>&1
+              rc=$?
+              set -e
+              printf '%s\n' "$rc" > "$dir/exit-code.txt";cat "$dir/engine.log"
+              if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$dir/engine.log";then fail=1;fi
+            done
+          done
+          exit "$fail"
+      - name: Five actual saved preference restart phases
+        if: ${{ !cancelled() && steps.parser.outcome == 'success' }}
+        timeout-minutes: 6
+        shell: bash
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/creator-camera-pref-qa"
+          mkdir -p "$profile"/{data,config,cache,runtime};chmod 700 "$profile/runtime"
+          export XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" CREATOR_CAMERA_PREF_ISOLATED=1
+          for phase in fresh on negative disable off;do
+            dir="$EVIDENCE/prefs-$phase";mkdir -p "$dir"
+            opts=()
+            if [[ "$phase" == negative ]];then opts=(--creator-camera-handoff --no-creator-camera-handoff);fi
+            cmd=("$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 60 --script res://tests/creator_camera_preferences_qa.gd -- "--creator-camera-pref-phase=$phase" "${opts[@]}")
+            printf '%q ' "${cmd[@]}" > "$dir/command.txt"
+            set +e
+            timeout --kill-after=5 60 "${cmd[@]}" > "$dir/engine.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" > "$dir/exit-code.txt";cat "$dir/engine.log"
+            find "$XDG_DATA_HOME" -type f -name tirechaos-settings.cfg -exec sha256sum {} \; > "$dir/settings-hash.txt"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$dir/engine.log";then exit 1;fi
+          done
+      - name: Independent actual trajectory/camera/lifecycle parity and saved restart proof
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+          set +e
+          python3 godot/tools/verify_creator_camera_handoff.py "$EVIDENCE" | tee "$EVIDENCE/camera-verifier.log"
+          rc=$?
+          set -e
+          if [[ "$rc" != 0 ]];then fail=1;fi
+          python3 - "$EVIDENCE" <<'PY' || fail=1
+          import json,math,pathlib,sys
+          root=pathlib.Path(sys.argv[1]);errors=[];prefs={}
+          def unique(pairs):
+              result={}
+              for k,v in pairs:
+                  if k in result:raise ValueError("duplicate key "+k)
+                  result[k]=v
+              return result
+          def require(v,n):
+              if not v:raise ValueError(n)
+          for view in range(3):
+              for arm in ("stock","positive","negative"):
+                  try:require((root/f"{arm}-{view}"/"exit-code.txt").read_text().strip()=="0","actual route process rc")
+                  except Exception as e:errors.append(f"{arm}-{view}: "+str(e))
+          for phase in ("fresh","on","negative","disable","off"):
+              try:
+                  d=root/("prefs-"+phase)
+                  require((d/"exit-code.txt").read_text().strip()=="0","actual preference process")
+                  rows=[json.loads(l.removeprefix("CREATOR CAMERA PREF "),object_pairs_hook=unique) for l in (d/"engine.log").read_text().splitlines() if l.startswith("CREATOR CAMERA PREF ")]
+                  require(len(rows)==1,"actual original Settings summary")
+                  q=rows[0];s=q["actual"]
+                  require(q["phase"]==phase and q["checks"]>=4 and q["failures"]==0,"actual phase checks")
+                  require(s["available"] and not s["default_on"] and s["saved"]==(phase in ("fresh","on","negative")) and s["runtime_effective"]==(phase in ("on","disable")),"actual saved and latched status")
+                  prefs[phase]=q
+              except Exception as e:errors.append("preferences "+phase+": "+str(e))
+          result={"actual_headless_only":True,"native_raster_proven":False,"public_media_eligible":False,"editorial_accepted":False,"prefs":prefs,"errors":errors,"acceptance":not errors}
+          (root/"actual-preference-verification.json").write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
+          print(result);sys.exit(bool(errors))
+          PY
+          exit "$fail"
+      - name: Strict final exact source
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$EVIDENCE/final-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$EVIDENCE/final-staged.patch"
+          test ! -s "$EVIDENCE/final-tracked.patch"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-final.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-final.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: v046-creator-camera-handoff-headless-raw
+          path: ${{ env.EVIDENCE }}/
+          if-no-files-found: warn
+          retention-days: 7
