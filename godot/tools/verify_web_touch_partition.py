@@ -31,7 +31,7 @@ def screen_manifest(rows,folder):
         assert before["viewport"]["inner"]==after["viewport"]["inner"] and before["canvas"]["backing"]==after["canvas"]["backing"]
         assert all(before["q"]["state"].get(k)==after["q"]["state"].get(k) for k in ("scene_instance_id","world_instance_id"))
 def verify_route(folder,group,seal,qa):
-    actual=folder/"browser/actual-touch-e2e.json";x=json.loads(actual.read_text());ids=list(GROUPS[group])
+    route_report=folder/"browser/actual-touch-e2e.json";x=json.loads(route_report.read_text());ids=list(GROUPS[group])
     assert x["status"]=="GREEN" and x["actual_group_complete"] is True and x["route_group"]==group and x["profile"]=="dedicated-ipad"
     assert x["runtime_commit"]==RUNTIME and x["runtime_tree"]==RTREE and x["qa_commit"]==qa
     assert x["layout_arm"]=={"layout-default":"default","layout-negative":"negative"}.get(group,"both")
@@ -79,10 +79,10 @@ def verify_route(folder,group,seal,qa):
         assert rot["accepted"] is True and rot["first_settled_seq"]>rot["before_seq"] and rot["final_settled_seq"]>rot["first_settled_seq"] and rot["final_frame"]>rot["before_frame"]
         good=[v for v in rot["samples"] if v["consistent"]]
         assert len(good)>=2 and good[-1]["seq"]>good[-2]["seq"] and good[-1]["frame"]>good[-2]["frame"] and good[-1]["inner"]==rot["requested_css_size"]
-        actual=good[-1]["actual_responsive_owner"];owner=actual["actual_owner"]
-        if group in ("layout-default","layout-negative"):assert not actual["requested"] and actual["expected_layout"]=="legacy" and not owner
+        owner_witness=good[-1]["actual_responsive_owner"];owner=owner_witness["actual_owner"]
+        if group in ("layout-default","layout-negative"):assert not owner_witness["requested"] and owner_witness["expected_layout"]=="legacy" and not owner
         else:
-            assert actual["requested"] and owner["active"] and owner["portrait_enabled"] and owner["landscape_enabled"] and owner["fault"]=="" and owner["layout"]==actual["expected_layout"]
+            assert owner_witness["requested"] and owner["active"] and owner["portrait_enabled"] and owner["landscape_enabled"] and owner["fault"]=="" and owner["layout"]==owner_witness["expected_layout"]
             before=rot["actual_owner_before"];after=rot["actual_owner_after"]
             if before and after and before["layout"]!=after["layout"]:assert after["transitions"]==before["transitions"]+1 and after["live_cancellations"]==before["live_cancellations"]+1
         assert good[-1]["actual_minimum_target"]==good[-1]["expected_minimum_logical"] and good[-1]["backing"]==good[-1]["root_backing"]==good[-1]["shell_backing"]
@@ -150,12 +150,12 @@ def verify_route(folder,group,seal,qa):
             needed|=specific.get(n,{"matrix-real-trial-motion-"+n,"matrix-trial-camera-"+n,"matrix-trial-reset-"+n})
             if n=="03":needed.add("actual-held-bowling-charge-actual-dom-cancel")
             assert needed<=labels,(n,"missing actual mode witness",sorted(needed-labels))
-    screen_manifest(x["actual_screenshots"],actual.parent)
+    screen_manifest(x["actual_screenshots"],route_report.parent)
     attempts=x["actual_screenshot_attempts"]
     assert len(attempts)==len(x["actual_screenshots"]) and all(r["status"]=="GREEN" for r in attempts)
     assert len({r["label"] for r in attempts})==len(attempts)
     assert {r["label"]+".png" for r in attempts}=={r["path"] for r in x["actual_screenshots"]}
-    return {"group":group,"status":"GREEN","completed_mode_ids":x["actual_completed_mode_ids"],"actual_geographic_stages":x["actual_completed_geographic_stages"],"actual_core":x["actual_touch_core"],"actual_persistence":x["actual_same_origin_persistence"],"actual_pck_sha256":next(r["actual_sha256"] for r in body if r["path"]=="index.pck"),"actual_route_report_sha256":sha_file(actual),"actual_screenshots":len(x["actual_screenshots"])}
+    return {"group":group,"status":"GREEN","completed_mode_ids":x["actual_completed_mode_ids"],"actual_geographic_stages":x["actual_completed_geographic_stages"],"actual_core":x["actual_touch_core"],"actual_persistence":x["actual_same_origin_persistence"],"actual_pck_sha256":next(r["actual_sha256"] for r in body if r["path"]=="index.pck"),"actual_route_report_sha256":sha_file(route_report),"actual_screenshots":len(x["actual_screenshots"])}
 def main():
     p=argparse.ArgumentParser();p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--routes",type=pathlib.Path,required=True);p.add_argument("--qa",required=True);p.add_argument("--build-result",required=True);p.add_argument("--routes-result",required=True);p.add_argument("--out",type=pathlib.Path,required=True);a=p.parse_args()
     result={"runtime":RUNTIME,"runtime_tree":RTREE,"qa":a.qa,"actual_hardware_ipad":False,"public_media_eligible":False,"status":"RED","build_job_result":a.build_result,"routes_job_result":a.routes_result,"groups":[]}
