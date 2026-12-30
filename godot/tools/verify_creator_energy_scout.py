@@ -19,9 +19,13 @@ try:
     t=[load(s) for s in (a.raw/"runtime.jsonl").read_text().splitlines() if s.strip()]
     fs=d["frames"];contacts=d["direct_contacts"];recipe=d["recipe"];view=d["camera_choice"]
     need(d["source_commit"]=="440c9b90f74aeed8bd1e540b7c3cb5632999c4ed" and d["release_tag"]=="v0.4.6-preview" and d["headless_route_only"] and not d["native_raster_proven"] and not d["public_media_eligible"],"strict current source headless-only")
-    need(recipe in ("control-v2","steep-ramp-v3") and view in (0,1,2) and not d["errors"],"actual known fixture and no failed runtime checks")
+    need(recipe in ("control-v2","steep-ramp-v3","steep-landing-v4") and view in (0,1,2) and not d["errors"],"actual known fixture and no failed runtime checks")
     l=d["launch"]
-    need(l["recordless"] and l["no_body_or_camera_write"] and l["actual_launches"]==1 and l["heading"]==0 and l["tire"]=="suv" and l["drop"]==(22 if recipe=="steep-ramp-v3" else 10),"actual original legal editor/launch")
+    need(l["recordless"] and l["no_body_or_camera_write"] and l["actual_launches"]==1 and l["heading"]==0 and l["tire"]=="suv" and l["drop"]==(22 if recipe!="control-v2" else 10),"actual original legal editor/launch")
+    if recipe=="steep-landing-v4":
+        expected=[(0,9.6,.3),(0,11.3,-.6),(1,14.2,-.8),(3,18,-.3),(0,23,.4),(1,26,.6),(0,30,.7)]
+        actual=[(int(o["kind"]),float(o["x"]),float(o["z"])) for o in l["layout"]]
+        need(len(actual)==len(expected) and all(a[0]==b[0] and abs(a[1]-b[1])<.001 and abs(a[2]-b[2])<.001 for a,b in zip(actual,expected)),"actual exact imported legal landing corridor recipe")
     launches=[r for r in t if r["event"]=="sandbox_launch"]
     need(len(launches)==1 and abs(launches[0]["data"]["power"]-l["power"])<1e-5,"actual one source launch trace")
     tr={}
@@ -34,7 +38,7 @@ try:
     need(all(fs[i]["tick"]-fs[i-1]["tick"]==4 and fs[i]["process_frame"]-fs[i-1]["process_frame"]==1 for i in range(1,len(fs))),"actual 4 solver ticks per fixed 30fps process observation")
     first=min((v[0]["tick"] for v in dyn.values()),default=-1)
     peak=max((v[0]["actual_speed_mps"] for v in dyn.values()),default=0.)
-    need(peak>=(10. if recipe=="steep-ramp-v3" else 7.),"actual contact energy threshold for selected recipe")
+    need(peak>=(10. if recipe!="control-v2" else 7.),"actual contact energy threshold for selected recipe")
     # Scout chooses only contiguous real observations. Future native capture
     # must start before this contact and independently reproduce actual gates.
     windows=[]

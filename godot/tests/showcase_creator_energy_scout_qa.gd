@@ -9,6 +9,11 @@ const CONTROL:Array[Vector3]=[Vector3(0,2,.3),Vector3(0,3.6,-.7),Vector3(1,5.5,-
 # Same first staggered cluster; steeper editable hill, clean run-up,
 # barrel, then the original ramp and a second disjoint prop cluster.
 const STEEP:Array[Vector3]=[Vector3(0,2,.3),Vector3(0,3.6,-.7),Vector3(1,7.8,-1.4),Vector3(3,13,-2.1),Vector3(0,20,-2.7),Vector3(1,23,-3.4),Vector3(0,29,-4.0)]
+# v4 positions use only the observed no-contact v3 landing corridor:
+# x9.56,z+.028 at14.10m/s and clearance .162; x13.895,z+.113 at14.01m/s.
+# First offset crate induces a natural deflection; second is staggered,
+# with downstream ramp/props authored before launch, not moved afterwards.
+const LANDING:Array[Vector3]=[Vector3(0,9.6,.30),Vector3(0,11.3,-.6),Vector3(1,14.2,-.8),Vector3(3,18,-.3),Vector3(0,23,.4),Vector3(1,26,.6),Vector3(0,30,.7)]
 var g:ChaosCreator
 var actor:RigidBody3D
 var out:=""
@@ -88,7 +93,7 @@ func run()->void:
 		if a.begins_with("--trace="):trace=a.trim_prefix("--trace=")
 		if a.begins_with("--creator-energy-recipe="):recipe=a.trim_prefix("--creator-energy-recipe=")
 		if a.begins_with("--creator-energy-camera="):camera_choice=int(a.trim_prefix("--creator-energy-camera="))
-	if source!=SOURCE or tag!=TAG or recipe not in ["control-v2","steep-ramp-v3"] or camera_choice not in [0,1,2] or out.is_empty() or trace!=out.path_join("runtime.jsonl") or DirAccess.dir_exists_absolute(out) or not OS.has_feature("editor") or DisplayServer.get_name()!="headless" or Engine.physics_ticks_per_second!=120 or "--dev-trial-tires" not in OS.get_cmdline_user_args():quit(2);return
+	if source!=SOURCE or tag!=TAG or recipe not in ["control-v2","steep-ramp-v3","steep-landing-v4"] or camera_choice not in [0,1,2] or out.is_empty() or trace!=out.path_join("runtime.jsonl") or DirAccess.dir_exists_absolute(out) or not OS.has_feature("editor") or DisplayServer.get_name()!="headless" or Engine.physics_ticks_per_second!=120 or "--dev-trial-tires" not in OS.get_cmdline_user_args():quit(2);return
 	if OS.get_environment("XDG_DATA_HOME").is_empty() or not OS.get_environment("XDG_DATA_HOME").contains("creator-energy-qa"):quit(2);return
 	if DirAccess.make_dir_recursive_absolute(out)!=OK:quit(2);return
 	var career_hash:=FileAccess.get_sha256(CareerProgress.SAVE_PATH) if FileAccess.file_exists(CareerProgress.SAVE_PATH) else "missing"
@@ -97,11 +102,11 @@ func run()->void:
 	await scene_changed;await wait_physics(6)
 	g=current_scene as ChaosCreator
 	if not need(is_instance_valid(g) and not g.running and g.layout.is_empty(),"original ready Creator editor"):finish(3);return
-	var selected:Array[Vector3]=STEEP if recipe=="steep-ramp-v3" else CONTROL
+	var selected:Array[Vector3]=LANDING if recipe=="steep-landing-v4" else (STEEP if recipe=="steep-ramp-v3" else CONTROL)
 	var authored:Array[Dictionary]=[]
 	for p in selected:authored.append({"kind":int(p.x),"x":p.y,"z":p.z})
-	var drop:=22.0 if recipe=="steep-ramp-v3" else 10.0
-	var roughness:=.4 if recipe=="steep-ramp-v3" else 1.0
+	var drop:=22.0 if recipe!="control-v2" else 10.0
+	var roughness:=.4 if recipe!="control-v2" else 1.0
 	# Original user portable layout import, no body placement setters.
 	var code:=Marshalls.utf8_to_base64(JSON.stringify({"version":1,"drop":drop,"roughness":roughness,"objects":authored}))
 	var import_button:=button("IMPORT")
@@ -114,7 +119,7 @@ func run()->void:
 	var heading:=label_slider("HEADING / DEG")
 	if not need(is_instance_valid(power) and is_instance_valid(heading),"actual original aim/power controls"):finish(4);return
 	var spec:=g.selected_spec()
-	power.value=minf(14. if recipe=="steep-ramp-v3" else 10.,float(spec.max_launch_speed))
+	power.value=minf(14. if recipe!="control-v2" else 10.,float(spec.max_launch_speed))
 	heading.value=0.
 	if not need(is_equal_approx(g.power,power.value) and is_equal_approx(g.heading,heading.value) and g.launches==0,"actual authoritative public sliders; no auto release"):finish(4);return
 	for p in g.props.get_children():
