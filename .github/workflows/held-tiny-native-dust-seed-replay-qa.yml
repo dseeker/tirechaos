@@ -1,0 +1,143 @@
+name: Held tiny actual native production dust fixed-seed replay proof
+on:
+  push:
+    branches:
+      - godot/future-current440c-tiny-native-dust-seed-replay-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-tiny-native-dust-seed-replay
+  cancel-in-progress: false
+env:
+  SOURCE: f97d8c0c1afb9e29f9cc1af86da7f7d58000630e
+  SOURCE_TREE: 2ce6780387487f7e7c0bee6ba8ad3ee6dd34de4c
+  QA_SOURCE: f615af784ac4da4c12511031304fb3bafb5f4ff4
+  QA_TREE: d9f0bb6018949052f7cf0db790c868a4ef34b116
+  QA_WORKFLOW: .github/workflows/held-tiny-native-dust-seed-replay-qa.yml
+jobs:
+  tiny:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-current440c-tiny-native-dust-seed-replay-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - name: Initialize exact tiny evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/tiny-dust-seed-$GITHUB_RUN_ID";mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\nqa=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$QA_SOURCE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /godot/tests/tiny_native_dust_seed_replay_qa.gd
+            /godot/tools/verify_tiny_native_dust_seed_replay.py
+            /godot/tools/install_godot_ci.sh
+            /godot/tools/stage_tiny_native_dust_seed.py
+            /godot/scripts/tire_terrain_fx.gd
+            /godot/shaders/impact_dust.gdshader
+            /godot/docs/TINY-NATIVE-DUST-SEED-REPLAY-REVIEW.md
+            /.github/workflows/held-tiny-native-dust-seed-replay-qa.yml
+      - name: Prove exact source and only tiny QA overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-current440c-tiny-native-dust-seed-replay-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/docs/TINY-NATIVE-DUST-SEED-REPLAY-REVIEW.md godot/tests/tiny_native_dust_seed_replay_qa.gd godot/tools/verify_tiny_native_dust_seed_replay.py godot/tools/stage_tiny_native_dust_seed.py | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/tests/tiny_native_dust_seed_replay_qa.gd)" = e938cee8d4dc5ee8e9cf01775930e236c9b5f4ba
+          test "$(git hash-object godot/tools/verify_tiny_native_dust_seed_replay.py)" = f97b06550b0379d1cf5972540711e0521a937060
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test "$(git hash-object godot/docs/TINY-NATIVE-DUST-SEED-REPLAY-REVIEW.md)" = ad70513494e08354aaa7aa2f1c290a2334b23865
+          test "$(git hash-object godot/tools/stage_tiny_native_dust_seed.py)" = 30a7d04057f8b2c493c6cdbaefb452d520bfc451
+          test "$(git hash-object godot/scripts/tire_terrain_fx.gd)" = 153d451ee8d1fdf783caeb46bc04546048057d6b
+          test "$(git hash-object godot/shaders/impact_dust.gdshader)" = 10a04b3e91df7c9ad60b764e690dbdc66614d386
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot editor and CPU Vulkan
+        timeout-minutes: 6
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/tiny-dust-seed-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+      - name: Actual tiny project only and parser
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          TINY="$RUNNER_TEMP/tiny-dust-seed-project";mkdir -p "$TINY"
+          python3 godot/tools/stage_tiny_native_dust_seed.py "$GITHUB_WORKSPACE" "$TINY" "$RAW" | tee "$RAW/staging.log"
+          test "$(git hash-object "$TINY/proof.gd")" = e938cee8d4dc5ee8e9cf01775930e236c9b5f4ba
+          test "$(git hash-object "$TINY/shaders/impact_dust.gdshader")" = 10a04b3e91df7c9ad60b764e690dbdc66614d386
+          sha256sum "$TINY/project.godot" "$TINY/proof.gd" "$TINY/dust_owner.gd" "$TINY/shaders/impact_dust.gdshader" > "$RAW/tiny-source.sha256"
+          echo "TINY=$TINY" >> "$GITHUB_ENV"
+          if timeout 30 "$GODOT_CI_BIN/godot" --headless --path "$TINY" --check-only --script res://proof.gd > "$RAW/parser.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/parser.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser.log"
+          python3 -m py_compile godot/tools/verify_tiny_native_dust_seed_replay.py
+      - name: Five actual isolated native exact dust replay processes
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          failed=0
+          for arm in unseeded-a unseeded-b fixed-a fixed-b fixed-other;do
+            D="$RAW/$arm";P="$RUNNER_TEMP/seed-$arm";mkdir -p "$D" "$P/home" "$P/data" "$P/config" "$P/cache"
+            if HOME="$P/home" XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 120 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$D/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path "$TINY" --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://proof.gd -- --capture-dir="$D" --arm="$arm" > "$D/native.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$D/native.exit"
+            if [[ "$rc" != 0 ]] || ! grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$D/native.log" || grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:|Shader compilation failed|shader error|^FAIL ' "$D/native.log" || [[ "$(find "$D" -maxdepth 1 -type f -name '*.png' | wc -l)" != 2 ]];then failed=1;fi
+          done
+          if python3 godot/tools/verify_tiny_native_dust_seed_replay.py "$RAW" 2>&1 | tee "$RAW/independent.log";then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/independent.exit"
+          sha256sum -c "$RAW/tiny-source.sha256"
+          test "$failed" = 0
+          test "$rc" = 0
+      - name: Exact source guard even red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-tiny-native-dust-seed-replay-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
