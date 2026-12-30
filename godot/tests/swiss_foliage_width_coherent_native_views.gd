@@ -136,7 +136,7 @@ func run()->void:
 		var site:Dictionary=candidates[i].site
 		var point:=Vector2(site.p.x,site.p.z)
 		for delta in OFFSETS:
-			var p:=point+delta
+			var p:Vector2=point+delta
 			var trial:Dictionary=await g.explore_place(p,"child_bike")
 			attempts.append({"actual_site":site.id,"requested":[p.x,p.y],"result":trial})
 			if not trial.get("ok",false):continue
