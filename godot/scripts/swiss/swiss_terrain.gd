@@ -12,7 +12,9 @@ func visual_coarse_stride()->int:
 	return COARSE_STRIDE if OS.has_feature("web") or "--baseline-swiss-mature" in OS.get_cmdline_user_args() else DESKTOP_COARSE_STRIDE
 const CRAG_LOD=preload("res://scripts/swiss/swiss_crag_lod_policy.gd")
 var crag_lod_enabled:=false
+var complete_coarse20_active:=false
 func visual_coarse_stride_for_chunk(k:Vector2i)->int:
+	if complete_coarse20_active and k.x>=0 and k.x<CHUNKS and k.y>=0 and k.y<CHUNKS:return 2
 	return CRAG_LOD.stride(k,visual_coarse_stride(),crag_lod_enabled)
 const COLLISION_GROUP:="swiss_snow_surface"
 const TRUE_SUMMIT_M:=Vector2(-1280,900)
@@ -65,6 +67,7 @@ func build()->void:
 	# original authoritative exact height mesh and Jolt collision.
 	crag_lod_enabled=WorldPreviewProfile.enabled("--swiss-survey-crags")
 	if survey_detail_enabled:survey_detail=SwissSurveyDetail.new()
+	complete_coarse20_active=preload("res://scripts/swiss/swiss_complete_coarse20_review.gd").live_policy(survey_detail!=null and survey_detail.complete_archive_active,visual_coarse_stride())
 	for i in POND_LOCS.size():
 		var p:Vector2=POND_LOCS[i]
 		ponds.append({"center":p,"radius":22.0 if i==3 else 24.0,"depth":.38,"level":DEM.height(p.x,p.y)-.30})

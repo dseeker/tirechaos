@@ -355,7 +355,7 @@ func _bounded_batch(label:String,mesh:Mesh,capacity:int)->MultiMeshInstance3D:
 # fan topology and 10m tile seam.
 func _coarse_render_height(p:Vector2,k:Vector2i)->float:
 	var o:=world._chunk_origin(k);var q:=p-Vector2(o.x,o.z)
-	var step:=world.visual_coarse_stride();var limit:=SwissTerrain.CHUNK_CELLS-step
+	var step:=world.visual_coarse_stride_for_chunk(k) if world.complete_coarse20_active else world.visual_coarse_stride();var limit:=SwissTerrain.CHUNK_CELLS-step
 	var ix:=clampi(floori(q.x/(float(step)*10.))*step,0,limit);var iz:=clampi(floori(q.y/(float(step)*10.))*step,0,limit)
 	var top:=1 if iz==0 else step;var right:=1 if ix==limit else step;var bottom:=1 if iz==limit else step;var left:=1 if ix==0 else step
 	var ring:Array[Vector2i]=[]
