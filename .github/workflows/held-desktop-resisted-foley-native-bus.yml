@@ -1,0 +1,117 @@
+# Held isolated native software mixer only. Never publish or claim physical hardware.
+name: HELD desktop resisted material spatial audio bus
+'on':
+  push:
+    branches: ['godot/future-v047-resisted-foley-native-bus-qa']
+permissions:
+  contents: read
+concurrency:
+  group: held-desktop-resisted-foley-native-bus
+  cancel-in-progress: false
+jobs:
+  native-mixer:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v047-resisted-foley-native-bus-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      QA_SOURCE: '7c6de64e8555f9dc18c53a893c39d8f835cbd1fc'
+      QA_TREE: 'e382db23a98d7dded07f61e40445f808be10063e'
+      QA_WORKFLOW: '.github/workflows/held-desktop-resisted-foley-native-bus.yml'
+      GODOT_ZIP_SHA: 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893'
+      GODOT_BIN_SHA: '282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: false
+      - name: Exact source and original material sample hashes
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object 'godot/scripts/descent.gd')" = '672b545a0ab0a207b3a3d88ee91de9d1ae5300ce'
+          test "$(git hash-object 'godot/scripts/descent_audio.gd')" = '44040c3fe70de4e19d74c23e65495e7eaa418618'
+          test "$(git hash-object 'godot/scripts/experimental_features.gd')" = '8987f5d9e3a29ea0ffa28ce062cf826d41b790dc'
+          test "$(git hash-object 'godot/scripts/player_settings.gd')" = 'fe514b00ec7df6b58cee1d7a94ea3c79db97e501'
+          test "$(git hash-object 'godot/scripts/resisted_impact_foley_review.gd')" = 'f5c7d1c6ee6d3379608bcdbed99b479fcdd98771'
+          test "$(git hash-object 'godot/assets/audio/field/impact_metal.wav')" = 'fe99cec492810301d89518744cf07d5d01563558'
+          test "$(git hash-object 'godot/assets/audio/field/impact_stone.wav')" = 'c1aaf2f594263ac81a813eb564dffddd80c78208'
+          test "$(git hash-object 'godot/assets/audio/field/impact_wood.wav')" = '47d572359340b605a55ddff6276460cae5a7c048'
+          test "$(git hash-object 'godot/tests/resisted_foley_native_bus_qa.gd')" = '417402f859dd55cb43e44cb884016b48c9c7d472'
+          test "$(git hash-object 'godot/tools/verify_resisted_foley_native_bus.py')" = 'c4830299effa3ced68a1cb8105ea69198ac28099'
+          git ls-tree -r -l "$QA_SOURCE" -- godot > review/exact-source-tree.txt
+          test "$(wc -l < review/exact-source-tree.txt)" = 3668
+          git status --porcelain --untracked-files=no > review/pre-source-status.txt
+          test ! -s review/pre-source-status.txt
+          cat > review/prior-actual-contact.txt <<'EOF'
+          Actual independent source route: stock, positive, negative each 15/15.
+          Each 23,181 genuine solver rows, identical non-audio data SHA256 ae6419d8ef4714d3c902da8c72e33e85ed6d089125ca88637dc0232b09a1dd16.
+          Positive alone accepted one original wood cue on genuine resisted B0-SITE-68 at 5.56506633758545 m/s. All final score776 and actual same-world autoREADY.
+          This separate fixture proves isolated software native PCM only, not a physical event or speaker.
+          EOF
+      - name: Pinned Godot official binary and software desktop
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth x11-utils libgl1-mesa-dri mesa-utils unzip
+          curl -fL --retry 2 --max-time 120 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "$GODOT_ZIP_SHA  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          echo "$GODOT_BIN_SHA  $G" | sha256sum -c -
+          chmod +x "$G"
+          echo "GODOT=$G" >> "$GITHUB_ENV"
+          "$G" --version | tee review/godot-version.txt
+          xvfb-run -a glxinfo -B > review/software-display.txt
+      - name: Real editor import and exact fixture parser
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/foley-import"
+          mkdir -p "$profile"/{config,data,cache}
+          timeout 420 env XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          for script in resisted_foley_native_bus_qa; do
+            timeout 90 env XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" "$GODOT" --headless --path godot --script "res://tests/$script.gd" --check-only > "review/$script-parser.log" 2>&1
+          done
+          python3 -c 'import ast,pathlib; ast.parse(pathlib.Path("godot/tools/verify_resisted_foley_native_bus.py").read_text())'
+          git status --porcelain --untracked-files=no > review/post-import-source.txt
+          test ! -s review/post-import-source.txt
+      - name: Three fresh real native mixer arms and independently decoded stereo PCM
+        run: |
+          set -euo pipefail
+          errors=0
+          for arm in stock positive negative; do
+            profile="$RUNNER_TEMP/foley-$arm"
+            mkdir -p "$profile"/{config,data,cache}
+            flags=()
+            if [[ "$arm" != stock ]]; then flags+=(--resisted-impact-foley-review); fi
+            if [[ "$arm" == negative ]]; then flags+=(--no-resisted-impact-foley-review); fi
+            status=0
+            timeout --signal=TERM --kill-after=5 90 env XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24' "$GODOT" --path godot --display-driver x11 --audio-driver Dummy --rendering-method gl_compatibility --resolution 320x180 --script res://tests/resisted_foley_native_bus_qa.gd -- "--foley-arm=$arm" "--foley-out=$PWD/review/$arm" "${flags[@]}" > "review/$arm-native.log" 2>&1 || status=$?
+            printf '%s\n' "$status" > "review/$arm-native.exit"
+            if [[ "$status" != 0 ]] || grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|FAIL )' "review/$arm-native.log"; then errors=$((errors+1)); fi
+          done
+          status=0
+          python3 -B godot/tools/verify_resisted_foley_native_bus.py review > review/strict-pcm-comparator.json 2>&1 || status=$?
+          printf '%s\n' "$status" > review/strict-pcm-comparator.exit
+          cat review/strict-pcm-comparator.json
+          test "$errors" = 0 && test "$status" = 0
+      - name: Preserve exact final source state
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          git diff --binary HEAD -- > review/final-source.patch
+          git status --porcelain --untracked-files=no > review/final-source.txt
+          test ! -s review/final-source.patch && test ! -s review/final-source.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-desktop-resisted-foley-native-bus-${{ github.run_id }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: review/
