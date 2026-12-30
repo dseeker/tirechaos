@@ -63,7 +63,7 @@ static func apply_control(control:Control,minimum:float)->void:
 	var target:=Vector2(maxf(original.x,minimum),maxf(original.y,minimum))
 	if control.custom_minimum_size!=target:control.custom_minimum_size=target
 	if control is OptionButton:
-		var popup:=control.get_popup()
+		var popup:PopupMenu=(control as OptionButton).get_popup()
 		if not popup.has_meta(BASE_POPUP_SEPARATION):popup.set_meta(BASE_POPUP_SEPARATION,popup.get_theme_constant("v_separation"))
 		# Godot's actual popup hit rows include this vertical separation.
 		# Preserve native popup/OptionButton signals; no replacement menu.
