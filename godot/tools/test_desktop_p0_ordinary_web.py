@@ -131,7 +131,7 @@ with tempfile.TemporaryDirectory() as tmp:
             hit(d,controls(d)["launch_button"])
             d=after(d,'s.state==="RUNNING" && s.qa_desktop_p0.body.exists && !s.qa_desktop_p0.body.frozen && s.tire_speed>0.1',"career-real-launch")
             require(qa(d)["body"]["id"]==body["id"],"same physical tire after original button")
-            d=wait('s.state==="RUNNING" && s.tire_position && Math.hypot(s.tire_position[0]-'+str(body["position"][0])+',s.tire_position[2]-'+str(body["position"][2])+')>1',"career-real-body-motion",120000)
+            d=wait('s.state==="RUNNING" && s.tire_position && Math.hypot(s.tire_position[0]-('+json.dumps(body["position"][0],allow_nan=False)+'),s.tire_position[2]-('+json.dumps(body["position"][2],allow_nan=False)+'))>1',"career-real-body-motion",120000)
             snap("02-career-actual-run")
             d=hub(d);card(d,7)
             d=wait('s.scene==="res://scenes/ring_toss.tscn" && s.qa_desktop_p0.state===0 && s.qa_desktop_p0.controls.timing_set_button.fully_visible',"ring-ready")
