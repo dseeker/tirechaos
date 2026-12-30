@@ -80,7 +80,7 @@ func run()->void:
 	ck("actual career bytes unchanged",digest(CareerProgress.SAVE_PATH)==save_before)
 	var after:=digest(PREF)
 	if locked or phase in ["on","off"]:ck("actual restart/locked clicks do not rewrite settings",after==settings_before)
-	var state:=p.experimental_snapshot()
+	var state:Dictionary=p.experimental_snapshot()
 	var f:=FileAccess.open("user://combined-p1-registry-"+phase+".json",FileAccess.WRITE)
 	if f==null:quit(4);return
 	f.store_string(JSON.stringify({"phase":phase,"checks":checks,"failures":bad,"expected_saved_at_start":expected_saved,"expected_runtime":expected_runtime,"settings_before":settings_before,"settings_after":after,"career_before":save_before,"career_after":digest(CareerProgress.SAVE_PATH),"quality":p.values.quality,"physics_hz":Engine.physics_ticks_per_second,"features":state,"original_other_registry_preserved":others(p)==prior_other,"full_optional_addon_gate_replaced":false,"actual_web_or_raster_claim":false}));f.close();quit(0 if bad==0 else 1)
