@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import tempfile
 import ipad_web_full_quality_review as ipad_review
+import ipad_webkit_compat_review as ipad_webkit_review
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSET_LIMIT = 1024
@@ -81,7 +82,8 @@ def adjust_import(path: Path, exact_data: bool = False, exact_alpha: bool = Fals
     s = re.sub(r"(?m)^detect_3d/compress_to=.*$", "detect_3d/compress_to=0", s)
     path.write_text(s)
 
-def configure_stage(stage: Path, reuse: bool, world_preview: bool = False, ipad_full_quality_review: bool = False):
+def configure_stage(stage: Path, reuse: bool, world_preview: bool = False, ipad_full_quality_review: bool = False, ipad_virtual_keyboard_review: bool = False, ipad_capability_review: bool = False):
+    ipad_webkit_review.require_profile(ipad_full_quality_review, ipad_virtual_keyboard_review, ipad_capability_review)
     marker = stage / ".tire-chaos-web-staging"
     if ipad_full_quality_review and (reuse or not world_preview):
         raise RuntimeError("iPad full-quality review requires fresh explicit world-preview staging")
@@ -139,6 +141,7 @@ func snapshot()->Dictionary:
     if ipad_full_quality_review:
         marker.write_text("Browser build only; source is preserved; iPad full-quality review.\n")
         ipad_review.stage_review(stage)
+        ipad_webkit_review.stage_review(stage, ipad_virtual_keyboard_review, ipad_capability_review)
 
 def configure_texture_imports(stage: Path, asset_limit: int = ASSET_LIMIT, lossy_quality: float = 0.82):
     # A checked-in .import sidecar is mandatory for each data texture; if a
@@ -152,10 +155,10 @@ def configure_texture_imports(stage: Path, asset_limit: int = ASSET_LIMIT, lossy
     for path in (stage/"assets").rglob("*.import"):
         adjust_import(path, exact_data=path in exact_sidecars, exact_alpha=path in alpha_sidecars, asset_limit=asset_limit, lossy_quality=lossy_quality)
 
-def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: bool = False, ipad_full_quality_review: bool = False):
+def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: bool = False, ipad_full_quality_review: bool = False, ipad_virtual_keyboard_review: bool = False, ipad_capability_review: bool = False):
     if stage == ROOT.resolve() or ROOT.resolve() in stage.parents:
         raise RuntimeError("Stage must be outside the original Godot source")
-    configure_stage(stage, reuse, world_preview, ipad_full_quality_review)
+    configure_stage(stage, reuse, world_preview, ipad_full_quality_review, ipad_virtual_keyboard_review, ipad_capability_review)
     if output.exists() and any(output.iterdir()) and (not reuse or ipad_full_quality_review):
         raise RuntimeError(f"Choose an empty export directory: {output}")
     output.mkdir(parents=True, exist_ok=True)
@@ -177,6 +180,7 @@ def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: boo
         raise RuntimeError("Exported game shell does not match explicit build profile")
     if ipad_full_quality_review:
         ipad_review.verify_exported_shell(html)
+        ipad_webkit_review.verify_exported_shell(html, ipad_virtual_keyboard_review, ipad_capability_review)
     pack = output / "index.pck"
     pack_limit=IPAD_REVIEW_MAX_PACK_BYTES if ipad_full_quality_review else MAX_PACK_BYTES
     if pack.stat().st_size > pack_limit:
@@ -204,10 +208,17 @@ if __name__=="__main__":
     p.add_argument("--world-preview",action="store_true",help="separate experimental v0.4 build; never a stable release default")
     p.add_argument("--ipad-full-quality-review",action="store_true",help="separate full-quality iPad Web profile; requires fresh world-preview")
     p.add_argument("--no-ipad-full-quality-review",action="store_true",help="explicit negative keeps regular Web profile")
+    p.add_argument("--ipad-virtual-keyboard-review",action="store_true",help="separate dedicated iPad staged Godot HTML virtual keyboard review")
+    p.add_argument("--no-ipad-virtual-keyboard-review",action="store_true",help="explicit negative retains existing virtual keyboard option")
+    p.add_argument("--ipad-capability-review",action="store_true",help="separate dedicated staged passive local capability diagnostics; requires query ipad-capabilities=1")
+    p.add_argument("--no-ipad-capability-review",action="store_true",help="explicit negative retains existing dedicated shell")
     args=p.parse_args()
     review=ipad_review.enabled(args.ipad_full_quality_review,args.no_ipad_full_quality_review)
+    keyboard=ipad_webkit_review.enabled(args.ipad_virtual_keyboard_review,args.no_ipad_virtual_keyboard_review)
+    capabilities=ipad_webkit_review.enabled(args.ipad_capability_review,args.no_ipad_capability_review)
+    ipad_webkit_review.require_profile(review,keyboard,capabilities)
     if args.stage_dir:
-        build(args.stage_dir.resolve(),args.output.resolve(),args.godot,args.reuse_staging,args.world_preview,review)
+        build(args.stage_dir.resolve(),args.output.resolve(),args.godot,args.reuse_staging,args.world_preview,review,keyboard,capabilities)
     else:
         with tempfile.TemporaryDirectory(prefix="tire-chaos-web-") as temp:
-            build(Path(temp),args.output.resolve(),args.godot,args.reuse_staging,args.world_preview,review)
+            build(Path(temp),args.output.resolve(),args.godot,args.reuse_staging,args.world_preview,review,keyboard,capabilities)
