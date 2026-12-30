@@ -9,6 +9,11 @@ from PIL import Image
 root=pathlib.Path(sys.argv[1])
 d=json.loads((root/"evidence.json").read_text())
 assert d["failures"]==0 and d["checks"]>0
+receipts=d["flush_receipts"]
+assert [x["startup"] for x in receipts]==[True,False,False]
+assert all(x["process_after"]>x["process_before"] and x["quality_before"] and x["quality_after"] and x["render_loop_disabled"] for x in receipts)
+assert receipts[0]["drawn_after"]>=receipts[0]["drawn_before"]
+assert all(x["drawn_after"]==x["drawn_before"] for x in receipts[1:]),"corrected observer flush must remain strictly undrawn"
 r=d["rows"]
 assert [x["label"] for x in r]==["actual-old-red","unflushed-logical-blue","flushed-actual-blue","flushed-restored-red"]
 assert [x["flushed"] for x in r]==[True,False,True,True]
@@ -34,6 +39,6 @@ for x,expected in zip(r,["red","red","blue","red"],strict=True):
         expected_count=red if expected=="red" else blue
         other=blue if expected=="red" else red
         out.append({"label":x["label"],"logical":x["intended"],"expected_actual_marker":expected,"actual_red":red,"actual_blue":blue,"total":total,"pass":expected_count>=.95*total and other<=.01*total})
-print(json.dumps({"actual_native_camera_transport":out,"strict_pass":all(x["pass"] for x in out),"scope":"synthetic native raster only, no game or grass claim"}))
+print(json.dumps({"actual_native_camera_transport":out,"flush_receipts":receipts,"strict_pass":all(x["pass"] for x in out),"scope":"synthetic native raster only, no game or grass claim"}))
 (root/"independent-review.json").write_text(json.dumps(out,indent=2)+"\n")
 assert all(x["pass"] for x in out),out

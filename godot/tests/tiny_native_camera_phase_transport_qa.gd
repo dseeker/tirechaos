@@ -6,6 +6,7 @@ var checks:int=0
 var failures:int=0
 var out:String=""
 var rows:Array[Dictionary]=[]
+var flush_receipts:Array[Dictionary]=[]
 var camera:Camera3D
 var red:MeshInstance3D
 var blue:MeshInstance3D
@@ -51,9 +52,10 @@ func snapshot(label:String,intended:Vector3,process_start:int,flush:bool,reset_h
 	var file:=out.path_join(label+".png")
 	check(img.save_png(file)==OK,"actual native raw PNG "+label)
 	rows.append({"label":label,"intended":[intended.x,intended.y,intended.z],"logical_camera":str(camera.global_transform),"logical_render_projection":str(camera.get_camera_transform()),"logical_target_uv":[r.x,r.y],"fov":camera.fov,"flushed":flush,"history_reset":reset_history,"pre_drawn":pre_draw,"start_drawn":begin,"end_drawn":drawn,"phase":drawn%16,"process_start":process_start,"process_end":Engine.get_process_frames(),"quality":{"taa":root.use_taa,"msaa":int(root.msaa_3d),"scale":root.scaling_3d_scale,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name()},"file":label+".png","sha256":FileAccess.get_sha256(file)})
-func flush_camera()->void:
+func flush_camera(startup:bool=false)->void:
 	var before:int=drawn
 	var process_before:int=Engine.get_process_frames()
+	var quality_before:bool=quality()
 	# Official4.8 Node3D forces queued actual TRANSFORM_CHANGED
 	# notification; Camera3D updates rendering transform. The undrawn
 	# real process frame allows any normal interpolation/server update.
@@ -61,7 +63,17 @@ func flush_camera()->void:
 	await process_frame
 	if Engine.get_process_frames()==process_before:await process_frame
 	RenderingServer.force_sync()
-	check(drawn==before and Engine.get_process_frames()>process_before and quality() and not RenderingServer.render_loop_enabled,"actual undrawn SceneTree camera transform flush")
+	var quality_after:bool=quality()
+	var process_after:int=Engine.get_process_frames()
+	var after:int=drawn
+	flush_receipts.append({"startup":startup,"drawn_before":before,"drawn_after":after,"process_before":process_before,"process_after":process_after,"quality_before":quality_before,"quality_after":quality_after,"render_loop_disabled":not RenderingServer.render_loop_enabled})
+	if startup:
+		# Official main loop may draw once to process pending new RD
+		# resources even with presentation disabled. This is setup only,
+		# not an aligned diagnostic capture. Record every actual draw.
+		check(after>=before and process_after>process_before and quality_before and quality_after and not RenderingServer.render_loop_enabled,"actual startup resource flush before strict camera witness")
+	else:
+		check(after==before and process_after>process_before and quality_before and quality_after and not RenderingServer.render_loop_enabled,"actual undrawn SceneTree camera transform flush")
 func run()->void:
 	out=arg("--capture-dir")
 	if out.is_empty():quit(2);return
@@ -75,7 +87,8 @@ func run()->void:
 	red=marker(RED_POS,Color(1.,.015,.01));blue=marker(BLUE_POS,Color(.01,.03,1.))
 	camera=Camera3D.new();root.add_child(camera);camera.make_current()
 	pose(RED_POS,3.8,55.)
-	await flush_camera()
+	await flush_camera(true)
+	for i in 3:await draw()
 	paused=true
 	await snapshot("actual-old-red",RED_POS,Engine.get_process_frames(),true,false)
 	if failures==0:
@@ -94,5 +107,5 @@ func run()->void:
 		await snapshot("flushed-restored-red",RED_POS,Engine.get_process_frames(),true,true)
 	var f:=FileAccess.open(out.path_join("evidence.json"),FileAccess.WRITE)
 	if f==null:quit(3);return
-	f.store_string(JSON.stringify({"scope":"tiny actual native synthetic camera transport only; no gameplay or grass art", "checks":checks,"failures":failures,"all_drawn":drawn,"rows":rows}, "\t"));f.close()
+	f.store_string(JSON.stringify({"scope":"tiny actual native synthetic camera transport only; no gameplay or grass art", "checks":checks,"failures":failures,"all_drawn":drawn,"flush_receipts":flush_receipts,"rows":rows}, "\t"));f.close()
 	quit(1 if failures>0 else 0)
