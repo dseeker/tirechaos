@@ -1,0 +1,202 @@
+name: Future desktop native CPU Vulkan Formation moving shader geometry provisioning correction (held)
+on:
+  push:
+    branches:
+      - godot/future-v046-formation-native-deforming-provisioning-qa-20261230
+permissions:
+  contents: read
+concurrency:
+  group: future-v046-formation-native-deforming-provisioning-qa-20261230-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  formation-deforming:
+    name: Actual native Forward+ moving close and impact shader geometry
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      SOURCE_COMMIT: 9a9ee26640cb0d39f3c26cce496428875a328ad4
+      SOURCE_TREE: b67a6f2dce578a04c54b5a4ea1079cf76a934145
+      WORKFLOW_PATH: .github/workflows/future-v046-formation-native-deforming-provisioning-qa.yml
+      GODOT_ARCHIVE_SHA: df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
+      GODOT_BINARY_SHA: 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a
+    steps:
+      - name: Initialize isolated raw evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/formation-native-deforming"
+          mkdir -p "$evidence"
+          echo "EVIDENCE=$evidence" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Exact event commit, source parent/tree and all tracked source bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE_COMMIT"
+          test "$(git rev-parse "HEAD^^{tree}")" = "$SOURCE_TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$WORKFLOW_PATH"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          cat >"$EVIDENCE/source_guard.py" <<'PY'
+          import hashlib,json,os,pathlib,subprocess,sys
+          root=pathlib.Path.cwd()
+          source=os.environ["SOURCE_COMMIT"]
+          pins={"docs/DESKTOP-FORMATION-DEFORMING-GEOMETRY-QA.md":"44aa5c7ded84000a6b1be8188232a71dbb67dddf","docs/DESKTOP-FORMATION-LENS-GIANT-WINDOW-REVIEW.md":"0e49aee475389b874a7320b54d8e8e02dfcdc1d8","docs/DESKTOP-FORMATION-LENS-MOVING-QA.md":"dc0e108134768f43b1806f442d8d1f4668b2c099","docs/DESKTOP-FORMATION-LENS-REVIEW.md":"0f3986328bbc2e4c14041f23ec72efdb3a9ea3d7","godot/docs/SWISS-DESKTOP-IMPACT-CINEMA-REVIEW.md":"d041141b07010066decaed66e5d196447fd33772","godot/scripts/descent.gd":"10b88aa5ba6a6c8f283c795daf2164f4b8056150","godot/scripts/descent_camera.gd":"69da862adfaf0cf5a1a723befbda3a23986a9229","godot/scripts/experimental_features.gd":"9e7df6b2ccd9f5f77fbe87ca33ec6fdda17c67a2","godot/scripts/formation_lens_review.gd":"76884ca3dbe7a4325531f875aef73b3732829f34","godot/scripts/swiss/swiss_nextgen_stage.gd":"4ae9a7e51176a8cf640ce4ecc090518a09dfa547","godot/tests/experimental_features_native_qa.gd":"fa8255fbb05a072c85e2a03f59926a5487f5f658","godot/tests/formation_deforming_geometry_qa.gd":"17ff107adf7fc5ecd2efafdc6e2321b768257916","godot/tests/formation_lens_moving_qa.gd":"be27ee63bd23c33e474d9037cfd47e7788889400","godot/tests/formation_lens_review_qa.gd":"7b172b32d4a59b52c79d49f9478994168c8f92a5","godot/tests/swiss_impact_orbit_preferences_qa.gd":"a2127628f291147e83e9f201be3dbc60cb3edf63","godot/tests/swiss_impact_orbit_review_qa.gd":"4b4a5688ad91af57afda728457de3999d7f20a30","godot/tools/test_experimental_earned_career_web.py":"9dbf9a7794c7c1e47cdd08101c505a33807f345a","godot/tools/test_experimental_features_web.py":"8a449c52bd1ae1455693feda6ca0098bb735cdfa","tools/formation_deforming_geometry_qa.py":"a45b8ee7a7e51553012b8955b58995f7f7160d76","tools/formation_lens_moving_qa.py":"0e2baa95b723ac96afa9d7597847d9858b350bdd","tools/formation_lens_review_qa.py":"732e0d888a3d532a9d39d00fa17ae0f0fb650c02","godot/shaders/career_tire_preview.gdshader":"8367d39265ebfe197efa6695cd0d6ea1226eea31","godot/project.godot":"ea29b8f6ef9dd252b7752f0157e5d4985cf7238f","docs/DESKTOP-FORMATION-DEFORMING-PROVISIONING-RED.md":"78a9bb1646ba48f9a31c856478db6842209fde25"}
+          def git(*args):return subprocess.check_output(["git",*args])
+          rows=[]
+          for entry in git("ls-tree","-r","-z",source).split(b"\0"):
+              if not entry:continue
+              meta,path=entry.split(b"\t",1)
+              mode,kind,oid=meta.decode().split()
+              relative=os.fsdecode(path);p=root/relative
+              if mode=="120000":data=os.fsencode(os.readlink(p))
+              else:
+                  assert kind=="blob" and mode in ("100644","100755") and p.is_file(),relative
+                  data=p.read_bytes()
+              actual=hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+              assert actual==oid,(relative,actual,oid)
+              if relative in pins:assert actual==pins[relative],relative
+              rows.append({"path":relative,"mode":mode,"blob":actual,"size":len(data),"sha256":hashlib.sha256(data).hexdigest()})
+          assert len(rows)>3500 and set(pins)<=set(r["path"] for r in rows)
+          out=pathlib.Path(os.environ["EVIDENCE"])/(sys.argv[1]+".json")
+          out.write_text(json.dumps(rows,sort_keys=True,separators=(",",":"))+"\n")
+          print("TRACKED",len(rows),"BYTES",sum(r["size"] for r in rows),"MANIFEST_SHA",hashlib.sha256(out.read_bytes()).hexdigest())
+          PY
+          python "$EVIDENCE/source_guard.py" before | tee "$EVIDENCE/source-before.log"
+      - name: Install exact official Godot 4.8 editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/formation-native-deforming-godot"
+          archive="$RUNNER_TEMP/formation-native-deforming-godot/editor.zip"
+          curl --fail --location --retry 2 --max-time 180 \
+            https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip \
+            -o "$archive"
+          echo "$GODOT_ARCHIVE_SHA  $archive" | sha256sum --check
+          unzip -tq "$archive"
+          unzip -q "$archive" -d "$RUNNER_TEMP/formation-native-deforming-godot"
+          editor="$RUNNER_TEMP/formation-native-deforming-godot/Godot_v4.8-stable_linux.x86_64"
+          echo "$GODOT_BINARY_SHA  $editor" | sha256sum --check
+          chmod +x "$editor"
+          "$editor" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+          echo "GODOT_EDITOR=$editor" >> "$GITHUB_ENV"
+      - name: Install isolated X11 native CPU Vulkan and independent NumPy projector
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth mesa-vulkan-drivers vulkan-tools
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers vulkan-tools | tee "$EVIDENCE/native-package-versions.txt"
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -type f | sort)
+          test "${#icds[@]}" = 1
+          export VK_ICD_FILENAMES="${icds[0]}"
+          export VK_DRIVER_FILES="$VK_ICD_FILENAMES"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          echo "VK_ICD_FILENAMES=$VK_ICD_FILENAMES" >> "$GITHUB_ENV"
+          echo "VK_DRIVER_FILES=$VK_DRIVER_FILES" >> "$GITHUB_ENV"
+          echo "LIBGL_ALWAYS_SOFTWARE=1" >> "$GITHUB_ENV"
+          sha256sum "$VK_ICD_FILENAMES" | tee "$EVIDENCE/vulkan-icd-sha.txt"
+          cp "$VK_ICD_FILENAMES" "$EVIDENCE/vulkan-icd.json"
+          xvfb-run -a -s '-screen 0 1600x900x24' vulkaninfo --summary >"$EVIDENCE/vulkan-summary.txt" 2>&1
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|deviceType.*CPU' "$EVIDENCE/vulkan-summary.txt"
+          grep -Ei 'llvmpipe|lavapipe' "$EVIDENCE/vulkan-summary.txt"
+          python -m pip install --disable-pip-version-check numpy==2.3.5
+          python -c 'import numpy; assert numpy.__version__=="2.3.5"; print(numpy.__version__)' | tee "$EVIDENCE/numpy-version.txt"
+      - name: Actual exact source import and parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/formation-deform-import/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/formation-deform-import/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/formation-deform-import/cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          timeout 420 "$GODOT_EDITOR" --headless --path godot --editor --import --quit >"$EVIDENCE/import.log" 2>&1
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log"
+          timeout 90 "$GODOT_EDITOR" --headless --path godot --script res://tests/formation_deforming_geometry_qa.gd --check-only >"$EVIDENCE/parser.log" 2>&1
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/parser.log"
+          python - <<'PY'
+          import ast,pathlib
+          ast.parse(pathlib.Path("tools/formation_deforming_geometry_qa.py").read_text())
+          PY
+      - name: Actual nonheadless real public-input moving route and active shader readback
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$EVIDENCE/formation-deform-qa-positive/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/formation-deform-qa-positive/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/formation-deform-qa-positive/cache"
+          export FORMATION_DEFORM_QA_ISOLATED=1
+          export FORMATION_DEFORM_QA_PROFILE=positive
+          export FORMATION_DEFORM_QA_OUTPUT="$EVIDENCE/observations.jsonl"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          test ! -e "$XDG_DATA_HOME/godot/app_userdata/Tire Chaos- Reforged/tirechaos-settings.cfg"
+          set +e
+          timeout --kill-after=20 1800 xvfb-run -a -s '-screen 0 1600x900x24' \
+              "$GODOT_EDITOR" --path godot --rendering-method forward_plus --rendering-driver vulkan \
+              --audio-driver Dummy --resolution 1600x900 --script res://tests/formation_deforming_geometry_qa.gd -- \
+              --v04-world-preview --capture-mode --capture-stage=0 --formation-lens-review --trace="$EVIDENCE/runtime.jsonl" \
+              >"$EVIDENCE/actual.log" 2>&1
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" >"$EVIDENCE/actual-return-code.txt"
+          find "$XDG_DATA_HOME" -type f -print >"$EVIDENCE/actual-user-files.txt"
+          echo "actual_rc=$rc"
+      - name: Independently project exact shader equations with actual material data and enforce genuine exit
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          receipt="$EVIDENCE/formation-deform-qa-positive/data/godot/app_userdata/Tire Chaos- Reforged/formation-deform-cleanup-receipt.json"
+          test -f "$EVIDENCE/actual-return-code.txt"
+          test -f "$EVIDENCE/observations.jsonl"
+          test -f "$EVIDENCE/runtime.session02.jsonl"
+          grep -E 'Vulkan .*Forward\+' "$EVIDENCE/actual.log"
+          grep -Ei 'llvmpipe|lavapipe' "$EVIDENCE/actual.log"
+          set +e
+          OPENBLAS_NUM_THREADS=1 timeout 180 python tools/formation_deforming_geometry_qa.py --observations "$EVIDENCE/observations.jsonl" \
+            --trace "$EVIDENCE/runtime.session02.jsonl" --out "$EVIDENCE/projection-report.json" >"$EVIDENCE/projection.log" 2>&1
+          independent_rc=$?
+          set -e
+          cat "$EVIDENCE/projection.log"
+          test "$independent_rc" = 0
+          test -f "$receipt"
+          python - "$EVIDENCE/observations.jsonl" "$receipt" <<'PY'
+          import pathlib,json,hashlib,sys
+          p=pathlib.Path(sys.argv[1]);raw=p.read_bytes()
+          rows=[json.loads(line) for line in raw.splitlines()];end=rows[-1]["data"]
+          assert rows[-1]["kind"]=="end" and end["checks"]==19 and end["failures"]==0 and end["malformed"]==0
+          assert end["close_active"]>0 and end["hit_window_active"]>0 and end["first_hit_frame"]>0
+          assert end["natural_terminal_qualified"] is False and end["raster_qualified"] is False
+          q=json.loads(pathlib.Path(sys.argv[2]).read_bytes())
+          assert q["sealed_sha256"]==hashlib.sha256(raw).hexdigest()
+          assert q["cleanup_ok"] is True and q["render_stopped_after_witness"] is True and q["source_disposed"] is True
+          print("Actual shader contact and close samples; CPU equation projection only, no raster or physical GPU claim.")
+          PY
+          grep -E '^FORMATION_DEFORM_SEALED [0-9a-f]{64}$' "$EVIDENCE/actual.log"
+          grep -Fx 'FORMATION_DEFORM_CLEANUP_QUIT true' "$EVIDENCE/actual.log"
+          test "$(cat "$EVIDENCE/actual-return-code.txt")" = 0
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:' "$EVIDENCE/actual.log"
+      - name: Exact all tracked source bytes post guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python "$EVIDENCE/source_guard.py" after | tee "$EVIDENCE/source-after.log"
+          cmp "$EVIDENCE/before.json" "$EVIDENCE/after.json"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          git status --porcelain --untracked-files=normal >"$EVIDENCE/untracked-after.txt"
+      - name: Preserve actual raw mesh, source, shader and failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: isolated-formation-native-deforming-provisioning-actual
+          path: ${{ env.EVIDENCE }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
