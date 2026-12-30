@@ -20,7 +20,11 @@ def equal(a,b):
     return a==b
 def source_rows(d):
     fs=d["actual_rows"]
-    return [{**{k:v for k,v in r.items() if k not in ("tick","camera")},"relative_tick":r["tick"]-fs[0]["tick"]} for r in fs]
+    need(len(fs)==361 and [r["relative_solver_update"] for r in fs]==list(range(361)),"actual full initial and all 360 integrated source rows")
+    need(all(r["deformation"]["updates"]==d["actual_source_launch"]["deformation_update_at_launch"]+i for i,r in enumerate(fs)),"actual source integration counter identity")
+    need(all(fs[i]["tick"]-fs[i-1]["tick"]==1 for i in range(2,len(fs))),"actual contiguous post-integrate solver clock")
+    need(fs[1]["tick"]-fs[0]["tick"] in (0,1,2) and all(fs[i]["process_frame"]>=fs[i-1]["process_frame"] for i in range(1,len(fs))),"actual initial signal phase and monotonic process clock")
+    return [{**{k:v for k,v in r.items() if k not in ("tick","process_frame","camera")},"integrated_relative_tick":r["tick"]-fs[1]["tick"] if i else None} for i,r in enumerate(fs)]
 errors=[];reports={}
 for stage in (4,5):
     try:
@@ -29,7 +33,7 @@ for stage in (4,5):
             d=load(a.raw/f"stage-{stage}-{arm}"/"actual-geographic-formation.json")
             need(d["stage"]==stage and d["arm"]==arm and d["headless_only"] and not d["native_raster_proven"] and not d["errors"] and d["actual_save_before"]==d["actual_save_after"],"actual complete real source gate "+arm)
             f=d["actual_acquisition"];fs=d["actual_rows"]
-            need(len(fs)>=300 and f["mount_count"]==int(arm=="positive") and f["mounted"]==(arm=="positive") and not f["pending"] and all(r["camera"]["acquisition"]["mount_count"] in (0,int(arm=="positive")) for r in fs),"actual one-time or stock/negative/comfort/late no-op "+arm)
+            need(len(fs)==361 and f["mount_count"]==int(arm=="positive") and f["mounted"]==(arm=="positive") and not f["pending"] and all(r["camera"]["acquisition"]["mount_count"] in (0,int(arm=="positive")) for r in fs),"actual one-time or stock/negative/comfort/late no-op "+arm)
             need(all(abs(r["time_scale"]-1)<1e-5 for r in fs),"actual same timeline "+arm)
             by[arm]=d
         base=by["stock"]

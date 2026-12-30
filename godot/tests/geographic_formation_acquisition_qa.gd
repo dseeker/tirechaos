@@ -105,12 +105,23 @@ func run()->void:
 	var prepose:=pose(actor)
 	tap_now(KEY_SPACE)
 	if not need(g.state=="RUNNING" and not actor.freeze and g.launch_serial==1,"actual one genuine original Space launch"):finish(4);return
-	launch={"tire":tire_id,"pose":pose(actor),"ready_pose":prepose,"velocity":vec(actor.linear_velocity),"spin":vec(actor.angular_velocity),"power":g.power,"heading":g.heading,"actual_shots_left":g.shots_left,"recordless":g.career.read_only}
+	launch={"tire":tire_id,"pose":pose(actor),"ready_pose":prepose,"velocity":vec(actor.linear_velocity),"spin":vec(actor.angular_velocity),"power":g.power,"heading":g.heading,"actual_shots_left":g.shots_left,"recordless":g.career.read_only,"deformation_update_at_launch":actor.deformation.update_count}
 	var clear_close:=0
 	var max_mounts:=0
-	for i in 360:
-		await physics_frame
+	# Actual source integration counter disambiguates the initial
+	# physics_frame notification phase. Retain the genuine update0 launch
+	# observation plus every actual integrated update1..360; no shifted
+	# sampling, synthetic interpolation or dropping an actual solver row.
+	var update_at_launch:=int(actor.deformation.update_count)
+	var previous_update:=update_at_launch-1
+	for opportunity in 365:
+		if opportunity>0:await physics_frame
 		if not is_instance_valid(actor) or g.state!="RUNNING":break
+		var update:=int(actor.deformation.update_count)
+		if update==previous_update:continue
+		if not need(update==previous_update+1,"actual consecutive source deformation integration identity "+str(update)):break
+		previous_update=update
+		var i:=update-update_at_launch
 		if arm=="late" and i==120:tap_now(KEY_C)
 		var d:EverestScaleDirector=g.director
 		var fit:=Fit.projected(d,actor.global_position,actor.global_basis,float(g.spec.radius),float(g.spec.width))
@@ -121,8 +132,9 @@ func run()->void:
 		var max_orbit_distance:=maxf(7.5,float(g.spec.radius)*17.)
 		max_mounts=maxi(max_mounts,int(mounted.mount_count))
 		if i>=4 and clear and clearance>.3 and distance<=max_orbit_distance*1.10 and fit.full and fit.bounds.size.y>=.09:clear_close+=1
-		rows.append({"tick":Engine.get_physics_frames(),"pose":pose(actor),"velocity":vec(actor.linear_velocity),"spin":vec(actor.angular_velocity),"state":g.state,"score":g.stage_score,"hit_count":g.hit_ids.size(),"time_scale":Engine.time_scale,"target_pose":pose(target) if is_instance_valid(target) else [],"target_velocity":vec(target.linear_velocity) if is_instance_valid(target) else [],"deformation":{"count":actor.deformation.contact_count,"impulse":actor.deformation.normal_impulse,"peak_squash":actor.deformation.peak_squash,"peak_stretch":actor.deformation.peak_stretch,"updates":actor.deformation.update_count},"camera":{"pose":pose(d),"distance":distance,"clearance":clearance,"clear":clear,"full":fit.full,"height_ratio":fit.bounds.size.y,"manual":d.manual_view,"actual_orbit":d.formation.snapshot(),"acquisition":mounted}})
-	need(rows.size()>=300,"actual meaningful continued real physics")
+		rows.append({"tick":Engine.get_physics_frames(),"process_frame":Engine.get_process_frames(),"relative_solver_update":i,"pose":pose(actor),"velocity":vec(actor.linear_velocity),"spin":vec(actor.angular_velocity),"state":g.state,"score":g.stage_score,"hit_count":g.hit_ids.size(),"time_scale":Engine.time_scale,"target_pose":pose(target) if is_instance_valid(target) else [],"target_velocity":vec(target.linear_velocity) if is_instance_valid(target) else [],"deformation":{"count":actor.deformation.contact_count,"impulse":actor.deformation.normal_impulse,"peak_squash":actor.deformation.peak_squash,"peak_stretch":actor.deformation.peak_stretch,"updates":actor.deformation.update_count},"camera":{"pose":pose(d),"distance":distance,"clearance":clearance,"clear":clear,"full":fit.full,"height_ratio":fit.bounds.size.y,"manual":d.manual_view,"actual_orbit":d.formation.snapshot(),"acquisition":mounted}})
+		if i==360:break
+	need(rows.size()==361 and rows[0].relative_solver_update==0 and rows[-1].relative_solver_update==360,"actual launch observation plus complete 360 consecutive integrated source rows")
 	need(saved_hash()==before_save and g.career.read_only,"ordinary career save unchanged")
 	var final:Dictionary=g.director.formation_launch_snapshot()
 	need(not final.pending and max_mounts<=1,"actual first RUNNING opportunity consumed, no midrun reacquisition")
