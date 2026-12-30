@@ -4,7 +4,7 @@ extends SceneTree
 # transform, velocity, launch force, target, score or effect injection.
 const FLAGS:=["--irish-scale","--highland-scale","--regional-landcover-art","--regional-horizon-art","--highland-light-normal-field","--regional-ground-ecology","--regional-woodland-groves","--dolomite-strata","--caldera-eroded","--caldera-lithofacies","--caldera-expedition-targets","--caldera-lava-art","--caldera-lava-art-refined","--true-scale-swiss","--swiss-survey-detail","--swiss-village-realist","--swiss-surveyed-skyline","--swiss-exterior-dtm","--true-scale-everest"]
 const Fit=preload("res://scripts/impact_framing.gd")
-const POINT:=Vector2(220.,-26.5)
+const POINT:=Vector2(220.,-27.)
 const EXPECTED_SITES:={"B0-SITE-52":{"xz":Vector2(516.96,-26.57),"catalog":"pitchfork_rack","mass":11.},"B0-SITE-53":{"xz":Vector2(560.,-25.91),"catalog":"","mass":.18},"B0-SITE-54":{"xz":Vector2(603.99,-27.24),"catalog":"apple_press","mass":52.},"B0-SITE-55":{"xz":Vector2(629.14,-19.86),"catalog":"","mass":.18}}
 const MAX_TICKS:=4800
 var g:Node3D
@@ -19,6 +19,7 @@ var named:Dictionary={}
 var fragment_witnesses:Dictionary={}
 var errors:Array[String]=[]
 var confirm_presses:=0
+var atlas_selection:Dictionary={}
 var output:FileAccess
 func _initialize()->void:call_deferred("run")
 func need(ok:bool,label:String)->bool:
@@ -80,7 +81,7 @@ func observe_fragments()->void:
 		row["actual_observations"]=int(row.actual_observations)+1
 		fragment_witnesses[id]=row
 func finish(code:int)->void:
-	var r:Dictionary={"exact_formal_base":"288ddc91b0488c4c94ec1976d49e5660bc032036","tire":tire_id,"camera_mode":camera_mode,"headless_source_only":true,"native_raster_proven":false,"public_media_eligible":false,"setup":initial,"actual_contacts":contacts,"actual_fragment_witnesses":fragment_witnesses,"actual_rows":frames.size(),"actual_last":frames.back() if not frames.is_empty() else {},"actual_natural_state":g.state if is_instance_valid(g) else "","qa_observation_bound_ticks":MAX_TICKS,"recordless_save_before":before_save,"recordless_save_after":saves(),"errors":errors}
+	var r:Dictionary={"exact_formal_base":"288ddc91b0488c4c94ec1976d49e5660bc032036","tire":tire_id,"camera_mode":camera_mode,"headless_source_only":true,"native_raster_proven":false,"public_media_eligible":false,"setup":initial,"actual_atlas_selection":atlas_selection,"actual_contacts":contacts,"actual_fragment_witnesses":fragment_witnesses,"actual_rows":frames.size(),"actual_last":frames.back() if not frames.is_empty() else {},"actual_natural_state":g.state if is_instance_valid(g) else "","qa_observation_bound_ticks":MAX_TICKS,"recordless_save_before":before_save,"recordless_save_after":saves(),"errors":errors}
 	if is_instance_valid(g):g.trace.close()
 	if output!=null:output.close();output=null
 	if not out.is_empty() and DirAccess.dir_exists_absolute(out):
@@ -129,6 +130,10 @@ func run()->void:
 	panel.x_spin.value=POINT.x;panel.z_spin.value=POINT.y
 	panel.shell_scroll.ensure_control_visible(panel.confirm_button)
 	for i in 3:await process_frame
+	var confirm_rect:=panel.confirm_button.get_global_rect()
+	atlas_selection={"requested":[POINT.x,POINT.y],"actual_spin":[panel.x_spin.value,panel.z_spin.value],"actual_step":[panel.x_spin.step,panel.z_spin.step],"actual_map":[panel.map.selected.x,panel.map.selected.y],"actual_confirm_visible":panel.confirm_button.is_visible_in_tree(),"actual_confirm_disabled":panel.confirm_button.disabled,"actual_confirm_rect":[confirm_rect.position.x,confirm_rect.position.y,confirm_rect.size.x,confirm_rect.size.y],"actual_root_contains_center":root.get_visible_rect().has_point(confirm_rect.get_center()),"actual_status":panel.status.text}
+	print("ATLAS ACTUAL ",atlas_selection)
+	if not need(atlas_selection.actual_step==[1.,1.] and atlas_selection.actual_spin==[POINT.x,POINT.y],"actual original integer coordinate widgets represent the predeclared point"):finish(4);return
 	if not need(panel.map.selected==POINT and str(panel.tire_picker.get_item_metadata(panel.tire_picker.selected))==tire_id and panel.confirm_button.is_visible_in_tree() and root.get_visible_rect().has_point(panel.confirm_button.get_global_rect().get_center()) and not panel.confirm_button.disabled,"actual original visible Atlas selection and valid ground confirm"):finish(4);return
 	panel.confirm_button.pressed.connect(func():confirm_presses+=1)
 	root.push_input(mouse_button(panel.confirm_button,true),true);root.push_input(mouse_button(panel.confirm_button,false),true)

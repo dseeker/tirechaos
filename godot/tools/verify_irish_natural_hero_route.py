@@ -36,7 +36,9 @@ def arm(root,tire,cam):
     setup=d["setup"];allobs=rows(root/"hero-observations.jsonl")
     fs=[x["data"] for x in allobs if x["kind"]=="tick"];contacts=[x["data"] for x in allobs if x["kind"]=="accepted_contact"]
     need([x["data"] for x in allobs if x["kind"]=="setup"]==[setup] and contacts==d["actual_contacts"] and len(fs)==d["actual_rows"] and d["actual_last"]==fs[-1],"actual original source complete observation records")
-    need(setup["start_xz"]==[220.,-26.5] and setup["actual_ahead_elevation_drop_m"]>35 and setup["actual_tire"]==tire and setup["actual_camera_manual"]==(8 if cam=="skate" else 7) and setup["actual_confirm_presses"]==1 and setup["actual_recordless"],"actual predeclared Atlas, source terrain and manual camera")
+    atlas=d["actual_atlas_selection"]
+    need(atlas["requested"]==atlas["actual_spin"]==atlas["actual_map"]==[220.,-27.] and atlas["actual_step"]==[1.,1.] and atlas["actual_confirm_visible"] and not atlas["actual_confirm_disabled"] and atlas["actual_root_contains_center"],"actual original reachable Atlas integer coordinates and visible confirm")
+    need(setup["start_xz"]==[220.,-27.] and setup["actual_ahead_elevation_drop_m"]>35 and setup["actual_tire"]==tire and setup["actual_camera_manual"]==(8 if cam=="skate" else 7) and setup["actual_confirm_presses"]==1 and setup["actual_recordless"],"actual predeclared Atlas, source terrain and manual camera")
     launch=setup["actual_launch_body"];speed=setup["actual_launch_speed"]
     need(abs(math.sqrt(sum(x*x for x in launch["velocity"]))-speed)<1e-4 and not launch["frozen"] and (abs(speed-4)<1e-5 if tire=="ultra_mining_truck" else 0<speed<=13.5),"actual original maximum playable launch, not injected")
     need({x["id"]:x["catalog"] for x in setup["actual_catalog"]}==COLLAR and all(not x["broken"] for x in setup["actual_catalog"]),"actual source authored physical target catalog")
