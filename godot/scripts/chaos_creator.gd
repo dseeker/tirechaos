@@ -3,6 +3,7 @@ extends Node3D
 ## Bounded local terrain and layout editor. No account, external service, or
 ## online sharing; base64 JSON layout codes can be copied to another player.
 const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
+const CreatorScenicDressing=preload("res://scripts/creator_scenic_dressing.gd")
 const KINDS=["Crate","Barrel","Boulder","Launch ramp"]
 const MAX_OBJECTS=100
 const START_X=-8.0
@@ -29,6 +30,7 @@ var camera_choice:=0
 # Optional Creator-only gameplay launch handoff; stock editor and other
 # modes unchanged. Camera presentation never writes tire/prop physics.
 var creator_camera_review:=false
+var creator_environment_review:=false
 var creator_camera_mount_count:=0
 var creator_camera_seeded:=false
 var creator_chase_tracking:=false
@@ -65,6 +67,7 @@ var editor_scroll:ScrollContainer
 
 func _ready() -> void:
 	creator_camera_review=ExperimentalFeatures.runtime_requested(&"creator_camera_handoff")
+	creator_environment_review=ExperimentalFeatures.runtime_requested(&"creator_environment_review") and ExperimentalFeatures.unavailable_reason(&"creator_environment_review").is_empty()
 	trace.start()
 	_setup_light()
 	terrain=Node3D.new()
@@ -167,6 +170,8 @@ func _rebuild_terrain() -> void:
 	mat.roughness_texture=load("res://assets/terrain/leafy_grass_roughness.jpg")
 	mat.roughness=0.9
 	ground.material_override=mat
+	var editable_bounds:=Rect2(Vector2(X_MIN,Z_MIN),Vector2(X_MAX-X_MIN,Z_MAX-Z_MIN))
+	if creator_environment_review:ground.material_override=CreatorScenicDressing.material_for(editable_bounds)
 	terrain.add_child(ground)
 	var collider:=StaticBody3D.new()
 	collider.name="EditableHill"
@@ -179,6 +184,8 @@ func _rebuild_terrain() -> void:
 	var shape:=CollisionShape3D.new()
 	shape.shape=mesh.create_trimesh_shape()
 	collider.add_child(shape)
+	if creator_environment_review:
+		CreatorScenicDressing.add_scenery(terrain,editable_bounds,columns,rows,height_at,ground.material_override as ShaderMaterial)
 	_rebuild_props()
 	_event("terrain_rebuilt",{"drop":drop,"roughness":roughness,"vertices":mesh.get_faces().size()})
 	_to_editor_camera()
@@ -258,6 +265,8 @@ func _spawn(d:Dictionary) -> void:
 			rigid.add_child(visual)
 			mesh.free()
 		else: rigid.add_child(mesh)
+	elif creator_environment_review:
+		rigid.add_child(CreatorScenicDressing.ramp_visual());mesh.free()
 	else: rigid.add_child(mesh)
 	rigid.add_child(shape)
 	props.add_child(rigid)
@@ -591,7 +600,7 @@ func _build_ui() -> void:
 	shell.add_theme_constant_override("separation",7)
 	panel.add_child(shell)
 	shell.add_child(_label("CHAOS CREATOR",38))
-	shell.add_child(_label("LOCAL CREATIVE SANDBOX",19,ORANGE))
+	shell.add_child(_label("66 x 50 M SANDBOX / SCENIC EDGE" if creator_environment_review else "LOCAL CREATIVE SANDBOX",19,ORANGE))
 	status=_label("",21,CYAN);status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	shell.add_child(status)
 	stats=_label("",19,WHITE);stats.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
