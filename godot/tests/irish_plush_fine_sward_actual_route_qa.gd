@@ -139,7 +139,7 @@ func near_pressure_diagnostic()->void:
 			var good:bool=img!=null and not img.is_empty() and img.get_size()==Vector2i(1280,720) and s.material.get_shader_parameter("tread_pages")==v and g.camera.global_transform!=old_transform and str(g.camera.global_transform)==pose and state()==before_state and s.snapshot()==before_snapshot
 			check(good,"actual same solver, root, camera and uploaded pressure triad "+label)
 			if not good:break
-			var name:="close-pressure-"+label+".png"
+			var name:String="close-pressure-"+str(label)+".png"
 			var file:=capture_dir.path_join(name)
 			check(img.save_png(file)==OK,"actual native diagnostic PNG "+label)
 			close_frames.append({"file":name,"sha256":FileAccess.get_sha256(file),"label":label,"source_tick":witness.source_tick,"actual_tick":g.tick,"point":witness.point,"amount":witness.amount,"impulse":witness.impulse,"contact_uv":[uv.x,uv.y],"tire_uv":[tire_uv.x,tire_uv.y],"camera":pose,"fov":g.camera.fov,"pages_active":label!="off","state":before_state,"native_scale":root.scaling_3d_scale,"renderer":RenderingServer.get_current_rendering_method()})
