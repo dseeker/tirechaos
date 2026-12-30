@@ -3,6 +3,12 @@ extends CanvasLayer
 ## gameplay mutation via JS, no tracking/personal data. QA is explicitly
 ## enabled by ?qa=1 and not active in normal player sessions.
 var qa:=false
+var viewport_qa:=false
+var viewport_signature:Array=[]
+var viewport_epoch:=0
+var viewport_stable:=0
+var viewport_image:Array=[]
+var viewport_readback_epoch:=-1
 var clock:=0.0
 var bar:HBoxContainer
 var storm_bar:=false
@@ -23,6 +29,7 @@ func _ready() -> void:
 	layer=90
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	qa=bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('qa') === '1'"))
+	viewport_qa=qa and String(JavaScriptBridge.eval("new URLSearchParams(location.search).get('viewportqa') || '0'"))=="1"
 	bar=HBoxContainer.new()
 	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	bar.offset_left=-130
@@ -37,6 +44,29 @@ func _ready() -> void:
 		var p:=get_node_or_null("/root/PlayerSettings")
 		if is_instance_valid(p): p.toggle_menu())
 	bar.add_child(settings)
+
+func _viewport_readback(epoch:int)->void:
+	await RenderingServer.frame_post_draw
+	if epoch!=viewport_epoch:return
+	var win:=get_tree().root
+	var img:=RenderingServer.texture_2d_get(RenderingServer.viewport_get_texture(win.get_viewport_rid()))
+	viewport_image=[img.get_width(),img.get_height()] if img!=null and not img.is_empty() else []
+	viewport_readback_epoch=epoch
+
+func _viewport_observe()->Dictionary:
+	var win:=get_tree().root
+	var backing:=DisplayServer.window_get_size()
+	var logical:=win.get_visible_rect().size
+	var key:Array=[backing,win.content_scale_size,win.scaling_3d_scale]
+	if viewport_signature!=key:
+		viewport_signature=key;viewport_epoch+=1;viewport_stable=0;viewport_image=[];viewport_readback_epoch=-1
+	else:
+		viewport_stable+=1
+		if viewport_stable==4:call_deferred("_viewport_readback",viewport_epoch)
+	var settings:=get_node_or_null("/root/PlayerSettings")
+	var owner:Node=settings.desktop_web_viewport_owner if is_instance_valid(settings) else null
+	var live:=is_instance_valid(owner)
+	return {"logical":[logical.x,logical.y],"config_size":[win.content_scale_size.x,win.content_scale_size.y],"backing":[backing.x,backing.y],"ratio":DisplayServer.screen_get_scale(),"mode":win.content_scale_mode,"aspect":win.content_scale_aspect,"scale_3d":win.scaling_3d_scale,"render_image":viewport_image,"epoch":viewport_epoch,"readback_epoch":viewport_readback_epoch,"owner_exists":live,"owner_active":live and bool(owner.get("_owns")),"owner_blocked":live and bool(owner.get("_blocked"))}
 
 func _process(delta:float) -> void:
 	var scene:=get_tree().current_scene
@@ -55,6 +85,7 @@ func _process(delta:float) -> void:
 		var settings:=get_node_or_null("/root/PlayerSettings")
 		bar.visible=not (is_instance_valid(settings) and is_instance_valid(settings.panel) and settings.panel.visible)
 	if not qa: return
+	var viewport_read:Dictionary=_viewport_observe() if viewport_qa else {}
 	clock+=delta
 	if clock<0.25: return
 	clock=0.0
@@ -72,6 +103,7 @@ func _process(delta:float) -> void:
 		"world_preview_active":WorldPreviewProfile.active(),
 		"world_preview_flags":WorldPreviewProfile.selected()
 	}
+	if viewport_qa:status["qa_ordinary_viewport"]=viewport_read
 	var ui_fonts:=get_node_or_null("/root/UIFonts")
 	if is_instance_valid(ui_fonts):status["ui_glyphs"]=ui_fonts.coverage()
 	# Read-only actual settings UI and viewport, available solely in ?qa=1.
