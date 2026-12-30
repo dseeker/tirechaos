@@ -1,0 +1,15 @@
+# Genuine public dry DIRT rolling source route (held QA)
+
+Direct exact new dry runtime 2cc2d18b4384df758a2ecb5e824483852b4fda66; actual prior official 528185 source parity canonical2285961227c61c491f13d6e0e186660da6b3a6d3f358d2670cc8d1b764879d60. Current route is same genuine default public Irish legal child-bike aim0/max13 and actual Space with no camera/stage/actor/score/clock changes; same actual 1100 solver rows, genuine source first B0-SITE07 raw551/physical546, score320 and six real forward carton panels. New dry material independent and default OFF. Current QA is headless only, no artificial scene state or hard impact staged. It retains all previous comparable actual physical/camera/source views and source event canonical digest, adds complete read-only ground manifold record and predeclared 21 genuine rolling source camera readings around actual DIRT segment. Three isolated arms stock/grit/explicit-negative; same existing hard and broad flags OFF.
+
+Actual genuine prior raw DIRT spray raw138,169,200,231,262,293,324,355,386 all actual grounded source event with original42 fine dust, patch impulse positive. Verify identical source terrain spray and surface changes across all three, exact historical canonical source unchanged, independent per-tick genuine world.surface positive solver selection and actual contact point surface DIRT (dry source, never wet mud), pressure ratio from actual impulse / mass*g*solver dt. Current positive component counts and source actual position, normal, direction/velocity/slip/load must match independent real solver witness every applicable tick; no birth on unsupported/air/grass/wet, no carried budget, no false pressure pulse. Real source births at least20 total (upper cap150 through bounded window), at least8 soil and2 mineral, real pressure pulse, max32 live, actual child sizes below31mm. This is logical source proof, not art or physics of individual decorative grains. Same original fine-dust source events and physical paths compared stock/grit/negative. Actual native only after source matrix and separate review; retain original light dry plume, actual texture/tumbling irregular grit readable at same real default low Skate, no gold bars or dust-only removal. No threshold relaxation or repeated host if source fails.
+
+Commands with fresh isolated XDG profile:
+```sh
+godot --headless --path godot --check-only --script res://tests/current_legal_dry_soil_route_qa.gd
+godot --headless --path godot --fixed-fps 120 --script res://tests/current_legal_dry_soil_route_qa.gd -- \
+  --v04-world-preview --review-physics-only --review-arm=stock --review-revision=2cc2d18b4384df758a2ecb5e824483852b4fda66 \
+  --capture-dir=/absolute/fresh/stock --trace=/absolute/fresh/stock/runtime.jsonl --trace-stride=1
+python -B godot/tools/compare_current_legal_dry_soil_route.py --root /absolute/fresh/stock --single stock
+```
+Other arms grit=--dry-soil-grit, negative=--dry-soil-grit --no-dry-soil-grit. Aggregate --root /absolute/fresh. Source runtime actual parser/material QA separate, native no activation. Preserve previous small-contact art/physical history.
