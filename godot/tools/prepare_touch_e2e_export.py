@@ -10,8 +10,8 @@ import argparse, hashlib, json, pathlib, re, subprocess
 
 PUBLIC="440c9b90f74aeed8bd1e540b7c3cb5632999c4ed"
 PUBLIC_TREE="c29caf6c41eddaafee537fb3eb3ff2480bffb953"
-RUNTIME="09c1e1da0117f1a01d85f52e0aad36ca12409b44"
-RUNTIME_TREE="98dd4334290f4984b30105f95f932bf1681cb776"
+RUNTIME="275c768ab724851285ad3c16a5655ac2bd413770"
+RUNTIME_TREE="d0278c728d54e43a707883095af447fd151d06d3"
 READBACK_SOURCE="godot/tests/web_touch_e2e_readback_qa.gd"
 READBACK_RUNTIME="godot/scripts/web_touch_e2e_readback_qa.gd"
 AUTOLOAD='WebTouchE2EReadback="*res://scripts/web_touch_e2e_readback_qa.gd"'

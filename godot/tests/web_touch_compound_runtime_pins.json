@@ -28,6 +28,6 @@
   "godot/scripts/ipad_web_portrait_layout_policy.gd": "25ad19c35636ef379b844f193dbf6af1cbc5d400",
   "godot/scripts/ipad_web_portrait_viewport_review.gd": "fe992536371eae5a96cb05a48f6525970b351c9e",
   "godot/scripts/ipad_web_responsive_layout_policy.gd": "948a859d5f018548b5fffb050354e22d10f992d8",
-  "godot/scripts/legacy_tablet_settings_layout.gd": "6baf2d15319c95e8711ae6169c3de5027ece687e",
+  "godot/scripts/legacy_tablet_settings_layout.gd": "4bc78656ac8e783203a969dd0897b577a894e69c",
   "godot/tests/legacy_tablet_settings_actual_probe.gd": "39d690749609476a91f5f4276e7a74b52bb9b396"
 }

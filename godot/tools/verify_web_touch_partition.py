@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Aggregate independent actual tablet routes; partial GREEN never full GREEN."""
 import argparse,hashlib,json,pathlib,struct
-RUNTIME="09c1e1da0117f1a01d85f52e0aad36ca12409b44"
-RTREE="98dd4334290f4984b30105f95f932bf1681cb776"
+RUNTIME="275c768ab724851285ad3c16a5655ac2bd413770"
+RTREE="d0278c728d54e43a707883095af447fd151d06d3"
 GROUPS={"core":(),"playgrounds":("02","05","06","12"),"precision":("03","04","08","09"),"adrenaline":("07","10","11"),"preferences":(),"layout-default":(),"layout-negative":()}
 assert sorted(n for ids in GROUPS.values() for n in ids)==[f"{i:02d}" for i in range(2,13)]
 PROTECTED={"index.html","index.js","index.pck","index.wasm"}
