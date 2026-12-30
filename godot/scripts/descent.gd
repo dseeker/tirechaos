@@ -269,7 +269,7 @@ func _exit_tree() -> void:
 	Engine.time_scale=1.0
 	trace.close()
 
-const CAREER_EFFECT_EVENTS=["launch","career_launch_loadout","career_launch_energy","career_finite_prop_impact","career_light_carton_impact","career_moving_prop_impact","career_moving_crate_release","impact_spectacle","career_target_resisted","career_hit","career_challenge_reward","trick_gate","route_ring_chain","wildlife_momentum","wildlife_startle","wildlife_downed","wildlife_inert_contact","fitting_stud_brittle_yield","career_variant_armed","career_ice_traction","powerup_used","size_mutator","cluster_launch","cluster_contact","power_time_slow_enter","power_time_slow_exit","magnet_enter","magnet_force","magnet_exit","ghost_armed","ghost_pass","ghost_restored","spring_rebound","rocket_boost","sticky_pickup","wood_ignited","wood_burned"]
+const CAREER_EFFECT_EVENTS=["launch","career_launch_loadout","career_launch_energy","career_finite_prop_impact","career_light_carton_impact","career_moving_prop_impact","career_intact_piano_impact","career_moving_crate_release","impact_spectacle","career_target_resisted","career_hit","career_challenge_reward","trick_gate","route_ring_chain","wildlife_momentum","wildlife_startle","wildlife_downed","wildlife_inert_contact","fitting_stud_brittle_yield","career_variant_armed","career_ice_traction","powerup_used","size_mutator","cluster_launch","cluster_contact","power_time_slow_enter","power_time_slow_exit","magnet_enter","magnet_force","magnet_exit","ghost_armed","ghost_pass","ghost_restored","spring_rebound","rocket_boost","sticky_pickup","wood_ignited","wood_burned"]
 
 func event(kind: String,data: Dictionary={}) -> void:
 	if next_gen_career and career!=null and kind in CAREER_EFFECT_EVENTS:
@@ -762,6 +762,7 @@ var pre_contact_spin:=Vector3.ZERO
 func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_point: Vector3=Vector3.INF,source_mass:float=0.0,source_actor:RigidBody3D=null,fragment_momentum:float=0.0,light_hit:Dictionary={}) -> void:
 	if state!="RUNNING" or not is_instance_valid(target) or target.broken: return
 	if is_instance_valid(target.moving_body):return # real solver callback only
+	if is_instance_valid(target.piano_body):return # actual finite intact body solver only
 	if is_instance_valid(target.light_body) and light_hit.is_empty():return # real solver only
 	if velocity.length()<1.2 and light_hit.is_empty(): return
 	if source_mass>0.0 and not is_instance_valid(source_actor):return
@@ -1079,6 +1080,9 @@ func _park_light_cartons(enable:bool)->void:
 		if is_instance_valid(tire):_activate_regional_cartons(tire.position,tire.linear_velocity)
 		return
 	for prop in world.targets.get_children():
+		if is_instance_valid(prop.piano_body) and not prop.broken:
+			prop.piano_body.bind_sources(tire,world.debris)
+			prop.piano_body.park(enable)
 		if is_instance_valid(prop.moving_body) and not prop.broken:
 			prop.moving_body.bind_sources(tire,world.debris)
 			prop.moving_body.park(enable)
@@ -1093,6 +1097,17 @@ func _activate_regional_cartons(p:Vector3,v:Vector3)->void:
 	var radius:=clampf(4.5+v.length()*.35,5.0,12.0)
 	for prop in world.regional_cartons:
 		if not is_instance_valid(prop) or prop.broken:continue
+		if is_instance_valid(prop.piano_body):
+			var piano:=prop.piano_body as CareerIntactPiano
+			piano.bind_sources(tire,world.debris)
+			var loaded_piano:bool=world.regional_stream.fine.has(world.regional_stream._key(piano.global_position))
+			if loaded_piano and piano.parked and (piano.released_once or piano.global_position.distance_to(p)<=radius):
+				piano.park(false)
+				event("career_intact_piano_active",{"target":prop.target_id,"position":LabTrace.vec(piano.global_position),"mass_kg":piano.mass})
+			elif not loaded_piano and not piano.parked:
+				piano.park(true)
+				event("career_intact_piano_parked",{"target":prop.target_id,"position":LabTrace.vec(piano.global_position),"velocity":LabTrace.vec(piano.parked_v),"spin":LabTrace.vec(piano.parked_w)})
+			continue
 		if is_instance_valid(prop.moving_body):
 			var moving=prop.moving_body
 			moving.bind_sources(tire,world.debris)
@@ -1112,6 +1127,49 @@ func _activate_regional_cartons(p:Vector3,v:Vector3)->void:
 			# local collision tile retires. Never teleport or respawn.
 			body.park(true)
 
+
+func _intact_piano_contact(data:Dictionary,target:DescentTarget)->void:
+	if not next_gen_career or state!="RUNNING" or paused or not is_instance_valid(target) or target.broken or not is_instance_valid(target.piano_body):return
+	var body:=target.piano_body
+	var actor:RigidBody3D=data.actor
+	if not is_instance_valid(actor) or (data.direct and actor!=tire) or (not data.direct and actor.get_parent()!=world.debris):return
+	var incoming:Vector3=data.incoming
+	var contact_speed:=incoming.length()
+	var approach_momentum:=float(data.actor_mass)*contact_speed
+	var approach_energy:=.5*float(data.actor_mass)*contact_speed*contact_speed
+	# Preserve the original catalog design threshold and reward amounts,
+	# but do not claim intact displacement is fracture.
+	var min_j:=clampf(sqrt(target.prop_mass)*2.1,2.0,70.0)
+	var min_e:=clampf(target.prop_mass*.80,5.0,230.0)
+	var full_score:bool=(approach_momentum>=min_j and approach_energy>=min_e) or (not data.direct and not data.cluster)
+	var category:="DISPLACED TARGET" if full_score else "RESISTED TARGET"
+	if not data.direct and full_score:category="CHAIN TARGET"
+	var awarded:=_career_hit(target.target_id,category,contact_speed,approach_momentum,"approach_momentum_with_solver_manifold")
+	var point:Vector3=data.contact
+	if awarded:
+		if full_score:
+			combo=combo+1 if time-last_hit<=2.0 else 1
+			last_hit=time
+			var multiplier:float=MULTIPLIERS[mini(combo-1,4)]
+			var points:=int(DescentTarget.POINTS[target.kind]*multiplier)
+			if not data.direct:points+=100
+			stage_score+=points;campaign_score+=points;impact_count+=1
+			event_label.text="%s  +%d     ×%.1f%s"%[target.display_name(),points,multiplier,"  CHAIN!" if not data.direct else ""]
+			event("score",{"target":target.target_id,"target_type":target.display_name(),"base":DescentTarget.POINTS[target.kind],"points":points,"combo":combo,"multiplier":multiplier,"direct":data.direct,"score":stage_score,"position":LabTrace.vec(point),"physical_intact":true})
+			challenges.target_hit(self,target,data.direct)
+		else:
+			_bonus(25+mini(45,roundi(approach_momentum*6.0)),"SOLID IMPACT")
+	if data.cluster:event("cluster_contact",{"actor":str(actor.name),"target":target.target_id,"speed_mps":contact_speed,"physical_intact":true})
+	event("career_intact_piano_impact",{"target":target.target_id,"body":str(body.name),"actor":str(actor.name),"direct":data.direct,"first_scored_hit":awarded,"physical_intact":true,"source_mass_kg":data.actor_mass,"body_mass_kg":body.mass,"approach_momentum_ns":approach_momentum,"approach_energy_j":approach_energy,"estimated_impulse_ns":data.estimated_impulse_ns,"estimated_impulse":LabTrace.vec(data.estimated_impulse),"normal":LabTrace.vec(data.normal),"signed_gap_m":data.signed_gap_m,"contact":LabTrace.vec(point),"other_contact":LabTrace.vec(data.other_contact),"local_shape":data.local_shape,"other_shape":data.other_shape,"actual_physics_frame":data.physics_frame,"incoming":LabTrace.vec(incoming),"actor_after":LabTrace.vec(data.actor_after),"body_before":LabTrace.vec(data.body_before),"body_after":LabTrace.vec(data.body_after),"body_spin_before":LabTrace.vec(data.body_spin_before),"body_spin_after":LabTrace.vec(data.body_spin_after),"body_pos":LabTrace.vec(data.pose.origin),"proxy_layer":target.collision_layer,"fractured":false,"score":stage_score})
+	var material_kind:=target.impact_material_kind()
+	foley.impact(point,material_kind,contact_speed)
+	event("audio_cue",{"cue":["wood","metal","stone"][material_kind],"speed":contact_speed,"position":LabTrace.vec(point)})
+	if data.direct:
+		_record_impact(target.display_name(),contact_speed,float(data.estimated_impulse_ns),point)
+		if awarded:_highlight(point,contact_speed,body,target.target_id)
+	# Intact means intact. No hide/retire, artificial fragment release,
+	# tire velocity write, harvested scrap, or synthetic spectacle debris.
+	_update_hud()
 
 func _moving_prop_contact(data:Dictionary,target:DescentTarget)->void:
 	if state!="RUNNING" or paused or not is_instance_valid(target) or target.broken or not is_instance_valid(target.moving_body):return
@@ -1559,7 +1617,7 @@ func _physics_process(delta: float) -> void:
 		if is_instance_valid(body) and p.distance_squared_to(body.global_position)<pow(body.radius_m*2.0+2.0,2.0):body.observe_manifolds(tire)
 	top_speed=maxf(top_speed,v.length())
 	pre_contact_speed=v.length()
-	if DescentTarget.MovingProp.enabled():tire.set_meta("career_pre_impact_v",v)
+	if DescentTarget.MovingProp.enabled() or (biome==0 and DescentTarget.PianoIntact.enabled()):tire.set_meta("career_pre_impact_v",v)
 	pre_contact_spin=tire.angular_velocity
 	if v.length()>0.4: pre_contact_dir=v.normalized()
 	if exploration_mode:distance=maxf(distance,Vector2(p.x,p.z).distance_to(exploration_run_origin))
@@ -1907,6 +1965,7 @@ func _record_sample() -> void:
 		sample.targets[str(target.name)]=target.visible
 		if is_instance_valid(target.light_body):sample.light_cartons[str(target.name)]=target.light_body.transform
 		if is_instance_valid(target.moving_body):sample.light_cartons[str(target.name)]=target.moving_body.transform
+		if is_instance_valid(target.piano_body):sample.light_cartons[str(target.name)]=target.piano_body.transform
 		if target.kind>=3: sample.animals[str(target.name)]=target.animal_pose()
 	for bird in world.birds: sample.birds[bird.bird_id]=bird.snapshot()
 	for chunk in world.debris.get_children():
@@ -1953,6 +2012,7 @@ func _apply_frame(frame: Dictionary) -> void:
 		target.visible=frame.targets.get(str(target.name),false)
 		if is_instance_valid(target.light_body) and frame.get("light_cartons",{}).has(str(target.name)):target.light_body.transform=frame.light_cartons[str(target.name)]
 		if is_instance_valid(target.moving_body) and frame.get("light_cartons",{}).has(str(target.name)):target.moving_body.transform=frame.light_cartons[str(target.name)]
+		if is_instance_valid(target.piano_body) and frame.get("light_cartons",{}).has(str(target.name)):target.piano_body.transform=frame.light_cartons[str(target.name)]
 		if frame.animals.has(str(target.name)): target.apply_animal_pose(frame.animals[str(target.name)])
 	for bird in world.birds:
 		if frame.birds.has(bird.bird_id): bird.apply_snapshot(frame.birds[bird.bird_id])

@@ -1714,7 +1714,7 @@ func _add_site(px: float,pz: float,kind: int,light_mass:float=0.0) -> void:
 		target.basis=Basis(axis,n,axis.cross(n))
 	if kind>=3: target.rotation.y=TAU*float(abs(target.target_id.hash())%1000)/1000.0
 	targets.add_child(target)
-	if regional_profile and (light_mass>0.0 or is_instance_valid(target.moving_body)):regional_cartons.append(target)
+	if regional_profile and (light_mass>0.0 or is_instance_valid(target.moving_body) or is_instance_valid(target.piano_body)):regional_cartons.append(target)
 	if kind>=3: wildlife.append(target)
 	target_count+=1
 

@@ -6,6 +6,8 @@ var kind:=0
 const LIGHT_SIZE:=CareerLightCarton.SIZE
 var light_body:CareerLightCarton
 const MovingProp=preload("res://scripts/career_movable_prop.gd")
+const PianoIntact=preload("res://scripts/career_intact_piano.gd")
+var piano_body:PianoIntact
 var moving_body:MovingProp
 var career_light_mass:=0.0
 var prop_catalog_id:=""
@@ -120,6 +122,22 @@ func _ready() -> void:
 	var shape:=CollisionShape3D.new()
 	if kind<3 and not prop_catalog_id.is_empty():
 		prop_pieces=RegionalTargetCatalog.build(prop_catalog_id)
+		# Only the authored Irish piano, explicitly requested desktop career.
+		# Any recipe mismatch keeps the original unmodified proxy.
+		if kind==0 and prop_catalog_id==PianoIntact.RECIPE and PianoIntact.enabled():
+			var game=get_parent().get_parent().get_parent()
+			if is_instance_valid(game) and "next_gen_career" in game and game.next_gen_career and game.biome==0:
+				var candidate:=PianoIntact.new()
+				if candidate.setup(prop_pieces):
+					piano_body=candidate
+					prop_mass=candidate.mass
+					collision_layer=0;collision_mask=0
+					add_child(piano_body)
+					piano_body.solver_contact.connect(game._intact_piano_contact.bind(self))
+					shape.free()
+					return
+				candidate.free()
+				set_meta("finite_piano_setup_rejected",true)
 		for part in prop_pieces:
 			prop_mass+=part.mass
 			var mi:=MeshInstance3D.new()

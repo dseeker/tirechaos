@@ -65,6 +65,7 @@ static func augment(world:MountainWorld)->Array[Dictionary]:
 			var t:=DescentTarget.new();t.kind=0;t.prop_catalog_id=id
 			t.target_id="B%d-FUN-%02d"%[world.biome,i];t.name=t.target_id
 			t.transform=placed.transform;world.targets.add_child(t);world.target_count+=1
+			if regional and is_instance_valid(t.piano_body):world.regional_cartons.append(t)
 			t.set_meta("whimsical_target",true)
 			for v in t.find_children("*","MeshInstance3D",true,false):v.visibility_range_end=300.
 			occupied.append(Vector3(p.x,p.y,radius+4.0))
