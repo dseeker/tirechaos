@@ -3,6 +3,8 @@ extends Node3D
 ## Bounded local terrain and layout editor. No account, external service, or
 ## online sharing; base64 JSON layout codes can be copied to another player.
 const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
+const CreatorContactWitness=preload("res://scripts/creator_contact_witness_body.gd")
+const CreatorContactFX=preload("res://scripts/creator_accepted_contact_fx.gd")
 const KINDS=["Crate","Barrel","Boulder","Launch ramp"]
 const MAX_OBJECTS=100
 const START_X=-8.0
@@ -29,6 +31,12 @@ var camera_choice:=0
 # Optional Creator-only gameplay launch handoff; stock editor and other
 # modes unchanged. Camera presentation never writes tire/prop physics.
 var creator_camera_review:=false
+var creator_contact_fx_review:=false
+var creator_contact_fx_root:Node3D
+var creator_fx_pending:Dictionary={}
+var creator_fx_seen:Dictionary={}
+var creator_contact_fx_records:Array[Dictionary]=[]
+var creator_contact_fx_unresolved:Array[Dictionary]=[]
 var creator_camera_mount_count:=0
 var creator_camera_seeded:=false
 var creator_chase_tracking:=false
@@ -65,6 +73,7 @@ var editor_scroll:ScrollContainer
 
 func _ready() -> void:
 	creator_camera_review=ExperimentalFeatures.runtime_requested(&"creator_camera_handoff")
+	creator_contact_fx_review=CreatorContactFX.enabled()
 	trace.start()
 	_setup_light()
 	terrain=Node3D.new()
@@ -138,6 +147,7 @@ func _clear_node(node:Node3D) -> void:
 
 func _rebuild_terrain() -> void:
 	if running: return
+	if creator_contact_fx_review:_reset_creator_fx(false)
 	if is_instance_valid(tire):
 		tire.queue_free()
 		tire=null
@@ -272,12 +282,13 @@ func selected_spec()->Dictionary:
 	return TireSpec.SPECS[current_tire] if choice.selected_id.is_empty() else choice.spec()
 func launch() -> bool:
 	if running: return false
+	if creator_contact_fx_review:_reset_creator_fx(false)
 	if is_instance_valid(tire):
 		tire.queue_free()
 	var spec:Dictionary=selected_spec()
 	var actual:=not choice.selected_id.is_empty()
 	if actual:power=minf(power,float(spec.max_launch_speed))
-	tire=RigidBody3D.new()
+	tire=CreatorContactWitness.new() if creator_contact_fx_review else RigidBody3D.new()
 	tire.name="SandboxTire"
 	tire.mass=spec.mass
 	if actual:tire.inertia=choice.inertia()
@@ -315,6 +326,7 @@ func launch() -> bool:
 	var dir:=Vector3(cos(deg_to_rad(heading)),0,sin(deg_to_rad(heading)))
 	tire.linear_velocity=dir*power
 	tire.angular_velocity=Vector3(0,0,-power/spec.radius).rotated(Vector3.UP,-deg_to_rad(heading))
+	if creator_contact_fx_review:tire.call("prime_readback",tire.linear_velocity,tire.angular_velocity)
 	tire.body_entered.connect(_contact)
 	launches+=1
 	last_hits=0
@@ -335,10 +347,61 @@ func _contact(body:Node) -> void:
 		last_hits+=1
 		foley.impact(tire.position,[0,1,2,1][int(body.get_meta("prop_kind",0))],tire.linear_velocity.length())
 		_event("sandbox_contact",{"prop":str(body.name),"speed":tire.linear_velocity.length(),"position":LabTrace.vec(tire.position)})
+		if creator_contact_fx_review:_creator_fx_accepted(body)
 		_update()
+
+func _reset_creator_fx(keep_evidence:bool)->void:
+	if is_instance_valid(creator_contact_fx_root):
+		creator_contact_fx_root.visible=false
+		creator_contact_fx_root.queue_free()
+		creator_contact_fx_root=null
+	creator_fx_pending.clear();creator_fx_seen.clear()
+	if not keep_evidence:
+		creator_contact_fx_records.clear();creator_contact_fx_unresolved.clear()
+
+func _creator_fx_accepted(body:Node)->void:
+	# Original _contact already accepted and scored this distinct source prop.
+	var kind:=int(body.get_meta("prop_kind",-1))
+	if kind<0 or kind>2:return # ramp is the original solid launch surface
+	var id:=body.get_instance_id()
+	if creator_fx_seen.has(id) or creator_fx_pending.has(id):return
+	creator_fx_pending[id]={"frame":Engine.get_physics_frames(),"prop":str(body.name),"kind":kind}
+
+func _drain_creator_fx(finalize:=false)->void:
+	if not is_instance_valid(tire) or not tire.has_method("accepted_witness"):return
+	var frame:=Engine.get_physics_frames()
+	for id in creator_fx_pending.keys():
+		var accepted:Dictionary=creator_fx_pending[id]
+		var w:Dictionary=tire.call("accepted_witness",id,int(accepted.frame))
+		if w.is_empty():
+			if finalize or frame-int(accepted.frame)>4:
+				var missing:Dictionary={"prop":accepted.prop,"accepted_frame":accepted.frame,"reason":"no matched actual positive solver manifold"}
+				creator_contact_fx_unresolved.append(missing);_event("creator_contact_fx_unresolved",missing)
+				creator_fx_pending.erase(id)
+			continue
+		var body:=instance_from_id(int(id)) as RigidBody3D
+		if not is_instance_valid(body) or body.get_parent()!=props or not scored.has(id):
+			creator_fx_pending.erase(id);continue
+		var settings:=get_tree().root.get_node_or_null("PlayerSettings")
+		var low_cost:bool=WebProfile.compatibility() or (is_instance_valid(settings) and int(settings.values.get("quality",2))<2)
+		var plan:=CreatorContactFX.plan(accepted,w,float(selected_spec().radius),low_cost)
+		if plan.is_empty():
+			var rejected:Dictionary={"prop":accepted.prop,"accepted_frame":accepted.frame,"reason":"invalid actual source manifold profile"}
+			creator_contact_fx_unresolved.append(rejected);_event("creator_contact_fx_unresolved",rejected)
+			creator_fx_pending.erase(id);continue
+		creator_fx_seen[id]=true;creator_fx_pending.erase(id)
+		plan["actual_native_spawn"]=false
+		if DisplayServer.get_name()!="headless":
+			if not is_instance_valid(creator_contact_fx_root):
+				creator_contact_fx_root=Node3D.new();creator_contact_fx_root.name="CreatorAcceptedImpactFX";add_child(creator_contact_fx_root)
+			var actual:=ImpactSpectacle.create(creator_contact_fx_root,w.point,w.incoming,int(plan.material_kind),plan)
+			plan["actual_native_spawn"]=not actual.is_empty()
+			if not actual.is_empty():plan["actual_bound_chip_mesh"]=actual
+		creator_contact_fx_records.append(plan);_event("creator_contact_fx",plan)
 
 func _physics_process(delta:float) -> void:
 	if not running or not is_instance_valid(tire): return
+	if creator_contact_fx_review:_drain_creator_fx()
 	tick+=1
 	run_time+=delta
 	var p:=tire.position
@@ -352,6 +415,9 @@ func _physics_process(delta:float) -> void:
 
 func stop_run() -> void:
 	if not running: return
+	if creator_contact_fx_review:
+		_drain_creator_fx(true)
+		_reset_creator_fx(true)
 	running=false
 	tire.freeze=true
 	_event("sandbox_result",{"contacts":last_hits,"total_contacts":hits,"time":run_time,"position":LabTrace.vec(tire.position)})
