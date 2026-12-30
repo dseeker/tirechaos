@@ -170,7 +170,8 @@ def run(args):
                 context=browser.new_context(viewport={"width":960,"height":540},device_scale_factor=1,has_touch=True)
                 page=context.new_page();cdp=context.new_cdp_session(page)
                 cdp.send("Network.enable",{"maxTotalBufferSize":128*1024*1024,"maxResourceBufferSize":64*1024*1024})
-                responses={};finished=set();console=[];errors=[];captures=[]
+                requests={};responses={};finished=set();console=[];errors=[];captures=[]
+                cdp.on("Network.requestWillBeSent",lambda e:requests.update({e["requestId"]:e["request"]["url"]}))
                 cdp.on("Network.responseReceived",lambda e:responses.update({e["requestId"]:e["response"]}))
                 cdp.on("Network.loadingFinished",lambda e:finished.add(e["requestId"]))
                 page.on("console",lambda m:console.append(m.type+": "+m.text));page.on("pageerror",lambda e:errors.append(str(e)))
@@ -196,15 +197,27 @@ def run(args):
                     result=page.evaluate("window.__projectorRasterResult");assert result
                     (folder/"raw-result.json").write_text(json.dumps(result,indent=2)+"\n")
                     actual={}
+                    required={"index.js","index.wasm","index.pck",arm+".html"}
+                    worklets={"index.audio.position.worklet.js","index.audio.worklet.js"}
+                    requested={}
+                    for rid,url in requests.items():
+                        name=url.rsplit("/",1)[-1]
+                        if name not in manifest:continue
+                        assert url==f"http://127.0.0.1:{server.server_port}/{name}" and name in required|worklets and name not in requested,(name,url)
+                        requested[name]=rid
+                    observed=set()
                     for rid,response in responses.items():
                         name=response["url"].rsplit("/",1)[-1]
-                        if name not in manifest or rid not in finished:continue
-                        assert response["status"]==200 and name not in actual,(name,response)
+                        if name not in manifest:continue
+                        assert name in required|worklets and requested.get(name)==rid and response["url"]==requests[rid] and rid in finished and response["status"]==200 and name not in observed,(name,response)
+                        observed.add(name)
                         b=cdp.send("Network.getResponseBody",{"requestId":rid})
                         raw=base64.b64decode(b["body"],validate=True) if b["base64Encoded"] else b["body"].encode()
                         actual[name]=sha(raw);assert actual[name]==manifest[name],name
-                    assert set(actual)==set(ENGINE)|{"index.pck",arm+".html"},actual
+                    assert required<=set(actual) and set(actual)==observed==set(requested) and set(actual)<=required|worklets,actual
+                    assert all(manifest[n]==ENGINE[n] for n in worklets),"sealed worklet source bytes differ"
                     (folder/"actual-sources.json").write_text(json.dumps(actual,indent=2)+"\n")
+                    (folder/"actual-source-membership.json").write_text(json.dumps({"required_actual_response_bytes":sorted(required),"actual_observed_response_bytes":sorted(observed),"sealed_worklets":{n:manifest[n] for n in sorted(worklets)},"actual_worklets_requested":sorted(observed&worklets),"sealed_worklets_not_requested":sorted(worklets-observed)},indent=2)+"\n")
                     assert not errors and not any("ERROR:" in x or "shader error" in x.lower() or "context lost" in x.lower() for x in console)
                     assert any("WebGL 2.0" in x and "Compatibility" in x for x in console)
                     reports[arm]=validate(arm,result,folder)
