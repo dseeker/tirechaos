@@ -66,7 +66,7 @@ func _arm(g:Node3D,body:CareerIntactPiano,record:Dictionary,fps:int)->Dictionary
 	var tire_proxy:=Node3D.new();scene.add_child(tire_proxy)
 	var piano_proxy:=Node3D.new();scene.add_child(piano_proxy)
 	var tire_visual:=_proxy_mesh(g.tire_visual,tire_proxy)
-	var mesh_identity:=tire_visual.mesh==g.tire_visual.mesh
+	var mesh_identity:bool=tire_visual.mesh==g.tire_visual.mesh
 	var visual_count:=0
 	for node in body.get_children():
 		if node is MeshInstance3D:
@@ -77,7 +77,7 @@ func _arm(g:Node3D,body:CareerIntactPiano,record:Dictionary,fps:int)->Dictionary
 			visual_count+=1
 	var cam:=Camera3D.new();scene.add_child(cam);cam.make_current()
 	cam.near=g.camera.near;cam.far=g.camera.far
-	var attrs:=g.world.exposure.duplicate() as CameraAttributesPhysical
+	var attrs:CameraAttributesPhysical=g.world.exposure.duplicate() as CameraAttributesPhysical
 	cam.attributes=attrs
 	var lens:=CinematicLens.new()
 	var records:Array=record.window
@@ -106,7 +106,7 @@ func _arm(g:Node3D,body:CareerIntactPiano,record:Dictionary,fps:int)->Dictionary
 	var both_count:=0
 	var finite:=true
 	var last_sample:Dictionary={}
-	var isolated:=vp.world_3d!=g.get_world_3d() and cam.get_world_3d()==vp.world_3d and tire_proxy.get_world_3d()==vp.world_3d and piano_proxy.get_world_3d()==vp.world_3d
+	var isolated:bool=vp.world_3d!=g.get_world_3d() and cam.get_world_3d()==vp.world_3d and tire_proxy.get_world_3d()==vp.world_3d and piano_proxy.get_world_3d()==vp.world_3d
 	# Actual engine camera/optics run exactly one fixed internal tick
 	# per presentation substep. Outer groups are nominal display schedules,
 	# not measured frame pacing or physical display rendering.
@@ -125,15 +125,15 @@ func _arm(g:Node3D,body:CareerIntactPiano,record:Dictionary,fps:int)->Dictionary
 			# Existing genuine director. Static height reads are allowed,
 			# but no dynamic source physics world is queried or rewritten.
 			# Polar collision handoff is intentionally NOT qualified.
-			var planned:=dir.pose(dt,cam,g.world,tire_proxy.global_position,radius,chase.origin,chase_focus,GroundEyeCamera.FOCAL_MM,false,width)
+			var planned:Dictionary=dir.pose(dt,cam,g.world,tire_proxy.global_position,radius,chase.origin,chase_focus,GroundEyeCamera.FOCAL_MM,false,width)
 			cam.global_position=planned.position
 			var optical_focus:Vector3=planned.focus
 			var delta:=optical_focus-cam.global_position
 			if delta.length()>.1:
 				var axis:=Vector3.UP if absf(delta.normalized().dot(Vector3.UP))<.995 else Vector3.RIGHT
 				cam.look_at(optical_focus,axis)
-			var focus_subject:=tire_proxy.global_position.lerp(planned.target,.35 if dir.paired else 0.0)
-			var depth:=maxf(.25,-cam.to_local(focus_subject).z)
+			var focus_subject:Vector3=tire_proxy.global_position.lerp(planned.target,.35 if dir.paired else 0.0)
+			var depth:float=maxf(.25,-cam.to_local(focus_subject).z)
 			var aperture:float=planned.aperture if planned.wide else lerpf(9.0,planned.aperture,clampf(g.camera.lens_effect_strength,0.0,1.0))
 			lens.step(dt,attrs,planned.mm,aperture,depth,planned.wide,"IMPACT_MOVING_ORBIT")
 			attrs.frustum_near=cam.near;attrs.frustum_far=cam.far
@@ -248,7 +248,7 @@ func _run()->void:
 	var source_before:Dictionary={"frame":Engine.get_physics_frames(),"time_scale":Engine.time_scale,"tire":_transform(g.tire.global_transform),"tire_v":_v(g.tire.linear_velocity),"tire_w":_v(g.tire.angular_velocity),"piano":_transform(body.global_transform),"piano_v":_v(body.linear_velocity),"piano_w":_v(body.angular_velocity),"camera":_transform(g.camera.global_transform),"camera_fov":g.camera.fov,"lens":g.camera.lens.snapshot(),"score":g.stage_score,"ledger":g.career_hits.snapshot().duplicate(true),"state":g.state,"freeze":g.tire.freeze,"body_freeze":body.freeze}
 	var results:Dictionary={}
 	for fps in [30,60,120]:
-		var result:=_arm(g,body,raw,fps)
+		var result:Dictionary=_arm(g,body,raw,fps)
 		results[str(fps)]=result
 		ck("actual isolated source mesh proxies and director begins "+str(fps),result.mesh_identity and result.source_visual_count==30 and result.separate_world and result.began and result.finite_actual)
 		ck("actual 481 internal camera/optical steps, expected presentation sample count "+str(fps),result.actual_internal_steps==481 and result.rows.size()==fps*4+1)
