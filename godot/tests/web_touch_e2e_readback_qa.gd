@@ -150,6 +150,16 @@ func _fields(scene:Node,nav:Node,vr:Rect2)->Dictionary:
 	for k in ["aim_dial","power_meter","set_button","charge_button","offset_minus","offset_plus","loft_input","loft_minus","loft_plus"]:_add(controls,"timing/"+k,_member(timing,k),vr)
 	var explore:Variant=_member(scene,"exploration_panel")
 	for k in ["map","stage_picker","stage_button","tire_picker","confirm_button","cancel_button"]:_add(controls,"explore/"+k,_member(explore,k),vr)
+	# Actual geographic and Atlas controls are scene-owned, read-only aliases.
+	var stage_choice:Variant=_member(explore,"stage_picker")
+	_add(controls,"explore/stage_open",_member(stage_choice,"open_button"),vr)
+	_add(controls,"explore/choice_scroll",_member(explore,"choice_scroll"),vr)
+	var choice_rows:Variant=_member(explore,"choice_rows")
+	if choice_rows is Array:
+		for i in choice_rows.size():_add(controls,"explore/choice_row/"+str(i),choice_rows[i],vr)
+	var scale_panel:Variant=_member(scene,"exploration_launch_panel")
+	if not is_instance_valid(scale_panel):scale_panel=_member(scene,"launch_panel")
+	for k in ["aim_slider","power_slider","launch_button","reset_button","camera_button","garage_button","tire_picker"]:_add(controls,"scale_launch/"+k,_member(scale_panel,k),vr)
 	var settings:=get_node_or_null("/root/PlayerSettings")
 	var web_status:=get_node_or_null("/root/WebStatus")
 	var web_bar:Variant=_member(web_status,"bar")
@@ -212,14 +222,14 @@ func _world_probes(scene:Node,vr:Rect2,controls:Dictionary)->Array[Dictionary]:
 
 func _state(scene:Node,nav:Node)->Dictionary:
 	var s:Dictionary={"scene":scene.scene_file_path,"scene_instance_id":scene.get_instance_id(),"paused":get_tree().paused,"time_scale":Engine.time_scale,"physics_tick":Engine.get_physics_frames(),"frame":Engine.get_process_frames(),"renderer":RenderingServer.get_current_rendering_method(),"physics_engine":ProjectSettings.get_setting("physics/3d/physics_engine"),"physics_hz":Engine.physics_ticks_per_second}
-	for k in ["state","phase","run_id","shots","shot","attempt","attempts","running","active","launches","released","hits","stage_score","score","bowling_score","curling_score","distance","total_path","path_m","current_speed","camera_choice","camera_view","biome","power","aim","heading","touch_site_index","touch_world_index","layout","budget_used"]:
+	for k in ["state","phase","run_id","shots","shot","attempt","attempts","running","active","launches","released","hits","stage_score","score","bowling_score","curling_score","distance","total_path","path_m","current_speed","camera_choice","camera_view","biome","power","aim","heading","touch_site_index","touch_world_index","layout","budget_used","shots_left","launch_serial","path_length","elapsed","physical_hits","hit_ids","selected_tire_id"]:
 		var value:Variant=_primitive(_member(scene,k))
 		if value!=null:s[k]=value
 	var tire:Variant=_member(scene,"tire")
 	if not is_instance_valid(tire):tire=_member(scene,"active_tire")
 	if tire is Node3D:
-		s["body_position"]=_vec3(tire.global_position)
-		if tire is RigidBody3D:s["body_velocity"]=_vec3(tire.linear_velocity)
+		s["body_position"]=_vec3(tire.global_position);s["body_instance_id"]=tire.get_instance_id()
+		if tire is RigidBody3D:s["body_velocity"]=_vec3(tire.linear_velocity);s["body_frozen"]=tire.freeze
 	var world:Variant=_member(scene,"world")
 	if is_instance_valid(world):s["world_instance_id"]=world.get_instance_id()
 	var career:Variant=_member(scene,"career")
@@ -247,7 +257,20 @@ func _state(scene:Node,nav:Node)->Dictionary:
 			var v:Variant=_primitive(_member(timing,k))
 			if v!=null:s["timing_"+k]=v
 	var explore:Variant=_member(scene,"exploration_panel")
-	if is_instance_valid(explore):s["explore_visible"]=explore.visible
+	if is_instance_valid(explore):
+		s["explore_visible"]=explore.visible
+		var stage_choice:Variant=_member(explore,"stage_picker")
+		if stage_choice is FreeExploreChoice:
+			var choices:Array[String]=[]
+			for i in stage_choice.item_count:choices.append(stage_choice.get_item_text(i))
+			var active_choice:Variant=_member(explore,"active_choice")
+			var overlay:Variant=_member(explore,"choice_overlay")
+			s["explore_stage_choice"]={"selected":stage_choice.selected,"items":choices,"list_open":is_instance_valid(overlay) and active_choice==stage_choice}
+	if scene.scene_file_path in ["res://scenes/swiss_nextgen_stage.tscn","res://scenes/everest_nextgen_stage.tscn"]:
+		var constants:Dictionary=scene.get_script().get_script_constant_map()
+		s["actual_geographic_stage"]=int(constants.get("STAGE",-1))
+		var counts:Variant=_member(scene,"event_counts")
+		if counts is Dictionary:s["actual_geographic_launch_events"]=int(counts.get("launch",0))
 	var settings:=get_node_or_null("/root/PlayerSettings")
 	if is_instance_valid(settings):
 		s["settings_category"]=_member(settings,"touch_experimental_category")
@@ -277,7 +300,7 @@ func _process(_delta:float)->void:
 	var nav:=get_node_or_null("/root/ModeNavigation")
 	var state:=_state(scene,nav)
 	var signature:Dictionary={}
-	for k in ["scene_instance_id","world_instance_id","state","phase","run_id","shot","attempt","launches","released","stage_score","score","career_unique_hits","camera_choice","camera_view","camera_manual","hub_visible","garage_visible","explore_visible"]:
+	for k in ["scene_instance_id","world_instance_id","state","phase","run_id","shot","attempt","launches","released","shots_left","launch_serial","body_instance_id","actual_geographic_launch_events","stage_score","score","career_unique_hits","camera_choice","camera_view","camera_manual","hub_visible","garage_visible","explore_visible"]:
 		if state.has(k):signature[k]=state[k]
 	if signature!=prior_signature:
 		transition_log.append({"frame":Engine.get_process_frames(),"tick":Engine.get_physics_frames(),"actual":signature})

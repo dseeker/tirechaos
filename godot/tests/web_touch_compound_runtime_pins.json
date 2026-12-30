@@ -29,5 +29,13 @@
   "godot/scripts/ipad_web_portrait_viewport_review.gd": "fe992536371eae5a96cb05a48f6525970b351c9e",
   "godot/scripts/ipad_web_responsive_layout_policy.gd": "948a859d5f018548b5fffb050354e22d10f992d8",
   "godot/scripts/legacy_tablet_settings_layout.gd": "4bc78656ac8e783203a969dd0897b577a894e69c",
-  "godot/tests/legacy_tablet_settings_actual_probe.gd": "39d690749609476a91f5f4276e7a74b52bb9b396"
+  "godot/tests/legacy_tablet_settings_actual_probe.gd": "39d690749609476a91f5f4276e7a74b52bb9b396",
+  "godot/scripts/swiss/swiss_nextgen_stage.gd": "7d40a6de7ceca01e8d630e9a22c8942e2a7a70ae",
+  "godot/scripts/everest/everest_nextgen_stage.gd": "6ea9c530705de9bee9c793b552fd68e54c4d95a7",
+  "godot/scripts/everest/everest_launch_panel.gd": "ce203fab0c10fedf13f671c55e081c6b65303e8a",
+  "godot/scripts/free_explore_choice.gd": "e24e678b64173d8294b3689906575a19a7d27814",
+  "godot/scripts/career_progress.gd": "818bb6a2a28ce219ace6cad022c1c4c4b456c458",
+  "godot/scripts/everest_scale_director.gd": "309123b02b95e88a810a6c0dccb1c4ae48bf48a2",
+  "godot/scenes/swiss_nextgen_stage.tscn": "b739e8071450b7ba7912bf91087cbea7c1329e3e",
+  "godot/scenes/everest_nextgen_stage.tscn": "8ffd1be81bb2eb7acb0f1ac9d45de50be216c249"
 }

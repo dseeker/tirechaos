@@ -79,7 +79,7 @@ def assert_zero_input_fallback(x):
 class TouchDriver:
  def __init__(self,page,out,profile,layout_arm="both"):
   self.page=page;self.out=out;self.profile=profile;self.cdp=page.context.new_cdp_session(page)
-  self.layout_arm=layout_arm;self.evidence=[];self.actions=[];self.screens=[];self.target_sizes=[];self.cancel_witnesses=[];self.completed_modes=[];self.rotation_witnesses=[];self.action_sheet_scroll_witnesses=[];self.screenshot_attempts=[];self.legacy_witnesses=[];self.fingers={};self.last=None
+  self.layout_arm=layout_arm;self.evidence=[];self.actions=[];self.screens=[];self.target_sizes=[];self.cancel_witnesses=[];self.completed_modes=[];self.completed_geographic=[];self.rotation_witnesses=[];self.action_sheet_scroll_witnesses=[];self.screenshot_attempts=[];self.legacy_witnesses=[];self.fingers={};self.last=None
  def read(self):
   self.last=self.page.evaluate(READ)
   return self.last
@@ -721,6 +721,69 @@ class TouchDriver:
   x=self.wait(lambda x:state(x).get("touch_site_index",-1)==-1 and state(x).get("layout")==before,"actual-world-drag-cancel-"+mode)
   self.tap(self.point(x,*pt));x=self.wait(lambda x:state(x).get("layout")==before+1,"actual-once-world-placement-"+mode)
   self.snap("matrix-"+mode+"-placement")
+ def geographic_explore(self,index):
+  # Fresh actual legal recordless Explore UI only. Career/Practice unlocks
+  # are earned and never seeded, bypassed, or claimed by this route.
+  assert index in (4,5)
+  name=("Swiss Alps" if index==4 else "Everest");scene=("swiss_nextgen_stage.tscn" if index==4 else "everest_nextgen_stage.tscn")
+  tag="geographic-"+str(index)
+  x=self.ready();initial_save=state(x)["career_save_sha256"]
+  self.tap_key("nav/main_menu_button",tag+"-hub")
+  self.wait(lambda x:state(x).get("hub_visible"),tag+"-hub-open")
+  self.scroll_to("hub/Destination_12","hub/scroll");self.tap_key("hub/Destination_12",tag+"-explore")
+  x=self.wait(lambda x:state(x)["scene"].endswith("descent_explore.tscn") and not state(x).get("hub_visible"),tag+"-explore-loaded",300)
+  if not state(x).get("explore_visible"):self.action("FREE EXPLORE MAP")
+  x=self.wait(lambda x:state(x).get("explore_visible") and "explore/stage_open" in controls(x),tag+"-map-open")
+  choice=state(x)["explore_stage_choice"];assert len(choice["items"])==6 and choice["items"][index]==name and choice["selected"]!=index
+  assert state(x)["career_mode"]==3 and state(x)["career_save_sha256"]==initial_save
+  self.tap_key("explore/stage_open",tag+"-stage-list")
+  x=self.wait(lambda x:state(x)["explore_stage_choice"]["list_open"] is True,tag+"-stage-list-open")
+  key="explore/choice_row/"+str(index);x=self.scroll_to(key,"explore/choice_scroll");t=self.target(x,key)
+  assert normal(t["text"])==normal(f"{index+1:02d} · {name}"),t
+  self.tap_key(key,tag+"-select")
+  x=self.wait(lambda x:state(x)["explore_stage_choice"]["selected"]==index and not state(x)["explore_stage_choice"]["list_open"] and controls(x)["explore/stage_button"]["enabled"],tag+"-stage-selected")
+  assert state(x)["career_save_sha256"]==initial_save
+  self.tap_key("explore/stage_button",tag+"-load")
+  x=self.wait(lambda x:state(x)["scene"].endswith(scene) and state(x).get("actual_geographic_stage")==index and state(x).get("state")=="READY" and state(x).get("explore_visible"),tag+"-true-scale-ready",300)
+  s=state(x);assert s["career_mode"]==3 and s["career_save_sha256"]==initial_save and s["shots_left"]==5 and s["launch_serial"]==0 and s["body_frozen"] is True and s["selected_tire_id"]==s["career_selected_tire"]
+  self.snap(tag+"-map-ready")
+  self.tap_key("explore/cancel_button",tag+"-map-close")
+  x=self.wait(lambda x:not state(x).get("explore_visible") and controls(x).get("scale_launch/launch_button",{}).get("fully_visible"),tag+"-actual-launch-panel")
+  self.snap(tag+"-launch-panel")
+  # Real source sliders must move and restore actual game-owned heading and
+  # power, not merely a QA property. Preserve default legal launch route.
+  for key,field in (("scale_launch/aim_slider","heading"),("scale_launch/power_slider","power")):
+   old=state(self.read())[field];z=self.slider_roundtrip(key)
+   q=next(v["actual"] for v in reversed(self.evidence) if v["label"]=="actual-touch-slider-changed-"+key)
+   assert abs(state(q)[field]-old)>1e-5 and abs(state(z)[field]-old)<=1e-5,(key,old,state(q),state(z))
+  x=self.read();before=state(x)
+  self._cancel_gui("scale_launch/launch_button",tag+"-held-launch")
+  c=state(self.read())
+  assert same(before,c,("scene_instance_id","world_instance_id","body_instance_id","state","shots_left","launch_serial","actual_geographic_launch_events","stage_score","hit_ids","career_save_sha256"))
+  assert c["body_frozen"] is True
+  self.tap_key("scale_launch/launch_button",tag+"-normal-launch")
+  x=self.wait(lambda x:state(x).get("state")=="RUNNING" and state(x).get("shots_left")==before["shots_left"]-1 and state(x).get("launch_serial")==before["launch_serial"]+1 and state(x).get("actual_geographic_launch_events")==before["actual_geographic_launch_events"]+1 and state(x).get("body_frozen") is False and dist3(state(x).get("body_position"),before.get("body_position"))>.25 and math.sqrt(sum(v*v for v in state(x).get("body_velocity",[0,0,0])))>.1,tag+"-actual-motion",120,physics=True)
+  rolling=state(x);assert rolling["body_instance_id"]==before["body_instance_id"] and rolling["career_mode"]==3 and rolling["career_save_sha256"]==initial_save and rolling["physics_tick"]>before["physics_tick"]
+  old=state(x)["camera_manual_view"];self.action("CHANGE CAMERA")
+  x=self.wait(lambda x:state(x).get("camera_manual_view")==(old+1)%4 and state(x).get("launch_serial")==rolling["launch_serial"],tag+"-actual-camera")
+  self.snap(tag+"-actual-run")
+  # Explore retry is source-guarded while RUNNING. Do not fake a settle,
+  # force a reset, or substitute a new scene for the actual natural result.
+  x=self.wait(lambda x:state(x).get("state") in ("RUN COMPLETE","OFF MAP") and state(x).get("body_frozen") is True and state(x).get("launch_serial")==rolling["launch_serial"],tag+"-natural-result",900,physics=True)
+  finished=state(x);assert finished["path_length"]>.25 and finished["career_save_sha256"]==initial_save and finished["career_mode"]==3
+  self.action("RETRY CURRENT RUN")
+  x=self.wait(lambda x:state(x).get("state")=="READY" and state(x).get("shots_left")==5 and state(x).get("body_frozen") is True and state(x).get("body_instance_id")!=finished["body_instance_id"] and state(x).get("stage_score")==0 and state(x).get("hit_ids")==0,tag+"-actual-retry",300)
+  assert state(x)["scene_instance_id"]==finished["scene_instance_id"] and state(x)["career_save_sha256"]==initial_save
+  self.action("FREE EXPLORE MAP")
+  x=self.wait(lambda x:state(x).get("explore_visible") and state(x)["explore_stage_choice"]["selected"]==index,tag+"-map-reopened")
+  self.tap_key("explore/cancel_button",tag+"-map-closed")
+  self.wait(lambda x:not state(x).get("explore_visible"),tag+"-ready-back")
+  self.tap_key("nav/main_menu_button",tag+"-return-hub")
+  x=self.wait(lambda x:state(x).get("hub_visible"),tag+"-hub-return")
+  assert state(x)["career_save_sha256"]==initial_save
+  assert_zero_input_fallback(x)
+  self.completed_geographic.append(index)
+  return x
  def matrix(self,requested=ALL_MATRIX_MODE_IDS):
   # All current real destination cards in the actual Mode Hub. No future
   # Atlas or future camera. Free Exploration confirms its actual map and
@@ -787,7 +850,7 @@ class TouchDriver:
   assert sorted(self.completed_modes)==sorted(expected),(self.completed_modes,expected)
   return self.read()
 def main():
- p=argparse.ArgumentParser();p.add_argument("--dist",type=pathlib.Path,required=True);p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--out",type=pathlib.Path,required=True);p.add_argument("--profile",choices=["dedicated-ipad","ordinary-touch","ordinary-inherited"],required=True);p.add_argument("--all-modes",action="store_true");p.add_argument("--persistence",action="store_true");p.add_argument("--route-group",choices=["full","core","playgrounds","precision","adrenaline","preferences","layout-default","layout-negative"],default="full");p.add_argument("--chromium",default=shutil.which("google-chrome") or shutil.which("chromium"));a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument("--dist",type=pathlib.Path,required=True);p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--out",type=pathlib.Path,required=True);p.add_argument("--profile",choices=["dedicated-ipad","ordinary-touch","ordinary-inherited"],required=True);p.add_argument("--all-modes",action="store_true");p.add_argument("--persistence",action="store_true");p.add_argument("--route-group",choices=["full","core","playgrounds","precision","adrenaline","preferences","layout-default","layout-negative","geographic-swiss","geographic-everest"],default="full");p.add_argument("--chromium",default=shutil.which("google-chrome") or shutil.which("chromium"));a=p.parse_args()
  assert a.chromium and not a.out.exists();a.out.mkdir(parents=True)
  if a.route_group!="full":assert a.profile=="dedicated-ipad" and not a.all_modes and not a.persistence,("partition groups are dedicated-only, not an ordinary or partial full gate",a)
  layout_arm={"layout-default":"default","layout-negative":"negative"}.get(a.route_group,"both")
@@ -844,6 +907,8 @@ def main():
      driver.ready();driver.preference_restarts()
     elif a.route_group in ("layout-default","layout-negative"):
      driver.layout_control()
+    elif a.route_group in ("geographic-swiss","geographic-everest"):
+     driver.geographic_explore(4 if a.route_group=="geographic-swiss" else 5)
     else:raise AssertionError(a.route_group)
     final=driver.read()
     if a.profile!="ordinary-inherited":assert_zero_input_fallback(final)
@@ -856,6 +921,8 @@ def main():
      rows=[x for x in network if (unquote(urlsplit(x["url"]).path).removeprefix("/tirechaos/") or "index.html")==name and x["status"]==200]
      assert rows and any(x["headers"].get("x-qa-sealed-file-sha256")==inventory[name]["sha256"] for x in rows),(name,rows)
     assert sorted(driver.completed_modes)==sorted(requested_modes),(driver.completed_modes,requested_modes)
+    expected_geo={"geographic-swiss":[4],"geographic-everest":[5]}.get(a.route_group,[])
+    assert driver.completed_geographic==expected_geo
     browser.close();result["status"]="GREEN";result["actual_touch_core"]=a.profile!="ordinary-inherited" and a.route_group in ("full","core");result["actual_all_modes"]=a.route_group=="full" and a.all_modes;result["actual_same_origin_persistence"]=a.persistence or a.route_group=="preferences";result["actual_ordinary_inherited"]=a.profile=="ordinary-inherited";result["actual_group_complete"]=True
   finally:
    server.shutdown()
@@ -864,6 +931,7 @@ def main():
    result["actual_measured_touch_targets"]=driver.target_sizes if driver else []
    result["actual_dom_cancel_witnesses"]=driver.cancel_witnesses if driver else []
    result["actual_completed_mode_ids"]=driver.completed_modes if driver else []
+   result["actual_completed_geographic_stages"]=driver.completed_geographic if driver else []
    result["actual_paced_large_responses"]=paced_responses
    result["actual_rotation_witnesses"]=driver.rotation_witnesses if driver else []
    result["actual_legacy_settings_witnesses"]=driver.legacy_witnesses if driver else []

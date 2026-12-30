@@ -3,7 +3,7 @@
 import argparse,hashlib,json,pathlib,struct
 RUNTIME="275c768ab724851285ad3c16a5655ac2bd413770"
 RTREE="d0278c728d54e43a707883095af447fd151d06d3"
-GROUPS={"core":(),"playgrounds":("02","05","06","12"),"precision":("03","04","08","09"),"adrenaline":("07","10","11"),"preferences":(),"layout-default":(),"layout-negative":()}
+GROUPS={"core":(),"playgrounds":("02","05","06","12"),"precision":("03","04","08","09"),"adrenaline":("07","10","11"),"preferences":(),"layout-default":(),"layout-negative":(),"geographic-swiss":(),"geographic-everest":()}
 assert sorted(n for ids in GROUPS.values() for n in ids)==[f"{i:02d}" for i in range(2,13)]
 PROTECTED={"index.html","index.js","index.pck","index.wasm"}
 def sha_file(p):
@@ -33,6 +33,8 @@ def verify_route(folder,group,seal,qa):
     assert x["runtime_commit"]==RUNTIME and x["runtime_tree"]==RTREE and x["qa_commit"]==qa
     assert x["layout_arm"]=={"layout-default":"default","layout-negative":"negative"}.get(group,"both")
     assert x["source_export_exact_after"] is True and x["actual_hardware_ipad"] is False and x["public_media_eligible"] is False
+    geographic_expected={"geographic-swiss":[4],"geographic-everest":[5]}.get(group,[])
+    assert x["actual_completed_geographic_stages"]==geographic_expected
     assert sorted(x["requested_mode_ids"])==sorted(ids) and sorted(x["actual_completed_mode_ids"])==sorted(ids)
     assert x["actual_touch_core"]==(group=="core") and x["actual_same_origin_persistence"]==(group=="preferences") and not x["actual_all_modes"]
     body=x["actual_browser_response_sha256"];assert len(body)==4 and {r["path"] for r in body}==PROTECTED
@@ -96,6 +98,23 @@ def verify_route(folder,group,seal,qa):
         assert len(by)==4
     elif group in ("layout-default","layout-negative"):
         assert len(rotation)==2 and {"actual-responsive-owner-ready","actual-control-hub-open","actual-control-hub-visible","actual-rotation-820x1180","actual-rotation-1180x820","actual-control-career-selection","actual-control-career-return"}<=labels
+    elif group in ("geographic-swiss","geographic-everest"):
+        index=geographic_expected[0];tag="geographic-"+str(index)
+        required={tag+"-"+s for s in ("hub","hub-open","explore","explore-loaded","map-open","stage-list","stage-list-open","select","stage-selected","load","true-scale-ready","map-close","actual-launch-panel","held-launch-actual-owner-start","held-launch-actual-dom-cancel","normal-launch","actual-motion","actual-camera","natural-result","actual-retry","map-reopened","map-closed","ready-back","return-hub","hub-return")}
+        required|={"actual-touch-slider-changed-scale_launch/aim_slider","actual-touch-slider-restored-scale_launch/aim_slider","actual-touch-slider-changed-scale_launch/power_slider","actual-touch-slider-restored-scale_launch/power_slider"}
+        assert required<=labels,(group,sorted(required-labels))
+        by={w["label"]:w["actual"]["q"]["state"] for w in x["actual_state_evidence"]}
+        start=by[tag+"-true-scale-ready"];press=by[tag+"-held-launch-actual-owner-start"];cancel=by[tag+"-held-launch-actual-dom-cancel"];motion=by[tag+"-actual-motion"];result=by[tag+"-natural-result"];reset=by[tag+"-actual-retry"]
+        expected_path="swiss_nextgen_stage.tscn" if index==4 else "everest_nextgen_stage.tscn"
+        assert start["scene"].endswith(expected_path) and all(t["actual_geographic_stage"]==index and t["career_mode"]==3 for t in (start,press,cancel,motion,result,reset))
+        assert start["shots_left"]==press["shots_left"]==cancel["shots_left"]==5 and start["launch_serial"]==press["launch_serial"]==cancel["launch_serial"]==0 and start["actual_geographic_launch_events"]==press["actual_geographic_launch_events"]==cancel["actual_geographic_launch_events"]==0
+        assert start["body_instance_id"]==press["body_instance_id"]==cancel["body_instance_id"]==motion["body_instance_id"]==result["body_instance_id"]
+        assert start["body_frozen"] and cancel["body_frozen"] and not motion["body_frozen"] and result["body_frozen"] and reset["body_frozen"]
+        assert motion["state"]=="RUNNING" and motion["shots_left"]==4 and motion["launch_serial"]==motion["actual_geographic_launch_events"]==1 and motion["physics_tick"]>cancel["physics_tick"]
+        cam=by[tag+"-actual-camera"];assert cam["camera_manual_view"]==(motion["camera_manual_view"]+1)%4 and cam["launch_serial"]==1
+        assert result["state"] in ("RUN COMPLETE","OFF MAP") and result["launch_serial"]==1 and result["path_length"]>.25
+        assert reset["state"]=="READY" and reset["shots_left"]==5 and reset["body_instance_id"]!=result["body_instance_id"] and reset["stage_score"]==reset["hit_ids"]==0
+        assert len({t["career_save_sha256"] for t in (start,press,cancel,motion,result,reset,by[tag+"-hub-return"])})==1
     else:
         specific={
             "02":{"actual-world-dom-cancel-avalanche","actual-world-drag-cancel-avalanche","actual-once-world-placement-avalanche","matrix-real-storm-release","matrix-storm-camera","matrix-storm-reset"},
@@ -112,7 +131,7 @@ def verify_route(folder,group,seal,qa):
     assert len(attempts)==len(x["actual_screenshots"]) and all(r["status"]=="GREEN" for r in attempts)
     assert len({r["label"] for r in attempts})==len(attempts)
     assert {r["label"]+".png" for r in attempts}=={r["path"] for r in x["actual_screenshots"]}
-    return {"group":group,"status":"GREEN","completed_mode_ids":x["actual_completed_mode_ids"],"actual_core":x["actual_touch_core"],"actual_persistence":x["actual_same_origin_persistence"],"actual_pck_sha256":next(r["actual_sha256"] for r in body if r["path"]=="index.pck"),"actual_route_report_sha256":sha_file(actual),"actual_screenshots":len(x["actual_screenshots"])}
+    return {"group":group,"status":"GREEN","completed_mode_ids":x["actual_completed_mode_ids"],"actual_geographic_stages":x["actual_completed_geographic_stages"],"actual_core":x["actual_touch_core"],"actual_persistence":x["actual_same_origin_persistence"],"actual_pck_sha256":next(r["actual_sha256"] for r in body if r["path"]=="index.pck"),"actual_route_report_sha256":sha_file(actual),"actual_screenshots":len(x["actual_screenshots"])}
 def main():
     p=argparse.ArgumentParser();p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--routes",type=pathlib.Path,required=True);p.add_argument("--qa",required=True);p.add_argument("--build-result",required=True);p.add_argument("--routes-result",required=True);p.add_argument("--out",type=pathlib.Path,required=True);a=p.parse_args()
     result={"runtime":RUNTIME,"runtime_tree":RTREE,"qa":a.qa,"actual_hardware_ipad":False,"public_media_eligible":False,"status":"RED","build_job_result":a.build_result,"routes_job_result":a.routes_result,"groups":[]}
@@ -130,8 +149,9 @@ def main():
         assert all(r["status"]=="GREEN" for r in result["groups"])
         assert len({r["actual_pck_sha256"] for r in result["groups"]})==1
         assert sorted(n for r in result["groups"] for n in r["completed_mode_ids"])==[f"{i:02d}" for i in range(2,13)]
+        assert sorted(n for r in result["groups"] for n in r["actual_geographic_stages"])==[4,5]
         assert sum(r["actual_core"] for r in result["groups"])==sum(r["actual_persistence"] for r in result["groups"])==1
-        result.update(status="GREEN",actual_full_partitioned_touch_matrix=True,actual_mode_count=11,actual_pck_sha256=seal["files"]["index.pck"]["sha256"])
+        result.update(status="GREEN",actual_full_partitioned_touch_matrix=True,actual_mode_count=11,actual_geographic_explore_stages=[4,5],actual_pck_sha256=seal["files"]["index.pck"]["sha256"])
     except Exception as exc:
         result["aggregate_error"]=repr(exc)
     finally:
