@@ -147,7 +147,7 @@ func _ready()->void:
 	overview.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	top.add_child(overview)
 	var back:=Button.new()
-	back.text="RETURN  [Esc]"
+	back.text=TouchCopyReview.label("RETURN  [Esc]","RETURN")
 	button_skin(back)
 	back.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(hide)
@@ -551,7 +551,7 @@ func _refresh_livery()->void:
 		var pick:=livery_buttons[i];pick.text=["STOCK","CUSTOM","ELITE"][i]+(" ✓" if i==selected_design else ("  🔒" if not available else ""))
 		var color_t:=accent_for(id,i)
 		pick.add_theme_stylebox_override("normal",style(Color("#30414c") if i==preview_design else Color("#202b35"),color_t if i==preview_design else Color("#3d515f"),2 if i==preview_design else 1,7))
-		pick.tooltip_text=game.career.progress.livery_gate_text(id,i)+"  •  Click to inspect"
+		pick.tooltip_text=game.career.progress.livery_gate_text(id,i)+TouchCopyReview.label("  •  Click to inspect","  •  Tap to inspect")
 	livery_gate.text=game.career.progress.livery_gate_text(id,preview_design)
 	if game.career.developer_livery_preview and game.career.read_only:livery_gate.text="DEV PREVIEW • no saved record or unlock"
 	if not game.career.progress.can_select_tire_for_mode(id,game.career.mode):livery_gate.text+="  •  Tire locked"
@@ -580,7 +580,7 @@ func _refresh_fitting()->void:
 	for i in fitting_buttons.size():
 		var allowed:bool=game.career.fitting_preference_available(id,i);var pick:=fitting_buttons[i]
 		pick.text=["STOCK","FITTING 01","FITTING 02"][i]+(" ✓" if i==saved else ("  🔒" if not allowed else ""))
-		pick.tooltip_text=str(choices[i].label)+" • "+str(choices[i].desc)+" • Click to inspect"
+		pick.tooltip_text=str(choices[i].label)+" • "+str(choices[i].desc)+TouchCopyReview.label(" • Click to inspect"," • Tap to inspect")
 		pick.add_theme_stylebox_override("normal",style(Color("#30414c") if i==fitting_preview else Color("#202b35"),COPPER if i==fitting_preview else Color("#3d515f"),2 if i==fitting_preview else 1,7))
 	var gate:="Stock • factory neutral" if fitting_preview==0 else ("Earned • recordless practice only" if game.career.fitting_preference_available(id,fitting_preview) else "Locked • earn 2+ clean stars on all six mountains")
 	if game.career.developer_livery_preview and game.career.read_only:gate="DEV PREVIEW • read-only, no career grant"

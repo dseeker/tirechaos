@@ -2160,7 +2160,7 @@ func _toggle_pause() -> void:
 		for b in world.debris.get_children():
 			paused_fragments[b.name]=[b.linear_velocity,b.angular_velocity]
 			b.freeze=true
-		event_label.text="PAUSED  •  PRESS P TO RESUME"
+		event_label.text=TouchCopyReview.label("PAUSED  •  PRESS P TO RESUME","PAUSED")
 	else:
 		tire.freeze=false
 		tire.linear_velocity=saved_velocity
@@ -2429,6 +2429,7 @@ func _hud() -> void:
 	line.add_child(replay_button)
 	controls=_label("DRAG / RELEASE   ·   SPACE Launch / Continue   ·   C Camera   ·   P Pause / Hold Result   ·   R RESET STAGE/SCORE   ·   F8 Garage   ·   V Replay   ·   M Sound   ·   F12 Settings" if next_gen_career else "DRAG / RELEASE   ·   SPACE Launch / Continue   ·   C Camera   ·   P Pause   ·   R Restart   ·   F1–F6 Practice   ·   F8 Modes   ·   F9 Campaign   ·   V Replay   ·   G Garage   ·   M Sound   ·   F10 Tutorial   ·   F12 Settings",13,Color("#cddbe7"))
 	if exploration_mode:controls.text="DRAG / RELEASE  ·  SPACE Release / Continue  ·  F7 Explore Map  ·  C Camera  ·  P Pause  ·  V Replay  ·  F12 Settings  ·  NO CAREER RECORDS"
+	if TouchCopyReview.active():controls.text="SET AIM / POWER · TAP LAUNCH · TOUCH ACTIONS: GARAGE / CAMERA" if not exploration_mode else "EXPLORE MAP · SET AIM / POWER · TAP LAUNCH · NO CAREER RECORDS"
 	if HUDMotionReview.active():controls.add_theme_constant_override("outline_size",2)
 	col.add_child(controls)
 	var special_row:=HBoxContainer.new()
@@ -2449,13 +2450,13 @@ func _hud() -> void:
 		career_equip_menu.item_selected.connect(_career_equip)
 		special_row.add_child(career_equip_menu)
 	timing_button=Button.new()
-	timing_button.text="T  •  TIME RELEASE"
+	timing_button.text=TouchCopyReview.label("T  •  TIME RELEASE","TIME RELEASE")
 	timing_button.pressed.connect(func():challenges.start_timing())
 	special_row.add_child(timing_button)
 	timing_meter=_meter(1.0)
 	timing_meter.custom_minimum_size=Vector2(95,18)
 	special_row.add_child(timing_meter)
-	var special_hint:=_label("ONE EARNED EQUIP  •  Q ACTION / B BOOST" if next_gen_career else "PERFECT AT CENTER  •  Q ACTIVATES TIMED POWER",14,Color("#cddbe7"))
+	var special_hint:=_label(TouchCopyReview.label("ONE EARNED EQUIP  •  Q ACTION / B BOOST","ONE EARNED EQUIP  •  TOUCH ACTIONS: POWER-UP / BOOST") if next_gen_career else TouchCopyReview.label("PERFECT AT CENTER  •  Q ACTIVATES TIMED POWER","PERFECT AT CENTER  •  TOUCH ACTIONS: POWER-UP"),14,Color("#cddbe7"))
 	if HUDMotionReview.active():special_hint.add_theme_constant_override("outline_size",2)
 	special_row.add_child(special_hint)
 	if exploration_mode:
@@ -2635,7 +2636,7 @@ func _update_hud() -> void:
 		camera_badge.text=CareerRuntimeProfile.MODES[career.mode].to_upper()+" / "+DescentCamera.LABELS[camera.shot]
 		var available:=career.progress.available_tires_for_mode(career.mode)
 		var next:=career.progress.next_tire()
-		unlock_label.text="DEV SANDBOX  ·  ALL 15 TIRES" if career.progress.developer_sandbox else ("EXPLORE  •  ALL 15 TIRES  •  F7 MAP" if exploration_mode else "GARAGE  %d/15  ·  %s"%[career.progress.available_tires().size(),"ALL TIRES EARNED" if next.is_empty() else career.progress.tire_gate_text(next)])
+		unlock_label.text="DEV SANDBOX  ·  ALL 15 TIRES" if career.progress.developer_sandbox else (TouchCopyReview.label("EXPLORE  •  ALL 15 TIRES  •  F7 MAP","EXPLORE  •  ALL 15 TIRES  •  MAP") if exploration_mode else "GARAGE  %d/15  ·  %s"%[career.progress.available_tires().size(),"ALL TIRES EARNED" if next.is_empty() else career.progress.tire_gate_text(next)])
 		var signature:=str(available)+career.selected_id+str(career.mode)
 		if signature!=garage_signature:
 			garage_signature=signature
@@ -2685,11 +2686,16 @@ PATH  %dm   /   TOP  %d km/h"%[heading_text,roundi(tire.angular_velocity.length(
 		metrics.text="FREE THROWS  •  HITS %d  •  NO RECORDS"%career_hits.hits.size() if exploration_mode else "SHOTS %d  · VOLLEY %d  · HITS %d/%d"%[shots,career_hits.volleys,career_hits.hits.size(),CareerHitLedger.HIT_GOALS[biome]]
 		if exploration_mode:score_label.text="%06d  SESSION"%stage_score;progress_meter.value=0.0
 	if is_instance_valid(launch_controls): launch_controls.visible=state!="RUNNING" or paused
+	if TouchCopyReview.active() and is_instance_valid(controls):
+		if state=="READY":controls.text="SET AIM / POWER · TAP LAUNCH · TOUCH ACTIONS: GARAGE / CAMERA" if not exploration_mode else "EXPLORE MAP · SET AIM / POWER · TAP LAUNCH · NO CAREER RECORDS"
+		elif paused:controls.text="TAP PAUSE TO RESUME" if OS.has_feature("web") else "PAUSED"
+		elif state=="RESULTS":controls.text="TOUCH ACTIONS: REPLAY / CAMERA / RETRY"
+		else:controls.text="TOUCH ACTIONS: CAMERA / PAUSE"
 	if is_instance_valid(hud_art): hud_art.queue_redraw()
 	launch_button.disabled=state!="READY"
 	tire_menu.disabled=state!="READY" or (next_gen_career and career.stage_choice>=0)
 	garage_button.disabled=state!="READY"
-	if exploration_mode:garage_button.text="MAP [F7]"
+	if exploration_mode:garage_button.text=TouchCopyReview.label("MAP [F7]","MAP")
 	if is_instance_valid(powerup_menu):
 		var sign_key:=str(campaign_powerups.stock)+":"+str(campaign_powerups.selected)+":"+state
 		if sign_key!=power_signature:
@@ -2704,7 +2710,7 @@ PATH  %dm   /   TOP  %d km/h"%[heading_text,roundi(tire.angular_velocity.length(
 		timing_meter.value=challenges.release_phase() if challenges.timing_armed else 0.0
 		mission_status.text=challenges.status(self)+("  |  "+challenges.route_status() if not challenges.route_status().is_empty() else "")
 		mission_status.visible=not exploration_mode
-		if next_gen_career:career_objectives.text="FREE EXPLORATION  •  F7 MAP  •  NO CAREER AWARDS" if exploration_mode else career_hits.status()
+		if next_gen_career:career_objectives.text=TouchCopyReview.label("FREE EXPLORATION  •  F7 MAP  •  NO CAREER AWARDS","FREE EXPLORATION  •  MAP  •  NO CAREER AWARDS") if exploration_mode else career_hits.status()
 		powerup_status.text=campaign_powerups.status() if campaign_powerups.selected!=CampaignPowerups.Power.NONE or campaign_powerups.active!=CampaignPowerups.Power.NONE else ""
 	if next_gen_career and is_instance_valid(career_equip_menu):
 		var equip_signature:=str(career.mode)+career.selected_id+str(career.progress.earned_abilities())+str(career.selected_choice)+str(state)+str(shots)+str(campaign_powerups.stock)
