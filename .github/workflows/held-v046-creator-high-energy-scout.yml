@@ -1,0 +1,213 @@
+name: Held Creator high-energy actual source scout
+# INACTIVE DRAFT. Root must activate exact immutable workflow-only child once.
+on:
+  push:
+    branches:
+      - godot/future-v046-creator-high-energy-showcase-scout-hosted-all-arms-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-v046-creator-energy-scout
+  cancel-in-progress: false
+env:
+  SOURCE: 440c9b90f74aeed8bd1e540b7c3cb5632999c4ed
+  QA_SOURCE: d6ef29a63fa5a7e0e6d7d7403ac8e3e204ab0cb0
+  QA_TREE: 856523d58bfa3baa154442dde0f0073f42711f33
+  QA_WORKFLOW: .github/workflows/held-v046-creator-high-energy-scout.yml
+jobs:
+  headless:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v046-creator-high-energy-showcase-scout-hosted-all-arms-qa' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Initialize isolated raw evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/creator-energy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$EVIDENCE"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          printf 'run=%s\nattempt=%s\nref=%s\nworkflow_sha=%s\nsource=%s\nqa_source=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" "$SOURCE" "$QA_SOURCE" > "$EVIDENCE/run-identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Check immutable workflow-only child and exact published baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee "$EVIDENCE/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-creator-high-energy-showcase-scout-hosted-all-arms-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse HEAD^^)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = c29caf6c41eddaafee537fb3eb3ff2480bffb953
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          diff -u <(printf "%s\n" docs/CREATOR-HIGH-ENERGY-SHOWCASE-SCOUT.md godot/tests/showcase_creator_energy_scout_qa.gd godot/tools/verify_creator_energy_scout.py | sort) <(git diff --name-only "$SOURCE" "$QA_SOURCE" | sort)
+          test "$(git rev-parse "$QA_SOURCE:godot/tests/showcase_creator_energy_scout_qa.gd")" = ba2fc4dda37b477f42439e4c462ee1c17b3b8f6c
+          test "$(git rev-parse "$QA_SOURCE:godot/tools/verify_creator_energy_scout.py")" = 60ef0f8193c376a595532d74db3d1c71bb55b106
+          test "$(git rev-parse "$QA_SOURCE:docs/CREATOR-HIGH-ENERGY-SHOWCASE-SCOUT.md")" = b0cb3fa85e8108feff93d6d3cb8f44828b8251aa
+          git fetch --depth=1 origin tag v0.4.6-preview
+          test "$(git rev-parse 'v0.4.6-preview^{commit}')" = "$SOURCE"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          test "$(git rev-parse HEAD:godot/assets/impact_fx/contact_chips.png.import)" = e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+          cat > "$EVIDENCE/rehash-source.py" <<'PY'
+          import hashlib,json,pathlib,subprocess,sys
+          root=pathlib.Path('.').resolve(); dest=pathlib.Path(sys.argv[1])
+          rows=[];bad=[]
+          for record in subprocess.check_output(['git','ls-tree','-rz','--full-tree','HEAD']).split(b'\0'):
+              if not record:continue
+              meta,raw=record.split(b'\t',1);mode,kind,expected=meta.decode().split();name=raw.decode()
+              path=root/name
+              assert kind=='blob' and mode in ('100644','100755') and path.is_file() and not path.is_symlink(),name
+              size=path.stat().st_size
+              git_hash=hashlib.sha1(b'blob '+str(size).encode()+b'\0');sha=hashlib.sha256()
+              with path.open('rb') as f:
+                  for chunk in iter(lambda:f.read(1024*1024),b''):git_hash.update(chunk);sha.update(chunk)
+              actual=git_hash.hexdigest()
+              rows.append({'path':name,'mode':mode,'expected_git_blob':expected,'actual_git_blob':actual,'bytes':size,'sha256':sha.hexdigest()})
+              if actual!=expected:bad.append(name)
+          dest.write_text(json.dumps(rows,sort_keys=True,separators=(',',':'))+'\n')
+          print('actual tracked source files',len(rows),'bytes',sum(r['bytes'] for r in rows),'mismatches',bad)
+          assert not bad,bad
+          PY
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-pre.json"
+          sha256sum "$EVIDENCE/source-pre.json" | tee "$EVIDENCE/source-pre.sha256"
+      - name: Install exact official Godot editor only
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GODOT_CI_BIN"
+          work="$RUNNER_TEMP/creator-energy-engine-download"
+          mkdir -p "$work"
+          cd "$work"
+          archive=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$archive" -o "$archive"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip' | sha256sum -c | tee "$EVIDENCE/editor-archive-sha256.log"
+          unzip -tq "$archive"
+          unzip -q "$archive"
+          install -m755 Godot_v4.8-stable_linux.x86_64 "$GODOT_CI_BIN/godot"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$EVIDENCE/engine-executable-sha256.log"
+          "$GODOT_CI_BIN/godot" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+      - name: Import exact source and parse actual runtime/QA
+        id: parser
+        timeout-minutes: 13
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_CI_BIN/godot" --version | tee "$EVIDENCE/engine-version.txt"
+          timeout 660 "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee "$EVIDENCE/import.log"
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log"; then exit 1;fi
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-import.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-import.json"
+          for script in tests/showcase_creator_energy_scout_qa.gd;do
+            timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://$script" 2>&1 | tee "$EVIDENCE/parse-$(basename "$script").log"
+            if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/parse-$(basename "$script").log";then exit 1;fi
+          done
+      - name: Six distinct actual legal Creator editor/physics/camera scouts
+        id: scouts
+        timeout-minutes: 16
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+          for recipe in control-v2 steep-ramp-v3;do
+            for view in 0 1 2;do
+              arm="$recipe-$view";dir="$EVIDENCE/$arm"
+              profile="$RUNNER_TEMP/creator-energy-qa-$arm"
+              mkdir -p "$dir" "$profile"/{data,config,cache,runtime}
+              chmod 700 "$profile/runtime"
+              cmd=("$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 30 --script res://tests/showcase_creator_energy_scout_qa.gd -- "--capture-source-sha=$SOURCE" --capture-release-tag=v0.4.6-preview "--capture-dir=$dir/raw" "--trace=$dir/raw/runtime.jsonl" --dev-trial-tires "--creator-energy-recipe=$recipe" "--creator-energy-camera=$view")
+              printf '%q ' "${cmd[@]}" > "$dir/command.txt"
+              printf '\n' >> "$dir/command.txt"
+              set +e
+              XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" timeout --kill-after=5 110 "${cmd[@]}" > "$dir/engine.log" 2>&1
+              rc=$?
+              set -e
+              printf '%s\n' "$rc" > "$dir/exit-code.txt"
+              cat "$dir/engine.log"
+              if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$dir/engine.log";then fail=1;fi
+              set +e
+              python3 godot/tools/verify_creator_energy_scout.py "$dir/raw" > "$dir/verify.log" 2>&1
+              rc=$?
+              set -e
+              printf '%s\n' "$rc" > "$dir/verify-exit-code.txt"
+              cat "$dir/verify.log"
+              if [[ "$rc" != 0 ]];then fail=1;fi
+            done
+          done
+          exit "$fail"
+      - name: Independent compare all actual candidate route evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$EVIDENCE" <<'PY'
+          import json,pathlib,math,sys
+          root=pathlib.Path(sys.argv[1])
+          report={"headless_route_only":True,"native_raster_proven":False,"editorial_accepted":False,"public_media_eligible":False,"arms":{},"errors":[]}
+          def unique(pairs):
+              result={}
+              for k,v in pairs:
+                  if k in result:raise ValueError("duplicate key "+k)
+                  result[k]=v
+              return result
+          def require(v,n):
+              if not v:raise ValueError(n)
+          def finite(v):
+              if isinstance(v,bool) or v is None or isinstance(v,str):return True
+              if isinstance(v,(float,int)):return math.isfinite(v)
+              if isinstance(v,list):return all(map(finite,v))
+              if isinstance(v,dict):return all(map(finite,v.values()))
+              return False
+          for recipe in ("control-v2","steep-ramp-v3"):
+              for view in range(3):
+                  arm=f"{recipe}-{view}"; d=root/arm
+                  try:
+                      rc=int((d/"exit-code.txt").read_text())
+                      verify_rc=int((d/"verify-exit-code.txt").read_text())
+                      q=json.loads((d/"raw/route-scout-verification.json").read_text(),object_pairs_hook=unique)
+                      require(finite(q) and q.get("recipe")==recipe and q.get("camera_choice")==view,"strict recipe/actual camera result")
+                      require(not q["native_raster_proven"] and not q["editorial_accepted"],"headless cannot claim native media")
+                      qualified=q["technical_route_qualified"]
+                      require(qualified==(verify_rc==0),"independent verifier exit mismatch")
+                      require(not qualified or rc==0,"qualified arm requires successful actual engine")
+                      report["arms"][arm]={"actual_engine_rc":rc,"actual_verifier_rc":verify_rc,"proof":q}
+                      if rc or verify_rc:report["errors"].append(arm+": strict red")
+                  except Exception as e:report["errors"].append(arm+": "+str(e))
+          report["qualified_steep_arms"]=[k for k,v in report["arms"].items() if k.startswith("steep-ramp-v3") and v["proof"]["technical_route_qualified"] and v["actual_engine_rc"]==0]
+          report["qualified_control_arms"]=[k for k,v in report["arms"].items() if k.startswith("control-v2") and v["proof"]["technical_route_qualified"] and v["actual_engine_rc"]==0]
+          report["acceptance"]=len(report["arms"])==6 and not report["errors"] and bool(report["qualified_steep_arms"]) and bool(report["qualified_control_arms"])
+          (root/"actual-scout-comparison.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+          print(json.dumps(report,indent=2,allow_nan=False))
+          sys.exit(not report["acceptance"])
+          PY
+      - name: Strict final exact source
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$EVIDENCE/final-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$EVIDENCE/final-staged.patch"
+          test ! -s "$EVIDENCE/final-tracked.patch"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-final.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-final.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: v046-creator-high-energy-headless-scout-raw
+          path: ${{ env.EVIDENCE }}/
+          if-no-files-found: warn
+          retention-days: 7
