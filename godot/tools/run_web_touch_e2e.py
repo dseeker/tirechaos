@@ -11,7 +11,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 from web_touch_cdp_stream import InitialResponseStream
 from web_touch_qa_server import PROTECTED_LARGE, copy_paced_large, verify_initial_large_pace
-from web_touch_cdp_surface import METHOD, screenshot_deadline, capture_page_surface, verify_same_target
+from web_touch_cdp_surface import METHOD, screenshot_deadline, capture_page_surface, verify_same_target, bind_device_metrics
 
 PUBLIC="440c9b90f74aeed8bd1e540b7c3cb5632999c4ed"
 MODE_GROUPS={"playgrounds":("02","05","06","12"),"precision":("03","04","08","09"),"adrenaline":("07","10","11")}
@@ -79,7 +79,10 @@ def assert_zero_input_fallback(x):
 class TouchDriver:
  def __init__(self,page,out,profile,layout_arm="both"):
   self.page=page;self.out=out;self.profile=profile;self.cdp=page.context.new_cdp_session(page)
-  self.layout_arm=layout_arm;self.evidence=[];self.actions=[];self.screens=[];self.target_sizes=[];self.cancel_witnesses=[];self.completed_modes=[];self.completed_geographic=[];self.rotation_witnesses=[];self.action_sheet_scroll_witnesses=[];self.screenshot_attempts=[];self.legacy_witnesses=[];self.fingers={};self.last=None
+  self.layout_arm=layout_arm;self.evidence=[];self.actions=[];self.screens=[];self.target_sizes=[];self.cancel_witnesses=[];self.completed_modes=[];self.completed_geographic=[];self.rotation_witnesses=[];self.action_sheet_scroll_witnesses=[];self.screenshot_attempts=[];self.legacy_witnesses=[];self.device_metrics_bindings=[];self.fingers={};self.last=None
+ def bind_initial_device_metrics(self):
+  assert not self.device_metrics_bindings
+  self.device_metrics_bindings.append({"phase":"initial-before-navigation",**bind_device_metrics(self.page,self.cdp,LAND,DPR)})
  def read(self):
   self.last=self.page.evaluate(READ)
   return self.last
@@ -101,6 +104,7 @@ class TouchDriver:
   play=self.page.locator("#play");play.wait_for(state="visible",timeout=30000);rect=play.bounding_box();assert rect
   view=self.page.evaluate("() => ({inner:[innerWidth,innerHeight],visual:[visualViewport.width,visualViewport.height,visualViewport.offsetLeft,visualViewport.offsetTop],dpr:devicePixelRatio})")
   vw,vh,vx,vy=view["visual"];iw,ih=view["inner"];assert view["dpr"]==DPR and abs(vx)<=1 and abs(vy)<=1
+  binding=self.device_metrics_bindings[-1]["requested"];assert [iw,ih]==[binding["width"],binding["height"]],("actual document viewport not explicit device request",view,binding)
   l=max(0,vx,rect["x"]);top=max(0,vy,rect["y"]);r=min(iw,vx+vw,rect["x"]+rect["width"]);bottom=min(ih,vy+vh,rect["y"]+rect["height"])
   measured=[max(0,r-l),max(0,bottom-top)]
   rec={"path":"#play","kind":"actionable","document":label,"css_rect":[l,top,*measured],"clipped_css_width":measured[0],"clipped_css_height":measured[1],"device_dpr":view["dpr"],"minimum_css":MIN_TARGET_CSS,"qualifies":min(measured)>=MIN_TARGET_CSS}
@@ -522,7 +526,7 @@ class TouchDriver:
  def rotate(self,size):
   w,h=size;before=self.read();self.geometry(before)
   self.page.set_viewport_size({"width":w,"height":h})
-  self.cdp.send("Emulation.setDeviceMetricsOverride",{"width":w,"height":h,"deviceScaleFactor":DPR,"mobile":True,"screenWidth":w,"screenHeight":h,"screenOrientation":{"type":"landscapePrimary" if w>h else "portraitPrimary","angle":90 if w>h else 0}})
+  self.device_metrics_bindings.append({"phase":"actual-rotation",**bind_device_metrics(self.page,self.cdp,size,DPR)})
   expected_orientation="landscape-primary" if w>h else "portrait-primary";samples=[]
   witness={"requested_css_size":[w,h],"orientation":expected_orientation,"before_seq":before["q"]["seq"],"before_frame":state(before)["frame"],"samples":samples,"accepted":False}
   self.rotation_witnesses.append(witness)
@@ -905,6 +909,7 @@ def main():
     def response(r):
      if r.url.startswith(base):network.append({"url":r.url,"status":r.status,"headers":r.headers})
     page.on("response",response);driver=TouchDriver(page,a.out,a.profile,layout_arm)
+    driver.bind_initial_device_metrics()
     stream=InitialResponseStream(driver.cdp,inventory,base)
     query="?qa=1&touch-e2e=1"+("&touch-controls=1" if a.profile=="ordinary-touch" else "")+("&legacy-settings-proof=1" if a.route_group=="preferences" or a.persistence else "")
     if a.profile=="dedicated-ipad" and layout_arm!="default":query+="&ipad-portrait=1&ipad-landscape=1&touch-copy-review=1"+("&no-ipad-portrait=1&no-ipad-landscape=1&no-touch-copy-review=1" if layout_arm=="negative" else "")
@@ -958,6 +963,7 @@ def main():
    result["actual_completed_geographic_stages"]=driver.completed_geographic if driver else []
    result["actual_paced_large_responses"]=paced_responses
    result["actual_rotation_witnesses"]=driver.rotation_witnesses if driver else []
+   result["actual_device_metrics_bindings"]=driver.device_metrics_bindings if driver else []
    result["actual_legacy_settings_witnesses"]=driver.legacy_witnesses if driver else []
    result["actual_action_sheet_scroll_witnesses"]=driver.action_sheet_scroll_witnesses if driver else []
    result["actual_screenshot_attempts"]=driver.screenshot_attempts if driver else []

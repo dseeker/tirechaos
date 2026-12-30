@@ -7,6 +7,24 @@ import base64,contextlib,io,math,signal
 from PIL import Image
 METHOD="CDP Page.captureScreenshot fromSurface"
 
+def bind_device_metrics(page,cdp,size,dpr):
+    """Same capture session owns explicit requested initial/rotation metrics.
+
+    Playwright context options alone can leave a newly attached CDP capture
+    session at CSS raster size despite document DPR2. Never change zoom,
+    screenshot scale, game quality, runtime CSS or canvas after capture.
+    """
+    assert len(size)==2 and all(type(n) is int and n>0 for n in size)
+    assert math.isfinite(dpr) and dpr>0
+    w,h=size
+    target=cdp.send("Target.getTargetInfo")["targetInfo"]
+    assert target["type"]=="page" and target["url"]==page.url and target["targetId"],target
+    request={"width":w,"height":h,"deviceScaleFactor":dpr,"mobile":True,"screenWidth":w,"screenHeight":h,"screenOrientation":{"type":"landscapePrimary" if w>h else "portraitPrimary","angle":90 if w>h else 0}}
+    cdp.send("Emulation.setDeviceMetricsOverride",request)
+    after=cdp.send("Target.getTargetInfo")["targetInfo"]
+    assert after["type"]=="page" and after["targetId"]==target["targetId"] and after["url"]==target["url"]==page.url
+    return {"method":"CDP Emulation.setDeviceMetricsOverride","target_id":target["targetId"],"url_at_binding":target["url"],"requested":request,"actual_same_target_after_binding":True}
+
 @contextlib.contextmanager
 def screenshot_deadline(seconds=120.):
     # Playwright's sync CDP send has no per-command timeout. The Linux QA

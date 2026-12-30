@@ -66,7 +66,15 @@ def verify_route(folder,group,seal,qa):
     for w in x["actual_state_evidence"]:
         state=w["actual"]["q"]["state"]
         assert state["renderer"]=="gl_compatibility" and state["physics_engine"]=="Jolt Physics" and state["physics_hz"]==120 and state["settings_values"]["quality"]==2 and state["actual_render_scale_3d"]==1.0,(group,w["label"],state)
+    bindings=x["actual_device_metrics_bindings"]
+    assert bindings and bindings[0]["phase"]=="initial-before-navigation" and bindings[0]["url_at_binding"]=="about:blank"
+    assert all(v["method"]=="CDP Emulation.setDeviceMetricsOverride" and v["actual_same_target_after_binding"] and v["target_id"]==bindings[0]["target_id"] for v in bindings)
+    assert bindings[0]["requested"]=={"width":1180,"height":820,"deviceScaleFactor":2,"mobile":True,"screenWidth":1180,"screenHeight":820,"screenOrientation":{"type":"landscapePrimary","angle":90}}
+    assert all(row["actual_surface_capture"]["target_id"]==bindings[0]["target_id"] for row in x["actual_screenshots"])
     rotation=x["actual_rotation_witnesses"]
+    assert len(bindings)==len(rotation)+1
+    for binding,rot in zip(bindings[1:],rotation):
+        w,h=rot["requested_css_size"];assert binding["phase"]=="actual-rotation" and binding["requested"]=={"width":w,"height":h,"deviceScaleFactor":2,"mobile":True,"screenWidth":w,"screenHeight":h,"screenOrientation":{"type":"landscapePrimary" if w>h else "portraitPrimary","angle":90 if w>h else 0}}
     for rot in rotation:
         assert rot["accepted"] is True and rot["first_settled_seq"]>rot["before_seq"] and rot["final_settled_seq"]>rot["first_settled_seq"] and rot["final_frame"]>rot["before_frame"]
         good=[v for v in rot["samples"] if v["consistent"]]
