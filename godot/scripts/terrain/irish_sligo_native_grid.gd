@@ -42,6 +42,15 @@ static func _sha(bytes:PackedByteArray)->String:
 	var h:=HashingContext.new();h.start(HashingContext.HASH_SHA256);h.update(bytes);return h.finish().hex_encode()
 static func _hash_shape(value:Variant)->bool:
 	return value is String and value.length()==64 and value.is_valid_hex_number(false)
+# JSON numbers are float Variants in Godot even for integral tokens.
+# Compare the exact finite numeric value, not Array Variant type equality
+# or an implicit truncating cast. This pack's metadata is also SHA-pinned.
+static func _integer_number(value:Variant)->bool:
+	return (value is int or value is float) and is_finite(float(value)) and float(value)==floor(float(value))
+static func _exact_integer(value:Variant,expected:int)->bool:
+	return _integer_number(value) and float(value)==float(expected)
+static func _exact_pair(value:Variant,x:int,y:int)->bool:
+	return value is Array and value.size()==2 and _exact_integer(value[0],x) and _exact_integer(value[1],y)
 func _fail(reason:String)->bool:
 	fault=reason;loaded=false;return false
 
@@ -56,21 +65,22 @@ func configure(recordless_free:bool,source_path:String=ROOT)->bool:
 	if not p is Dictionary:return _fail("invalid native source manifest")
 	manifest=p
 	var g:Dictionary=p.get("native_grid",{})
-	if p.get("schema","")!="irish_sligo_gsi_native_v1" or int(p.get("epsg",0))!=2157 or not p.get("recordless_native_only",false) or not p.get("verified_round_trip_shared_endpoints",false):return _fail("source pack identity")
-	if g.get("posts",[])!=[WIDTH,HEIGHT] or g.get("tiles",[])!=[TX,TY] or int(g.get("tile_intervals",0))!=TILE or g.get("height_unique_grid_sha256","")!=HEIGHT_SHA or g.get("landcover_unique_grid_sha256","")!=CLASS_SHA or not g.get("all_finite_no_nodata",false):return _fail("exact native lattice dimensions/hash")
+	if p.get("schema","")!="irish_sligo_gsi_native_v1" or not _exact_integer(p.get("epsg",null),2157) or not p.get("recordless_native_only",false) or not p.get("verified_round_trip_shared_endpoints",false):return _fail("source pack identity")
+	if not _exact_pair(g.get("posts",null),WIDTH,HEIGHT) or not _exact_pair(g.get("tiles",null),TX,TY) or not _exact_integer(g.get("tile_intervals",null),TILE) or g.get("height_unique_grid_sha256","")!=HEIGHT_SHA or g.get("landcover_unique_grid_sha256","")!=CLASS_SHA or not g.get("all_finite_no_nodata",false):return _fail("exact native lattice dimensions/hash")
 	var shards:Array=p.get("shards",[]);var tiles:Array=p.get("tiles",[])
 	if shards.size()!=31 or tiles.size()!=TX*TY:return _fail("exact tile/shard count")
 	var cursor:PackedInt32Array=PackedInt32Array();cursor.resize(shards.size())
 	for i in shards.size():
 		var s:Dictionary=shards[i]
-		if s.get("file","")!="sligo-native-%03d.bin"%i or int(s.get("bytes",0))<=0 or int(s.get("bytes",0))>MAX_SHARD or not _hash_shape(s.get("sha256",null)):return _fail("bounded exact shard metadata")
+		if s.get("file","")!="sligo-native-%03d.bin"%i or not _integer_number(s.get("bytes",null)) or int(s.get("bytes",0))<=0 or int(s.get("bytes",0))>MAX_SHARD or not _hash_shape(s.get("sha256",null)):return _fail("bounded exact shard metadata")
 	for i in tiles.size():
 		var t:Dictionary=tiles[i]
-		if int(t.get("tx",-1))!=i%TX or int(t.get("ty",-1))!=floori(float(i)/TX):return _fail("ordered exact native tile keys")
+		if not _exact_integer(t.get("tx",null),i%TX) or not _exact_integer(t.get("ty",null),floori(float(i)/TX)):return _fail("ordered exact native tile keys")
 		for kind in ["height","landcover"]:
 			var q:Dictionary=t.get(kind,{})
+			if not _integer_number(q.get("shard",null)) or not _integer_number(q.get("offset",null)) or not _integer_number(q.get("compressed_bytes",null)):return _fail("exact numeric source chunk range")
 			var sid:=int(q.get("shard",-1));var offset:=int(q.get("offset",-1));var n:=int(q.get("compressed_bytes",0));var expected:=POSTS*POSTS*(4 if kind=="height" else 1)
-			if sid<0 or sid>=shards.size() or offset!=cursor[sid] or n<=0 or offset+n>int(shards[sid].bytes) or int(q.get("raw_bytes",0))!=expected or not _hash_shape(q.get("raw_sha256",null)) or not _hash_shape(q.get("compressed_sha256",null)):return _fail("exact contiguous bounded native tile range")
+			if sid<0 or sid>=shards.size() or offset!=cursor[sid] or n<=0 or offset+n>int(shards[sid].bytes) or not _exact_integer(q.get("raw_bytes",null),expected) or not _hash_shape(q.get("raw_sha256",null)) or not _hash_shape(q.get("compressed_sha256",null)):return _fail("exact contiguous bounded native tile range")
 			cursor[sid]+=n
 	for i in shards.size():
 		if cursor[i]!=int(shards[i].bytes):return _fail("all native shard bytes accounted")
