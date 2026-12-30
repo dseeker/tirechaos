@@ -1,0 +1,165 @@
+name: Tire Chaos tiny exact CDP fresh same-page WebGL surface QA (held)
+on:
+  push:
+    branches:
+      - godot/future-v046-browser-touch-e2e-cdp-surface-tiny-qa
+permissions:
+  contents: read
+concurrency:
+  group: tablet-web-cdp-surface-tiny-single-proof
+  cancel-in-progress: false
+jobs:
+  tiny:
+    if: github.ref == 'refs/heads/godot/future-v046-browser-touch-e2e-cdp-surface-tiny-qa' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 17
+    env:
+      QA: 5608e06c799f1629b71002981e48fe8cf9d37a51
+      QTREE: 23bc013c3a3cb9b5854a5adac9f86c6e52530450
+      SURFACE_BLOB: 949f05385cb9006f7fcbe8e10ab6d41061d8fe5f
+      TEST_BLOB: 4345b12c92e2b82e3bda6b3e3edd1c5385d1748a
+      TINY_BLOB: a371aea305b4df61baefc3f232d783a913d15c5f
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Initialize raw identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/tc-cdp-surface-tiny-raw"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf '{"qa":"%s","qa_tree":"%s","workflow_sha":"%s","workflow_ref":"%s","run_id":"%s","run_attempt":"%s","synthetic_surface_fixture":true,"actual_game":false,"actual_hardware_ipad":false,"status":"RED_PENDING"}\n' "$QA" "$QTREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$RAW/identity.json"
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-browser-touch-e2e-cdp-surface-tiny-qa
+          test "$GITHUB_RUN_ATTEMPT" = 1
+      - name: Checkout only pinned tiny QA code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/tablet-web-cdp-surface-tiny-qa.yml
+            /godot/tools/web_touch_cdp_surface.py
+            /godot/tools/test_web_touch_cdp_surface.py
+            /godot/tools/run_web_touch_cdp_surface_tiny.py
+      - name: Exact source guard before dependency install
+        shell: bash
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA"
+          test "$(git rev-parse "$QA^{tree}")" = "$QTREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/tablet-web-cdp-surface-tiny-qa.yml
+          test -z "$(git status --porcelain --untracked-files=all)"
+          for spec in "godot/tools/web_touch_cdp_surface.py:$SURFACE_BLOB" "godot/tools/test_web_touch_cdp_surface.py:$TEST_BLOB" "godot/tools/run_web_touch_cdp_surface_tiny.py:$TINY_BLOB"; do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git rev-parse "$QA:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          git show -s --format=%H%n%T%n%P HEAD | tee "$RAW/workflow-git.txt"
+          test "$(git rev-parse "$QA^")" = 3184089c0d0c7c28c14be279f8bdec0c399a2910
+      - name: Install only exact official Chrome for Testing and pinned Python packages
+        shell: bash
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/tc-cdp-surface-tiny-chrome"
+          mkdir -p "$work"
+          cd "$work"
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 https://storage.googleapis.com/chrome-for-testing-public/151.0.7922.34/linux64/chrome-headless-shell-linux64.zip -o chrome-headless-shell-linux64.zip
+          test "$(stat -c %s chrome-headless-shell-linux64.zip)" = 120231126
+          echo '3cfc2bd00d1bafcf8a68dc74c9c92bb7150ddc8d26ade948a776316e1cec4f14  chrome-headless-shell-linux64.zip' | sha256sum -c | tee "$RAW/chrome-archive-sha.txt"
+          unzip -tq chrome-headless-shell-linux64.zip
+          unzip -q chrome-headless-shell-linux64.zip
+          chromium="$work/chrome-headless-shell-linux64/chrome-headless-shell"
+          test -x "$chromium"
+          test "$(stat -c %s "$chromium")" = 196975952
+          echo "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f  $chromium" | sha256sum -c | tee "$RAW/chrome-binary-sha.txt"
+          "$chromium" --version | tee "$RAW/chrome-version.txt"
+          grep -F '151.0.7922.34' "$RAW/chrome-version.txt"
+          ldd "$chromium" | tee "$RAW/chrome-dependencies.txt"
+          ! grep -F 'not found' "$RAW/chrome-dependencies.txt"
+          python3 -m venv "$RUNNER_TEMP/tc-cdp-surface-tiny-venv"
+          py="$RUNNER_TEMP/tc-cdp-surface-tiny-venv/bin/python"
+          "$py" -m pip install --disable-pip-version-check playwright==1.62.0 Pillow==13.0.0
+          "$py" - <<'PY'
+          import importlib.metadata,json,pathlib,playwright
+          assert importlib.metadata.version("playwright")=="1.62.0" and importlib.metadata.version("Pillow")=="13.0.0"
+          p=pathlib.Path(playwright.__file__).parent/"driver/package/browsers.json"
+          row=next(x for x in json.loads(p.read_text())["browsers"] if x["name"]=="chromium-headless-shell")
+          assert row["revision"]=="1234" and row["browserVersion"]=="151.0.7922.34",row
+          print(row)
+          PY
+          "$py" --version | tee "$RAW/python-version.txt"
+          "$py" -m pip freeze | tee "$RAW/python-packages.txt"
+          echo "BROWSER=$chromium" >> "$GITHUB_ENV"
+          echo "PYTHON_QA=$py" >> "$GITHUB_ENV"
+      - name: Eight deterministic strict surface controls
+        shell: bash
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          "$PYTHON_QA" godot/tools/test_web_touch_cdp_surface.py 2>&1 | tee "$RAW/deterministic-synthetic-tests.log"
+          grep -F "Ran 8 tests" "$RAW/deterministic-synthetic-tests.log"
+          grep -x OK "$RAW/deterministic-synthetic-tests.log"
+      - name: One actual tiny pinned-Chrome fresh-surface WebGL probe
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          timeout --signal=INT --kill-after=10s 270s "$PYTHON_QA" godot/tools/run_web_touch_cdp_surface_tiny.py --chromium "$BROWSER" --out "$RAW/browser" 2>&1 | tee "$RAW/actual-tiny-browser.log"
+          "$PYTHON_QA" - <<'PY'
+          import hashlib,json,os,pathlib
+          from PIL import Image
+          root=pathlib.Path(os.environ["RAW"])/"browser"
+          x=json.loads((root/"actual-tiny-cdp-surface.json").read_text())
+          assert x["status"]=="GREEN" and x["synthetic_surface_fixture"] and x["synthetic_webgl"] and not x["actual_game"] and not x["actual_hardware_ipad"]
+          assert x["actual_browser_version"]=="151.0.7922.34" and len(x["shots"])==2
+          target=x["shots"][0]["target_id"];assert target
+          previous=-1
+          hashes=set()
+          for r,(w,h,color) in zip(x["shots"],((1180,820,[17,34,51]),(820,1180,[230,70,20]))):
+              assert r["actual_capture_method"]=="CDP Page.captureScreenshot fromSurface" and r["target_id"]==target
+              assert r["actual_device_dpr"]==2 and r["actual_canvas_css"]==[w,h] and r["actual_canvas_backing"]==[2*w,2*h]
+              assert r["actual_gl"]["version"].startswith("WebGL") and r["actual_gl"]["renderer"] and r["actual_gl"]["error"]==0 and r["actual_gl"]["drawingBuffer"]==[2*w,2*h]
+              assert r["actual_pixel_size"]==r["expected_pixel_size"]==[2*w,2*h]
+              assert r["fresh_actual_frame"]>previous and r["after_actual_frame"]>=r["fresh_actual_frame"]
+              previous=r["after_actual_frame"]
+              assert r["expected_visible_rgb"]==r["actual_visible_rgb"]==color
+              image=root/f"actual-{w}x{h}.png";assert r["path"]==image.name
+              assert hashlib.sha256(image.read_bytes()).hexdigest()==r["image_sha256"]
+              hashes.add(r["image_sha256"])
+              with Image.open(image) as im:
+                  assert im.format=="PNG" and list(im.size)==[2*w,2*h];im.verify()
+              with Image.open(image) as im:
+                  im.load();assert list(im.convert("RGB").getpixel((w,h)))==color
+          assert len(hashes)==2
+          print("Two independently decoded actual fresh same-target WebGL PNGs, full DPR2 landscape and portrait. Synthetic only.")
+          PY
+      - name: Final exact source guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RAW"
+          if ! git rev-parse HEAD >/dev/null 2>&1; then
+            printf 'No exact checkout; RED.\n' > "$RAW/source-guard-red.txt"
+            exit 1
+          fi
+          git status --porcelain --untracked-files=all | tee "$RAW/final-status.txt"
+          git diff --binary > "$RAW/final.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA"
+          test ! -s "$RAW/final-status.txt"
+          test ! -s "$RAW/final.patch"
+      - name: Preserve actual and synthetic raw evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tablet-web-cdp-surface-tiny-exact-raw
+          path: ${{ runner.temp }}/tc-cdp-surface-tiny-raw
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
