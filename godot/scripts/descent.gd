@@ -582,6 +582,7 @@ func prepare() -> void:
 	camera.career_scale_framing=next_gen_career
 	if next_gen_career:
 		camera.subject_radius=spec.radius
+		camera.formation_subject_envelope=FormationLensReview.subject_envelope(tire_visual) if FormationLensReview.enabled() else 0.0
 		camera.near=clampf(float(spec.radius)*.13,.027,.12)
 	camera.shot=DescentCamera.Shot.LAUNCH
 	camera.reset_transient()
@@ -626,6 +627,7 @@ func rebuild_scaled_career_tire(spec:Dictionary)->void:
 	tire_visual.material_override=rubber
 	career.mount_fitting_visual(tire_visual,spec)
 	camera.subject_radius=spec.radius
+	camera.formation_subject_envelope=FormationLensReview.subject_envelope(tire_visual) if FormationLensReview.enabled() else 0.0
 	camera.near=clampf(float(spec.radius)*.13,.027,.12)
 
 func base_tire_spec() -> Dictionary:

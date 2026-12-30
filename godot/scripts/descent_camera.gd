@@ -6,6 +6,9 @@ const LABELS:=["AUTO DIRECTOR","CHASE","GOPRO","DRONE","OVERHEAD","HERO","LAUNCH
 var manual:=0
 var skate:=SkateCameraRig.new()
 var formation:=preload("res://scripts/formation_drone.gd").new()
+var formation_subject_envelope:=0.0
+var formation_lens_detail:=false
+var formation_lens_last:Dictionary={}
 const CYCLE_ORDER:=[Shot.DIRECTOR,Shot.CHASE,Shot.FORMATION,Shot.GOPRO,Shot.DRONE,Shot.OVERHEAD,Shot.HERO,Shot.LAUNCH,Shot.SKATE]
 var subject_radius:=.40
 const ImpactFrame=preload("res://scripts/impact_framing.gd")
@@ -94,7 +97,9 @@ func predict_interest(p:Vector3,v:Vector3,world:MountainWorld) -> void:
 			interest_point=target.global_position+target.gait_velocity*eta
 
 func director_snapshot() -> Dictionary:
-	return {"skate":skate.snapshot(),"interest":interest_id,"confidence":interest_score,"eta_s":interest_eta,"anchor":LabTrace.vec(gopro_anchor),"anchored":gopro_anchored,"formation":formation.snapshot(),"camera_visibility":visibility_last,"visibility_corrections":visibility_corrections,"visibility_unresolved":visibility_unresolved,"impact_envelope":impact_framing_last}
+	var result:Dictionary={"skate":skate.snapshot(),"interest":interest_id,"confidence":interest_score,"eta_s":interest_eta,"anchor":LabTrace.vec(gopro_anchor),"anchored":gopro_anchored,"formation":formation.snapshot(),"camera_visibility":visibility_last,"visibility_corrections":visibility_corrections,"visibility_unresolved":visibility_unresolved,"impact_envelope":impact_framing_last}
+	if not formation_lens_last.is_empty():result["formation_lens_review"]=formation_lens_last.duplicate(true)
+	return result
 
 func _trackside_anchor(p:Vector3,forward:Vector3,side:Vector3,world:MountainWorld) -> bool:
 	var point:=interest_point
@@ -109,6 +114,7 @@ func _trackside_anchor(p:Vector3,forward:Vector3,side:Vector3,world:MountainWorl
 	return false
 
 func reset_transient() -> void:
+	formation_lens_detail=false;formation_lens_last.clear()
 	_reset_ready_orbit()
 	skate.reset()
 	formation.stop()
@@ -240,6 +246,39 @@ static func smooth_normal_ground_heading(previous:Vector3,goal:Vector3,weight:fl
 		return EverestScaleDirector.smooth_planar_heading(previous,goal,weight)
 	return previous.slerp(goal,weight).normalized()
 
+func _update_formation_lens(real_dt:float,world:MountainWorld,p:Vector3)->void:
+	# Exact existing Formation position, orientation and visibility repair
+	# already ran. This branch is optical only.
+	var plan:Dictionary=FormationLensReview.plan(self,p,subject_radius,formation_subject_envelope,formation.measured_distance,formation.elevation_deg,formation_lens_detail)
+	var capped:=false
+	var safety_wide:=false
+	if plan.get("valid",false):
+		formation_lens_detail=bool(plan.detail)
+		apply_cinematic_lens(real_dt,world,float(plan.target_mm),float(plan.aperture_f),p,bool(plan.wide),"FORMATION_DETAIL_REVIEW" if formation_lens_detail else "FORMATION_WIDE_REVIEW",not initialized)
+		# Existing lens easing can briefly lag a genuinely reducing physical
+		# fit envelope. Cap just the focal length, never move/cut the eye.
+		if lens.focal_mm>float(plan.cap_mm):
+			lens.fit_focal_cap(float(plan.cap_mm));fov=lens.fov_degrees();capped=true
+	else:
+		formation_lens_detail=false
+		apply_cinematic_lens(real_dt,world,28.0,9.0,p,true,"FORMATION_DRONE",not initialized)
+	var framing:=FormationLensReview.actual_framing(self,p,formation_subject_envelope)
+	if plan.get("valid",false) and not framing.all_corners and lens.focal_mm>24.0:
+		# Actual engine frustum is the final authority; a more conservative
+		# optical fallback is preferable to a fake/cropped telephoto image.
+		lens.fit_focal_cap(24.0);fov=lens.fov_degrees();safety_wide=true
+		formation_lens_detail=false
+		apply_cinematic_lens(0.0,world,24.0,9.0,p,true,"FORMATION_WIDE_SAFETY_REVIEW",false)
+		framing=FormationLensReview.actual_framing(self,p,formation_subject_envelope)
+	formation_lens_last=plan.duplicate(true)
+	formation_lens_last["actual_focal_mm"]=lens.focal_mm
+	formation_lens_last["actual_aperture_f"]=lens.aperture
+	formation_lens_last["actual_fov"]=fov
+	formation_lens_last["actual_deep"]=lens.deep
+	formation_lens_last["actual_framing"]=framing
+	formation_lens_last["safety_cap"]=capped
+	formation_lens_last["safety_wide"]=safety_wide
+
 func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: MountainWorld) -> void:
 	var real_dt:=minf(delta,0.12)
 	if running:_reset_ready_orbit()
@@ -256,9 +295,14 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 			formation.last_offset=global_position-p;formation.measured_distance=formation.last_offset.length()
 			formation.elevation_deg=rad_to_deg(atan2(formation.last_offset.y,Vector2(formation.last_offset.x,formation.last_offset.z).length()))
 			formation.in_front=formation.last_offset.dot(Vector3(cos(formation.yaw),0,sin(formation.yaw)))
-		apply_cinematic_lens(real_dt,world,28.0,9.0,p,true,"FORMATION_DRONE",not initialized)
+		if FormationLensReview.enabled() and career_scale_framing and not reduce_motion and formation_subject_envelope>0.0:
+			_update_formation_lens(real_dt,world,p)
+		else:
+			formation_lens_detail=false;formation_lens_last.clear()
+			apply_cinematic_lens(real_dt,world,28.0,9.0,p,true,"FORMATION_DRONE",not initialized)
 		initialized=true
 		return
+	formation_lens_detail=false;formation_lens_last.clear()
 	formation.stop()
 	hit_time=maxf(0.0,hit_time-real_dt)
 	water_cooldown=maxf(0.0,water_cooldown-real_dt)
