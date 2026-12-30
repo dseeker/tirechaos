@@ -1,0 +1,162 @@
+name: Held actual Creator raw text re-tap source QA
+on:
+  push:
+    branches:
+      - godot/future-v046-ipad-creator-text-retap-native-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-v046-ipad-creator-text-retap-native-qa
+  cancel-in-progress: false
+env:
+  SOURCE: 5e0d514239a48ffb754d41165f42832e9685fe7e
+  SOURCE_TREE: 55fc5f03c57701e8f558e773384cccd6bd5d91fe
+  QA_SOURCE: 5959e3fb4c04ececce258a656109b778ebbe3469
+  QA_TREE: 557fe86024915201922d4cd025ed6f08086adc8f
+  BASELINE_QA_TREE: 34844367b1d4bf58a4056b67b36413779e3e7306
+  WORKFLOW_PATH: .github/workflows/held-ipad-creator-text-retap-native-qa.yml
+  ADAPTER: godot/scripts/touch_first_controls.gd
+  QA_FIXTURE: godot/tests/touch_creator_line_edit_retap_qa.gd
+jobs:
+  native-source:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v046-ipad-creator-text-retap-native-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Initialize isolated raw evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/creator-retap-$GITHUB_RUN_ID"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nbaseline_qa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$BASELINE_QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact source and QA-only workflow ancestry
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-ipad-creator-text-retap-native-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$WORKFLOW_PATH"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$WORKFLOW_PATH" "$ADAPTER" "$QA_FIXTURE" godot/docs/TOUCH-CREATOR-LINE-EDIT-RETAP-REVIEW.md | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object "$ADAPTER")" = 3d116eb04def1ed4182963ceca6e76f49ca56c03
+          test "$(git rev-parse "$SOURCE:$ADAPTER")" = 4d90e00840653ff40ed7e68122601c3f93e18623
+          test "$(git hash-object "$QA_FIXTURE")" = d6134780fa30abc47b13f508e8ca203093907a98
+          test "$(git hash-object godot/docs/TOUCH-CREATOR-LINE-EDIT-RETAP-REVIEW.md)" = cc1b4823f8c9f0d8c06a4008226bf0c6d8349d82
+          test "$(git hash-object godot/scripts/chaos_creator.gd)" = 81c1072c2db49f424b807925b23d4c90bd1773f7
+          test "$(git hash-object godot/scenes/chaos_creator.tscn)" = 55f9c595d9209dd52a4bd66ed3bc9d8af8b853e9
+          test "$(git hash-object godot/project.godot)" = ea29b8f6ef9dd252b7752f0157e5d4985cf7238f
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          # Reconstruct the independent exact baseline QA-only tree using
+          # a temporary index, without staging or changing the checkout.
+          IDX="$RUNNER_TEMP/baseline-proof-index"
+          GIT_INDEX_FILE="$IDX" git read-tree "$SOURCE"
+          GIT_INDEX_FILE="$IDX" git update-index --add --cacheinfo 100644,d6134780fa30abc47b13f508e8ca203093907a98,"$QA_FIXTURE"
+          GIT_INDEX_FILE="$IDX" git update-index --add --cacheinfo 100644,cc1b4823f8c9f0d8c06a4008226bf0c6d8349d82,godot/docs/TOUCH-CREATOR-LINE-EDIT-RETAP-REVIEW.md
+          actual_tree="$(GIT_INDEX_FILE="$IDX" git write-tree)"
+          printf '%s\n' "$actual_tree" > "$RAW/baseline-tree.txt"
+          test "$actual_tree" = "$BASELINE_QA_TREE"
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Clean exact source import and candidate parser
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 360 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script res://tests/touch_creator_line_edit_retap_qa.gd > "$RAW/candidate-parser.log" 2>&1
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/candidate-parser.log"
+          test -z "$(git diff --name-only HEAD)"
+      - name: Independent actual prior source failure and corrected raw text routes
+        timeout-minutes: 9
+        shell: bash
+        run: |
+          set -euo pipefail
+          restore() { git show "$QA_SOURCE:$ADAPTER" > "$ADAPTER"; }
+          trap restore EXIT
+          failed=0
+          for arm in baseline positive ordinary negative;do
+            P="$RUNNER_TEMP/creator-$arm"
+            mkdir -p "$P/data" "$P/config" "$P/cache" "$P/home" "$RAW/$arm"
+            restore
+            flags=(--v04-world-preview)
+            case "$arm" in
+              baseline)
+                git show "$SOURCE:$ADAPTER" > "$ADAPTER"
+                test "$(git hash-object "$ADAPTER")" = 4d90e00840653ff40ed7e68122601c3f93e18623
+                test "$(git diff --name-only HEAD)" = "$ADAPTER"
+                flags+=(--touch-first-controls)
+                ;;
+              positive) flags+=(--touch-first-controls);;
+              negative) flags+=(--touch-first-controls --no-touch-first-controls);;
+            esac
+            if [[ "$arm" != baseline ]];then
+              test "$(git hash-object "$ADAPTER")" = 3d116eb04def1ed4182963ceca6e76f49ca56c03
+              test -z "$(git diff --name-only HEAD)"
+            fi
+            git diff --binary HEAD -- > "$RAW/$arm/source.delta"
+            printf '%s\n' "${flags[@]}" > "$RAW/$arm/flags.txt"
+            git hash-object "$ADAPTER" "$QA_FIXTURE" > "$RAW/$arm/source.hashes"
+            if timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script res://tests/touch_creator_line_edit_retap_qa.gd > "$RAW/$arm/parser.log" 2>&1;then parse_rc=0;else parse_rc=$?;fi
+            echo "$parse_rc" > "$RAW/$arm/parser.exit"
+            if [[ "$parse_rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/$arm/parser.log"; then failed=1;continue;fi
+            if HOME="$P/home" XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 100 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/touch_creator_line_edit_retap_qa.gd -- "${flags[@]}" > "$RAW/$arm/route.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$RAW/$arm/route.exit"
+            if grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/$arm/route.log"; then failed=1;continue;fi
+            if [[ "$arm" = baseline ]];then
+              if [[ "$rc" != 1 ]] || ! grep -Fx 'PASS actual Enter submits, unedits, retains same focus' "$RAW/$arm/route.log" || ! grep -Fx 'PASS actual second raw field tap after Enter' "$RAW/$arm/route.log" || ! grep -Fx 'FAIL retap resumes real editor without text mutation' "$RAW/$arm/route.log" || [[ "$(grep -c '^FAIL ' "$RAW/$arm/route.log")" != 1 ]];then failed=1;fi
+            elif [[ "$arm" = positive ]];then
+              if [[ "$rc" != 0 ]] || grep -E '^FAIL ' "$RAW/$arm/route.log" || ! grep -Fx 'PASS retap resumes real editor without text mutation' "$RAW/$arm/route.log" || ! grep -Fx 'PASS actual typing after retap including shortcut-like C and Space' "$RAW/$arm/route.log" || ! grep -Fx 'PASS actual canceled raw touch cannot reopen or mutate text' "$RAW/$arm/route.log" || ! grep -Fx 'PASS actual raw drag scrolls, does not reopen' "$RAW/$arm/route.log" || ! grep -Fx 'PASS invalid text cannot mutate genuine layout' "$RAW/$arm/route.log" || ! grep -Fx 'PASS original Creator gameplay unchanged' "$RAW/$arm/route.log";then failed=1;fi
+            else
+              if [[ "$rc" != 0 ]] || grep -E '^FAIL ' "$RAW/$arm/route.log" || ! grep -Fx 'PASS actual optional raw touch profile and negative' "$RAW/$arm/route.log";then failed=1;fi
+            fi
+          done
+          restore
+          test -z "$(git diff --name-only HEAD)"
+          test "$failed" = 0
+      - name: Final exact source guard, even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git hash-object "$ADAPTER")" = 3d116eb04def1ed4182963ceca6e76f49ca56c03
+          test "$(git hash-object "$QA_FIXTURE")" = d6134780fa30abc47b13f508e8ca203093907a98
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-ipad-creator-text-retap-native-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
