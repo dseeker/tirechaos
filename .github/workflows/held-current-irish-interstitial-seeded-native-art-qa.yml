@@ -1,0 +1,278 @@
+name: Held actual native interstitial grass art and source-seeded pressure QA
+on:
+  push:
+    branches:
+      - godot/future-current440c-irish-interstitial-seeded-native-art-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-current-irish-interstitial-seeded-native-art
+  cancel-in-progress: false
+env:
+  SOURCE: 82b8ac81e1f1d0ed70512c0e6d4e32caac004126
+  SOURCE_TREE: 4d25c4adf8eee3187c12b2f827affe03c10be7f9
+  QA_SOURCE: 5d0728d995880296ac1b70ab886250734338c447
+  QA_TREE: 62f41b681c573e3d4378aeb79d6f567547edcea6
+  QA_WORKFLOW: .github/workflows/held-current-irish-interstitial-seeded-native-art-qa.yml
+jobs:
+  native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-current440c-irish-interstitial-seeded-native-art-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        arm: [complementary, interstitial, interstitial-negative]
+    env:
+      ARM: ${{ matrix.arm }}
+    steps:
+      - name: Initialize held raw and identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/irish-interstitial-seeded-art-$GITHUB_RUN_ID-$ARM"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\narm=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$ARM" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact source and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-current440c-irish-interstitial-seeded-native-art-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = 34d605c46a1c38d307c73ab955b7f7fd3f87ef20
+          test "$(git rev-parse HEAD~3)" = 83bb9493e9e3d6290d562586dc45042ea7a15298
+          test "$(git rev-parse HEAD~4)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_sward_interstitial_native_art_qa.gd godot/tools/verify_irish_sward_interstitial_native_art.py godot/docs/IRISH-SWARD-INTERSTITIAL-NATIVE-ART-REVIEW.md godot/tests/irish_sward_interstitial_actual_source_qa.gd godot/tools/verify_irish_sward_interstitial_actual_source.py godot/docs/IRISH-SWARD-INTERSTITIAL-ACTUAL-SOURCE-QA.md | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/tests/test_irish_plush_sward_source_qa.gd)" = 412e64db13a66013d7e8b7ae2055d6b118860948
+          test "$(git hash-object godot/tests/test_irish_plush_fine_sward_source_qa.gd)" = f41810227d034e8837a9a148463b68a69d836d51
+          test "$(git hash-object godot/tests/test_irish_lush_sward_source_qa.gd)" = f2781cd3697baa5b054bbdb120c027e1efd05607
+          test "$(git hash-object godot/tests/irish_sward_interstitial_native_art_qa.gd)" = 9c177a65f101b3309d57877eaa74d6e25c447faa
+          test "$(git hash-object godot/tools/verify_irish_sward_interstitial_native_art.py)" = 32aee591e1bbed22124d85ff627a437313f5e5f3
+          test "$(git hash-object godot/docs/IRISH-SWARD-INTERSTITIAL-NATIVE-ART-REVIEW.md)" = 64becdddd796f87afe2090abaf2353f613397446
+          test "$(git hash-object godot/tests/test_irish_sward_complementary_coverage_qa.gd)" = c180e4eebffcebf6ea02318150906c302b33b3e5
+          test "$(git hash-object godot/scripts/irish_sward_complementary_coverage.gd)" = 234710145402628c499f78255567ab5be42db9c1
+          test "$(git hash-object godot/scripts/regional_ground_ecology.gd)" = ca273192dda80ee6c74ba34d5c85065e69e6b446
+          test "$(git hash-object godot/shaders/regional_ground_ecology_complementary.gdshader)" = 2d14792e18591ab8dbe4cc99bf57ed33e54a13f2
+          test "$(git hash-object godot/shaders/regional_ground_ecology.gdshader)" = 230b3e38693531260095eb6596cb26f9729b4cb7
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test "$(git hash-object godot/scripts/descent.gd)" = f774b161b89d46851a32d6fe4a54b2c04b62391b
+          test "$(git hash-object godot/scripts/tire_terrain_fx.gd)" = 153d451ee8d1fdf783caeb46bc04546048057d6b
+          test "$(git hash-object godot/scripts/surface_particle_atlas.gd)" = 64fcfc0a2f0632e9a072a176678683631532f985
+          test "$(git hash-object godot/shaders/impact_dust.gdshader)" = 10a04b3e91df7c9ad60b764e690dbdc66614d386
+          test "$(git hash-object godot/scripts/irish_sward_interstitial_layer.gd)" = 46a665bab2e82982aa907d44bb9364ab990a115c
+          test "$(git hash-object godot/shaders/irish_plush_lush_interstitial_sward.gdshader)" = 1b1faa8dc3f5506f330a72213f8251672020fad5
+          test "$(git hash-object godot/tests/test_irish_sward_interstitial_source_qa.gd)" = 178b06b92f28a720b69e26a29f1f62a486f12ad2
+          test "$(git hash-object godot/tests/irish_sward_interstitial_actual_source_qa.gd)" = e1ad66db85ca281d6fe71daebe66a76cccc01caf
+          test "$(git hash-object godot/tools/verify_irish_sward_interstitial_actual_source.py)" = c7d619fe55d3bc6879d7f3820a8a00b756a0cfda
+          test "$(git hash-object godot/docs/IRISH-SWARD-INTERSTITIAL-ACTUAL-SOURCE-QA.md)" = aa6dcfc488cab01caa50c5f0bc23b8a6672f82bc
+          test "$(git hash-object godot/scripts/irish_plush_sward.gd)" = 74c3eeca2a9b019202cdf592d48b1375967e220e
+          test "$(git hash-object godot/shaders/irish_plush_lush_sward.gdshader)" = 2048b736e208dc3cdda1f61613a9dc216129956f
+          test "$(git hash-object godot/shaders/irish_lush_leaf_profile.gdshaderinc)" = a604de9327c3f10ece4f52a52a510906a845b7e8
+          test "$(git hash-object godot/scripts/irish_lush_source.gd)" = 5c63a8425666fb6052240bcee6ae1be2d91128b3
+          test "$(git hash-object godot/scripts/regional_landcover_art.gd)" = 895063a0d2aa315c1ab4861b0b2689d0c249107e
+          test "$(git hash-object godot/shaders/regional_landcover_common.gdshaderinc)" = 99d5e49e6124820cd996d86b7ca83c87d4324b80
+          test "$(git hash-object godot/scripts/open_grass_tread_atlas.gd)" = 02cdd410068c532229aaba96c482e1ba4725ca4a
+          test "$(git hash-object godot/shaders/open_grass_contact_lookup.gdshaderinc)" = 466e998559dc71f3bba747e7cff81d4afd81598e
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = b5fc9c8d7d5cb7fcb71286502b3f3c585c027806
+          test "$(git hash-object godot/assets/irish_lush_ambientcg/SOURCE-MANIFEST.json)" = ba97b923f83229589de8dbc2111ce37940074a3d
+          test "$(git hash-object godot/export_presets.cfg)" = 6d7bd7be5f3b158f4ae57dabc442d34dfb28a624
+          printf '%s  %s\n' b9b6d61bc3b6137b868a3447eef18737896acd26d58fe2f4b83ce8c0e9d3f8ad godot/assets/irish_lush_ambientcg/grass001_color.jpg | sha256sum -c -
+          printf '%s  %s\n' eef0b56db5f00a6fcb3d0e0f8463e4e141e88aa85b26527a04d617b75a4ab5d2 godot/assets/irish_lush_ambientcg/grass001_normal_gl.jpg | sha256sum -c -
+          printf '%s  %s\n' 8bba6448da7c2f498e78ea7a6ca0f3bfee90f69c8064b4949cdf36d0a027be73 godot/assets/irish_lush_ambientcg/grass001_orm.png | sha256sum -c -
+          printf '%s  %s\n' 548f315bedb74b9a14746b6a8ea0c0bb2feb6e9e62ee1e2120d9bf181f51a1f7 godot/assets/irish_lush_ambientcg/foliage008_color.png | sha256sum -c -
+          printf '%s  %s\n' c98c555d09174c554a33223cc0e05162108f14a1dab6a5c9ed4832b1750d5221 godot/assets/irish_lush_ambientcg/foliage008_opacity.png | sha256sum -c -
+          printf '%s  %s\n' 60229807146dfd0db9b7733408b9fde52f073688bbcee7bcfb802453f657e2a7 godot/assets/irish_lush_ambientcg/foliage008_normal_gl.png | sha256sum -c -
+          printf '%s  %s\n' 42e28003c3c0b98f09dbb059ce636daa0e639fd84c0cdd38bc97b7e1247c5abc godot/assets/irish_lush_ambientcg/foliage008_roughness.png | sha256sum -c -
+          printf '%s  %s\n' bc2aa7c148ffbadff1e073f281de87659e0bb864cc82e947100aef69dda817c8 godot/assets/irish_lush_ambientcg/foliage008_scattering.png | sha256sum -c -
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Native X11 and independent CPU Vulkan device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/plush-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/packages.txt"
+      - name: Clean exact full source import and QA parsers
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 360 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          for fixture in test_irish_plush_sward_source_qa test_irish_plush_fine_sward_source_qa test_irish_lush_sward_source_qa test_irish_sward_complementary_coverage_qa test_irish_sward_interstitial_source_qa irish_sward_interstitial_actual_source_qa irish_sward_interstitial_native_art_qa;do
+            if timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://tests/$fixture.gd" > "$RAW/parser-$fixture.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$RAW/parser-$fixture.exit";test "$rc" = 0
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser-$fixture.log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_sward_interstitial_native_art.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual original source QA and complementary source contract
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          for fixture in test_irish_plush_sward_source_qa test_irish_plush_fine_sward_source_qa test_irish_lush_sward_source_qa test_irish_sward_complementary_coverage_qa test_irish_sward_interstitial_source_qa;do
+            if timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --script "res://tests/$fixture.gd" > "$RAW/$fixture.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$RAW/$fixture.exit";test "$rc" = 0
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:|FAIL ' "$RAW/$fixture.log"
+          done
+      - name: Actual matched native rolling and real camera-flush phase close pressure
+        timeout-minutes: 35
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=(--v04-world-preview --irish-mapped-foothills --irish-tevy-meadow-floor --irish-meadow-phase-blend --stable-regional-ground-stream --irish-plush-sward --irish-plush-fine-sward --irish-plush-lush-sward --irish-sward-complementary-lod)
+          arm="$ARM"
+          P="$RUNNER_TEMP/art-$arm";mkdir -p "$P/data" "$P/config" "$P/cache" "$P/home" "$RAW/$arm"
+          flags=("${base[@]}")
+          case "$arm" in
+            complementary) ;;
+            interstitial) flags+=(--irish-sward-interstitial-density);;
+            interstitial-negative) flags+=(--irish-sward-interstitial-density --no-irish-sward-interstitial-density);;
+            *) exit 2;;
+          esac
+          printf '%s\n' "${flags[@]}" > "$RAW/$arm/flags.txt"
+          # Each independently started actual native arm has bounded time
+          # for real full-resolution modulo16 padding draws. No fake frames.
+          if HOME="$P/home" XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 1950 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$RAW/$arm/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/irish_sward_interstitial_native_art_qa.gd -- "${flags[@]}" --capture-dir="$RAW/$arm" --source-sha="$SOURCE" --interstitial-arm="$arm" > "$RAW/$arm/native.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/$arm/native.exit"
+          test "$rc" = 0
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$RAW/$arm/native.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:|^FAIL ' "$RAW/$arm/native.log"
+          test "$(find "$RAW/$arm" -maxdepth 1 -type f -name '*.png' | wc -l)" = 7
+          test -s "$RAW/$arm/route.json"
+      - name: Final exact tracked source, even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = 34d605c46a1c38d307c73ab955b7f7fd3f87ef20
+          test "$(git rev-parse HEAD~3)" = 83bb9493e9e3d6290d562586dc45042ea7a15298
+          test "$(git rev-parse HEAD~4)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-interstitial-seeded-art-${{ matrix.arm }}-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  aggregate:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-current440c-irish-interstitial-seeded-native-art-qa'
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      MATRIX_RESULT: ${{ needs.native.result }}
+    steps:
+      - name: Initialize strict aggregate
+        shell: bash
+        run: |
+          set -euo pipefail
+          COMBINED="$RUNNER_TEMP/irish-interstitial-seeded-art-independent-$GITHUB_RUN_ID"
+          mkdir -p "$COMBINED"
+          echo "COMBINED=$COMBINED" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\nqa=%s\nhead=%s\nrun=%s\nmatrix_result=%s\n' "$SOURCE" "$QA_SOURCE" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$MATRIX_RESULT" > "$COMBINED/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+          sparse-checkout: |
+            /godot/tools/verify_irish_sward_interstitial_native_art.py
+          sparse-checkout-cone-mode: false
+      - name: Strict exact aggregate source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = 34d605c46a1c38d307c73ab955b7f7fd3f87ef20
+          test "$(git rev-parse HEAD~3)" = 83bb9493e9e3d6290d562586dc45042ea7a15298
+          test "$(git rev-parse HEAD~4)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tools/verify_irish_sward_interstitial_native_art.py)" = 32aee591e1bbed22124d85ff627a437313f5e5f3
+          python3 -m py_compile godot/tools/verify_irish_sward_interstitial_native_art.py
+          sudo apt-get update -q
+          sudo apt-get install -y python3-pil
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: held-irish-interstitial-seeded-art-*-raw
+          path: ${{ runner.temp }}/native-art-arms
+          merge-multiple: false
+      - name: Verify exact each independent arm and original raster gates plus actual close silhouette
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          failed=0
+          for arm in complementary interstitial interstitial-negative;do
+            D="$RUNNER_TEMP/native-art-arms/held-irish-interstitial-seeded-art-$arm-raw"
+            mkdir -p "$COMBINED/$arm"
+            if [[ ! -s "$D/identity.txt" ]];then echo "Missing native raw $arm" | tee -a "$COMBINED/arm-gates.log";failed=1;continue;fi
+            cp "$D/identity.txt" "$COMBINED/$arm/source-identity.txt"
+            if ! grep -Fx "source=$SOURCE" "$D/identity.txt" || ! grep -Fx "tree=$SOURCE_TREE" "$D/identity.txt" || ! grep -Fx "qa=$QA_SOURCE" "$D/identity.txt" || ! grep -Fx "qa_tree=$QA_TREE" "$D/identity.txt" || ! grep -Fx "head=$GITHUB_SHA" "$D/identity.txt" || ! grep -Fx "run=$GITHUB_RUN_ID" "$D/identity.txt" || ! grep -Fx "arm=$arm" "$D/identity.txt";then failed=1;fi
+            if [[ ! -f "$D/final-tracked.patch" || ! -f "$D/final-staged.patch" || -s "$D/final-tracked.patch" || -s "$D/final-staged.patch" ]];then failed=1;fi
+            if [[ ! -f "$D/$arm/native.exit" ]] || [[ "$(cat "$D/$arm/native.exit" 2>/dev/null)" != 0 ]];then failed=1;fi
+            if [[ -d "$D/$arm" ]];then cp -a "$D/$arm/." "$COMBINED/$arm/";else failed=1;fi
+            echo "arm=$arm gate_status=$failed" >> "$COMBINED/arm-gates.log"
+          done
+          if python3 godot/tools/verify_irish_sward_interstitial_native_art.py "$COMBINED" "$SOURCE" 2>&1 | tee "$COMBINED/independent.log";then rc=0;else rc=$?;fi
+          echo "$rc" > "$COMBINED/independent.exit"
+          test "$rc" = 0
+          test "$failed" = 0
+          test "$MATRIX_RESULT" = success
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-interstitial-seeded-art-independent-raw
+          path: ${{ env.COMBINED }}
+          if-no-files-found: error
+          retention-days: 10
