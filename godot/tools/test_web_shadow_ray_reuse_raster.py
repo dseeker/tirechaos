@@ -2,6 +2,7 @@
 """Actual tiny production projector Web geometry/raster parity; no game/GPU claim."""
 import argparse,base64,functools,hashlib,http.server,io,json,os,shutil,subprocess,threading
 from pathlib import Path
+from urllib.parse import urlsplit
 from PIL import Image,ImageDraw,ImageFilter
 from web_shadow_ray_reuse_cdp_surface import capture_page_surface,verify_same_target,screenshot_deadline
 
@@ -133,6 +134,30 @@ def validate(arm,result,folder):
     (folder/"validated.json").write_text(json.dumps(result,indent=2)+"\n")
     return {"geometry":[r["geometry"] for r in a["rows"]],"rays":normalized,"contribution":[r["actual_contribution"] for r in a["rows"]]}
 
+class ObservedHandler(http.server.SimpleHTTPRequestHandler):
+    """Same local static-file server with an exact actual transmitted-body witness."""
+    def do_GET(self):
+        path=urlsplit(self.path).path
+        name=path.removeprefix("/")
+        record={"arm":self.server.actual_arm,"path":path,"request_target":self.path,"host":self.headers.get("Host"),"name":name,"status":None,"bytes_sent":0,"sha256":None,"complete":False}
+        self.actual_record=record
+        try:super().do_GET()
+        finally:self.server.actual_served.append(record)
+    def send_response(self,code,message=None):
+        if hasattr(self,"actual_record"):self.actual_record["status"]=code
+        return super().send_response(code,message)
+    def copyfile(self,source,outputfile):
+        record=self.actual_record
+        digest=hashlib.sha256()
+        while True:
+            chunk=source.read(64*1024)
+            if not chunk:break
+            sent=outputfile.write(chunk)
+            assert sent==len(chunk),"actual incomplete HTTP body write"
+            digest.update(chunk);record["bytes_sent"]+=sent
+        outputfile.flush()
+        record["sha256"]=digest.hexdigest();record["complete"]=True
+
 def run(args):
     out=args.out;out.mkdir(parents=True,exist_ok=False)
     selected_arms={"stock":ARMS["stock"]} if args.diagnostic_stock_only else ARMS
@@ -159,15 +184,16 @@ def run(args):
     manifest={f.name:sha(f.read_bytes()) for f in dist.iterdir()}
     (out/"sealed.json").write_text(json.dumps(manifest,indent=2)+"\n")
     from playwright.sync_api import sync_playwright
-    server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(dist)))
+    server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(ObservedHandler,directory=str(dist)))
+    server.actual_arm=None;server.actual_served=[]
     threading.Thread(target=server.serve_forever,daemon=True).start()
-    reports={}
+    reports={};verified_server_rows={}
     try:
         with sync_playwright() as pw:
             browser=pw.chromium.launch(executable_path=str(args.browser),headless=True,args=["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"])
             assert browser.version=="151.0.7922.34"
             for arm in selected_arms:
-                folder=out/arm;folder.mkdir()
+                folder=out/arm;folder.mkdir();server.actual_arm=arm
                 context=browser.new_context(viewport={"width":960,"height":540},device_scale_factor=1,has_touch=True)
                 page=context.new_page();cdp=context.new_cdp_session(page)
                 cdp.send("Network.enable",{"maxTotalBufferSize":128*1024*1024,"maxResourceBufferSize":64*1024*1024})
@@ -217,12 +243,23 @@ def run(args):
                         actual[name]=sha(raw);assert actual[name]==manifest[name],name
                     assert required<=set(actual) and set(actual)==observed==set(requested) and set(actual)<=required|worklets,actual
                     assert all(manifest[n]==ENGINE[n] for n in worklets),"sealed worklet source bytes differ"
+                    server_rows=[r for r in server.actual_served if r["arm"]==arm]
+                    server_names={}
+                    for r in server_rows:
+                        name=r["name"]
+                        if name not in manifest:continue
+                        assert r["path"]==r["request_target"]=="/"+name and r["host"]==f"127.0.0.1:{server.server_port}" and name in required|worklets and name not in server_names,r
+                        assert r["status"]==200 and r["complete"] is True and r["bytes_sent"]==(dist/name).stat().st_size and r["sha256"]==manifest[name],r
+                        server_names[name]=r
+                    assert required<=set(server_names) and observed<=set(server_names) and set(server_names)<=required|worklets,server_names
+                    verified_server_rows[arm]=[r.copy() for r in server_rows if r["name"] in manifest]
                     (folder/"actual-sources.json").write_text(json.dumps(actual,indent=2)+"\n")
-                    (folder/"actual-source-membership.json").write_text(json.dumps({"required_actual_response_bytes":sorted(required),"actual_observed_response_bytes":sorted(observed),"sealed_worklets":{n:manifest[n] for n in sorted(worklets)},"actual_worklets_requested":sorted(observed&worklets),"sealed_worklets_not_requested":sorted(worklets-observed)},indent=2)+"\n")
+                    (folder/"actual-source-membership.json").write_text(json.dumps({"required_actual_page_response_bytes":sorted(required),"actual_page_observed_response_bytes":sorted(observed),"actual_server_served_exact_bytes":server_names,"sealed_worklets":{n:manifest[n] for n in sorted(worklets)},"actual_worklets_page_body_verified":sorted(observed&worklets),"actual_worklets_server_served_only_not_page_observed":sorted((set(server_names)&worklets)-observed),"sealed_worklets_not_server_served":sorted(worklets-set(server_names))},indent=2)+"\n")
                     assert not errors and not any("ERROR:" in x or "shader error" in x.lower() or "context lost" in x.lower() for x in console)
                     assert any("WebGL 2.0" in x and "Compatibility" in x for x in console)
                     reports[arm]=validate(arm,result,folder)
                 finally:
+                    (folder/"actual-server-requests.json").write_text(json.dumps([r for r in server.actual_served if r["arm"]==arm],indent=2)+"\n")
                     (folder/"captures.json").write_text(json.dumps(captures,indent=2)+"\n");(folder/"console.log").write_text("\n".join(console)+"\n");(folder/"errors.json").write_text(json.dumps(errors)+"\n");context.close()
             browser.close()
         if args.diagnostic_stock_only:
@@ -240,6 +277,9 @@ def run(args):
         (out/"summary.json").write_text(json.dumps({"status":"GREEN","actual_tiny_projector_geometry_raster_parity":True,"actual_four_independent_arms":True,"actual_full_game_temporal_accepted":False,"actual_hardware_ipad":False,"performance_claim":False},indent=2)+"\n")
     finally:
         server.shutdown()
+        (out/"actual-server-requests.json").write_text(json.dumps(server.actual_served,indent=2)+"\n")
+        for arm,verified in verified_server_rows.items():
+            assert [r for r in server.actual_served if r["arm"]==arm and r["name"] in manifest]==verified,("late or changed actual sealed request",arm)
         assert {f.name:sha(f.read_bytes()) for f in dist.iterdir()}==manifest,"sealed export mutated"
         for path,expected in PINS.items():assert git_sha((ROOT/path).read_bytes())==expected,path
 

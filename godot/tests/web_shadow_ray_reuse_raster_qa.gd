@@ -71,7 +71,8 @@ func make_world(witness:bool)->Dictionary:
 	if system!=null:system.set_physics_process(false)
 	return {"stage":stage,"camera":camera,"sun":sun,"tire":tire,"system":system}
 # Diagnostic-only calibration and raw authoritative render-server readback.
-# Keep the original convenience getter assertion until actual evidence exists.
+# The actual stock diagnostic established the unsupported getter is null.
+# Retain its raw value, but require the documented uploaded RS primitive.
 func primitive_readback(mesh:ImmediateMesh)->Dictionary:
 	var raw_mesh:Variant=mesh.surface_get_primitive_type(0)
 	var rs:=RenderingServer.mesh_get_surface(mesh.get_rid(),0)
@@ -89,7 +90,8 @@ func primitive_calibration()->Array:
 		var row:=primitive_readback(m)
 		row["requested"]=int(mode)
 		row["actual_array_vertices"]=m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size()
-		check(row.rs_primitive==int(mode) and row.rs_vertex_count==row.actual_array_vertices,"actual known uploaded primitive calibration")
+		var expected_vertices:=1 if mode==Mesh.PRIMITIVE_POINTS else (2 if mode==Mesh.PRIMITIVE_LINES else 3)
+		check(row.rs_primitive==int(mode) and row.rs_vertex_count==expected_vertices and row.actual_array_vertices==expected_vertices and (row.rs_index_count==null or row.rs_index_count==0),"actual known uploaded nonindexed primitive calibration")
 		rows.append(row)
 	return rows
 
@@ -110,7 +112,7 @@ func geometry(w:Dictionary)->Dictionary:
 		var primitive:Dictionary={}
 		if count>0:
 			primitive=primitive_readback(mesh)
-			check(primitive.rs_primitive==primitive.rs_triangle_constant and primitive.rs_vertex_count==24,"actual uploaded rendering-server triangle primitive and vertex count")
+			check(primitive.rs_primitive==primitive.rs_triangle_constant and primitive.rs_vertex_count==24 and (primitive.rs_index_count==null or primitive.rs_index_count==0),"actual uploaded rendering-server nonindexed triangle primitive and vertex count")
 			var a:=mesh.surface_get_arrays(0)
 			check(a.size()==Mesh.ARRAY_MAX and a[Mesh.ARRAY_VERTEX] is PackedVector3Array and a[Mesh.ARRAY_TEX_UV] is PackedVector2Array,"actual immediate surface arrays")
 			if a.size()==Mesh.ARRAY_MAX and a[Mesh.ARRAY_VERTEX] is PackedVector3Array and a[Mesh.ARRAY_TEX_UV] is PackedVector2Array:
@@ -119,7 +121,7 @@ func geometry(w:Dictionary)->Dictionary:
 					var world_point:=visual.to_global(v);var p:=camera.unproject_position(world_point)
 					pixels.append({"pixel":[p.x,p.y],"behind":camera.is_position_behind(world_point)})
 				for u in a[Mesh.ARRAY_TEX_UV]:uv.append([u.x,u.y])
-			check(vertices.size()==24 and uv.size()==24 and mesh.surface_get_primitive_type(0)==Mesh.PRIMITIVE_TRIANGLES,"actual ordered triangle geometry")
+			check(vertices.size()==24 and uv.size()==24 and primitive.rs_primitive==primitive.rs_triangle_constant and primitive.rs_vertex_count==24,"actual ordered uploaded triangle geometry")
 		var caster:Variant=system.registry.get(slot.id)
 		var source:=str(caster.get_path()) if is_instance_valid(caster) else ""
 		var strength:Variant=mat.get_shader_parameter("strength")
