@@ -16,6 +16,7 @@ var heat:=0.0
 var plan:Dictionary={}
 var occupied:Array[Dictionary]=[]
 var planning:=false
+var branch_routes:=false
 var height_cache:Dictionary={}
 func configure(owner:Node3D,index:int)->void:
 	stage=owner;world=owner.world;biome=index
@@ -28,8 +29,9 @@ func configure(owner:Node3D,index:int)->void:
 		for records in target_field.placements.values():
 			for record in records:
 				if record.position.distance_to(Vector2(summit.x,summit.z))<580.0:occupied.append(record)
+	branch_routes=ExperimentalFeatures.runtime_requested(&"geographic_branch_ring_routes") and ExperimentalFeatures.unavailable_reason(&"geographic_branch_ring_routes").is_empty()
 	planning=true
-	plan=Planner.layout(ring_ground_height,ring_site_safe,Vector2(summit.x,summit.z))
+	plan=Planner.layout(ring_ground_height,ring_site_safe,Vector2(summit.x,summit.z),branch_routes)
 	challenges.build_geographic(self,plan)
 	planning=false;height_cache.clear();occupied.clear()
 func ring_ground_height(x:float,z:float)->float:
@@ -66,7 +68,20 @@ func _contact(body:Node)->void:
 func step(previous:Vector3,p:Vector3,v:Vector3)->void:
 	if stage.state!="RUNNING" or not p.is_finite() or not v.is_finite() or world.outside_map(p):return
 	challenges.step(self,previous,p,v)
-func status()->String:return challenges.route_status()
+func status()->String:
+	var result:=challenges.route_status()
+	if not branch_routes or stage.state!="READY" or not is_instance_valid(tire):return result
+	var hints:Array[String]=[]
+	for branch in plan.get("branch_ground",[]):
+		var first:Vector3=branch.points[0]
+		var offset:=Vector2(first.x-tire.position.x,first.z-tire.position.z)
+		if offset.length_squared()<.01:continue
+		var degrees:=posmod(roundi(rad_to_deg(atan2(offset.x,-offset.y))),360)
+		var sequence:String=branch.sequence
+		if challenges.sequence_awards.has(sequence):continue
+		hints.append("%s %03d°"%[sequence.right(1),degrees])
+	if not hints.is_empty():result+=" / "+" · ".join(hints)
+	return result
 func dispose()->void:
 	challenges.clear_geometry()
 	queue_free()

@@ -45,7 +45,8 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"career_launch_instrument","Career / Exploration • interactive launch instrument","Replace duplicate READY gauges and sliders with one true aim/power panel in career and Free Exploration. Original launch, placement, timing and tire physics remain unchanged.",false,Support.ANY,["--career-launch-instrument"],["--no-career-launch-instrument"]),
 			Definition.new(&"career_stock_compact_ready","Career • compact original launch controls","Reflow original stock aim/power sliders at narrow widths. Interactive instrument takes priority if both are requested.",false,Support.ANY,["--career-stock-compact-ready"],["--no-career-stock-compact-ready"]),
 			Definition.new(&"trial_run_hud_review","Trials • clear-view live telemetry","Optional compact lower-side live speed, peak, objective and camera telemetry; existing aim, result, score and navigation remain.",false,Support.ANY,["--trial-run-hud-review"],["--no-trial-run-hud-review"]),
-			Definition.new(&"ring_compact_loft_hud","Ring Toss • compact loft controls","Reflow existing manual Ring Toss loft controls below the power meter at narrow logical widths; stock controls and score retained.",false,Support.ANY,["--ring-compact-loft-hud"],["--no-ring-compact-loft-hud"])
+			Definition.new(&"ring_compact_loft_hud","Ring Toss • compact loft controls","Reflow existing manual Ring Toss loft controls below the power meter at narrow logical widths; stock controls and score retained.",false,Support.ANY,["--ring-compact-loft-hud"],["--no-ring-compact-loft-hud"]),
+			Definition.new(&"geographic_branch_ring_routes","Swiss Alps / Everest • alternate ground hoop chains","Measured alternate ground-only ring sequences in separate summit sectors; original route, ramp, collision, one-time points and target-hit quota remain.",false,Support.DESKTOP,["--geographic-branch-ring-routes"],["--no-geographic-branch-ring-routes"])
 		]
 	return _items
 

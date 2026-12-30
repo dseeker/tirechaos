@@ -7,6 +7,7 @@ const RING_RADIUS:=2.05
 const RingSweep=preload("res://scripts/route_ring_sweep.gd")
 var sequence_progress:Dictionary={}
 var sequence_awards:Dictionary={}
+var branch_sequences:Array[String]=[]
 var air_centers:Array[Vector3]=[]
 var ground_centers:Array[Vector3]=[]
 var rings:Array[Dictionary]=[]
@@ -29,6 +30,7 @@ var lava_seen:=false
 var mission_complete:=false
 
 func build(game:Node3D) -> void:
+	branch_sequences.clear()
 	rings.clear()
 	sequence_progress.clear()
 	sequence_awards.clear()
@@ -95,6 +97,7 @@ func build(game:Node3D) -> void:
 	game.event("route_ring_layout",{"ground":ground_centers.size(),"air":air_centers.size(),"heading_rad":course_heading,"ramp":is_instance_valid(ramp)})
 
 func build_geographic(game:Node3D,plan:Dictionary)->void:
+	branch_sequences.clear()
 	rings.clear();sequence_progress.clear();sequence_awards.clear()
 	ramp=null;ramp_awarded=false;trick_count=0;air_centers.clear();ground_centers.clear()
 	if not plan.get("air",[]).is_empty():
@@ -107,11 +110,24 @@ func build_geographic(game:Node3D,plan:Dictionary)->void:
 		ground_centers.assign(plan.ground)
 		for i in ground_centers.size():
 			_make_ring(game,ground_centers[i],"GROUND",i,ground_centers.size(),float(plan.ground_heading))
+	var branch_layout:Array[Dictionary]=[]
+	for branch in plan.get("branch_ground",[]):
+		var sequence:String=branch.sequence
+		var points:Array=branch.points
+		if sequence not in ["GROUND-B","GROUND-C"] or points.size()!=3 or sequence in branch_sequences:continue
+		branch_sequences.append(sequence)
+		for i in points.size():
+			_make_ring(game,points[i],sequence,i,points.size(),float(branch.heading))
+		var site:Vector2=branch.site
+		branch_layout.append({"sequence":sequence,"count":points.size(),"site":[site.x,site.y],"summit_bearing_deg":branch.summit_bearing_deg})
 	var centers:Array=[]
 	for gate in rings:centers.append({"id":gate.id,"position":LabTrace.vec(gate.center),"plane_normal":LabTrace.vec(gate.normal)})
-	game.event("route_ring_layout",{"ground":ground_centers.size(),"air":air_centers.size(),"ramp":is_instance_valid(ramp),"geographic":true,"centers":centers})
+	var event_data:Dictionary={"ground":ground_centers.size(),"air":air_centers.size(),"ramp":is_instance_valid(ramp),"geographic":true,"centers":centers}
+	if not branch_layout.is_empty():event_data["ground_branches"]=branch_layout
+	game.event("route_ring_layout",event_data)
 
 func clear_geometry()->void:
+	branch_sequences.clear()
 	for gate in rings:
 		if is_instance_valid(gate.body):gate.body.queue_free()
 	rings.clear()
@@ -407,6 +423,10 @@ func route_status()->String:
 	var taken:=0
 	for gate in rings:
 		if gate.passed:taken+=1
+	if not branch_sequences.is_empty():
+		var sequences:Dictionary={}
+		for gate in rings:sequences[gate.sequence]=true
+		return "RINGS %d/%d / CHAINS %d/%d"%[taken,total,sequence_awards.size(),sequences.size()]
 	return "RINGS %d/%d"%[taken,total] if total>0 else ""
 
 func status(game:Node3D) -> String:

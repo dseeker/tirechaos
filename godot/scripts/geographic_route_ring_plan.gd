@@ -28,7 +28,7 @@ static func air_plan(height:Callable,safe:Callable,site:Vector2,dir:Vector2)->Ar
 		if centers.size()==5:return centers
 	return []
 
-static func layout(height:Callable,safe:Callable,origin:Vector2)->Dictionary:
+static func layout(height:Callable,safe:Callable,origin:Vector2,branch_routes:=false)->Dictionary:
 	var ground_candidates:Array[Dictionary]=[]
 	var air_candidates:Array[Dictionary]=[]
 	# All 16 bearings, broad distance bands, no selected aim input.
@@ -82,4 +82,50 @@ static func layout(height:Callable,safe:Callable,origin:Vector2)->Dictionary:
 		if result.has("ground_site") and a.site.distance_to(result.ground_site)<28.0:continue
 		result.merge({"air":a.points,"air_heading":a.heading,"ramp_site":a.site},true)
 		break
+	if branch_routes and result.has("ground_site"):
+		var branches:=branch_ground_routes(height,safe,origin,ground_candidates,result)
+		if not branches.is_empty():result["branch_ground"]=branches
 	return result
+
+static func branch_ground_routes(height:Callable,safe:Callable,origin:Vector2,candidates:Array[Dictionary],primary:Dictionary)->Array[Dictionary]:
+	# Original primary/ramp/air choice is already final. Select additional
+	# complete ground-only chains from the same measured independent pool.
+	# Nothing is fitted to a tire/aim/current trajectory or adds a collider.
+	var branches:Array[Dictionary]=[]
+	var primary_site:Vector2=primary.ground_site
+	var primary_bearing:float=(primary_site-origin).angle()
+	var used_sites:Array[Vector2]=[primary_site]
+	var used_bearings:Array[float]=[primary_bearing]
+	var used_centers:Array[Vector3]=[]
+	used_centers.assign(primary.get("ground",[]));used_centers.append_array(primary.get("air",[]))
+	for side:float in [-1.0,1.0]:
+		for candidate in candidates:
+			var site:Vector2=candidate.site;var centers:Array=candidate.points
+			if centers.size()!=3:continue
+			var bearing:float=(site-origin).angle()
+			var relative:=wrapf(bearing-primary_bearing,-PI,PI)
+			if relative*side<TAU/6.0:continue
+			var separated:=true
+			for i in used_sites.size():
+				if site.distance_to(used_sites[i])<55.0 or absf(wrapf(bearing-used_bearings[i],-PI,PI))<TAU/6.0:separated=false;break
+			if not separated:continue
+			if primary.has("ramp_site") and site.distance_to(primary.ramp_site)<42.0:continue
+			var angle:float=candidate.heading;var direction:=Vector2.from_angle(angle)
+			var approach:=site-direction*5.0
+			# Additional open, traversable approach footprint; retain original
+			# measured route grades and candidate slope/crossfall checks.
+			var valid:=true
+			for lateral:float in [-1.4,0.,1.4]:
+				var p:=approach+direction.orthogonal()*lateral
+				if not safe.call(p) or terrain_grade(height,p,direction)<-.65 or terrain_grade(height,p,direction)>.04 or absf(terrain_grade(height,p,direction.orthogonal()))>.32:valid=false;break
+			if not valid:continue
+			for p3:Vector3 in centers:
+				for old in used_centers:
+					if Vector2(p3.x-old.x,p3.z-old.z).length()<12.0:valid=false;break
+				if not valid:break
+			if not valid:continue
+			var sequence:="GROUND-B" if side<0. else "GROUND-C"
+			var row:Dictionary={"sequence":sequence,"site":site,"heading":angle,"points":centers.duplicate(),"summit_bearing_deg":fposmod(rad_to_deg(atan2(site.x-origin.x,-(site.y-origin.y))),360.0),"approach":approach}
+			branches.append(row);used_sites.append(site);used_bearings.append(bearing);used_centers.append_array(centers)
+			break
+	return branches
