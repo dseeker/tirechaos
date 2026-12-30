@@ -1,0 +1,190 @@
+name: Held desktop actual finite collision-aware steel barrel first dent (isolated)
+on:
+  push:
+    branches:
+      - godot/desktop-barrel-finite-dent-contract-run
+permissions:
+  contents: read
+concurrency:
+  group: desktop-barrel-finite-dent-contract-run-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  isolated-finite-dent:
+    name: Actual finite first dent ${{ matrix.case }} baseline / positive / explicit negative
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [center, glance]
+    env:
+      SOURCE_COMMIT: 73ea4771d71811bd55b12b6aafabc6f75f22066e
+      SOURCE_TREE: a36ddd61a856f2b9e0c7abea4d1ac80780b73b74
+      WORKFLOW_PATH: .github/workflows/desktop-barrel-finite-dent-contract.yml
+      GODOT_ARCHIVE_SHA: df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
+      GODOT_BINARY_SHA: 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a
+      CASE_NAME: ${{ matrix.case }}
+    steps:
+      - name: Initialize isolated raw evidence directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/desktop-barrel-finite-dent-$CASE_NAME"
+          mkdir -p "$evidence"
+          echo "EVIDENCE=$evidence" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Exact event commit, source parent, source tree and tracked manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = "refs/heads/godot/desktop-barrel-finite-dent-contract-run"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE_COMMIT"
+          test "$(git rev-parse HEAD^{tree})" != "$SOURCE_TREE"
+          test "$(git rev-parse "HEAD^^{tree}")" = "$SOURCE_TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$WORKFLOW_PATH"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          cat >"$EVIDENCE/source_guard.py" <<'PY'
+          import hashlib,json,os,pathlib,subprocess,sys
+          root=pathlib.Path.cwd()
+          source=os.environ["SOURCE_COMMIT"]
+          pins={"godot/scripts/career_tire_art.gd":"df04be240ce197cc0d9d4d7ccc504be1bb25f60b","godot/scripts/career_runtime.gd":"4a0b311c77ba812e2ab946de1847e0f9106fb6cb","godot/scripts/career_movable_prop.gd":"8d3d4e60e0537063c23b036e7e4cd550f706d531","godot/tests/career_movable_prop_qa.gd":"70233e2d026e567469bf8457bf6a323254c60d13","godot/project.godot":"ea29b8f6ef9dd252b7752f0157e5d4985cf7238f","godot/assets/ASSET-SOURCES.md":"0575b79812fe8b78080f7f84ce45f4820d237b9d","godot/assets/models/barrel.glb":"d467c37b1bbbf02c63e78d074e681c12031024de","godot/tests/desktop_barrel_finite_dent_contract_qa.gd":"1b8eda9100870e32b0ecf5f23b5fa21283d5f84f","godot/tools/compare_desktop_barrel_finite_dent_contract.py":"8e87c49a84f40eeabf332474b7bf246d853ab0f9","docs/DESKTOP-BARREL-FINITE-DENT-CONTRACT.md":"0c705d1d84ada1b882661554cfa303e4b896d8cd"}
+          def git(*args):return subprocess.check_output(["git",*args])
+          rows=[]
+          for entry in git("ls-tree","-r","-z",source,"--","godot","docs/DESKTOP-BARREL-FINITE-DENT-CONTRACT.md").split(b"\0"):
+              if not entry:continue
+              meta,path=entry.split(b"\t",1)
+              mode,kind,oid=meta.decode().split()
+              relative=os.fsdecode(path);p=root/relative
+              if mode=="120000":data=os.fsencode(os.readlink(p))
+              else:
+                  assert kind=="blob" and mode in ("100644","100755") and p.is_file(),relative
+                  data=p.read_bytes()
+              actual=hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+              assert actual==oid,(relative,actual,oid)
+              if relative in pins:assert actual==pins[relative],relative
+              rows.append({"path":relative,"mode":mode,"blob":actual,"size":len(data),"sha256":hashlib.sha256(data).hexdigest()})
+          assert len(rows)>3500
+          found={r["path"] for r in rows}
+          assert set(pins)<=found
+          out=pathlib.Path(os.environ["EVIDENCE"])/(sys.argv[1]+".json")
+          out.write_text(json.dumps(rows,sort_keys=True,separators=(",",":"))+"\n")
+          print("TRACKED",len(rows),"BYTES",sum(r["size"] for r in rows),"MANIFEST_SHA",hashlib.sha256(out.read_bytes()).hexdigest())
+          PY
+          python "$EVIDENCE/source_guard.py" before | tee "$EVIDENCE/source-before.log"
+      - name: Install exact official Godot 4.8 editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/barrel-godot"
+          archive="$RUNNER_TEMP/barrel-godot/editor.zip"
+          curl --fail --location --retry 2 --max-time 180 \
+            https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip \
+            -o "$archive"
+          echo "$GODOT_ARCHIVE_SHA  $archive" | sha256sum --check
+          unzip -tq "$archive"
+          unzip -q "$archive" -d "$RUNNER_TEMP/barrel-godot"
+          editor="$RUNNER_TEMP/barrel-godot/Godot_v4.8-stable_linux.x86_64"
+          echo "$GODOT_BINARY_SHA  $editor" | sha256sum --check
+          chmod +x "$editor"
+          "$editor" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+          echo "GODOT_EDITOR=$editor" >> "$GITHUB_ENV"
+      - name: Actual exact full import and original/finite SceneTree test parsers
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/barrel-import-user/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/barrel-import-user/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/barrel-import-user/cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          echo '45932a0b1491afb76d6d5cbf760ae86c1ee230558cf219a1e6d7495fd61caa18  godot/assets/models/barrel.glb' | sha256sum --check
+          timeout 420 "$GODOT_EDITOR" --headless --path godot --editor --import --quit >"$EVIDENCE/import.log" 2>&1
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log"
+          for test in career_movable_prop_qa desktop_barrel_finite_dent_contract_qa; do
+            timeout 90 "$GODOT_EDITOR" --headless --path godot --script "res://tests/$test.gd" --check-only >"$EVIDENCE/$test-parser.log" 2>&1
+            ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script|ERROR:' "$EVIDENCE/$test-parser.log"
+          done
+          python -B -c 'import ast,pathlib;ast.parse(pathlib.Path("godot/tools/compare_desktop_barrel_finite_dent_contract.py").read_text())'
+      - name: Three independent actual finite first dent and second tire contact profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          for profile in baseline positive negative; do
+            arm_dir="$EVIDENCE/$profile"
+            mkdir "$arm_dir"
+            export XDG_DATA_HOME="$arm_dir/barrel-finite-dent-qa-data"
+            export XDG_CONFIG_HOME="$arm_dir/config"
+            export XDG_CACHE_HOME="$arm_dir/cache"
+            export BARREL_FINITE_DENT_ISOLATED=1
+            mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+            flags=()
+            if [ "$profile" = positive ]; then flags+=(--barrel-finite-dent-review); fi
+            if [ "$profile" = negative ]; then flags+=(--barrel-finite-dent-review --no-barrel-finite-dent-review); fi
+            set +e
+            timeout --kill-after=10 100 "$GODOT_EDITOR" --headless --path godot \
+              --script res://tests/desktop_barrel_finite_dent_contract_qa.gd -- \
+              "--barrel-dent-case=$CASE_NAME" "${flags[@]}" >"$arm_dir/contract.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" >"$arm_dir/return-code.txt"
+            find "$XDG_DATA_HOME" -type f -print >"$arm_dir/actual-user-files.txt"
+            echo "case=$CASE_NAME profile=$profile actual_rc=$rc"
+          done
+      - name: Independent actual solver, same body RID, real collision radius and second physical contact
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json,os,pathlib,re,subprocess
+          root=pathlib.Path(os.environ["EVIDENCE"]);errors=[];arms={};witnesses=[]
+          case=os.environ["CASE_NAME"]
+          for profile in ("baseline","positive","negative"):
+              p=root/profile;rc=p/"return-code.txt";log=p/"contract.log";raw=list(p.rglob("barrel-finite-dent-witness.json"))
+              partial={"actual_rc":int(rc.read_text()) if rc.is_file() else None,"actual_log_sha256":hashlib.sha256(log.read_bytes()).hexdigest() if log.is_file() else None,"actual_witness_files":[{"bytes":f.stat().st_size,"sha256":hashlib.sha256(f.read_bytes()).hexdigest()} for f in raw]}
+              arms[profile]=partial
+              if not rc.is_file() or not log.is_file() or len(raw)!=1:
+                  errors.append(profile+": actual process or unique witness missing");continue
+              ret=int(rc.read_text());text=log.read_text(errors="replace")
+              if ret!=0 or re.search(r"SCRIPT ERROR:|Parse Error:|ERROR:",text):errors.append(profile+": actual process nonzero or engine error")
+              if "Godot Engine v4.8.stable.official.6b1d9928d" not in text:errors.append(profile+": actual engine banner missing")
+              q=json.loads(raw[0].read_bytes());witnesses.append(str(raw[0]))
+              if q.get("isolated_not_gameplay") is not True or q.get("finite_collision_not_softbody") is not True or q.get("no_general_multi_dent_claim") is not True or q.get("review") is not (profile=="positive") or q.get("case")!=case or q.get("failures")!=0:errors.append(profile+": actual scope/profile or fixture gates failed")
+              if not q.get("rows") or not q.get("source_accepted") or not q.get("actual_direct_solver_contacts"):errors.append(profile+": complete actual physical source witness missing")
+              r=q.get("report",{})
+              partial.update({"checks":q.get("checks"),"failures":q.get("failures"),"rows":len(q.get("rows",[])),"source_accepted":len(q.get("source_accepted",[])),"actual_direct_solver_contacts":len(q.get("actual_direct_solver_contacts",[])),"actual_first_separated":r.get("actual_first_separated"),"actual_center_collision_reduction_m":r.get("center_reduction"),"actual_near_min_reduction_m":r.get("min_near_reduction"),"actual_opposite_change_m":r.get("opposite_shift"),"actual_second_direct":r.get("second_direct"),"actual_second_forward_delta_mps":r.get("second_forward_delta_mps")})
+          if len(witnesses)==3:
+              proc=subprocess.run(["python","-B","godot/tools/compare_desktop_barrel_finite_dent_contract.py",*witnesses],capture_output=True,text=True)
+              (root/"strict-comparator.log").write_text(proc.stdout+proc.stderr)
+              if proc.returncode!=0:errors.append("strict independent actual finite solver and radius comparator failed")
+          result={"passed":not errors,"errors":errors,"profiles":arms,"case":case,"isolated_not_gameplay":True,"no_softbody_or_general_multi_dent_claim":True,"raster_or_hardware_claim":False}
+          (root/"independent-result.json").write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
+          print(json.dumps(result,indent=2))
+          raise SystemExit(1 if errors else 0)
+          PY
+      - name: Exact tracked source post guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python "$EVIDENCE/source_guard.py" after | tee "$EVIDENCE/source-after.log"
+          cmp "$EVIDENCE/before.json" "$EVIDENCE/after.json"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          git status --porcelain --untracked-files=normal >"$EVIDENCE/untracked-after.txt"
+      - name: Preserve all actual evidence, including RED arms
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-barrel-finite-dent-${{ matrix.case }}-actual
+          path: ${{ env.EVIDENCE }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
