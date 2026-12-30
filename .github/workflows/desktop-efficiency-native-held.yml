@@ -1,0 +1,304 @@
+name: Desktop-only R8 and lake CPU qualification (held)
+on:
+  push:
+    branches:
+      - godot/future-desktop-efficiency-native-proof-20261230
+permissions:
+  contents: read
+concurrency:
+  group: desktop-efficiency-native-proof-single-attempt
+  cancel-in-progress: false
+env:
+  SOURCE: 24cdc1d770b23c39a0d8c24f85cca5974028ce70
+  SOURCE_TREE: 784ae6d5d56b1fcda022e7ee97bc1d270c232c6f
+  BASE: 440c9b90f74aeed8bd1e540b7c3cb5632999c4ed
+  BASE_TREE: c29caf6c41eddaafee537fb3eb3ff2480bffb953
+  WORKFLOW_PATH: .github/workflows/desktop-efficiency-native-held.yml
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  exact-desktop-headless:
+    if: github.ref == 'refs/heads/godot/future-desktop-efficiency-native-proof-20261230' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - name: Initialize isolated raw evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/tc-desktop-efficiency-raw"
+          PROJECT="$RUNNER_TEMP/tc-desktop-efficiency-project"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/tc-desktop-efficiency-engine" >> "$GITHUB_ENV"
+          test "$GITHUB_REF" = refs/heads/godot/future-desktop-efficiency-native-proof-20261230
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          printf '{"candidate":"%s","tree":"%s","public_base":"%s","workflow":"%s","run_id":"%s","attempt":"%s","native_headless_only":true,"physical_gpu":false,"actual_web":false,"actual_mobile":false,"public_artifact":false,"status":"RED_PENDING"}\n' "$SOURCE" "$SOURCE_TREE" "$BASE" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$RAW/identity.json"
+      - name: Checkout exact held workflow child
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Verify exact ancestor, known source blobs and full immutable overlay
+        shell: bash
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$BASE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$BASE^{tree}")" = "$BASE_TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$WORKFLOW_PATH"
+          test "$(git status --porcelain --untracked-files=all)" = ""
+          test "$(git rev-parse HEAD:godot/scripts/career_tire_art.gd)" = 4f7bc3ea4ec1faff17bb6f58aa7daaa899c47272
+          test "$(git rev-parse HEAD:godot/scripts/experimental_features.gd)" = af29b0a0268550adf30854c7f286ee61c2f52fc0
+          test "$(git rev-parse HEAD:godot/tests/experimental_features_native_qa.gd)" = e3a6dc8f60713c9b3e84be152701ee894c5af351
+          test "$(git rev-parse HEAD:godot/scripts/swiss/swiss_tarns.gd)" = 6e066a79177aa9cf1f387feb5cdb369d023ca3cf
+          test "$(git rev-parse HEAD:godot/scripts/mountain_world.gd)" = 84664c679cdf291dba991dbe7519e3316120aa1b
+          test "$(git rev-parse HEAD:godot/tests/tire_height_r8_settings_qa.gd)" = 9e907b32eed87b7a5fb9fcfd8f346d4707d10afa
+          test "$(git rev-parse HEAD:godot/tests/desktop_efficiency_startup_qa.gd)" = 9ccb39d00198b87fa477d988859e08272cdd887b
+          test "$(git rev-parse HEAD:qa/verify_desktop_efficiency_startup.py)" = e2cfdf8a0e2f0c085121fb8b9df9fa0ca6c33de8
+          test "$(git rev-parse HEAD:docs/DESKTOP-EFFICIENCY-R8-LAKE-HELD.md)" = fa3749678adda800de4b738f40ebba07f22dfd8b
+          test "$(git rev-parse HEAD:godot/scripts/lake_impact_uniforms_review.gd)" = e2616222db270c194fde2dce77c2aa25b33fc79c
+          test "$(git rev-parse HEAD:godot/tests/tire_height_r8_review_qa.gd)" = e52d212498320c6a0c05c87e359d4bf4d6f360c3
+          test "$(git rev-parse HEAD:qa/verify_tire_height_r8_review.py)" = 0b5158f0721f55e09719d9fa38fb784763ec273f
+          test "$(git rev-parse HEAD:qa/verify_tire_height_r8_settings.py)" = b1176e66d0e60cab66848e0b8f96a889f5a9f3d0
+          test "$(git rev-parse HEAD:godot/tests/lake_impact_uniform_reuse_qa.gd)" = c24215d37b94fdeda487c70b93fe1a4dc6ee9cd6
+          test "$(git rev-parse HEAD:qa/verify_lake_impact_uniform_reuse.py)" = fc38a9c95750f03e805a952ea5bc83a1fe03e53d
+          test "$(git rev-parse HEAD:godot/shaders/lake.gdshader)" = c5307517823b1553d0960714d71411b28c2414fe
+          test "$(git rev-parse HEAD:godot/shaders/lake_web.gdshader)" = 028f54decc2cc8b64a567076fb331fb3bc072371
+          test "$(git rev-parse HEAD:godot/scripts/player_settings.gd)" = fe514b00ec7df6b58cee1d7a94ea3c79db97e501
+          test "$(git rev-parse HEAD:godot/scripts/web_profile.gd)" = b9910829aafa0ce8214987e39acb0bfda73ffe07
+          test "$(git rev-parse HEAD:godot/project.godot)" = ea29b8f6ef9dd252b7752f0157e5d4985cf7238f
+          test "$(git rev-parse HEAD:godot/tests/descent_alpine_water.gd)" = 21590fb938ecc6619eae66e063aebe61e45ddc77
+          test "$(git rev-parse HEAD:godot/tests/validate_alpine_water.py)" = 0de4e0fcab95cd672915415a7fd3c2c6be36ae93
+          test "$(git rev-parse HEAD:godot/tests/validate_descent_trace.py)" = b8bc052fd9f686fb6f43814af71476d3999f7747
+          git show -s --format=%H%n%T%n%P HEAD | tee "$RAW/workflow-git.txt"
+          git diff --name-status HEAD~2 HEAD | tee "$RAW/public-to-workflow-diff.txt"
+          mkdir -p "$PROJECT"
+          git checkout-index --all --prefix="$PROJECT/"
+          cat > "$RAW/verify-tracked.py" <<'PY'
+          import hashlib,pathlib,subprocess,sys
+          root=pathlib.Path(sys.argv[1])
+          raw=subprocess.check_output(["git","ls-tree","-rlz","HEAD"])
+          rows=[];total=0
+          for line in raw.split(b"\0"):
+              if not line:continue
+              meta,path=line.split(b"\t",1)
+              mode,kind,want,size=meta.decode().split()
+              assert kind=="blob" and mode in ("100644","100755"),(path,mode,kind)
+              p=root/path.decode();n=int(size)
+              assert p.is_file() and not p.is_symlink() and p.stat().st_size==n,p
+              h=hashlib.sha1(f"blob {n}\0".encode())
+              with p.open("rb") as f:
+                  for chunk in iter(lambda:f.read(1024*1024),b""):h.update(chunk)
+              assert h.hexdigest()==want,(p,h.hexdigest(),want)
+              rows.append(f"{want}\t{n}\t{path.decode()}\n");total+=n
+          assert len(rows)==3699,(len(rows),total)
+          pathlib.Path(sys.argv[2]).write_text("".join(rows))
+          print("Actual exact tracked Git blob bytes",len(rows),total)
+          PY
+          python3 "$RAW/verify-tracked.py" "$GITHUB_WORKSPACE" "$RAW/checkout-before.tsv"
+          python3 "$RAW/verify-tracked.py" "$PROJECT" "$RAW/overlay-before.tsv"
+          cmp "$RAW/checkout-before.tsv" "$RAW/overlay-before.tsv"
+          python3 - <<'PY'
+          import ast
+          from pathlib import Path
+          for name in ("qa/verify_desktop_efficiency_startup.py","qa/verify_tire_height_r8_review.py","qa/verify_tire_height_r8_settings.py","qa/verify_lake_impact_uniform_reuse.py","godot/tests/validate_alpine_water.py","godot/tests/validate_descent_trace.py"):
+              p=Path(name);ast.parse(p.read_text(),filename=str(p));print("Actual exact Python source parsed",p)
+          PY
+      - name: Install exact official Godot 4.8 native editor
+        shell: bash
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          mkdir -p "$GODOT_CI_BIN"
+          work="$RUNNER_TEMP/tc-desktop-efficiency-engine-download"
+          mkdir -p "$work";cd "$work"
+          editor=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$editor" -o "$editor"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip' | sha256sum -c | tee "$RAW/editor-archive-sha.txt"
+          unzip -tq "$editor";unzip -q "$editor"
+          install -m755 Godot_v4.8-stable_linux.x86_64 "$GODOT_CI_BIN/godot"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$RAW/editor-binary-sha.txt"
+          "$GODOT_CI_BIN/godot" --version | tee "$RAW/editor-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$RAW/editor-version.txt"
+      - name: Actual exact native import and parser checks
+        id: native_import
+        shell: bash
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/tc-desktop-efficiency-import-user"
+          mkdir -p "$P"/{data,config,cache,runtime};chmod 700 "$P/runtime"
+          export XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" XDG_RUNTIME_DIR="$P/runtime"
+          timeout --signal=INT --kill-after=20s 600s "$GODOT_CI_BIN/godot" --headless --path "$PROJECT/godot" --editor --import --quit 2>&1 | tee "$RAW/import.log"
+          if grep -E 'SCRIPT ERROR:|PARSE ERROR:' "$RAW/import.log"; then exit 1;fi
+          for path in scripts/career_tire_art.gd scripts/lake_impact_uniforms_review.gd scripts/experimental_features.gd scripts/mountain_world.gd scripts/swiss/swiss_tarns.gd tests/desktop_efficiency_startup_qa.gd tests/experimental_features_native_qa.gd tests/tire_height_r8_review_qa.gd tests/tire_height_r8_settings_qa.gd tests/lake_impact_uniform_reuse_qa.gd; do
+            name="${path##*/}"
+            timeout --signal=INT --kill-after=10s 60s "$GODOT_CI_BIN/godot" --headless --path "$PROJECT/godot" --check-only --script "$PROJECT/godot/$path" 2>&1 | tee "$RAW/$name-parse.log"
+            if grep -E 'SCRIPT ERROR:|PARSE ERROR:' "$RAW/$name-parse.log"; then exit 1;fi
+          done
+      - name: Actual native five independent desktop startup and stored-OFF profiles
+        if: ${{ always() && steps.native_import.outcome == 'success' }}
+        shell: bash
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          OUT="$RAW/startup";mkdir -p "$OUT"
+          for arm in stock both-positive both-negative mixed stored-off; do
+            P="$RUNNER_TEMP/tc-desktop-efficiency-startup-$arm"
+            mkdir -p "$P"/{data,config,cache,runtime};chmod 700 "$P/runtime"
+            export XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" XDG_RUNTIME_DIR="$P/runtime"
+            flags=()
+            case "$arm" in
+              both-positive) flags=(--tire-height-r8-review --lake-impact-uniform-reuse);;
+              both-negative) flags=(--tire-height-r8-review --lake-impact-uniform-reuse --no-tire-height-r8-review --no-lake-impact-uniform-reuse);;
+              mixed) flags=(--tire-height-r8-review --no-lake-impact-uniform-reuse);;
+              stored-off)
+                flags=(--desktop-efficiency-stored-off)
+                mkdir -p "$XDG_DATA_HOME/godot/app_userdata/Tire Chaos- Reforged"
+                printf '[format]\nversion=1\n\n[experimental]\ntire_height_r8_review=false\nlake_impact_uniform_reuse=false\n' > "$XDG_DATA_HOME/godot/app_userdata/Tire Chaos- Reforged/tirechaos-settings.cfg";;
+            esac
+            timeout --signal=INT --kill-after=10s 120s "$GODOT_CI_BIN/godot" --headless --path "$PROJECT/godot" --script "$PROJECT/godot/tests/desktop_efficiency_startup_qa.gd" -- "${flags[@]}" 2>&1 | tee "$OUT/$arm.log"
+          done
+          python3 "$PROJECT/qa/verify_desktop_efficiency_startup.py" "$OUT" | tee "$RAW/startup-comparator.log"
+          grep -Fx 'ACTUAL DESKTOP EFFICIENCY STARTUP 5/5, independent flags and stored OFF' "$RAW/startup-comparator.log"
+      - name: Actual original R8 all fifteen full detail meshes and source bytes
+        if: ${{ always() && steps.native_import.outcome == 'success' }}
+        shell: bash
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          OUT="$RAW/r8";mkdir -p "$OUT"
+          for arm in stock positive negative; do
+            P="$RUNNER_TEMP/tc-desktop-efficiency-r8-$arm"
+            mkdir -p "$P"/{data,config,cache,runtime};chmod 700 "$P/runtime"
+            export XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" XDG_RUNTIME_DIR="$P/runtime"
+            flags=()
+            case "$arm" in
+              positive) flags=(--tire-height-r8-review);;
+              negative) flags=(--tire-height-r8-review --no-tire-height-r8-review);;
+            esac
+            timeout --signal=INT --kill-after=10s 120s "$GODOT_CI_BIN/godot" --headless --path "$PROJECT/godot" --script "$PROJECT/godot/tests/tire_height_r8_review_qa.gd" -- "${flags[@]}" 2>&1 | tee "$OUT/$arm.log"
+            test "$(grep -c '^ACTUAL TIRE HEIGHT MESH ' "$OUT/$arm.log")" = 15
+          done
+          python3 "$PROJECT/qa/verify_tire_height_r8_review.py" "$OUT" | tee "$RAW/r8-comparator.log"
+      - name: Actual desktop R8 six Settings startups, old cache and saved OFF
+        if: ${{ always() && steps.native_import.outcome == 'success' }}
+        shell: bash
+        timeout-minutes: 14
+        run: |
+          set -euo pipefail
+          OUT="$RAW/r8-settings";mkdir -p "$OUT"
+          P="$RUNNER_TEMP/tc-desktop-efficiency-r8-settings"
+          mkdir -p "$P"/{data,config,cache,runtime};chmod 700 "$P/runtime"
+          export XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" XDG_RUNTIME_DIR="$P/runtime"
+          for phase in fresh-write-on saved-on-cli-negative saved-on-write-off saved-off saved-off-cli-positive saved-off-cli-both; do
+            flags=()
+            case "$phase" in
+              saved-on-cli-negative) flags=(--no-tire-height-r8-review);;
+              saved-off-cli-positive) flags=(--tire-height-r8-review);;
+              saved-off-cli-both) flags=(--tire-height-r8-review --no-tire-height-r8-review);;
+            esac
+            timeout --signal=INT --kill-after=10s 120s "$GODOT_CI_BIN/godot" --headless --path "$PROJECT/godot" --script "$PROJECT/godot/tests/tire_height_r8_settings_qa.gd" -- "--r8-settings-qa-phase=$phase" "${flags[@]}" 2>&1 | tee "$OUT/$phase.log"
+          done
+          python3 "$PROJECT/qa/verify_tire_height_r8_settings.py" "$OUT" | tee "$RAW/r8-settings-comparator.log"
+      - name: Actual original lake source shader material readback and setter counts
+        if: ${{ always() && steps.native_import.outcome == 'success' }}
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          OUT="$RAW/lake";mkdir -p "$OUT"
+          for arm in stock positive negative saved-off; do
+            P="$RUNNER_TEMP/tc-desktop-efficiency-lake-$arm"
+            mkdir -p "$P"/{data,config,cache,runtime};chmod 700 "$P/runtime"
+            export XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" XDG_RUNTIME_DIR="$P/runtime"
+            flags=()
+            case "$arm" in
+              positive) flags=(--lake-impact-uniform-reuse);;
+              negative) flags=(--lake-impact-uniform-reuse --no-lake-impact-uniform-reuse);;
+              saved-off)
+                flags=(--lake-uniform-qa-stored-off)
+                mkdir -p "$XDG_DATA_HOME/godot/app_userdata/Tire Chaos- Reforged"
+                printf '[format]\nversion=1\n\n[experimental]\nlake_impact_uniform_reuse=false\n' > "$XDG_DATA_HOME/godot/app_userdata/Tire Chaos- Reforged/tirechaos-settings.cfg";;
+            esac
+            timeout --signal=INT --kill-after=10s 120s "$GODOT_CI_BIN/godot" --headless --path "$PROJECT/godot" --script "$PROJECT/godot/tests/lake_impact_uniform_reuse_qa.gd" -- "${flags[@]}" 2>&1 | tee "$OUT/$arm.log"
+          done
+          python3 "$PROJECT/qa/verify_lake_impact_uniform_reuse.py" "$OUT" | tee "$RAW/lake-comparator.log"
+      - name: Actual registered alpine natural and staged-local physical water and replay
+        if: ${{ always() && steps.native_import.outcome == 'success' }}
+        shell: bash
+        timeout-minutes: 16
+        run: |
+          set -euo pipefail
+          OUT="$RAW/physical-water";mkdir -p "$OUT"
+          for arm in stock both-positive; do
+            P="$RUNNER_TEMP/tc-desktop-efficiency-water-$arm"
+            mkdir -p "$P"/{data,config,cache,runtime};chmod 700 "$P/runtime"
+            export XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" XDG_RUNTIME_DIR="$P/runtime"
+            flags=()
+            if [[ "$arm" == both-positive ]]; then flags=(--tire-height-r8-review --lake-impact-uniform-reuse);fi
+            # Original public regression command: low-quality is this headless
+            # physical test only, never a desktop quality setting or claim.
+            timeout --signal=INT --kill-after=20s 420s "$GODOT_CI_BIN/godot" --headless --path "$PROJECT/godot" --fixed-fps 120 --script "$PROJECT/godot/tests/descent_alpine_water.gd" -- --low-quality "--trace=$OUT/$arm.jsonl" "${flags[@]}" 2>&1 | tee "$OUT/$arm.log"
+            grep -E '^ALPINE WATER QA [0-9]+ assertions, 0 failures$' "$OUT/$arm.log"
+            if grep -E 'SCRIPT ERROR:|PARSE ERROR:' "$OUT/$arm.log"; then exit 1;fi
+            test -s "$OUT/$arm.jsonl"
+            python3 "$PROJECT/godot/tests/validate_descent_trace.py" "$OUT/$arm.jsonl" | tee "$OUT/$arm.validation"
+            python3 "$PROJECT/godot/tests/validate_alpine_water.py" "$OUT/$arm.jsonl" --require-natural-finish | tee "$OUT/$arm-alpine.validation"
+            shopt -s nullglob
+            for trace in "$OUT/$arm".session*.jsonl; do
+              python3 "$PROJECT/godot/tests/validate_descent_trace.py" "$trace" --allow-empty-session | tee "${trace%.jsonl}.validation"
+            done
+          done
+          python3 - <<'PY' | tee "$RAW/physical-water-comparator.log"
+          import hashlib,json,os,pathlib
+          p=pathlib.Path(os.environ["RAW"])/"physical-water"
+          events={"launch","water_entry","water_exit","water_spray","score","bonus","valley_milestone","run_complete"}
+          def canonical(arm):
+              files=[p/(arm+".jsonl"),*sorted(p.glob(arm+".session*.jsonl"))]
+              groups=[]
+              for f in files:
+                  rows=[]
+                  for line in f.read_text().splitlines():
+                      r=json.loads(line);name=r["event"]
+                      if name=="stage_loaded":
+                          rows.append({"event":name,"trial":r["trial"],"biome":r["data"]["biome"]})
+                      elif name in events:
+                          rows.append({"event":name,"trial":r["trial"],"data":r["data"]})
+                  groups.append(rows)
+              return groups
+          a,b=canonical("stock"),canonical("both-positive")
+          (p/"stock-physical-canonical.json").write_text(json.dumps(a,sort_keys=True)+"\n")
+          (p/"both-positive-physical-canonical.json").write_text(json.dumps(b,sort_keys=True)+"\n")
+          assert any(r["event"]=="water_entry" for g in a for r in g)
+          assert a==b,"actual ordered physical event data differs; see raw traces and canonical JSON"
+          digest=hashlib.sha256(json.dumps(a,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+          print(json.dumps({"actual_physical_event_groups":len(a),"actual_physical_events":sum(map(len,a)),"actual_canonical_sha256":digest,"excludes_only_trace_timing_and_nonselected_visual_events":True,"native_headless_only":True,"hardware_claim":False},sort_keys=True))
+          PY
+      - name: Actual immutable checkout and native overlay post-check
+        if: always()
+        shell: bash
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          test -f "$RAW/verify-tracked.py"
+          python3 "$RAW/verify-tracked.py" "$GITHUB_WORKSPACE" "$RAW/checkout-after.tsv"
+          python3 "$RAW/verify-tracked.py" "$PROJECT" "$RAW/overlay-after.tsv"
+          cmp "$RAW/checkout-before.tsv" "$RAW/checkout-after.tsv"
+          cmp "$RAW/overlay-before.tsv" "$RAW/overlay-after.tsv"
+          git status --porcelain --untracked-files=all | tee "$RAW/final-git-status.txt"
+          test ! -s "$RAW/final-git-status.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Retain native raw evidence including RED, no public artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-efficiency-native-diagnostic-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tc-desktop-efficiency-raw/
+          if-no-files-found: warn
+          retention-days: 7
