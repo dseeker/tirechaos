@@ -45,8 +45,9 @@ func optics()->Dictionary:
 	return {"frame":Engine.get_physics_frames()-launch_frame,"process_frame":Engine.get_process_frames(),"manual":c.manual,"shot":c.shot,"camera":tf(c.global_transform),"lens":c.lens.snapshot(),"adaptation":c.formation_lens_last.duplicate(true),"framing":FormationLensReview.actual_framing(c,g.tire.position,envelope)}
 func _run()->void:
 	var profile:=OS.get_environment("FORMATION_DEFORM_QA_PROFILE")
-	var path:=OS.get_environment("FORMATION_MOVING_QA_OUTPUT")
-	if OS.get_environment("FORMATION_MOVING_QA_ISOLATED")!="1" or not OS.get_environment("XDG_DATA_HOME").contains("formation-deform-qa") or profile!="positive" or path.is_empty():quit(2);return
+	var path:=OS.get_environment("FORMATION_DEFORM_QA_OUTPUT")
+	if OS.get_environment("FORMATION_DEFORM_QA_ISOLATED")!="1" or not OS.get_environment("XDG_DATA_HOME").contains("formation-deform-qa") or profile!="positive" or path.is_empty():
+		printerr("disposable Formation deformation QA profile/output/data isolation required");quit(2);return
 	out=FileAccess.open(path,FileAccess.WRITE)
 	if out==null:quit(2);return
 	var save_before:=digest(CareerProgress.SAVE_PATH)
