@@ -9,7 +9,7 @@ def main():
  a.out.mkdir(parents=True,exist_ok=False)
  assert "const WORLD_PREVIEW_EXPORT = true;" in (a.dist/"index.html").read_text()
  manifest={x.name:{"size":x.stat().st_size,"sha256":hashlib.sha256(x.read_bytes()).hexdigest()} for x in a.dist.iterdir() if x.is_file()}
- rows={};errors=[];console=[]
+ rows={};errors=[];console=[];scroll_trace=[]
  with tempfile.TemporaryDirectory() as tmp:
   pathlib.Path(tmp,"tirechaos").symlink_to(a.dist.resolve(),target_is_directory=True)
   server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=tmp))
@@ -18,8 +18,8 @@ def main():
    browser=pw.chromium.launch(executable_path=a.browser,headless=True,args=["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"])
    context=browser.new_context(viewport={"width":960,"height":540},device_scale_factor=1);page=context.new_page()
    page.on("pageerror",lambda e:errors.append(str(e)));page.on("console",lambda m:console.append(m.type+": "+m.text))
-   def wait(pred,label):
-    page.wait_for_function(pred,timeout=300000);d=page.evaluate("window.__tireChaosStatus");rows[label]=d;return d
+   def wait(pred,label,timeout=300000):
+    page.wait_for_function(pred,timeout=timeout);d=page.evaluate("window.__tireChaosStatus");rows[label]=d;return d
    def click(point):
     rect=page.locator("#canvas").bounding_box();u,v=point;assert 0<u<1 and 0<v<1
     page.mouse.click(rect["x"]+u*rect["width"],rect["y"]+v*rect["height"])
@@ -38,17 +38,36 @@ def main():
     assert s["experimental_control_disabled"]["swiss_impact_orbit"]
     return s
    def find(s,key):
-    if key in s["experimental_feature_centers"]:return s
-    r=s["experimental_layout"]["list"];v=s["experimental_layout"]["viewport"];rect=page.locator("#canvas").bounding_box()
-    page.mouse.move(rect["x"]+(r[0]+r[2]/2)/v[0]*rect["width"],rect["y"]+(r[1]+r[3]/2)/v[1]*rect["height"]);page.mouse.wheel(0,-5000);page.wait_for_timeout(800);s=page.evaluate("window.__tireChaosStatus")
-    for _ in range(16):
-     if key in s["experimental_feature_centers"]:return s
-     r=s["experimental_layout"]["list"];v=s["experimental_layout"]["viewport"];rect=page.locator("#canvas").bounding_box()
-     page.mouse.move(rect["x"]+(r[0]+r[2]/2)/v[0]*rect["width"],rect["y"]+(r[1]+r[3]/2)/v[1]*rect["height"])
-     page.mouse.wheel(0,320);page.wait_for_timeout(600);s=page.evaluate("window.__tireChaosStatus")
-    raise AssertionError(("actual control never visible",key))
+    # Actual geometry-directed wheel only. Never assign scroll or force visibility.
+    last_direction=0;cap=320
+    for attempt in range(48):
+     c=s["qa_desktop_p0_experimental_controls"][key];layout=s["experimental_layout"];r=layout["list"];v=layout["viewport"]
+     assert c["exists"] and c["visible"] and c["enabled"] and not s["experimental_control_disabled"][key],("actual target unavailable",key,c)
+     if c["fully_visible"] and key in s["experimental_feature_centers"]:return s
+     x,y,w,h=c["bounds"]
+     assert r[0]<=x and x+w<=r[0]+r[2] and h<=r[3],("actual target cannot fit scroll list",key,c,r)
+     delta=(y+h/2)-(r[1]+r[3]/2)
+     direction=1 if delta>0 else -1
+     if last_direction and direction!=last_direction:cap=max(40,cap//2)
+     amount=direction*max(40,min(cap,round(abs(delta)*.5)))
+     last_direction=direction
+     rect=page.locator("#canvas").bounding_box()
+     point=(rect["x"]+(r[0]+r[2]/2)/v[0]*rect["width"],rect["y"]+(r[1]+r[3]/2)/v[1]*rect["height"])
+     old_frame=s["frame"];old_scroll=layout["scroll"]
+     before={"key":key,"attempt":attempt,"frame":old_frame,"scroll":old_scroll,"bounds":c["bounds"],"clipped":c["clipped"],"focus":layout["focus"],"wheel":amount,"point":point}
+     scroll_trace.append({"before":before});rows[f"scroll-before-{key}-{old_frame}"]=s
+     page.mouse.move(*point);page.mouse.wheel(0,amount)
+     predicate=f'()=>window.__tireChaosStatus?.frame>{old_frame} && window.__tireChaosStatus?.experimental_page_visible && window.__tireChaosStatus?.experimental_layout?.scroll!=={old_scroll}'
+     try:s=wait(predicate,f"scroll-after-{key}-{old_frame}",60000)
+     except Exception:
+      latest=page.evaluate("window.__tireChaosStatus");rows[f"scroll-failure-{key}-{old_frame}"]=latest
+      raise
+     after=s["experimental_layout"];c1=s["qa_desktop_p0_experimental_controls"][key]
+     scroll_trace[-1]["after"]={"frame":s["frame"],"scroll":after["scroll"],"bounds":c1["bounds"],"clipped":c1["clipped"],"focus":after["focus"],"fully_visible":c1["fully_visible"]}
+     assert direction*(after["scroll"]-old_scroll)>0,("actual signed wheel moved wrong way",scroll_trace[-1])
+    raise AssertionError(("actual fully visible control not reached",key,scroll_trace[-1]))
    def toggle(s,key,on,runtime):
-    s=find(s,key);assert not s["experimental_control_disabled"][key]
+    s=find(s,key);assert not s["experimental_control_disabled"][key] and s["qa_desktop_p0_experimental_controls"][key]["fully_visible"]
     click(s["experimental_feature_centers"][key]);s=wait(f'()=>window.__tireChaosStatus?.experimental_features?.{key}?.saved==={str(on).lower()}',key+"-saved-"+str(on))
     x=s["experimental_features"][key];assert x["runtime_effective"] is runtime and x["pending_restart"]
     assert s["experimental_persistence"]["browser_journal_saved"] and s["experimental_persistence"]["config_matches_preferences"]
@@ -73,7 +92,7 @@ def main():
     assert not errors and not invalid,(errors,invalid)
     print("ACTUAL ORDINARY WEB P1 / FOLEY SAVED ON OFF, RESTART, UNSUPPORTED SWISS, NO NATIVE EFFICIENCY KEYS; NO ACTUAL BACKEND OR RASTER CLAIM")
    finally:
-    (a.out/"actual-browser-status.json").write_text(json.dumps(rows,indent=2));(a.out/"browser-console.log").write_text("\n".join(console))
+    (a.out/"actual-browser-status.json").write_text(json.dumps(rows,indent=2));(a.out/"browser-console.log").write_text("\n".join(console));(a.out/"actual-scroll-trace.json").write_text(json.dumps(scroll_trace,indent=2))
     (a.out/"sealed-dist-manifest.json").write_text(json.dumps(manifest,indent=2));browser.close();server.shutdown()
  return 0
 if __name__=="__main__":raise SystemExit(main())
