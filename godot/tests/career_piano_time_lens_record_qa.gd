@@ -112,6 +112,7 @@ func _run()->void:
 	var launch_speed:float=g.speed
 	ck("legal actual release controls and unchanged authored seat",launch_speed<=float(g.power_slider.max_value) and launch_speed>0.0 and target.global_transform.is_equal_approx(source_pose) and FreeExplorePlacement.release_safe(g,world,site,g.base_tire_spec(),g.aim).is_empty())
 	var body:=target.piano_body
+	var original_body_pos:=body.global_position
 	var geometry:=_geometry(g,body)
 	ck("actual source mesh/shape manifest exact 30+30 and tire mesh",geometry.piano_meshes.size()==30 and geometry.piano_shapes.size()==30 and not geometry.tire_mesh.is_empty() and not geometry.tire_mesh.surface_sha256.is_empty())
 	if failures>0:quit(6);return
@@ -165,7 +166,7 @@ func _run()->void:
 				if int(row.frame)>=int(anchor.frame) and int(row.frame)<=int(anchor.frame)+240:window.append(row)
 	ck("unique actual source contact pose / exact velocity at solver publication boundary",matches.size()==1)
 	ck("241 contiguous real active post-contact snapshots (no synthetic or interpolated input)",window.size()==241 and window.front().state=="RUNNING" and window.back().state=="RUNNING" and window.back().frame-window.front().frame==240)
-	ck("actual source target remains intact and real displacement",not target.broken and body.visible and body.global_position.distance_to(source_pose.origin)>.05)
+	ck("actual source target remains intact and real displacement",not target.broken and body.visible and body.global_position.distance_to(original_body_pos)>.05)
 	var after_save:=FileAccess.get_sha256(CareerProgress.SAVE_PATH) if FileAccess.file_exists(CareerProgress.SAVE_PATH) else "missing"
 	ck("actual read-only progress/settings unchanged",before_save==after_save and FileAccess.get_sha256(settings_path)==settings_hash)
 	var f:=FileAccess.open("user://career-piano-time-lens-record-witness.json",FileAccess.WRITE)
