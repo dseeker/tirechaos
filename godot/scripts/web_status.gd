@@ -225,6 +225,8 @@ func _process(delta:float) -> void:
 		status["rolling_ground_dust"]=scene.terrain_fx.rolling_dust_snapshot()
 	if "foley" in scene and is_instance_valid(scene.foley):
 		status["audio_events"]=scene.foley.audio_events
+	# Read-only actual original P0 Controls, only inside existing explicit QA gate.
+	status["qa_desktop_p0"]=preload("res://tests/web_desktop_p0_observer_qa.gd").snapshot(scene,get_viewport())
 	JavaScriptBridge.eval("window.__tireChaosStatus = "+JSON.stringify(status))
 
 func _normalized_center(control:Control,vr:Rect2)->Array[float]:
