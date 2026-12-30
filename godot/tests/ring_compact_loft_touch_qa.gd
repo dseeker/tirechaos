@@ -84,9 +84,11 @@ func measure(g:AdvancedTireTrials,label:String)->bool:
 	var toggle:Control=nav.touch_review.get_node_or_null("TouchActionToggle")
 	if is_instance_valid(toggle) and toggle.is_visible_in_tree():menu_clear=menu_clear and not toggle.get_global_rect().intersects(dock.get_global_rect())
 	var actual_parent:=h.loft_box.get_parent()
+	var stage_panel:=g.top_label.get_parent().get_parent() as Control
+	var score_panel:=g.score_label.get_parent().get_parent() as Control
+	var shell:=h.get_child(0) as PanelContainer
+	print("RING ACTUAL RECT DETAIL ",JSON.stringify({"label":label,"viewport":str(v),"dock":str(dock.get_global_rect()),"stage_header":str(stage_panel.get_global_rect()),"score_header":str(score_panel.get_global_rect()),"stage_header_min":str(stage_panel.get_combined_minimum_size()),"score_header_min":str(score_panel.get_combined_minimum_size()),"timing_root":str(h.get_global_rect()),"timing_root_min":str(h.get_combined_minimum_size()),"timing_shell":str(shell.get_global_rect()),"timing_shell_min":str(shell.get_combined_minimum_size()),"target_floor":floor_size,"stage_title":str((g.top_label.get_parent().get_child(0) as Label).get_global_rect()),"stage_label":str(g.top_label.get_global_rect()),"hint":str(g.input_hint.get_global_rect()),"score_label":str(g.score_label.get_global_rect()),"record_label":str(g.record_label.get_global_rect())}))
 	if reflow:
-		var stage_panel:=g.top_label.get_parent().get_parent() as Control
-		var score_panel:=g.score_label.get_parent().get_parent() as Control
 		var header_clear:bool=not stage_panel.get_global_rect().intersects(dock.get_global_rect()) and not score_panel.get_global_rect().intersects(dock.get_global_rect())
 		check(header_clear and dock.size.y<=v.size.y*.64,"actual compact dock leaves header separate and bounds height "+label)
 		check(h.offset_minus.size.x>=floor_size and h.offset_minus.size.y>=floor_size and h.offset_plus.size.x>=floor_size and h.offset_plus.size.y>=floor_size and h.loft_input.size.y>=floor_size and h.loft_minus.size.x>=floor_size and h.loft_minus.size.y>=floor_size and h.loft_plus.size.x>=floor_size and h.loft_plus.size.y>=floor_size and h.set_button.size.y>=floor_size and h.power_meter.size.y>=floor_size,"actual compact pointer minimum targets measured floor "+label)
