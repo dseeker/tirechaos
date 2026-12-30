@@ -8,7 +8,7 @@ var checks:=0
 var bad:=0
 var launch_frame:=0
 var last_tick:=-1
-const REVISION="2cc2d18b4384df758a2ecb5e824483852b4fda66"
+const REVISION="dd07b04f681842775796edee46d57fba90e19275"
 const STOP_TICK:=1100
 const FIRST_CONTACT_TICK:=546
 var arm:=""
@@ -259,7 +259,7 @@ func run()->void:
 	check(g.state=="RUNNING" and g.tick==STOP_TICK and saves()==setup.save_before,"actual bounded live source route, no persistent changes")
 	var final_grit:Dictionary=g.terrain_fx.dry_grit_snapshot()
 	if expected_grit:
-		check(not final_grit.is_empty() and final_grit.positive_solver_ticks>=80 and final_grit.soil_births>=8 and final_grit.mineral_births>=2 and final_grit.pressure_pulses>0 and final_grit.peak_live<=32 and final_grit.wet_blocked_ticks==0,"actual independent genuine DIRT grit source counters")
+		check(not final_grit.is_empty() and final_grit.positive_solver_ticks>=80 and final_grit.soil_births>=8 and final_grit.mineral_births>=2 and final_grit.pressure_pulses>0 and final_grit.actual_support_ticks==final_grit.positive_solver_ticks and final_grit.peak_support_load_ratio>=1.8 and final_grit.peak_live<=32 and final_grit.wet_blocked_ticks==0,"actual independent genuine DIRT grit source counters")
 	else:check(final_grit.is_empty(),"actual untouched no grit default or explicit negative")
 	record("result",{"checks":checks,"failures":bad,"last":body_row(),"save_after":saves(),"final_dry_grit":final_grit,"art_accepted":false},true)
 	stop(int(bad>0))
