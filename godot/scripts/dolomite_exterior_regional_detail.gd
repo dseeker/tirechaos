@@ -64,8 +64,10 @@ static func source_absolute(p:Vector2,q:Dictionary)->float:
  var origin:Vector2=q.origin;var values:PackedFloat32Array=q.height_values
  var u:=clampf((p.x-origin.x)/STEP,0.0,255.0);var v:=clampf((p.y-origin.y)/STEP,0.0,255.0)
  var x:=mini(floori(u),254);var z:=mini(floori(v),254);var fx:=u-x;var fz:=v-z;var i:=z*WIDTH+x
- # At exact native posts retain the exact actual float source sample.
- return lerpf(lerpf(values[i],values[i+1],fx),lerpf(values[i+WIDTH],values[i+WIDTH+1],fx),fz)
+ # Match the actual emitted detailed grid diagonal. At exact native posts
+ # retain the exact original float source sample, not a resampled height.
+ var a:float=values[i];var b:float=values[i+1];var c:float=values[i+WIDTH];var d:float=values[i+WIDTH+1]
+ return a+(b-a)*fx+(c-a)*fz if fx+fz<=1. else d+(c-d)*(1.-fx)+(b-d)*(1.-fz)
 static func native_axis(lo:float,hi:float,origin:float)->PackedFloat32Array:
  var out:=PackedFloat32Array([lo])
  for i in WIDTH:
