@@ -1,0 +1,131 @@
+name: Actual ordinary Web DPR2 saved-OFF tail proof
+on:
+  push:
+    branches:
+      - godot/future-v047-responsive-viewport-dpr2-tail-actual-run
+permissions:
+  contents: read
+  actions: read
+jobs:
+  dpr2-tail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Exact tail-only QA source and prior product identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v047-responsive-viewport-dpr2-tail-actual-run
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = eb26687b5ff811efa2eeda9ffb2c9cfcc733d794
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = .github/workflows/responsive-viewport-dpr2-tail-actual.yml
+          test -z "$(git status --porcelain --untracked-files=all)"
+          test "$(git hash-object godot/scripts/desktop_web_responsive_viewport.gd)" = 5cdda3f090fda3d986e47d8492d25801dc4387fa
+          test "$(git hash-object godot/scripts/player_settings.gd)" = e44ae998d9a68610f2ab7253b5e1a1be8f45f2df
+          test "$(git hash-object godot/tools/desktop_p0_formal_qa.py)" = 6a2b0ec82bfb0a1e62aa05aac70140a2dd4d5f83
+          test "$(git hash-object qa/desktop_web_responsive_actual/native_policy.gd)" = 75e23d51208278b692bc1318c7475c0a74a64b70
+          test "$(git hash-object godot/scripts/web_status.gd)" = 0a3a71ebf4c7d5f111da30e863ba0e1f06f31540
+          test "$(git hash-object qa/desktop_web_responsive_actual/modal_web.py)" = add66bb700b637a88077af8c7901be02c9591d48
+          test "$(git hash-object qa/desktop_web_responsive_actual/run_native.py)" = b08bc2f65c05d922d6746a87196d34799873c5a5
+          test "$(git hash-object qa/desktop_web_responsive_actual/modal_tail_web.py)" = af930425ef05af151dd3b550280d605d5a86813a
+          raw="$RUNNER_TEMP/responsive-tail-raw"; mkdir -p "$raw"
+          echo "TAIL_RAW=$raw" >> "$GITHUB_ENV"
+          printf '%s\n' "$GITHUB_SHA" "$(git rev-parse HEAD^{tree})" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$raw/source.txt"
+      - name: Exact prior official QA-only ordinary package (no new export)
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: responsive-viewport-modal-ordinary-bundle-attempt-1
+          run-id: 52839976686
+          repository: dseeker/tirechaos
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/responsive-prior
+      - name: Verify all exact prior bytes and real ordinary Web profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/responsive-tail-guard.py" <<'PY'
+          import hashlib,json,pathlib,sys
+          root=pathlib.Path(sys.argv[1]);raw=pathlib.Path(sys.argv[2]);phase=sys.argv[3]
+          prior=json.loads((root/"identity.json").read_text())
+          assert prior["identity"]=={"source":"94300343a05035822f10b2b2fbde24044cfde8b5","tree":"e7a0f465006244671fc3a368809e64d959b9047e","run_id":"52839976686","run_attempt":"1"}
+          assert prior["ordinary_public_package"] is True
+          def receipt(f):
+              h=hashlib.sha256()
+              with f.open("rb") as stream:
+                  for b in iter(lambda:stream.read(1024*1024),b""):h.update(b)
+              return {"bytes":f.stat().st_size,"sha256":h.hexdigest()}
+          dist=root/"dist";assert all(not f.is_symlink() for f in dist.rglob("*"))
+          rows={f.relative_to(dist).as_posix():receipt(f) for f in sorted(dist.rglob("*")) if f.is_file()}
+          assert rows==prior["files"] and len(rows)==16
+          pins={"build-manifest.json":(1937,"887798e13e63b7dcd76d7040b02e509a3d2b73f85409ee543911e216af70d7e0"),"index.html":(5959,"1da853f1a4c01dd6de0d4affcf39b946a8bc639b128cf544d4c416d3d6d5ee34"),"index.js":(282807,"c430d0e8fbfdbb756b1809ef7b5bb5a3131325ed100bd23c8ff9f353129bbd16"),"index.wasm":(32012415,"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0"),"index.pck":(132195024,"79afe041f374f3b7fb5a546081d62edf8f42021790879be53c620b6501aad1e5")}
+          for k,(n,d) in pins.items():assert rows[k]=={"bytes":n,"sha256":d}
+          assert json.loads((dist/"build-manifest.json").read_text())=={k:v for k,v in rows.items() if k!="build-manifest.json"}
+          html=(dist/"index.html").read_text()
+          assert html.count("const WORLD_PREVIEW_EXPORT = true;")==1 and "__tireChaosIpadFullQualityProfile" not in html and "__tireChaosTouchProfileRequested" not in html
+          data=(json.dumps(prior,sort_keys=True,indent=2)+"\n").encode()
+          (raw/f"prior-package-{phase}.json").write_bytes(data)
+          if phase=="final":assert data==(raw/"prior-package-pre.json").read_bytes()
+          print("Actual exact prior QA-only ordinary package",phase,rows["index.pck"])
+          PY
+          python3 "$RUNNER_TEMP/responsive-tail-guard.py" "$RUNNER_TEMP/responsive-prior" "$TAIL_RAW" pre
+      - name: Install exact Chrome for Testing and pinned ordinary Web driver
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/tc-responsive-tail-chrome"; mkdir -p "$work"; cd "$work"
+          zip=chrome-headless-shell-linux64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 300 "https://storage.googleapis.com/chrome-for-testing-public/151.0.7922.34/linux64/$zip" -o "$zip"
+          test "$(stat -c %s "$zip")" = 120231126
+          echo "3cfc2bd00d1bafcf8a68dc74c9c92bb7150ddc8d26ade948a776316e1cec4f14  $zip" | sha256sum -c | tee "$TAIL_RAW/chrome-archive-sha.txt"
+          unzip -tq "$zip"; unzip -q "$zip"
+          binary="$work/chrome-headless-shell-linux64/chrome-headless-shell"
+          test "$(stat -c %s "$binary")" = 196975952
+          echo "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f  $binary" | sha256sum -c | tee "$TAIL_RAW/chrome-binary-sha.txt"
+          "$binary" --version | tee "$TAIL_RAW/chrome-version.txt"
+          grep -F '151.0.7922.34' "$TAIL_RAW/chrome-version.txt"
+          ldd "$binary" | tee "$TAIL_RAW/chrome-dependencies.txt"
+          if grep -F 'not found' "$TAIL_RAW/chrome-dependencies.txt"; then exit 1; fi
+          mkdir -p "$work/bin"
+          ln -s "$binary" "$work/bin/google-chrome"
+          echo "$work/bin" >> "$GITHUB_PATH"
+          python3 -m venv "$RUNNER_TEMP/tc-responsive-tail-web-venv"
+          py="$RUNNER_TEMP/tc-responsive-tail-web-venv/bin/python"
+          "$py" -m pip install --disable-pip-version-check playwright==1.62.0 pillow==13.0.0
+          "$py" - <<'PY'
+          import importlib.metadata
+          assert importlib.metadata.version("playwright")=="1.62.0"
+          assert importlib.metadata.version("pillow")=="13.0.0"
+          PY
+          echo "TAIL_PY=$py" >> "$GITHUB_ENV"
+          echo "TAIL_CHROME=$binary" >> "$GITHUB_ENV"
+      - name: Actual independent fresh DPR2 saved-OFF and Trial-only reloaded tail
+        shell: bash
+        timeout-minutes: 55
+        run: |
+          set -euo pipefail
+          test "$(readlink -f "$(command -v google-chrome)")" = "$TAIL_CHROME"
+          timeout --signal=INT --kill-after=30s 3120s "$TAIL_PY" qa/desktop_web_responsive_actual/modal_tail_web.py --dist "$RUNNER_TEMP/responsive-prior/dist" --out "$TAIL_RAW/browser" --dpr 2 2>&1 | tee "$TAIL_RAW/driver.log"
+          grep -Fx 'ACTUAL ORDINARY WEB DPR2 SAVED-OFF TAIL GREEN' "$TAIL_RAW/driver.log"
+      - name: Final exact prior package bytes and tracked source
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git status --porcelain --untracked-files=all | tee "$TAIL_RAW/final-status.txt"
+          test -z "$(cat "$TAIL_RAW/final-status.txt")"
+          python3 "$RUNNER_TEMP/responsive-tail-guard.py" "$RUNNER_TEMP/responsive-prior" "$TAIL_RAW" final
+      - name: Preserve actual tail raw even on RED
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: responsive-viewport-dpr2-tail-raw-attempt-1
+          path: ${{ runner.temp }}/responsive-tail-raw
+          if-no-files-found: error
