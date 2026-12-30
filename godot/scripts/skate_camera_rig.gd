@@ -4,6 +4,11 @@ extends RefCounted
 ## planar and vertical damped springs, no copying subject yaw/spin/bob.
 const EYE_M:=.46
 const DISTANCE_M:=4.8
+# Explicit optional action profile: one physical distance for every tire,
+# preserving the original fixed ground eye and scale perspective.
+const ACTION_DISTANCE_M:=3.6
+const ACTION_BLOCK_SECONDS:=.12
+const ACTION_CLEAR_SECONDS:=.55
 const FOCAL_MM:=18.0
 const VERTICAL_FOV:=67.38
 const CLEARANCE_M:=.30
@@ -19,6 +24,14 @@ var sway:=0.0
 var safety_count:=0
 var last:Dictionary={}
 var probe:=SphereShape3D.new()
+var action_effective:=false
+var action_turn:=0.0
+var action_blocked_time:=0.0
+var action_base_clear_time:=0.0
+var action_switch_cooldown:=0.0
+var action_switches:=0
+var action_center_clear:=true
+var action_edge_clear:=true
 
 static func comfort(cam:Camera3D)->bool:
 	var settings:=cam.get_node_or_null("/root/PlayerSettings")
@@ -26,10 +39,12 @@ static func comfort(cam:Camera3D)->bool:
 
 func reset()->void:
 	active=false;first_step=true;motion=Vector3.ZERO;sway=0.0;last.clear();safety_count=0;emergency_cuts=0
+	action_effective=false;action_turn=0.0;action_blocked_time=0.0;action_base_clear_time=0.0;action_switch_cooldown=0.0;action_switches=0;action_center_clear=true;action_edge_clear=true
 
 func resume(cam:Camera3D)->void:
 	position=cam.global_position;motion=Vector3.ZERO
-	focal=position-cam.global_basis.z*DISTANCE_M
+	action_effective=action_requested() and not comfort(cam)
+	focal=position-cam.global_basis.z*mount_distance()
 	active=true;first_step=true
 
 static func spring(current:float,speed:float,target:float,rate:float,dt:float)->Vector2:
@@ -68,9 +83,14 @@ func visible(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,eye:Vector3
 			if k.y<terrain_y(cam,terrain,provider,k,p)+.06:return false
 	return true
 
+static func action_requested()->bool:
+	return not OS.has_feature("web") and ExperimentalFeatures.runtime_requested(&"skate_action_framing")
+
+func mount_distance()->float:return ACTION_DISTANCE_M if action_effective else DISTANCE_M
+
 func low_eye(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,heading:Vector3,turn:float=0.0)->Vector3:
 	var h:=GroundEyeCamera.planar(heading)
-	var eye:=p+(-h).rotated(Vector3.UP,deg_to_rad(50.0+turn))*DISTANCE_M
+	var eye:=p+(-h).rotated(Vector3.UP,deg_to_rad(50.0+turn))*mount_distance()
 	eye.y=terrain_y(cam,terrain,provider,eye,p)+EYE_M
 	return eye
 
@@ -84,9 +104,67 @@ func safe_alternative(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,he
 		if visible(cam,terrain,provider,p,candidate):return {"position":candidate,"clear":true,"strategy":"lift"}
 	return {"position":eye,"clear":false,"strategy":"unresolved"}
 
+# Read actual terrain/prop sight only. Tire bodies are layer4 and
+# deliberately excluded. Proxy center/edge rays are diagnostic bounds,
+# not a claim that every real tire raster triangle is visible.
+func _action_sight(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,eye:Vector3,radius:float)->Dictionary:
+	var origin:=p
+	origin.y=maxf(origin.y,terrain_y(cam,terrain,provider,p,p)+.16)
+	var space:=cam.get_world_3d().direct_space_state
+	var ray:=PhysicsRayQueryParameters3D.create(origin,eye,3)
+	ray.hit_from_inside=true;ray.hit_back_faces=true
+	var center:=space.intersect_ray(ray).is_empty()
+	var upper:=origin+Vector3.UP*minf(radius*.55,.85)
+	var edge:=PhysicsRayQueryParameters3D.create(upper,eye,3)
+	edge.hit_from_inside=true;edge.hit_back_faces=true
+	return {"center":center,"edge":space.intersect_ray(edge).is_empty()}
+
+func _action_target(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,heading:Vector3,lead:Vector3,turn:float)->Vector3:
+	var eye:=low_eye(cam,terrain,provider,p,heading,turn)+lead
+	eye.y=terrain_y(cam,terrain,provider,eye,p)+EYE_M
+	return eye
+
+func _action_preferred(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,heading:Vector3,lead:Vector3,radius:float,dt:float)->Vector3:
+	# Prop occlusion influences the desired inertial spring mount only.
+	# It NEVER enters the existing physical emergency-cut conditions.
+	# Prefer a persistent azimuth over flickering between short impacts.
+	action_switch_cooldown=maxf(0.,action_switch_cooldown-dt)
+	var base:=_action_target(cam,terrain,provider,p,heading,lead,0.)
+	var current:=_action_target(cam,terrain,provider,p,heading,lead,action_turn)
+	var base_sight:=_action_sight(cam,terrain,provider,p,base,radius)
+	var current_sight:=base_sight if absf(action_turn)<.001 else _action_sight(cam,terrain,provider,p,current,radius)
+	var base_clear:bool=base_sight.center and base_sight.edge
+	var current_clear:bool=current_sight.center and current_sight.edge
+	action_base_clear_time=action_base_clear_time+dt if base_clear else 0.
+	action_blocked_time=0. if current_clear else action_blocked_time+dt
+	if absf(action_turn)>.001 and action_base_clear_time>=ACTION_CLEAR_SECONDS and action_switch_cooldown<=0. and visible(cam,terrain,provider,p,base):
+		action_turn=0.;action_switch_cooldown=.40;action_switches+=1;action_blocked_time=0.
+		return base
+	if action_blocked_time>=ACTION_BLOCK_SECONDS and action_switch_cooldown<=0.:
+		var turns:Array[float]=[0.,-28.,28.,-52.,52.,-80.,80.,-115.,115.]
+		turns.sort_custom(func(a:float,b:float):
+			var da:=absf(a-action_turn);var db:=absf(b-action_turn)
+			return a<b if is_equal_approx(da,db) else da<db)
+		for turn in turns:
+			if absf(turn-action_turn)<.001:continue
+			var candidate:=_action_target(cam,terrain,provider,p,heading,lead,turn)
+			var horizontal:=Vector2(candidate.x-p.x,candidate.z-p.z).length()
+			if horizontal<maxf(1.6,radius+.35) or horizontal>11. or not visible(cam,terrain,provider,p,candidate):continue
+			var sight:=_action_sight(cam,terrain,provider,p,candidate,radius)
+			if not sight.center or not sight.edge:continue
+			action_turn=turn;action_switch_cooldown=.40;action_switches+=1;action_blocked_time=0.;action_base_clear_time=0.
+			return candidate
+	return current
+
+func action_snapshot()->Dictionary:
+	return {"requested":action_requested(),"effective":action_effective,"fixed_distance_m":mount_distance(),"fixed_eye_m":EYE_M,"desired_turn_deg":action_turn,"occlusion_seconds":action_blocked_time,"clear_return_seconds":action_base_clear_time,"azimuth_changes":action_switches,"prop_ray_measured":action_effective,"actual_center_prop_ray_clear":action_center_clear if action_effective else null,"actual_upper_prop_ray_clear":action_edge_clear if action_effective else null}
+
 func step(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D=null,provider:Callable=Callable(),comfort:bool=false,subject_radius:float=.4)->void:
 	if not p.is_finite() or not v.is_finite():return
 	var dt:=clampf(dt0,.001,.12)
+	var enabled_now:=action_requested() and not comfort
+	if action_effective!=enabled_now:
+		action_effective=enabled_now;action_turn=0.;action_blocked_time=0.;action_base_clear_time=0.;action_switch_cooldown=0.
 	var flat_v:=Vector3(v.x,0.0,v.z)
 	var heading:=GroundEyeCamera.planar(flat_v) if flat_v.length()>.8 else forward
 	if not active:forward=heading
@@ -100,8 +178,10 @@ func step(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D=null,provide
 	var target_sway:=clampf(-lateral_accel*.006,-.17,.17) if not comfort else 0.0
 	sway=lerpf(sway,target_sway,1.0-exp(-dt*5.0))
 	var desired:=low_eye(cam,terrain,provider,p,forward)
-	desired+=flat_v*(.12 if not comfort else .15)+side*sway
+	var lead:=flat_v*(.12 if not comfort else .15)+side*sway
+	desired+=lead
 	desired.y=terrain_y(cam,terrain,provider,desired,p)+EYE_M
+	if action_effective:desired=_action_preferred(cam,terrain,provider,p,forward,lead,subject_radius,dt)
 	if not active:
 		var initial:=safe_alternative(cam,terrain,provider,p,forward)
 		position=initial.position;motion=Vector3.ZERO;focal=p;active=true
@@ -188,5 +268,10 @@ func step(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D=null,provide
 		var direct:=p-position
 		if direct.length()>.1:cam.look_at(p,Vector3.UP if absf(direct.normalized().dot(Vector3.UP))<.995 else forward)
 	last={"active":true,"position":LabTrace.vec(position),"ground_eye_m":position.y-terrain_y(cam,terrain,provider,position,p),"desired_ground_eye_m":EYE_M,"horizontal_m":Vector2(position.x-p.x,position.z-p.z).length(),"ground_feed_m":feed,"camera_vertical_delta_m":position.y-old_pos.y,"camera_vertical_speed_mps":motion.y,"tire_vertical_speed_mps":v.y,"sway_m":sway,"strategy":strategy,"safety":safety,"safety_count":safety_count,"emergency_cuts":emergency_cuts,"camera_step_m":position.distance_to(old_pos),"framed":cam.is_position_in_frustum(p),"camera_sphere_clear":space.intersect_shape(sphere_query(cam,position),1).is_empty()}
+
+	if action_effective:
+		var sight:=_action_sight(cam,terrain,provider,p,position,subject_radius)
+		action_center_clear=sight.center;action_edge_clear=sight.edge
+		last["action_framing"]=action_snapshot()
 
 func snapshot()->Dictionary:return last.duplicate()
