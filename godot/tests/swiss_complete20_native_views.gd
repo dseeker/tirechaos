@@ -91,20 +91,37 @@ func mesh_y(a:Array,p:Vector2)->float:
 func actual_all_coarse(positive:bool)->Dictionary:
 	var w:SwissTerrain=g.world;var l:SwissLandmarks=g.landmarks
 	var rows:Array=[];var edges:Dictionary={};var tree_rows:Array=[];var samples:Array=[];var vertices:=0;var indices:=0;var normals:=0
+	var analytic_tiles:Array=[];var analytic_mismatches:=0;var analytic_nonpond_mismatches:=0;var analytic_max_y_m:=0.0
 	check(w.coarse.size()==256,"actual all256 playable visual coarse meshes")
 	for z in 16:
 		for x in 16:
 			var k:=Vector2i(x,z);var m:MeshInstance3D=w.coarse[k]
 			var a:=m.mesh.surface_get_arrays(0);var vs:PackedVector3Array=a[Mesh.ARRAY_VERTEX];var ns:PackedVector3Array=a[Mesh.ARRAY_NORMAL];var ix:PackedInt32Array=a[Mesh.ARRAY_INDEX]
 			var vertex_exact:=true;var edge:Dictionary={}
+			var tile_analytic_mismatches:=0;var tile_nonpond_mismatches:=0;var tile_analytic_max_y_m:=0.0;var tile_typed_mismatches:=0
 			for v in vs:
 				var px:=roundi(v.x/10.);var pz:=roundi(v.z/10.)
-				vertex_exact=vertex_exact and absf(v.x-float(px)*10.)<.001 and absf(v.z-float(pz)*10.)<.001 and v.y==w._sample_vertex(x*64+px,z*64+pz)
+				var raw_y:float=w._sample_vertex(x*64+px,z*64+pz)
+				var expected:Vector3=w._vertex(k,px,pz)
+				# Actual runtime packs Vector3 components into engine real_t. Pond
+				# lerpf returns a GDScript float; preserve its analytic delta as
+				# a separate witness, not a tolerance on actual mesh equality.
+				vertex_exact=vertex_exact and absf(v.x-float(px)*10.)<.001 and absf(v.z-float(pz)*10.)<.001 and v==expected
+				tile_typed_mismatches+=int(v!=expected)
+				if v.y!=raw_y:
+					tile_analytic_mismatches+=1;tile_analytic_max_y_m=maxf(tile_analytic_max_y_m,absf(v.y-raw_y))
+					var world_point:Vector2=SwissTerrain.DEM.origin_m+Vector2(x*64+px,z*64+pz)*SwissTerrain.DEM.spacing_m
+					var in_pond:=false
+					for pond in w.ponds:
+						if world_point.distance_to(pond.center)<float(pond.radius):in_pond=true;break
+					tile_nonpond_mismatches+=int(not in_pond)
 				if px in [0,64] or pz in [0,64]:edge[Vector2i(px,pz)]=v.y
 			check(vertex_exact and vs.size()==(5248 if positive else 1472) and ix.size()==(12672 if positive else 3648) and ns.size()==vs.size() and edge.size()==256,"actual every emitted source vertex/array and exact full perimeter "+str(k))
+			if tile_analytic_mismatches>0:analytic_tiles.append([x,z])
+			analytic_mismatches+=tile_analytic_mismatches;analytic_nonpond_mismatches+=tile_nonpond_mismatches;analytic_max_y_m=maxf(analytic_max_y_m,tile_analytic_max_y_m)
 			vertices+=vs.size();normals+=ns.size();indices+=ix.size()
 			edges[k]=edge
-			rows.append({"tile":[x,z],"actual_stride":w.visual_coarse_stride_for_chunk(k),"actual_vertices":vs.size(),"actual_normals":ns.size(),"actual_indices":ix.size(),"actual_mesh_sha256":digest(a)})
+			rows.append({"tile":[x,z],"actual_stride":w.visual_coarse_stride_for_chunk(k),"actual_vertices":vs.size(),"actual_normals":ns.size(),"actual_indices":ix.size(),"actual_mesh_sha256":digest(a),"actual_typed_vertex_mismatches":tile_typed_mismatches,"raw_analytic_y_mismatches":tile_analytic_mismatches,"raw_analytic_nonpond_mismatches":tile_nonpond_mismatches,"raw_analytic_max_y_m":tile_analytic_max_y_m})
 			var origin:=w._chunk_origin(k)
 			for local in [Vector2(7.3,13.2),Vector2(319.1,330.7),Vector2(637.7,633.1)]:
 				var actual:=mesh_y(a,local);var q:Vector2=Vector2(origin.x,origin.z)+local
@@ -118,6 +135,7 @@ func actual_all_coarse(positive:bool)->Dictionary:
 				var q:=Vector2(site.p.x,site.p.z);var local:=q-Vector2(origin.x,origin.z);var expected:=mesh_y(a,local)
 				check(not l.near_ids.has(site.id) and actual_root.distance_squared_to(Vector3(q.x,expected,q.y))<.0009,"actual emitted inactive visual tree root sits on actual emitted mesh "+str(site.id))
 				tree_rows.append({"tile":[x,z],"site":site.id,"point":[q.x,q.y],"actual_visual_root":vec(actual_root),"actual_mesh_y":expected})
+	check(analytic_tiles==[[5,7],[6,7],[10,7],[14,8],[14,9],[11,15]] and analytic_mismatches>0 and analytic_nonpond_mismatches==0 and analytic_max_y_m>0.0,"actual retained analytic mismatch only in the four original authored ponds, exact typed runtime representation")
 	var seam_count:=0;var max_seam:=0.0
 	for z in 16:
 		for x in 16:
@@ -133,7 +151,7 @@ func actual_all_coarse(positive:bool)->Dictionary:
 	check(seam_count==480 and max_seam==0.0 and tree_rows.size()>0 and samples.size()==768,"actual all480 shared visible seams and all-region source root samples")
 	var bytes:=vertices*12+normals*12+indices*4
 	check(bytes==(45219840 if positive else 12779520),"actual emitted position/normal/index byte budget")
-	return {"rows":rows,"actual_vertices":vertices,"actual_normals":normals,"actual_indices":indices,"actual_raw_array_bytes":bytes,"actual_seams":seam_count,"actual_max_seam_m":max_seam,"actual_root_samples":samples,"actual_real_inactive_tree_roots":tree_rows}
+	return {"rows":rows,"actual_vertices":vertices,"actual_normals":normals,"actual_indices":indices,"actual_raw_array_bytes":bytes,"actual_seams":seam_count,"actual_max_seam_m":max_seam,"actual_root_samples":samples,"actual_real_inactive_tree_roots":tree_rows,"raw_analytic_pond_tiles":analytic_tiles,"raw_analytic_y_mismatches":analytic_mismatches,"raw_analytic_nonpond_mismatches":analytic_nonpond_mismatches,"raw_analytic_max_y_m":analytic_max_y_m}
 func native_quality()->Dictionary:
 	return {"scale":root.scaling_3d_scale,"msaa":int(root.msaa_3d),"taa":root.use_taa,"screen_aa":int(root.screen_space_aa),"anisotropy":int(root.anisotropic_filtering_level)}
 func entitlement_hash(p:CareerProgress)->String:return digest([p.clean_stars,p.clean_scores,p.mastery_stars,p.mastery_scores,p.records,p.available_tires()])
@@ -183,6 +201,7 @@ func run()->void:
 	check(root.scaling_3d_scale==1.0 and root.msaa_3d==Viewport.MSAA_2X and root.use_taa and root.screen_space_aa==Viewport.SCREEN_SPACE_AA_DISABLED and root.anisotropic_filtering_level==Viewport.ANISOTROPY_16X,"actual unchanged original High quality scale, AA and filtering")
 	var before_entitlements:=entitlement_hash(g.career.progress)
 	var coarse:=actual_all_coarse(positive)
+	check(write_json(out.path_join("actual-coarse-source-witness.json"),coarse),"raw actual coarse source witness saved before gate")
 	if failed!=0:quit(failed);return
 	var result:Array=[]
 	for site in SITES:
