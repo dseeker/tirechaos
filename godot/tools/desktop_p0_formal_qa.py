@@ -100,7 +100,7 @@ def native(godot,out,sizes):
         r=result["rail"];t=result["ring"]
         if all(r.values()) and all(t.values()):
             def physical(row):return [(m["mode"],[z["physical"] for z in m["rows"]]) for m in row["modes"]]
-            for arm,row in r.items():require(row["expected"]==(arm=="positive") and t[arm]["expected"] is True and [m["mode"] for m in row["modes"]]==MODES and all(m["same_scene_resume"] and len(m["rows"])==3 for m in row["modes"]),(size,"actual all seven same-scene mode and independent flag witnesses"))
+            for profile_name,row in r.items():require(row["expected"]==(profile_name=="positive") and t[profile_name]["expected"] is True and [m["mode"] for m in row["modes"]]==MODES and all(m["same_scene_resume"] and len(m["rows"])==3 for m in row["modes"]),(size,"actual all seven same-scene mode and independent flag witnesses"))
             require(physical(r["stock"])==physical(r["positive"])==physical(r["negative"]),(size,"original exact actual rail physical sampled parity"))
             require(t["stock"]["actual_result"]==t["positive"]["actual_result"]==t["negative"]["actual_result"] and t["stock"]["actual_result"]["points"]==100 and t["stock"]["actual_result"]["landed"] is True,(size,"actual exact full Ring result parity"))
             result["rail"]={k:v["checks"] for k,v in r.items()};result["ring"]={k:v["checks"] for k,v in t.items()}
