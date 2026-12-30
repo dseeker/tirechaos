@@ -2,6 +2,10 @@ shader_type spatial;
 render_mode cull_disabled,blend_mix,depth_draw_never,shadows_disabled,diffuse_burley,specular_disabled;
 // Existing authored dust alpha atlas row (four shapes, not a fluid scan).
 // CPU particle custom rotation/age/frame preserve real emitter motion.
+// Optical-depth weight normalized from exact 96x96 source dust masks
+// (mean pow(alpha,.62)=.11086388285) versus released radial mask
+// (mean pow(1-dot(uv,uv),2.1)=.25335422708). No ground gust gain.
+const float AIRBORNE_DUST_OPTICAL_DEPTH_NORMALIZATION=2.285273;
 uniform sampler2D particle_atlas:source_color,repeat_disable,filter_linear_mipmap;
 uniform sampler2D depth_tex:hint_depth_texture,repeat_disable,filter_nearest;
 uniform vec4 tint:source_color=vec4(.67,.62,.54,.24);
@@ -31,7 +35,12 @@ void fragment(){
   vec2 shifted=clamp(vec2(uv.x*.82+.10,uv.y*.88+.08),vec2(.5/96.),vec2(95.5/96.));
   vec4 second=texture(particle_atlas,(vec2(2.,0.)+shifted)/vec2(4.,10.));
   a=max(a*.78,pow(second.a,.72)*.66)*opacity;
- }else{a*=tint.a*COLOR.a;}
+ }else{
+  // Preserve the irregular alpha silhouette, but compensate its smaller
+  // integrated optical weight without linear alpha clipping/emission.
+  float raw_alpha=clamp(a*tint.a*COLOR.a,0.,.999);
+  a=1.-pow(1.-raw_alpha,AIRBORNE_DUST_OPTICAL_DEPTH_NORMALIZATION);
+ }
  float z=texture(depth_tex,SCREEN_UV).x;
  vec4 dz=INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.-1.,z,1.);
  float gap=VERTEX.z-dz.z/max(.000001,dz.w);
