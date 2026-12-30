@@ -27,6 +27,7 @@ const GROUPS=[
 	["ADRENALINE","CHAINS, SPINS AND PURE SPEED.",[6,9,10]]
 ]
 const VISUAL_ORDER=[0,11,1,4,5,2,3,7,8,6,9,10]
+const OBJECTIVES=["EARN YOUR COLLECTION","CHAIN REACTIONS","THREE TEN-PIN RACKS","OWN THE CENTRE","BUILD YOUR HILL","LEARN THE LAUNCH","DUMMY TUMBLE","LOFT THE RING","18-HOLE TOUR","CASCADE OBJECTS","BEAT THE CLOCK","NO CAREER RECORDS"]
 const INK=Color("#0b121a")
 const MIST=Color("#aebfca")
 const ICE=Color("#a2e8fa")
@@ -54,8 +55,18 @@ var hero_base_height:=290.0
 var back_button:Button
 var open_usec:=0
 var art_refresh_pending:=false
+# Optional compact destination briefing. Existing cards and focus links
+# remain the only actionable destinations; no additional preview worlds.
+var destination_brief_review:=false
+var destination_brief_active:=false
+var destination_brief_index:=0
+var destination_brief:PanelContainer
+var destination_title:Label
+var destination_detail:Label
+var destination_captions:Dictionary={}
 
 func _ready() -> void:
+	destination_brief_review=ExperimentalFeatures.runtime_requested(&"menu_destination_brief")
 	color=INK
 	mouse_filter=Control.MOUSE_FILTER_STOP
 	# Navigation's persistent CanvasLayer handles pause/resume; rendering
@@ -122,6 +133,7 @@ func _ready() -> void:
 	scroll.add_child(content)
 	_build_hero()
 	for group in GROUPS:_build_group(group)
+	if destination_brief_review:_build_destination_brief(frame)
 	var footer:=HBoxContainer.new()
 	frame.add_child(footer)
 	var controls:=_label("↑ ↓ ← →   SELECT     •     ENTER   PLAY     •     ESC   BACK",14,MIST)
@@ -216,7 +228,11 @@ func _build_group(group:Array)->void:
 		bottom.add_child(titles)
 		var name_label:=_label(mode[1],31,Color("#f5f4ed"),true);name_label.clip_text=true;name_label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 		titles.add_child(name_label)
-		titles.add_child(_label("SELECT MODE",12,Color("#c4d2d8")))
+		var caption:=_label("SELECT MODE",12,Color("#c4d2d8"))
+		titles.add_child(caption)
+		if destination_brief_review:
+			caption.name="DestinationObjective"
+			destination_captions[index]=caption
 		var arrow:=_label("▶",23,tint,true);arrow.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 		bottom.add_child(arrow)
 		_focus_outline(button,ICE)
@@ -239,6 +255,10 @@ func _new_card(index:int,accent:Color,min_height:float)->Button:
 		b.add_theme_stylebox_override(state,style)
 	b.pressed.connect(func():choose(data[4]))
 	b.focus_entered.connect(func():_reveal_focus(b))
+	if destination_brief_review:
+		b.focus_entered.connect(func():_destination_select(index))
+		b.mouse_entered.connect(func():_destination_select(index))
+		b.mouse_exited.connect(func():_destination_mouse_exit(index))
 	cards[index]=b
 	return b
 
@@ -252,7 +272,7 @@ func _attach_art(button:Button,index:int,is_hero:bool)->TextureRect:
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bleed:=13.0 if is_hero else 1.0
 	art.offset_left=-bleed;art.offset_top=-bleed;art.offset_right=bleed;art.offset_bottom=bleed
-	artwork.append({"rect":art,"card":button,"path":ART_ROOT+ART[index]+".webp"})
+	artwork.append({"rect":art,"card":button,"path":ART_ROOT+ART[index]+".webp","index":index})
 	return art
 
 func _gradient_rect(button:Button,is_hero:bool)->TextureRect:
@@ -340,6 +360,7 @@ func _responsive_layout()->void:
 		section_grids[i].columns=preferred if width>=1250.0 else (mini(2,preferred) if width>=760.0 else 1)
 	for i in range(1,cards.size()):
 		cards[i].custom_minimum_size.y=205 if width>=1200.0 else 178
+	_update_destination_layout(width)
 	_link_focus()
 	_schedule_artwork()
 
@@ -365,10 +386,13 @@ func _visibility()->void:
 	if visible:
 		hero.grab_focus()
 		open_usec=Time.get_ticks_usec()
+		_destination_select(0)
 		scroll.scroll_vertical=0
 		_schedule_hero_measure()
 		_schedule_artwork()
-	else:content.modulate=Color.WHITE
+	else:
+		content.modulate=Color.WHITE
+		if destination_brief_review:_reset_destination_art()
 
 func _reveal_focus(button:Button)->void:
 	if not is_inside_tree():return
@@ -406,6 +430,85 @@ func _process(_delta:float)->void:
 	if is_instance_valid(hero_art):
 		hero_art.offset_left=-13.0+drift;hero_art.offset_right=13.0+drift
 	content.modulate.a=1.0 if reduce else lerpf(.88,1.0,smoothstep(0.0,.18,t))
+	if destination_brief_active:_update_destination_art(_delta,reduce)
+
+# The briefing is compact, noninteractive and outside the scrolling art.
+# At small desktop layouts fall back to the original footer/labels.
+func _build_destination_brief(frame:VBoxContainer)->void:
+	destination_brief=PanelContainer.new()
+	destination_brief.name="DestinationBrief"
+	destination_brief.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var style:=StyleBoxFlat.new();style.bg_color=Color("#14212b")
+	style.border_color=COPPER.darkened(.2);style.border_width_left=3
+	style.content_margin_left=12;style.content_margin_right=12
+	style.content_margin_top=5;style.content_margin_bottom=5
+	style.set_corner_radius_all(3)
+	destination_brief.add_theme_stylebox_override("panel",style)
+	frame.add_child(destination_brief)
+	var row:=HBoxContainer.new();row.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation",14)
+	destination_brief.add_child(row)
+	destination_title=_label("",20,COPPER,true)
+	destination_title.custom_minimum_size.x=204.
+	destination_title.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	row.add_child(destination_title)
+	destination_detail=_label("",15,Color("#e0e6e9"))
+	destination_detail.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	destination_detail.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	destination_detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(destination_detail)
+	destination_brief.hide()
+	_destination_select(0)
+
+func _update_destination_layout(width:float)->void:
+	if not destination_brief_review or not is_instance_valid(destination_brief):return
+	var height:=size.y if size.y>1. else get_viewport_rect().size.y
+	var active:=width>=960. and height>=540.
+	if active==destination_brief_active:return
+	destination_brief_active=active
+	destination_brief.visible=active
+	for index in destination_captions:
+		var caption:Label=destination_captions[index]
+		caption.text=OBJECTIVES[index] if active else "SELECT MODE"
+		caption.clip_text=active
+		caption.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS if active else TextServer.OVERRUN_NO_TRIMMING
+		caption.add_theme_font_size_override("font_size",14 if active else 12)
+	if not active:_reset_destination_art()
+
+func _destination_select(index:int)->void:
+	if not destination_brief_review or index<0 or index>=MODES.size():return
+	destination_brief_index=index
+	if not is_instance_valid(destination_title) or not is_instance_valid(destination_detail):return
+	var mode:Array=MODES[index]
+	destination_title.text=mode[0]+"  /  "+mode[1]
+	destination_title.add_theme_color_override("font_color",Color(mode[5]))
+	destination_detail.text=mode[3]
+
+func _destination_mouse_exit(index:int)->void:
+	if destination_brief_index!=index:return
+	var focus:=get_viewport().gui_get_focus_owner()
+	var next:=cards.find(focus)
+	_destination_select(next if next>=0 else 0)
+
+func _reset_destination_art()->void:
+	for entry in artwork:
+		if int(entry.index)==0:continue # existing hero drift remains original
+		var art:TextureRect=entry.rect
+		art.offset_left=-1.;art.offset_top=-1.;art.offset_right=1.;art.offset_bottom=1.
+
+func _update_destination_art(delta:float,reduce:bool)->void:
+	# Bounded crop zoom on the already-loaded gameplay still, clipped
+	# within its original Button. No transform of control geometry or input.
+	var alpha:=1.0 if reduce else 1.-exp(-9.*maxf(0.,delta/maxf(Engine.time_scale,.01)))
+	var visible_area:=scroll.get_global_rect()
+	for entry in artwork:
+		var index:int=entry.index
+		if index==0:continue
+		var art:TextureRect=entry.rect;var card:Button=entry.card
+		var selected:=index==destination_brief_index and (card.is_hovered() or card.has_focus())
+		var target:=9. if selected and not reduce and art.texture!=null and visible_area.intersects(card.get_global_rect()) else 1.
+		var bleed:=lerpf(art.offset_right,target,alpha)
+		art.offset_left=-bleed;art.offset_top=-bleed;art.offset_right=bleed;art.offset_bottom=bleed
 
 func toggle() -> void:
 	visible=not visible
