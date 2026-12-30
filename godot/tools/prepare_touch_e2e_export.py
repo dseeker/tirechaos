@@ -10,8 +10,8 @@ import argparse, hashlib, json, pathlib, re, subprocess
 
 PUBLIC="440c9b90f74aeed8bd1e540b7c3cb5632999c4ed"
 PUBLIC_TREE="c29caf6c41eddaafee537fb3eb3ff2480bffb953"
-RUNTIME="fc6a2ef56c506c557a1eacd7a6443fb750118962"
-RUNTIME_TREE="2375cda8b3cef24483b5d9b3fac86393c4724778"
+RUNTIME="5e0d514239a48ffb754d41165f42832e9685fe7e"
+RUNTIME_TREE="55fc5f03c57701e8f558e773384cccd6bd5d91fe"
 READBACK_SOURCE="godot/tests/web_touch_e2e_readback_qa.gd"
 READBACK_RUNTIME="godot/scripts/web_touch_e2e_readback_qa.gd"
 # Actual build_web stages scripts but not tests. Exact tracked passive

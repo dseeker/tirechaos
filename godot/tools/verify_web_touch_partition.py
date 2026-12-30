@@ -2,8 +2,8 @@
 """Aggregate independent actual tablet routes; partial GREEN never full GREEN."""
 import argparse,hashlib,json,pathlib,struct
 from PIL import Image
-RUNTIME="fc6a2ef56c506c557a1eacd7a6443fb750118962"
-RTREE="2375cda8b3cef24483b5d9b3fac86393c4724778"
+RUNTIME="5e0d514239a48ffb754d41165f42832e9685fe7e"
+RTREE="55fc5f03c57701e8f558e773384cccd6bd5d91fe"
 GROUPS={"core":(),"playgrounds":("02","05","06","12"),"precision":("03","04","08","09"),"adrenaline":("07","10","11"),"preferences":(),"layout-default":(),"layout-negative":(),"geographic-swiss":(),"geographic-everest":()}
 assert sorted(n for ids in GROUPS.values() for n in ids)==[f"{i:02d}" for i in range(2,13)]
 PROTECTED={"index.html","index.js","index.pck","index.wasm"}

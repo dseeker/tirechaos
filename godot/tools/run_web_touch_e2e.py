@@ -879,7 +879,7 @@ def main():
  if a.route_group!="full":assert a.profile=="dedicated-ipad" and not a.all_modes and not a.persistence,("partition groups are dedicated-only, not an ordinary or partial full gate",a)
  layout_arm={"layout-default":"default","layout-negative":"negative"}.get(a.route_group,"both")
  requested_modes=MODE_GROUPS.get(a.route_group,ALL_MATRIX_MODE_IDS if a.route_group=="full" and a.all_modes else ())
- seal=json.loads(a.seal.read_text());assert seal["runtime_commit"]=="fc6a2ef56c506c557a1eacd7a6443fb750118962" and seal["runtime_tree"]=="2375cda8b3cef24483b5d9b3fac86393c4724778" and seal["build_profile"]==a.profile;inventory=verify_dist(a.dist.resolve(),seal)
+ seal=json.loads(a.seal.read_text());assert seal["runtime_commit"]=="5e0d514239a48ffb754d41165f42832e9685fe7e" and seal["runtime_tree"]=="55fc5f03c57701e8f558e773384cccd6bd5d91fe" and seal["build_profile"]==a.profile;inventory=verify_dist(a.dist.resolve(),seal)
  server_log=[];network=[];console=[];errors=[];paced_responses=[];driver=None;stream=None;actual_bodies=[];result={"status":"RED","public_media_eligible":False,"actual_hardware_ipad":False,"runtime_commit":seal["runtime_commit"],"runtime_tree":seal["runtime_tree"],"qa_commit":seal["qa_commit"],"profile":a.profile,"all_modes_requested":a.all_modes,"route_group":a.route_group,"layout_arm":layout_arm,"requested_mode_ids":list(requested_modes),"actual_completed_mode_ids":[],"actual_group_complete":False}
  with tempfile.TemporaryDirectory() as tmp:
   pathlib.Path(tmp,"tirechaos").symlink_to(a.dist.resolve(),target_is_directory=True)
