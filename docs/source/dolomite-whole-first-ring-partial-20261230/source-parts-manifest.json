@@ -1,0 +1,534 @@
+{
+  "scope": "only fourteen complete official exact source TIFFs, not whole ring; no runtime",
+  "actual_total_original_bytes": 88086712,
+  "actual_total_packed_bytes": 29159498,
+  "actual_each_exact": true,
+  "actual_source_coverage_proof_sha256": "fce25097f908e4d9bef70f82aef3e834eed8eb1cd86bb530ad3400198e42cefd",
+  "rows": [
+    {
+      "name": "west-0",
+      "original_tiff_bytes": 6291908,
+      "original_tiff_sha256": "b56b40ffc93eea51faff67086bf9c9049fc46de69b6158e1ba5c75537f657581",
+      "packed_file": "west-0.tif.deflate",
+      "packed_bytes": 2216849,
+      "packed_sha256": "0ce261d9056a2447e832a93c96d7838776d632df282649882ce18d6d4eb980bc",
+      "actual_exact_reversible": true,
+      "parts": [
+        {
+          "part": "west-0.tif.deflate.part00",
+          "offset": 0,
+          "bytes": 655360,
+          "sha256": "7ebb655bed8fec1c1d3529fbc37d6f6f3737a6503e759384cb3e8a7cf4321241",
+          "git_sha1": "1589d432006c0bf62a8b981b202b99da83ecb451"
+        },
+        {
+          "part": "west-0.tif.deflate.part01",
+          "offset": 655360,
+          "bytes": 655360,
+          "sha256": "ef4393b170c92e27986c6858f4cbbbdf92b68c8dbaa9ed6065ec78faa7981e38",
+          "git_sha1": "3cad38beefc45e8fff3deeeb195901c03ea9af0e"
+        },
+        {
+          "part": "west-0.tif.deflate.part02",
+          "offset": 1310720,
+          "bytes": 655360,
+          "sha256": "9ba309380320948e324eb2603ad91ac26c5c534536cb63bc67d5747979137861",
+          "git_sha1": "48c7b4d958b18315f6b178656f9dcce09533a84f"
+        },
+        {
+          "part": "west-0.tif.deflate.part03",
+          "offset": 1966080,
+          "bytes": 250769,
+          "sha256": "82700eb82c1a3473f420f36ecc466b35d3b58dd9690ebf2de309df8b5f5982e0",
+          "git_sha1": "402a17ac9e1d8a8f0c4b10e8666406a401da696d"
+        }
+      ]
+    },
+    {
+      "name": "west-1",
+      "original_tiff_bytes": 6291908,
+      "original_tiff_sha256": "83cdb38bb8d81eb36b52c6d84cbee67f1b613d0f4760040342d9e1bb7d823afc",
+      "packed_file": "west-1.tif.deflate",
+      "packed_bytes": 2167025,
+      "packed_sha256": "220b047abd267491704e6490c4f5ef8b6ae2bf46fc5f0b2a5469c044201cb3a2",
+      "actual_exact_reversible": true,
+      "parts": [
+        {
+          "part": "west-1.tif.deflate.part00",
+          "offset": 0,
+          "bytes": 655360,
+          "sha256": "0da7371ea522b932c4f63f92429d0a2682b0c064f32600974a10fbdea55fc242",
+          "git_sha1": "cae8b4ad430fce3e0868a5c315c4fc71e1fe8031"
+        },
+        {
+          "part": "west-1.tif.deflate.part01",
+          "offset": 655360,
+          "bytes": 655360,
+          "sha256": "85897830b25ba87a7bf68fbe2ee7b73f0c33135faafbee7e90f413d24a763eca",
+          "git_sha1": "f40a8066693a4278315e0bfcb30626bc4fa226ba"
+        },
+        {
+          "part": "west-1.tif.deflate.part02",
+          "offset": 1310720,
+          "bytes": 655360,
+          "sha256": "61f39855416f227451505a271a28e638226ee7b8e10a74c27ce3d3f763eae067",
+          "git_sha1": "aec9935c399cc443059471d39d953560ac393d80"
+        },
+        {
+          "part": "west-1.tif.deflate.part03",
+          "offset": 1966080,
+          "bytes": 200945,
+          "sha256": "1deedbbd71fce482bf31a7177b85a8adf245c4bdff0802f9663f6cd15138489b",
+          "git_sha1": "3608b1b74c31fb2b08e9cd327341845d535291c4"
+        }
+      ]
+    },
+    {
+      "name": "west-2",
+      "original_tiff_bytes": 6291908,
+      "original_tiff_sha256": "add4aa5d713afbeb809616178fdce6cf23c2898d27d714e94fcc5c3cbf39df05",
+      "packed_file": "west-2.tif.deflate",
+      "packed_bytes": 2014949,
+      "packed_sha256": "81103a47a9db4e9d010e4e30ec9d5bcf24a71faf61be291c8b3e40ba55ad9b62",
+      "actual_exact_reversible": true,
+      "parts": [
+        {
+          "part": "west-2.tif.deflate.part00",
+          "offset": 0,
+          "bytes": 655360,
+          "sha256": "e23c9303faa0ff1dba8fa04347015c445a9d1172aedff67141ec4a0eb757a44f",
+          "git_sha1": "9258eb4e5e9fc1c8c929f8cc4a95c9ef8bc1a97d"
+        },
+        {
+          "part": "west-2.tif.deflate.part01",
+          "offset": 655360,
+          "bytes": 655360,
+          "sha256": "0a0e15a9172304150b79bde87138d4ff8598e9416f659c544e3b2e359adfbdcd",
+          "git_sha1": "67c7cdbd5075dcf8a3559f1671784abedba59982"
+        },
+        {
+          "part": "west-2.tif.deflate.part02",
+          "offset": 1310720,
+          "bytes": 655360,
+          "sha256": "1ef372f7ba584a3a76188c22681206f7e5077a2a6bdbcc41bb1dc329afcc817b",
+          "git_sha1": "713232f5d9ac581e623d6cfccb4f44b4b5ae8f47"
+        },
+        {
+          "part": "west-2.tif.deflate.part03",
+          "offset": 1966080,
+          "bytes": 48869,
+          "sha256": "83b30bf7091ef1329445612c833d1e2f22a6e2a5de0aafd9c71ff3869a57a463",
+          "git_sha1": "51fad149d2a0d65978ac1dd90bd32fdd315f7ae1"
+        }
+      ]
+    },
+    {
+      "name": "west-3",
+      "original_tiff_bytes": 6291908,
+      "original_tiff_sha256": "6743d9dafe137b1f453040cf3ca6a2d25cc316c5878731c8f0a3f8f32d52e870",
+      "packed_file": "west-3.tif.deflate",
+      "packed_bytes": 2180776,
+      "packed_sha256": "a6b95b7c16c7c7f0534daa672b5291b63481c4cc9ff2397c1e48d8d6e94b9daf",
+      "actual_exact_reversible": true,
+      "parts": [
+        {
+          "part": "west-3.tif.deflate.part00",
+          "offset": 0,
+          "bytes": 655360,
+          "sha256": "3ed31e821c30595855115776bf45e80552bc03aff7b695b1bb2f874dc847af07",
+          "git_sha1": "027e056c15d661d01794a19cf74fcfd9c0283b9c"
+        },
+        {
+          "part": "west-3.tif.deflate.part01",
+          "offset": 655360,
+          "bytes": 655360,
+          "sha256": "df6ff5ca536d6a2a7a6d7fb7e4f2637ad1a03ba1a8d9dbc47e48fe6316653eda",
+          "git_sha1": "a8dcf8325389d0a2f32412cc81d1704914ac9ed2"
+        },
+        {
+          "part": "west-3.tif.deflate.part02",
+          "offset": 1310720,
+          "bytes": 655360,
+          "sha256": "7d96b3c3f47a5caa88da559ed903fe784c4102bf3196d6e1e52d7b3b8c192971",
+          "git_sha1": "34077cf59d529bffaab0b615839d8e56422943f3"
+        },
+        {
+          "part": "west-3.tif.deflate.part03",
+          "offset": 1966080,
+          "bytes": 214696,
+          "sha256": "e1cba1ea2a630cf38b1943847b62f6e80a85b880850b9c3716070be26fb50f5a",
+          "git_sha1": "b4d3ae827ab41a5e4f0ec4c93055fba17ba31cd8"
+        }
+      ]
+    },
+    {
+      "name": "west-4",
+      "original_tiff_bytes": 6291908,
+      "original_tiff_sha256": "a259854698dbc1186b0de3697c0182e95b8535a182d18467b8a53b4ae98efbed",
+      "packed_file": "west-4.tif.deflate",
+      "packed_bytes": 2266834,
+      "packed_sha256": "758823a103a049905cb0c38b2fc6dd38b6cec0abb0731afcb43ec3632180d83d",
+      "actual_exact_reversible": true,
+      "parts": [
+        {
+          "part": "west-4.tif.deflate.part00",
+          "offset": 0,
+          "bytes": 655360,
+          "sha256": "250ee73cb82b7c576bf26911d37736d3fec8c8df4d735cdf00d89ee44f680e27",
+          "git_sha1": "73f816fc0b2fae3629b1698b64779cf47b268c0a"
+        },
+        {
+          "part": "west-4.tif.deflate.part01",
+          "offset": 655360,
+          "bytes": 655360,
+          "sha256": "92b2f230fe69d277937e152dc150bb77c51aaf2c517968b9aa98eef3df742516",
+          "git_sha1": "08a2e0140fd8974fef24d69bbedaa44530940c54"
+        },
+        {
+          "part": "west-4.tif.deflate.part02",
+          "offset": 1310720,
+          "bytes": 655360,
+          "sha256": "9bcc0028de9a9526593daa87a77fe10b285ae05f7fb31be285bd9e046fe93d66",
+          "git_sha1": "52c267e96972ab904d3995fbbdf5f6405f17f20c"
+        },
+        {
+          "part": "west-4.tif.deflate.part03",
+          "offset": 1966080,
+          "bytes": 300754,
+          "sha256": "eae1a54653422f2c52abdf10fce427774a3cec207959209b1c01053a9a303a66",
+          "git_sha1": "38ebcc68e6405de02ea3e4074ca9e686eacd8474"
+        }
+      ]
+    },
+    {
+      "name": "east-0",
+      "original_tiff_bytes": 6291908,
+      "original_tiff_sha256": "c50fa9300f9e070520dbf4fc0dce648d3ef7592dc414cb1b19871be7962fcc7f",
+      "packed_file": "east-0.tif.deflate",
+      "packed_bytes": 2216754,
+      "packed_sha256": "b75ed357207224460fbd8b6a40a59cba2fc589ff74c0747fd1310e18a4300278",
+      "actual_exact_reversible": true,
+      "parts": [
+        {
+          "part": "east-0.tif.deflate.part00",
+          "offset": 0,
+          "bytes": 655360,
+          "sha256": "bc4b56f9cd39287d529e1bf6e773fe3bbc8d6bc762202e36bf9979d556d7c55b",
+          "git_sha1": "3fa82076a8345b7832d59ed2f6260c4b43b9a510"
+        },
+        {
+          "part": "east-0.tif.deflate.part01",
+          "offset": 655360,
+          "bytes": 655360,
+          "sha256": "df39d466ac581cfa614bebfa3b3a9c2b81440326a1cadc9b72245e5847ca8a83",
+          "git_sha1": "90c85c974f65cf7a533125498119dfd45041a3ca"
+        },
+        {
+          "part": "east-0.tif.deflate.part02",
+          "offset": 1310720,
+          "bytes": 655360,
+          "sha256": "c1fad822df04193ad70fa9bb6836b16abcc2762ea43daf5f662d492f8f676ae9",
+          "git_sha1": "0220a6db50114347691ddd250d72b9ba3d8d08cb"
+        },
+        {
+          "part": "east-0.tif.deflate.part03",
+          "offset": 1966080,
+          "bytes": 250674,
+          "sha256": "c066e80470ef6284ebd83c1ff1b59d97131aa6d7ecd65705ebe7ac06b8114148",
+          "git_sha1": "1f3410fe6d5062ad613b2a5ba7a37e61cf5eff1f"
+        }
+      ]
+    },
+    {
+      "name": "east-1",
+      "original_tiff_bytes": 6291908,
+      "original_tiff_sha256": "028df2f5e87888b29a196ece8b2d7ae9e96253aae39afec2f99b33319fcba566",
+      "packed_file": "east-1.tif.deflate",
+      "packed_bytes": 1915592,
+      "packed_sha256": "02f8c2ec643290755795e714ec222348b67ab7f4499d38dd178e6845ec7c0223",
+      "actual_exact_reversible": true,
+      "parts": [
+        {
+          "part": "east-1.tif.deflate.part00",
+          "offset": 0,
+          "bytes": 655360,
+          "sha256": "62ee3d0a3c711a34e0ab352ffade32eeec4e13ad240b5e0fee4b6b537b481dc0",
+          "git_sha1": "73578f04c8f6483590da2ef3a0bc362da68116ee"
+        },
+        {
+          "part": "east-1.tif.deflate.part01",
+          "offset": 655360,
+          "bytes": 655360,
+          "sha256": "9af6ae37aae578a95f860b64596282eb85f5cc44bb732a3f91bd80fdfc97fe14",
+          "git_sha1": "41797a499c48ab1a892354d5962e6048c0f3f207"
+        },
+        {
+          "part": "east-1.tif.deflate.part02",
+          "offset": 1310720,
+          "bytes": 604872,
+          "sha256": "5f1382805c0449e8822c0ca432fd63e008ddf338fa3e8982884db81aa1a4035f",
+          "git_sha1": "014966a013e19a36fb341ca7a28fb389a66a7c1f"
+        }
+      ]
+    },
+    {
+      "name": "east-2",
+      "original_tiff_bytes": 6291908,
+      "original_tiff_sha256": "58a0523e0e83d273535906c85bb207007d08b6ccff4d30acd144759d15f02372",
+      "packed_file": "east-2.tif.deflate",
+      "packed_bytes": 2217162,
+      "packed_sha256": "981a41c835de19202853fcf587c00a5a1444cbb067ac1954ca1f2bbc1ef52d4a",
+      "actual_exact_reversible": true,
+      "parts": [
+        {
+          "part": "east-2.tif.deflate.part00",
+          "offset": 0,
+          "bytes": 655360,
+          "sha256": "551ce928ff40cf47ab67d8f7cd059f2ce29344507f58389039c069b686d30edf",
+          "git_sha1": "cecaf0b06959ff3dfb66fb6d9e6b9dfbc81e6fdd"
+        },
+        {
+          "part": "east-2.tif.deflate.part01",
+          "offset": 655360,
+          "bytes": 655360,
+          "sha256": "1b9ad0f5357e83e04224929946f02271fab2914f4b083288f24e696a2419b3b2",
+          "git_sha1": "a8869b0c3893309b3560a8580a827bf7ef1c342d"
+        },
+        {
+          "part": "east-2.tif.deflate.part02",
+          "offset": 1310720,
+          "bytes": 655360,
+          "sha256": "405fff57c5f7eaef9da1020e987a0ab442e44de1b53d270759e6f341f987f2cf",
+          "git_sha1": "882ff81b8e27ff239dbcbb55c92f7c54348dbe74"
+        },
+        {
+          "part": "east-2.tif.deflate.part03",
+          "offset": 1966080,
+          "bytes": 251082,
+          "sha256": "bbacac07116bc6381bf6619b21d3e70b6492db464372fe944fcf6079d9cd6555",
+          "git_sha1": "801efdde0b001f29c49aa2030f89dd23fb040ef9"
+        }
+      ]
+    },
+    {
+      "name": "east-3",
+      "original_tiff_bytes": 6291908,
+      "original_tiff_sha256": "b50e604bf6213608710b595184ddc93a799ca9df1e6488166d96f042f389f39b",
+      "packed_file": "east-3.tif.deflate",
+      "packed_bytes": 2235227,
+      "packed_sha256": "5a0412b0064991234d571a5a9bb0169b7c7c00e5fe236b74bca08850530ca429",
+      "actual_exact_reversible": true,
+      "parts": [
+        {
+          "part": "east-3.tif.deflate.part00",
+          "offset": 0,
+          "bytes": 655360,
+          "sha256": "f425ad30aa9970bdceb7f5bb1e547e28891e4b9cb2d66a73de851d45b859dc99",
+          "git_sha1": "7df72b404b7e83aae968f4fee17cb32dd0186f77"
+        },
+        {
+          "part": "east-3.tif.deflate.part01",
+          "offset": 655360,
+          "bytes": 655360,
+          "sha256": "61ebd239e349d66d1f263536dbf9fab57238e4d40234b9e2aac18226d5775b49",
+          "git_sha1": "0b3ec8533b8a980a07f002a05157b02647d5aab2"
+        },
+        {
+          "part": "east-3.tif.deflate.part02",
+          "offset": 1310720,
+          "bytes": 655360,
+          "sha256": "0b9f3757f59844f64352ef253528ea244e306efca7a7a4affc729dd0b91fe063",
+          "git_sha1": "1be20d20ba4cf0f110b49ddb49826ea834058f39"
+        },
+        {
+          "part": "east-3.tif.deflate.part03",
+          "offset": 1966080,
+          "bytes": 269147,
+          "sha256": "ac1d2dd6d6b9630cbe27221f1b8d3d17e3e68f5372ebf442578a11d973f411e1",
+          "git_sha1": "d3299d84e5ce23a0cd83e0139ff4a3b5acb2c9d0"
+        }
+      ]
+    },
+    {
+      "name": "east-4",
+      "original_tiff_bytes": 6291908,
+      "original_tiff_sha256": "d9be16b39ca8287992d67900043e23cce4bd9efe7f9018efe3dff93f10282b99",
+      "packed_file": "east-4.tif.deflate",
+      "packed_bytes": 1093083,
+      "packed_sha256": "c7e6003d6f0146e380a144a918035cf94b38a31f95ac37e88a00f3837a973205",
+      "actual_exact_reversible": true,
+      "parts": [
+        {
+          "part": "east-4.tif.deflate.part00",
+          "offset": 0,
+          "bytes": 655360,
+          "sha256": "727129bfa832085f3c226f41bd7975941e7fcb648a04ab50b3635da93b1608fc",
+          "git_sha1": "148745c3c20ae0605b6d37fbabc5482231b723d6"
+        },
+        {
+          "part": "east-4.tif.deflate.part01",
+          "offset": 655360,
+          "bytes": 437723,
+          "sha256": "6cf3effebc82886e87da5e088eb097df2a76a0301b0c81ba09240ef0eaf3ce3d",
+          "git_sha1": "c986a2333a1f23c083945172a3602ec6282a3951"
+        }
+      ]
+    },
+    {
+      "name": "north-0",
+      "original_tiff_bytes": 6291908,
+      "original_tiff_sha256": "e33f0241b315f60e7a36e6e8ec90fd650e9987466f468ef61837bc79a196d218",
+      "packed_file": "north-0.tif.deflate",
+      "packed_bytes": 2090423,
+      "packed_sha256": "fbe555d35baf874b412d8e3308c4da4b8e819840e8ac1f098b8134a14066cc23",
+      "actual_exact_reversible": true,
+      "parts": [
+        {
+          "part": "north-0.tif.deflate.part00",
+          "offset": 0,
+          "bytes": 655360,
+          "sha256": "843be060c42d31101485a2a434a96f92dae1f982373435ce0c949def3d3e2da8",
+          "git_sha1": "6ce3a012b6d4cab4681e10fb0f3176770a4296a5"
+        },
+        {
+          "part": "north-0.tif.deflate.part01",
+          "offset": 655360,
+          "bytes": 655360,
+          "sha256": "b95e19e07e1bc541e483f352d560974f8c2e9c2370043a49debe19d15fcd8ee3",
+          "git_sha1": "7ac634b96c5572695c92f47bf94dfa6e22f6a418"
+        },
+        {
+          "part": "north-0.tif.deflate.part02",
+          "offset": 1310720,
+          "bytes": 655360,
+          "sha256": "e6abcdac537af9ff52a702f0e8615c019b8383c48f2a2e1491145ca2d9de9868",
+          "git_sha1": "fc9cbb6fac8e86ce96cab338164253a6995d1af9"
+        },
+        {
+          "part": "north-0.tif.deflate.part03",
+          "offset": 1966080,
+          "bytes": 124343,
+          "sha256": "86085d0762ebe6f176b5eb9ae24e2eb9d600270f116e44c40b8c43c018aa6a24",
+          "git_sha1": "7d664cb275e54a1fd6cdfc6cc78ea55036fc0740"
+        }
+      ]
+    },
+    {
+      "name": "north-1",
+      "original_tiff_bytes": 6291908,
+      "original_tiff_sha256": "4d90b8051bb16c31e69826ab2688f6803b519d47669cb5929e241ec0c1c414ef",
+      "packed_file": "north-1.tif.deflate",
+      "packed_bytes": 2110989,
+      "packed_sha256": "83d2c79588a48ed172118777439f5b5408a46d58b918344033a9ecdd0f6ff566",
+      "actual_exact_reversible": true,
+      "parts": [
+        {
+          "part": "north-1.tif.deflate.part00",
+          "offset": 0,
+          "bytes": 655360,
+          "sha256": "c4ad11efe76e80f42235d08b8a78d0e5589a81e13f5a3949e959d93634dfe1cf",
+          "git_sha1": "f30a7869177ff208c5ed34b5650989c53f8898b4"
+        },
+        {
+          "part": "north-1.tif.deflate.part01",
+          "offset": 655360,
+          "bytes": 655360,
+          "sha256": "13a2fa6901ef34d5dd4c08f382694d21761daf96b9ba13519a3f79802d510069",
+          "git_sha1": "4178e8dd743c6389b9d65a937e3ee3557775abfe"
+        },
+        {
+          "part": "north-1.tif.deflate.part02",
+          "offset": 1310720,
+          "bytes": 655360,
+          "sha256": "0e181f3a18f8ec0ea310ea6fc481c6c953b8d4d277c2bdcc57647fded9fee1c4",
+          "git_sha1": "375947485a044560aeb91d8cc5e4111a7e8a0204"
+        },
+        {
+          "part": "north-1.tif.deflate.part03",
+          "offset": 1966080,
+          "bytes": 144909,
+          "sha256": "e58def746320d694cb0236683213faee5119adbc572a5c5253a40818bc52225c",
+          "git_sha1": "094d99d99745ba816f1417466aedc1bc6791f2ac"
+        }
+      ]
+    },
+    {
+      "name": "north-2",
+      "original_tiff_bytes": 6291908,
+      "original_tiff_sha256": "e8631bb60af6a9cd71a0b045088cf1c5624a327b4d787c00d56e302b94bb651b",
+      "packed_file": "north-2.tif.deflate",
+      "packed_bytes": 2183968,
+      "packed_sha256": "2bfe81a969588ec49dcca21e5a0c46be2336da0c75e0af5f00df4c9960b7894f",
+      "actual_exact_reversible": true,
+      "parts": [
+        {
+          "part": "north-2.tif.deflate.part00",
+          "offset": 0,
+          "bytes": 655360,
+          "sha256": "e935f92fd154aadf8fd0f81f8d206750af92f6a1689f2b3cb4b47144ec055a7b",
+          "git_sha1": "ea93c6989b10d73b4d5bb27a2fe07c3916498fdd"
+        },
+        {
+          "part": "north-2.tif.deflate.part01",
+          "offset": 655360,
+          "bytes": 655360,
+          "sha256": "e3109052b535bf4e2e604af530472517661106a79d4b58b80372cb46e22f5853",
+          "git_sha1": "c8f08fb284291a75846a9dd3614c5179dbb98e26"
+        },
+        {
+          "part": "north-2.tif.deflate.part02",
+          "offset": 1310720,
+          "bytes": 655360,
+          "sha256": "21e28295d558ce1856bc7517d457506b5af6f0621ed395912bfcd780ba134b3a",
+          "git_sha1": "5d8942fb327495511de5e09a8bd8c620554295fa"
+        },
+        {
+          "part": "north-2.tif.deflate.part03",
+          "offset": 1966080,
+          "bytes": 217888,
+          "sha256": "a214909516441e58867b2038e1189b7bc7c9d33114d259f1eb92d53c7b596e11",
+          "git_sha1": "7dc906fc00b6daa7aec41cc107aacc5a1936982b"
+        }
+      ]
+    },
+    {
+      "name": "south-0",
+      "original_tiff_bytes": 6291908,
+      "original_tiff_sha256": "cbb2f2ea92f5e780f8fe03680ebbda554b06fa4db6e16856bdfc779d92a09275",
+      "packed_file": "south-0.tif.deflate",
+      "packed_bytes": 2249867,
+      "packed_sha256": "d40b1594d45f2c4dc0b99cef0d37554c28084e0425838f7767d5ba62cfe0d47b",
+      "actual_exact_reversible": true,
+      "parts": [
+        {
+          "part": "south-0.tif.deflate.part00",
+          "offset": 0,
+          "bytes": 655360,
+          "sha256": "260b8d5f28edf522bf661c6c02ef41761fc090ea236f2d8dcafc8f16e4316f31",
+          "git_sha1": "e4e011baa53eb2a056244d72d3fb8c99197e5b48"
+        },
+        {
+          "part": "south-0.tif.deflate.part01",
+          "offset": 655360,
+          "bytes": 655360,
+          "sha256": "1fa89289bb6aae4dcaee309bdb5767f98a57ab5f33494e7ce0703153bb6e857a",
+          "git_sha1": "c736d5d59ee460ddfa61526bbeedcc4505970e9a"
+        },
+        {
+          "part": "south-0.tif.deflate.part02",
+          "offset": 1310720,
+          "bytes": 655360,
+          "sha256": "b5d224a782fc982d0e62232f9d2ae2d29ea1baf9530baae46ec517f330072750",
+          "git_sha1": "6895700171600227e69f60467e3ad4ea7ab67928"
+        },
+        {
+          "part": "south-0.tif.deflate.part03",
+          "offset": 1966080,
+          "bytes": 283787,
+          "sha256": "8b72b6c14f7fa0eb2e1dd59768f4e7f3890590a6972c5f0c1ccbcba214675aa7",
+          "git_sha1": "7b46357709b33ee72e3f8e5f3b3c4e8e598941a2"
+        }
+      ]
+    }
+  ]
+}

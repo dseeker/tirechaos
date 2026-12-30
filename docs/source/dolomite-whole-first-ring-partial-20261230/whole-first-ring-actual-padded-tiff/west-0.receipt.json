@@ -1,0 +1,14 @@
+{
+  "name": "west-0",
+  "exact_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E(691133.75%2C693343.75)&subset=N(5157981.25%2C5160548.75)",
+  "hard_response_cap_bytes": 5308416,
+  "actual_response_bytes": 5308416,
+  "actual_http_status": 200,
+  "actual_content_type": "image/tiff",
+  "actual_content_length": null,
+  "actual_etag": null,
+  "last_modified": null,
+  "actual_source_or_partial_sha256": "a40e6ae4247dca6fd29b33c6c5d968ea43499f293ef6787d91027695364339da",
+  "qualified": false,
+  "error": ""
+}

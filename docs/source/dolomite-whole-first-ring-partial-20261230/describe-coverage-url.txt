@@ -1,0 +1,1 @@
+https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=DescribeCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m

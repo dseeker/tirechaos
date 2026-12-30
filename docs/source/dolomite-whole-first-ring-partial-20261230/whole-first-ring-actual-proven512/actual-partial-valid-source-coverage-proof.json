@@ -1,0 +1,856 @@
+{
+  "source": "official provincial CC0 historical LiDAR DTM 2.5m",
+  "actual_complete_source_tiles": 14,
+  "actual_failed_attempt_tile": "north-3",
+  "actual_not_requested": [
+    "south-1",
+    "south-2",
+    "south-3"
+  ],
+  "whole_ring_qualified": false,
+  "actual_complete_owner_area_m2": 78848000,
+  "planned_whole_first_ring_area_m2": 93280000,
+  "actual_owner_posts": 12615680,
+  "actual_valid_owner_posts": 12063657,
+  "actual_nodata_owner_posts": 552023,
+  "actual_exact_overlap_pair_count": 12,
+  "actual_overlap_posts": 35344,
+  "actual_overlap_valid_posts": 34778,
+  "actual_overlap_nodata_posts": 566,
+  "actual_exact_overlap_bit_mismatches": 0,
+  "actual_third_attempt_body_bytes": 90249400,
+  "actual_prior_consumed_bytes": 8972656,
+  "actual_cumulative_body_bytes": 99222056,
+  "actual_owner_rows": [
+    {
+      "name": "west-0",
+      "area_m2": 5632000,
+      "owner_posts": 901120,
+      "owner_valid_posts": 901120,
+      "owner_nodata_posts": 0
+    },
+    {
+      "name": "west-1",
+      "area_m2": 5632000,
+      "owner_posts": 901120,
+      "owner_valid_posts": 901120,
+      "owner_nodata_posts": 0
+    },
+    {
+      "name": "west-2",
+      "area_m2": 5632000,
+      "owner_posts": 901120,
+      "owner_valid_posts": 901120,
+      "owner_nodata_posts": 0
+    },
+    {
+      "name": "west-3",
+      "area_m2": 5632000,
+      "owner_posts": 901120,
+      "owner_valid_posts": 901120,
+      "owner_nodata_posts": 0
+    },
+    {
+      "name": "west-4",
+      "area_m2": 5632000,
+      "owner_posts": 901120,
+      "owner_valid_posts": 901120,
+      "owner_nodata_posts": 0
+    },
+    {
+      "name": "east-0",
+      "area_m2": 5632000,
+      "owner_posts": 901120,
+      "owner_valid_posts": 901120,
+      "owner_nodata_posts": 0
+    },
+    {
+      "name": "east-1",
+      "area_m2": 5632000,
+      "owner_posts": 901120,
+      "owner_valid_posts": 901120,
+      "owner_nodata_posts": 0
+    },
+    {
+      "name": "east-2",
+      "area_m2": 5632000,
+      "owner_posts": 901120,
+      "owner_valid_posts": 901120,
+      "owner_nodata_posts": 0
+    },
+    {
+      "name": "east-3",
+      "area_m2": 5632000,
+      "owner_posts": 901120,
+      "owner_valid_posts": 852728,
+      "owner_nodata_posts": 48392
+    },
+    {
+      "name": "east-4",
+      "area_m2": 5632000,
+      "owner_posts": 901120,
+      "owner_valid_posts": 397489,
+      "owner_nodata_posts": 503631
+    },
+    {
+      "name": "north-0",
+      "area_m2": 5632000,
+      "owner_posts": 901120,
+      "owner_valid_posts": 901120,
+      "owner_nodata_posts": 0
+    },
+    {
+      "name": "north-1",
+      "area_m2": 5632000,
+      "owner_posts": 901120,
+      "owner_valid_posts": 901120,
+      "owner_nodata_posts": 0
+    },
+    {
+      "name": "north-2",
+      "area_m2": 5632000,
+      "owner_posts": 901120,
+      "owner_valid_posts": 901120,
+      "owner_nodata_posts": 0
+    },
+    {
+      "name": "south-0",
+      "area_m2": 5632000,
+      "owner_posts": 901120,
+      "owner_valid_posts": 901120,
+      "owner_nodata_posts": 0
+    }
+  ],
+  "actual_overlap_rows": [
+    {
+      "a": "west-1",
+      "b": "west-0",
+      "overlap_posts": 2652,
+      "actual_bit_mismatches": 0,
+      "actual_valid_overlap": 2652,
+      "actual_nodata_overlap": 0
+    },
+    {
+      "a": "west-2",
+      "b": "west-1",
+      "overlap_posts": 2652,
+      "actual_bit_mismatches": 0,
+      "actual_valid_overlap": 2652,
+      "actual_nodata_overlap": 0
+    },
+    {
+      "a": "west-3",
+      "b": "west-2",
+      "overlap_posts": 2652,
+      "actual_bit_mismatches": 0,
+      "actual_valid_overlap": 2652,
+      "actual_nodata_overlap": 0
+    },
+    {
+      "a": "west-4",
+      "b": "west-3",
+      "overlap_posts": 2652,
+      "actual_bit_mismatches": 0,
+      "actual_valid_overlap": 2652,
+      "actual_nodata_overlap": 0
+    },
+    {
+      "a": "east-1",
+      "b": "east-0",
+      "overlap_posts": 2652,
+      "actual_bit_mismatches": 0,
+      "actual_valid_overlap": 2652,
+      "actual_nodata_overlap": 0
+    },
+    {
+      "a": "east-2",
+      "b": "east-1",
+      "overlap_posts": 2652,
+      "actual_bit_mismatches": 0,
+      "actual_valid_overlap": 2652,
+      "actual_nodata_overlap": 0
+    },
+    {
+      "a": "east-3",
+      "b": "east-2",
+      "overlap_posts": 2652,
+      "actual_bit_mismatches": 0,
+      "actual_valid_overlap": 2652,
+      "actual_nodata_overlap": 0
+    },
+    {
+      "a": "east-4",
+      "b": "east-3",
+      "overlap_posts": 2652,
+      "actual_bit_mismatches": 0,
+      "actual_valid_overlap": 2086,
+      "actual_nodata_overlap": 566
+    },
+    {
+      "a": "north-0",
+      "b": "west-0",
+      "overlap_posts": 3532,
+      "actual_bit_mismatches": 0,
+      "actual_valid_overlap": 3532,
+      "actual_nodata_overlap": 0
+    },
+    {
+      "a": "north-1",
+      "b": "north-0",
+      "overlap_posts": 3532,
+      "actual_bit_mismatches": 0,
+      "actual_valid_overlap": 3532,
+      "actual_nodata_overlap": 0
+    },
+    {
+      "a": "north-2",
+      "b": "north-1",
+      "overlap_posts": 3532,
+      "actual_bit_mismatches": 0,
+      "actual_valid_overlap": 3532,
+      "actual_nodata_overlap": 0
+    },
+    {
+      "a": "south-0",
+      "b": "west-4",
+      "overlap_posts": 3532,
+      "actual_bit_mismatches": 0,
+      "actual_valid_overlap": 3532,
+      "actual_nodata_overlap": 0
+    }
+  ],
+  "actual_all_receipts": [
+    {
+      "name": "west-0",
+      "exact_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E(691133.75%2C693343.75)&subset=N(5157981.25%2C5160548.75)",
+      "hard_response_cap_bytes": 6356992,
+      "actual_response_bytes": 6291908,
+      "actual_http_status": 200,
+      "actual_content_type": "image/tiff",
+      "actual_content_length": null,
+      "actual_etag": null,
+      "last_modified": null,
+      "actual_source_or_partial_sha256": "b56b40ffc93eea51faff67086bf9c9049fc46de69b6158e1ba5c75537f657581",
+      "actual_source_sha256": "b56b40ffc93eea51faff67086bf9c9049fc46de69b6158e1ba5c75537f657581",
+      "actual_tiff_block_dimensions": [
+        512,
+        512
+      ],
+      "actual_tiff_ifd_tile_count": 6,
+      "actual_tiff_declared_raster_end": 6291908,
+      "actual_tiff_complete_raw_bytes": 6291908,
+      "actual_dimensions": [
+        884,
+        1027
+      ],
+      "actual_geo_transform": [
+        691133.7500008999,
+        2.5,
+        0.0,
+        5160548.749878633,
+        0.0,
+        -2.5
+      ],
+      "actual_crs": "EPSG:25832 horizontal",
+      "actual_nodata_value": -9999.0,
+      "actual_native_posts": 907868,
+      "actual_valid_posts": 907868,
+      "actual_nodata_posts": 0,
+      "actual_valid_range_absolute_m": [
+        384.7300109863281,
+        1178.1800537109375
+      ],
+      "actual_raw_float32_sha256": "464e24f7b79ca87077e99d605397a30b717fd6e90a0ee348e1ee4eb02ef6f8db",
+      "actual_raw_float32_bytes": 3631472,
+      "qualified": true
+    },
+    {
+      "name": "west-1",
+      "exact_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E(691133.75%2C693343.75)&subset=N(5155421.25%2C5157988.75)",
+      "hard_response_cap_bytes": 6356992,
+      "actual_response_bytes": 6291908,
+      "actual_http_status": 200,
+      "actual_content_type": "image/tiff",
+      "actual_content_length": null,
+      "actual_etag": null,
+      "last_modified": null,
+      "actual_source_or_partial_sha256": "83cdb38bb8d81eb36b52c6d84cbee67f1b613d0f4760040342d9e1bb7d823afc",
+      "actual_source_sha256": "83cdb38bb8d81eb36b52c6d84cbee67f1b613d0f4760040342d9e1bb7d823afc",
+      "actual_tiff_block_dimensions": [
+        512,
+        512
+      ],
+      "actual_tiff_ifd_tile_count": 6,
+      "actual_tiff_declared_raster_end": 6291908,
+      "actual_tiff_complete_raw_bytes": 6291908,
+      "actual_dimensions": [
+        884,
+        1027
+      ],
+      "actual_geo_transform": [
+        691133.7500008999,
+        2.5,
+        0.0,
+        5157988.749878633,
+        0.0,
+        -2.5
+      ],
+      "actual_crs": "EPSG:25832 horizontal",
+      "actual_nodata_value": -9999.0,
+      "actual_native_posts": 907868,
+      "actual_valid_posts": 907868,
+      "actual_nodata_posts": 0,
+      "actual_valid_range_absolute_m": [
+        357.32000732421875,
+        1056.2900390625
+      ],
+      "actual_raw_float32_sha256": "eaa07a26d99a5fd6fa57094ffde764998ae8410634134ebddb5804fc1ff1eb2b",
+      "actual_raw_float32_bytes": 3631472,
+      "qualified": true
+    },
+    {
+      "name": "west-2",
+      "exact_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E(691133.75%2C693343.75)&subset=N(5152861.25%2C5155428.75)",
+      "hard_response_cap_bytes": 6356992,
+      "actual_response_bytes": 6291908,
+      "actual_http_status": 200,
+      "actual_content_type": "image/tiff",
+      "actual_content_length": null,
+      "actual_etag": null,
+      "last_modified": null,
+      "actual_source_or_partial_sha256": "add4aa5d713afbeb809616178fdce6cf23c2898d27d714e94fcc5c3cbf39df05",
+      "actual_source_sha256": "add4aa5d713afbeb809616178fdce6cf23c2898d27d714e94fcc5c3cbf39df05",
+      "actual_tiff_block_dimensions": [
+        512,
+        512
+      ],
+      "actual_tiff_ifd_tile_count": 6,
+      "actual_tiff_declared_raster_end": 6291908,
+      "actual_tiff_complete_raw_bytes": 6291908,
+      "actual_dimensions": [
+        884,
+        1027
+      ],
+      "actual_geo_transform": [
+        691133.7500008999,
+        2.5,
+        0.0,
+        5155428.749878633,
+        0.0,
+        -2.5
+      ],
+      "actual_crs": "EPSG:25832 horizontal",
+      "actual_nodata_value": -9999.0,
+      "actual_native_posts": 907868,
+      "actual_valid_posts": 907868,
+      "actual_nodata_posts": 0,
+      "actual_valid_range_absolute_m": [
+        474.1400146484375,
+        1061.02001953125
+      ],
+      "actual_raw_float32_sha256": "f52ab082f2d57d304278908ef52f0447c283e6d4500fa8991f2cc539e3b54c3e",
+      "actual_raw_float32_bytes": 3631472,
+      "qualified": true
+    },
+    {
+      "name": "west-3",
+      "exact_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E(691133.75%2C693343.75)&subset=N(5150301.25%2C5152868.75)",
+      "hard_response_cap_bytes": 6356992,
+      "actual_response_bytes": 6291908,
+      "actual_http_status": 200,
+      "actual_content_type": "image/tiff",
+      "actual_content_length": null,
+      "actual_etag": null,
+      "last_modified": null,
+      "actual_source_or_partial_sha256": "6743d9dafe137b1f453040cf3ca6a2d25cc316c5878731c8f0a3f8f32d52e870",
+      "actual_source_sha256": "6743d9dafe137b1f453040cf3ca6a2d25cc316c5878731c8f0a3f8f32d52e870",
+      "actual_tiff_block_dimensions": [
+        512,
+        512
+      ],
+      "actual_tiff_ifd_tile_count": 6,
+      "actual_tiff_declared_raster_end": 6291908,
+      "actual_tiff_complete_raw_bytes": 6291908,
+      "actual_dimensions": [
+        884,
+        1027
+      ],
+      "actual_geo_transform": [
+        691133.7500008999,
+        2.5,
+        0.0,
+        5152868.749878633,
+        0.0,
+        -2.5
+      ],
+      "actual_crs": "EPSG:25832 horizontal",
+      "actual_nodata_value": -9999.0,
+      "actual_native_posts": 907868,
+      "actual_valid_posts": 907868,
+      "actual_nodata_posts": 0,
+      "actual_valid_range_absolute_m": [
+        660.8499755859375,
+        1531.1600341796875
+      ],
+      "actual_raw_float32_sha256": "7694320acead711626279c92ee4b236271917f9947b7772ea963565cd9223114",
+      "actual_raw_float32_bytes": 3631472,
+      "qualified": true
+    },
+    {
+      "name": "west-4",
+      "exact_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E(691133.75%2C693343.75)&subset=N(5147741.25%2C5150308.75)",
+      "hard_response_cap_bytes": 6356992,
+      "actual_response_bytes": 6291908,
+      "actual_http_status": 200,
+      "actual_content_type": "image/tiff",
+      "actual_content_length": null,
+      "actual_etag": null,
+      "last_modified": null,
+      "actual_source_or_partial_sha256": "a259854698dbc1186b0de3697c0182e95b8535a182d18467b8a53b4ae98efbed",
+      "actual_source_sha256": "a259854698dbc1186b0de3697c0182e95b8535a182d18467b8a53b4ae98efbed",
+      "actual_tiff_block_dimensions": [
+        512,
+        512
+      ],
+      "actual_tiff_ifd_tile_count": 6,
+      "actual_tiff_declared_raster_end": 6291908,
+      "actual_tiff_complete_raw_bytes": 6291908,
+      "actual_dimensions": [
+        884,
+        1027
+      ],
+      "actual_geo_transform": [
+        691133.7500008999,
+        2.5,
+        0.0,
+        5150308.749878633,
+        0.0,
+        -2.5
+      ],
+      "actual_crs": "EPSG:25832 horizontal",
+      "actual_nodata_value": -9999.0,
+      "actual_native_posts": 907868,
+      "actual_valid_posts": 907868,
+      "actual_nodata_posts": 0,
+      "actual_valid_range_absolute_m": [
+        629.7000122070312,
+        1560.47998046875
+      ],
+      "actual_raw_float32_sha256": "b6975ee8a1d4a634387d175f3e4760f8396c707a35ac31b54bac886477c2889a",
+      "actual_raw_float32_bytes": 3631472,
+      "qualified": true
+    },
+    {
+      "name": "east-0",
+      "exact_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E(701733.75%2C703943.75)&subset=N(5157981.25%2C5160548.75)",
+      "hard_response_cap_bytes": 6356992,
+      "actual_response_bytes": 6291908,
+      "actual_http_status": 200,
+      "actual_content_type": "image/tiff",
+      "actual_content_length": null,
+      "actual_etag": null,
+      "last_modified": null,
+      "actual_source_or_partial_sha256": "c50fa9300f9e070520dbf4fc0dce648d3ef7592dc414cb1b19871be7962fcc7f",
+      "actual_source_sha256": "c50fa9300f9e070520dbf4fc0dce648d3ef7592dc414cb1b19871be7962fcc7f",
+      "actual_tiff_block_dimensions": [
+        512,
+        512
+      ],
+      "actual_tiff_ifd_tile_count": 6,
+      "actual_tiff_declared_raster_end": 6291908,
+      "actual_tiff_complete_raw_bytes": 6291908,
+      "actual_dimensions": [
+        884,
+        1027
+      ],
+      "actual_geo_transform": [
+        701733.7500008999,
+        2.5,
+        0.0,
+        5160548.749878633,
+        0.0,
+        -2.5
+      ],
+      "actual_crs": "EPSG:25832 horizontal",
+      "actual_nodata_value": -9999.0,
+      "actual_native_posts": 907868,
+      "actual_valid_posts": 907868,
+      "actual_nodata_posts": 0,
+      "actual_valid_range_absolute_m": [
+        1232.56005859375,
+        2107.3798828125
+      ],
+      "actual_raw_float32_sha256": "cb8b8d317b54128b58e9f7b00ff69b39e20f15a136faa90e01a931a9adadc71c",
+      "actual_raw_float32_bytes": 3631472,
+      "qualified": true
+    },
+    {
+      "name": "east-1",
+      "exact_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E(701733.75%2C703943.75)&subset=N(5155421.25%2C5157988.75)",
+      "hard_response_cap_bytes": 6356992,
+      "actual_response_bytes": 6291908,
+      "actual_http_status": 200,
+      "actual_content_type": "image/tiff",
+      "actual_content_length": null,
+      "actual_etag": null,
+      "last_modified": null,
+      "actual_source_or_partial_sha256": "028df2f5e87888b29a196ece8b2d7ae9e96253aae39afec2f99b33319fcba566",
+      "actual_source_sha256": "028df2f5e87888b29a196ece8b2d7ae9e96253aae39afec2f99b33319fcba566",
+      "actual_tiff_block_dimensions": [
+        512,
+        512
+      ],
+      "actual_tiff_ifd_tile_count": 6,
+      "actual_tiff_declared_raster_end": 6291908,
+      "actual_tiff_complete_raw_bytes": 6291908,
+      "actual_dimensions": [
+        884,
+        1027
+      ],
+      "actual_geo_transform": [
+        701733.7500008999,
+        2.5,
+        0.0,
+        5157988.749878633,
+        0.0,
+        -2.5
+      ],
+      "actual_crs": "EPSG:25832 horizontal",
+      "actual_nodata_value": -9999.0,
+      "actual_native_posts": 907868,
+      "actual_valid_posts": 907868,
+      "actual_nodata_posts": 0,
+      "actual_valid_range_absolute_m": [
+        1726.469970703125,
+        2058.830078125
+      ],
+      "actual_raw_float32_sha256": "d565f8151c951f2cbe0d69244b422c966f158a28273226f47d6d745aa997ba08",
+      "actual_raw_float32_bytes": 3631472,
+      "qualified": true
+    },
+    {
+      "name": "east-2",
+      "exact_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E(701733.75%2C703943.75)&subset=N(5152861.25%2C5155428.75)",
+      "hard_response_cap_bytes": 6356992,
+      "actual_response_bytes": 6291908,
+      "actual_http_status": 200,
+      "actual_content_type": "image/tiff",
+      "actual_content_length": null,
+      "actual_etag": null,
+      "last_modified": null,
+      "actual_source_or_partial_sha256": "58a0523e0e83d273535906c85bb207007d08b6ccff4d30acd144759d15f02372",
+      "actual_source_sha256": "58a0523e0e83d273535906c85bb207007d08b6ccff4d30acd144759d15f02372",
+      "actual_tiff_block_dimensions": [
+        512,
+        512
+      ],
+      "actual_tiff_ifd_tile_count": 6,
+      "actual_tiff_declared_raster_end": 6291908,
+      "actual_tiff_complete_raw_bytes": 6291908,
+      "actual_dimensions": [
+        884,
+        1027
+      ],
+      "actual_geo_transform": [
+        701733.7500008999,
+        2.5,
+        0.0,
+        5155428.749878633,
+        0.0,
+        -2.5
+      ],
+      "actual_crs": "EPSG:25832 horizontal",
+      "actual_nodata_value": -9999.0,
+      "actual_native_posts": 907868,
+      "actual_valid_posts": 907868,
+      "actual_nodata_posts": 0,
+      "actual_valid_range_absolute_m": [
+        1861.6800537109375,
+        2650.35009765625
+      ],
+      "actual_raw_float32_sha256": "4ef222ba448a0370bb0ccefbd5ba57e7e8fde3ca63056aa4b64617981f6d53d5",
+      "actual_raw_float32_bytes": 3631472,
+      "qualified": true
+    },
+    {
+      "name": "east-3",
+      "exact_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E(701733.75%2C703943.75)&subset=N(5150301.25%2C5152868.75)",
+      "hard_response_cap_bytes": 6356992,
+      "actual_response_bytes": 6291908,
+      "actual_http_status": 200,
+      "actual_content_type": "image/tiff",
+      "actual_content_length": null,
+      "actual_etag": null,
+      "last_modified": null,
+      "actual_source_or_partial_sha256": "b50e604bf6213608710b595184ddc93a799ca9df1e6488166d96f042f389f39b",
+      "actual_source_sha256": "b50e604bf6213608710b595184ddc93a799ca9df1e6488166d96f042f389f39b",
+      "actual_tiff_block_dimensions": [
+        512,
+        512
+      ],
+      "actual_tiff_ifd_tile_count": 6,
+      "actual_tiff_declared_raster_end": 6291908,
+      "actual_tiff_complete_raw_bytes": 6291908,
+      "actual_dimensions": [
+        884,
+        1027
+      ],
+      "actual_geo_transform": [
+        701733.7500008999,
+        2.5,
+        0.0,
+        5152868.749878633,
+        0.0,
+        -2.5
+      ],
+      "actual_crs": "EPSG:25832 horizontal",
+      "actual_nodata_value": -9999.0,
+      "actual_native_posts": 907868,
+      "actual_valid_posts": 858053,
+      "actual_nodata_posts": 49815,
+      "actual_valid_range_absolute_m": [
+        2009.1800537109375,
+        2906.320068359375
+      ],
+      "actual_raw_float32_sha256": "7bee9420cae5ea4af2049444d24070edf7e20717d394d954ddf74077ffa57727",
+      "actual_raw_float32_bytes": 3631472,
+      "qualified": true
+    },
+    {
+      "name": "east-4",
+      "exact_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E(701733.75%2C703943.75)&subset=N(5147741.25%2C5150308.75)",
+      "hard_response_cap_bytes": 6356992,
+      "actual_response_bytes": 6291908,
+      "actual_http_status": 200,
+      "actual_content_type": "image/tiff",
+      "actual_content_length": null,
+      "actual_etag": null,
+      "last_modified": null,
+      "actual_source_or_partial_sha256": "d9be16b39ca8287992d67900043e23cce4bd9efe7f9018efe3dff93f10282b99",
+      "actual_source_sha256": "d9be16b39ca8287992d67900043e23cce4bd9efe7f9018efe3dff93f10282b99",
+      "actual_tiff_block_dimensions": [
+        512,
+        512
+      ],
+      "actual_tiff_ifd_tile_count": 6,
+      "actual_tiff_declared_raster_end": 6291908,
+      "actual_tiff_complete_raw_bytes": 6291908,
+      "actual_dimensions": [
+        884,
+        1027
+      ],
+      "actual_geo_transform": [
+        701733.7500008999,
+        2.5,
+        0.0,
+        5150308.749878633,
+        0.0,
+        -2.5
+      ],
+      "actual_crs": "EPSG:25832 horizontal",
+      "actual_nodata_value": -9999.0,
+      "actual_native_posts": 907868,
+      "actual_valid_posts": 400627,
+      "actual_nodata_posts": 507241,
+      "actual_valid_range_absolute_m": [
+        113.50691986083984,
+        2998.2900390625
+      ],
+      "actual_raw_float32_sha256": "3b77a1cde838d2ac60612c749cc8527c833e0044d382593d29a5265e97832fa9",
+      "actual_raw_float32_bytes": 3631472,
+      "qualified": true
+    },
+    {
+      "name": "north-0",
+      "exact_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E(693333.75%2C695903.75)&subset=N(5158341.25%2C5160548.75)",
+      "hard_response_cap_bytes": 6356992,
+      "actual_response_bytes": 6291908,
+      "actual_http_status": 200,
+      "actual_content_type": "image/tiff",
+      "actual_content_length": null,
+      "actual_etag": null,
+      "last_modified": null,
+      "actual_source_or_partial_sha256": "e33f0241b315f60e7a36e6e8ec90fd650e9987466f468ef61837bc79a196d218",
+      "actual_source_sha256": "e33f0241b315f60e7a36e6e8ec90fd650e9987466f468ef61837bc79a196d218",
+      "actual_tiff_block_dimensions": [
+        512,
+        512
+      ],
+      "actual_tiff_ifd_tile_count": 6,
+      "actual_tiff_declared_raster_end": 6291908,
+      "actual_tiff_complete_raw_bytes": 6291908,
+      "actual_dimensions": [
+        1028,
+        883
+      ],
+      "actual_geo_transform": [
+        693333.7500008999,
+        2.5,
+        0.0,
+        5160548.749878633,
+        0.0,
+        -2.5
+      ],
+      "actual_crs": "EPSG:25832 horizontal",
+      "actual_nodata_value": -9999.0,
+      "actual_native_posts": 907724,
+      "actual_valid_posts": 907724,
+      "actual_nodata_posts": 0,
+      "actual_valid_range_absolute_m": [
+        441.1000061035156,
+        1185.31005859375
+      ],
+      "actual_raw_float32_sha256": "5798c50833561512e7ac51681d213c37922184ac210dcc6036a6d3ee132fe2f8",
+      "actual_raw_float32_bytes": 3630896,
+      "qualified": true
+    },
+    {
+      "name": "north-1",
+      "exact_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E(695893.75%2C698463.75)&subset=N(5158341.25%2C5160548.75)",
+      "hard_response_cap_bytes": 6356992,
+      "actual_response_bytes": 6291908,
+      "actual_http_status": 200,
+      "actual_content_type": "image/tiff",
+      "actual_content_length": null,
+      "actual_etag": null,
+      "last_modified": null,
+      "actual_source_or_partial_sha256": "4d90b8051bb16c31e69826ab2688f6803b519d47669cb5929e241ec0c1c414ef",
+      "actual_source_sha256": "4d90b8051bb16c31e69826ab2688f6803b519d47669cb5929e241ec0c1c414ef",
+      "actual_tiff_block_dimensions": [
+        512,
+        512
+      ],
+      "actual_tiff_ifd_tile_count": 6,
+      "actual_tiff_declared_raster_end": 6291908,
+      "actual_tiff_complete_raw_bytes": 6291908,
+      "actual_dimensions": [
+        1028,
+        883
+      ],
+      "actual_geo_transform": [
+        695893.7500008999,
+        2.5,
+        0.0,
+        5160548.749878633,
+        0.0,
+        -2.5
+      ],
+      "actual_crs": "EPSG:25832 horizontal",
+      "actual_nodata_value": -9999.0,
+      "actual_native_posts": 907724,
+      "actual_valid_posts": 907724,
+      "actual_nodata_posts": 0,
+      "actual_valid_range_absolute_m": [
+        980.719970703125,
+        1615.1500244140625
+      ],
+      "actual_raw_float32_sha256": "3c7aa798172c46492465e2f9270d964b9741e35974dd3654df5f6f24f830413a",
+      "actual_raw_float32_bytes": 3630896,
+      "qualified": true
+    },
+    {
+      "name": "north-2",
+      "exact_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E(698453.75%2C701023.75)&subset=N(5158341.25%2C5160548.75)",
+      "hard_response_cap_bytes": 6356992,
+      "actual_response_bytes": 6291908,
+      "actual_http_status": 200,
+      "actual_content_type": "image/tiff",
+      "actual_content_length": null,
+      "actual_etag": null,
+      "last_modified": null,
+      "actual_source_or_partial_sha256": "e8631bb60af6a9cd71a0b045088cf1c5624a327b4d787c00d56e302b94bb651b",
+      "actual_source_sha256": "e8631bb60af6a9cd71a0b045088cf1c5624a327b4d787c00d56e302b94bb651b",
+      "actual_tiff_block_dimensions": [
+        512,
+        512
+      ],
+      "actual_tiff_ifd_tile_count": 6,
+      "actual_tiff_declared_raster_end": 6291908,
+      "actual_tiff_complete_raw_bytes": 6291908,
+      "actual_dimensions": [
+        1028,
+        883
+      ],
+      "actual_geo_transform": [
+        698453.7500008999,
+        2.5,
+        0.0,
+        5160548.749878633,
+        0.0,
+        -2.5
+      ],
+      "actual_crs": "EPSG:25832 horizontal",
+      "actual_nodata_value": -9999.0,
+      "actual_native_posts": 907724,
+      "actual_valid_posts": 907724,
+      "actual_nodata_posts": 0,
+      "actual_valid_range_absolute_m": [
+        1269.449951171875,
+        2174.110107421875
+      ],
+      "actual_raw_float32_sha256": "90e112a1a5024f0746718cc62f078075b1e776f4a82c363a73192bd03a6cae0f",
+      "actual_raw_float32_bytes": 3630896,
+      "qualified": true
+    },
+    {
+      "name": "north-3",
+      "exact_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E(701013.75%2C701743.75)&subset=N(5158341.25%2C5160548.75)",
+      "hard_response_cap_bytes": 2162688,
+      "actual_response_bytes": 2162688,
+      "actual_http_status": 200,
+      "actual_content_type": "image/tiff",
+      "actual_content_length": null,
+      "actual_etag": null,
+      "last_modified": null,
+      "actual_source_or_partial_sha256": "4628d6420d6d2adeb81375edfef1dcda33f9f4ad8327b29d349dc9b661bd33d0",
+      "qualified": false,
+      "error": ""
+    },
+    {
+      "name": "south-0",
+      "exact_url": "https://geoservices9.civis.bz.it/geoserver/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__DigitalTerrainModel-2.5m&format=image%2Ftiff&subset=E(693333.75%2C695903.75)&subset=N(5147741.25%2C5149948.75)",
+      "hard_response_cap_bytes": 6356992,
+      "actual_response_bytes": 6291908,
+      "actual_http_status": 200,
+      "actual_content_type": "image/tiff",
+      "actual_content_length": null,
+      "actual_etag": null,
+      "last_modified": null,
+      "actual_source_or_partial_sha256": "cbb2f2ea92f5e780f8fe03680ebbda554b06fa4db6e16856bdfc779d92a09275",
+      "actual_source_sha256": "cbb2f2ea92f5e780f8fe03680ebbda554b06fa4db6e16856bdfc779d92a09275",
+      "actual_tiff_block_dimensions": [
+        512,
+        512
+      ],
+      "actual_tiff_ifd_tile_count": 6,
+      "actual_tiff_declared_raster_end": 6291908,
+      "actual_tiff_complete_raw_bytes": 6291908,
+      "actual_dimensions": [
+        1028,
+        883
+      ],
+      "actual_geo_transform": [
+        693333.7500008999,
+        2.5,
+        0.0,
+        5149948.749878633,
+        0.0,
+        -2.5
+      ],
+      "actual_crs": "EPSG:25832 horizontal",
+      "actual_nodata_value": -9999.0,
+      "actual_native_posts": 907724,
+      "actual_valid_posts": 907724,
+      "actual_nodata_posts": 0,
+      "actual_valid_range_absolute_m": [
+        829.0399780273438,
+        1577.780029296875
+      ],
+      "actual_raw_float32_sha256": "6f48dabf5cd640bd6f6528203190ed9ff7780af7a164b48ca4c06f068dd6eed7",
+      "actual_raw_float32_bytes": 3630896,
+      "qualified": true
+    }
+  ],
+  "no_synthetic_nodata_fill": true,
+  "runtime_installed": false
+}
