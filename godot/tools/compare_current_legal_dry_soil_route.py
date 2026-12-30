@@ -50,6 +50,36 @@ def normalized_support(rows):
     # process-specific body IDs, retain source identity relation and every
     # actual individual point/impulse/time/classification/geometry.
     return [{**{k:v for k,v in x.items() if k not in ("actual_world_surface_id","actual_finite_samples")},"actual_finite_samples":[{k:v for k,v in m.items() if k!="collider_id"} for m in x["actual_finite_samples"]]} for x in rows]
+def without_tick_stats(v):
+    return {k:x for k,x in v.items() if k not in ("tick","stats")}
+def normalized_phase(p):
+    q={k:v for k,v in p.items() if k not in ("actual_tire_instance_id","ground","support")}
+    q["ground"]=without_stats(p["ground"])
+    q["support"]=normalized_support([p["support"]])[0]
+    return q
+def verify_phase_records(obs,identity):
+    before=[r["data"] for r in obs if r["kind"]=="dry_phase_before"]
+    after=[r["data"] for r in obs if r["kind"]=="dry_phase_after"]
+    assert [x["game_tick"] for x in before]==list(range(1100))
+    assert [x["game_tick"] for x in after]==list(range(1,1101))
+    ids={x["actual_tire_instance_id"] for x in before+after}
+    assert len(ids)==1 and next(iter(ids)).isdigit() and int(next(iter(ids)))>0
+    phase_contacts=[];phase_sums=[]
+    for a,b in zip(before,after):
+        assert a["actual_source_physics_priority"]==b["actual_source_physics_priority"] and a["observer_physics_priority"]<a["actual_source_physics_priority"]<b["observer_physics_priority"]
+        assert a["actual_engine_physics_frame"]==b["actual_engine_physics_frame"] and a["actual_manifold_generation"]==b["actual_manifold_generation"] and a["actual_manifold_generation"]>=0
+        assert b["game_tick"]==a["game_tick"]+1
+        if a["actual_manifold_generation"]==0:assert a["game_tick"]==0 and a["support"]["actual_surface_manifold_count"]==0
+        assert without_tick_stats(a["ground"])==without_tick_stats(b["ground"]),(b["game_tick"],"actual same solver generation ground sample changed")
+        assert without_tick_stats(a["support"])==without_tick_stats(b["support"]),(b["game_tick"],"actual same solver generation all contact support changed")
+        support=actual_support(a["support"],identity)
+        assert support==actual_support(b["support"],identity)
+        phase_sums.append(support)
+        # Exact same actual solver generation, source stats before/after
+        # original game update. Never shift a recorded row by guessed time.
+        phase_contacts.append((a["ground"],b["ground"]["stats"]))
+    assert all(b["actual_engine_physics_frame"]==a["actual_engine_physics_frame"]+1 and b["actual_manifold_generation"]==a["actual_manifold_generation"]+1 for a,b in zip(before,before[1:]))
+    return phase_contacts,phase_sums,[normalized_phase(x) for x in before],[normalized_phase(x) for x in after],before,after
 def verify(folder,arm):
     obs=read(folder/"observations.jsonl");trace=read(folder/"runtime.jsonl")
     def grp(k):return [r["data"] for r in obs if r["kind"]==k]
@@ -70,6 +100,8 @@ def verify(folder,arm):
     sums=[actual_support(x,identity) for x in supports]
     high=sum(x["actual_support_load_ratio"]>=1.8 for x in sums)
     assert high==186 and sum(x["actual_support_valid"] for x in sums)==269 and close(max(x["actual_support_load_ratio"] for x in sums),3.58536575447143)
+    phase_contacts,phase_sums,phase_before,phase_after,raw_before,raw_after=verify_phase_records(obs,identity)
+    assert sum(x["actual_support_load_ratio"]>=1.8 for x in phase_sums)==186 and sum(x["actual_support_valid"] for x in phase_sums)==269 and close(max(x["actual_support_load_ratio"] for x in phase_sums),3.58536575447143)
     assert [r["tick"] for r in rows]==[x["tick"] for x in contacts]==list(range(1,1101))
     assert tuple(x["tick"] for x in views)==DRY_VIEWS
     assert all(x["physical"]==rows[x["tick"]-1] and x["actual_ground"]==contacts[x["tick"]-1] and x["camera"]["manual"]==0 for x in views)
@@ -81,8 +113,11 @@ def verify(folder,arm):
     assert all(x["data"]["backend"]=="dust_billboard_only" and x["data"]["dust"]==42 and x["data"]["grounded"] and x["data"]["solver_patch_ns"]>0 for x in dry_dust)
     positive=unsupported=births=pulses=soil=mineral=0
     samples=[]
-    for c,support in zip(contacts,sums):
-        m=c["stats"]; src=c["actual_source"]
+    for index,((c,m),support) in enumerate(zip(phase_contacts,phase_sums)):
+        src=c["actual_source"]
+        prior_phase_stats=raw_before[index]["ground"]["stats"]
+        if arm=="grit":
+            assert prior_phase_stats["positive_solver_ticks"]==positive and prior_phase_stats["unsupported_ticks"]==unsupported and prior_phase_stats["births"]==births and prior_phase_stats["pressure_pulses"]==pulses,(index+1,"actual source pre-step counters do not match previous actual post-step")
         actual_dry=c["actual_terrain_positive"] and src["terrain_kind"]=="DIRT" and not c["actual_ground_in_lake"] and not c["actual_outside"] and src["actual_solver_dt"]>0 and src["actual_speed_mps"]>=.8 and mag(src["normal"])**2>=.9
         if actual_dry:
             assert src["actual_impulse_ns"]>0 and src["actual_wetness"]==0
@@ -117,10 +152,10 @@ def verify(folder,arm):
     if arm=="grit":
         assert positive==len(samples) and positive+unsupported==1100 and soil>=8 and mineral>=2 and pulses>0 and 20<=births<=150
         assert result["final_dry_grit"]["actual_support_ticks"]==269 and close(result["final_dry_grit"]["peak_support_load_ratio"],3.58536575447143)
-        assert result["final_dry_grit"]==contacts[-1]["stats"]
+        assert result["final_dry_grit"]==raw_after[-1]["ground"]["stats"]==contacts[-1]["stats"]
     else:assert result["final_dry_grit"]=={}
-    report={"actual_natural_physical_and_source_camera_rows":1100,"canonical_prior_actual_sha256":digest,"actual_dry_solver_samples":len(samples),"actual_peak_individual_dry_load_ratio":max(x["actual_load_ratio"] for x in samples),"actual_peak_dry_support_ratio":max(x["actual_support_load_ratio"] for x in sums),"actual_high_support_frames":high,"actual_peak_dry_impulse_ns":max(x["actual_impulse_ns"] for x in samples),"original_fine_dust_events":len(dry_dust),"actual_source_dry_births":births,"actual_source_soil_births":soil,"actual_source_mineral_births":mineral,"actual_pressure_pulses":pulses,"actual_peak_live":result["final_dry_grit"].get("peak_live",0),"raw_trace_sha256":sha(folder/"runtime.jsonl"),"raw_observations_sha256":sha(folder/"observations.jsonl"),"native_art_review_pending":True}
-    return report,without_stats(contacts),without_stats(views),dust_events,normalized_support(supports)
+    report={"actual_natural_physical_and_source_camera_rows":1100,"actual_solver_generation_pairs":len(phase_sums),"canonical_prior_actual_sha256":digest,"actual_dry_solver_samples":len(samples),"actual_peak_individual_dry_load_ratio":max(x["actual_load_ratio"] for x in samples),"actual_peak_dry_support_ratio":max(x["actual_support_load_ratio"] for x in sums),"actual_high_support_frames":high,"actual_peak_dry_impulse_ns":max(x["actual_impulse_ns"] for x in samples),"original_fine_dust_events":len(dry_dust),"actual_source_dry_births":births,"actual_source_soil_births":soil,"actual_source_mineral_births":mineral,"actual_pressure_pulses":pulses,"actual_peak_live":result["final_dry_grit"].get("peak_live",0),"raw_trace_sha256":sha(folder/"runtime.jsonl"),"raw_observations_sha256":sha(folder/"observations.jsonl"),"native_art_review_pending":True}
+    return report,without_stats(contacts),without_stats(views),dust_events,normalized_support(supports),phase_before,phase_after
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--root",type=Path,required=True)

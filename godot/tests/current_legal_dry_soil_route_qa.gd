@@ -18,6 +18,11 @@ var target:DescentTarget
 const DRAW_TICKS:=[526,534,542,546,550,558,566,574,590,606,622,650,690,730,770,810,850,890,930,970,1010,1050,1090]
 const DRY_VIEW_TICKS:=[120,136,144,156,172,188,204,220,236,252,268,284,300,316,332,348,364,380,396,406,420]
 const Fit=preload("res://scripts/impact_framing.gd")
+class PhaseProbe:
+	extends Node
+	var callback:Callable
+	func _physics_process(_delta:float)->void:
+		if callback.is_valid():callback.call()
 func _initialize()->void:call_deferred("run")
 func check(ok:bool,label:String)->void:
 	checks+=1;bad+=int(not ok);print(("PASS " if ok else "FAIL ")+label)
@@ -164,6 +169,21 @@ func actual_all_ground_support()->Dictionary:
 			if common_dt==0.:common_dt=dt
 	var mass:float=g.tire.mass
 	return {"tick":int(g.tick),"actual_world_surface_id":str(actual_surface.get_instance_id()),"actual_tire_center":v(center),"actual_mass_kg":mass,"actual_surface_manifold_count":g.tire.surface_manifolds.size(),"actual_finite_samples":samples,"eligible_source_indices":eligible,"actual_dirt_support_sum_ns":sum_j,"actual_dirt_strongest_ns":peak_j,"actual_dt":common_dt,"actual_dirt_support_ratio":sum_j/maxf(.0001,mass*9.82*common_dt) if common_dt>0. else 0.}
+func observe_solver_phase(label:String,priority:int)->void:
+	# Two read-only probes bracket original source _physics_process. The
+	# real TireDeformableBody integration counter identifies which exact
+	# manifold generation was consumed; no time-shift assumption.
+	if not is_instance_valid(g) or g.state!="RUNNING" or g.tick>STOP_TICK:return
+	var ground:=actual_ground_observation()
+	ground["tick"]=int(g.tick)
+	record("dry_phase_"+label,{"game_tick":int(g.tick),"actual_engine_physics_frame":Engine.get_physics_frames(),"actual_manifold_generation":int(g.tire.fitting_contact_tick),"actual_tire_instance_id":str(g.tire.get_instance_id()),"actual_source_physics_priority":g.process_physics_priority,"observer_physics_priority":priority,"ground":ground,"support":actual_all_ground_support()},true)
+func install_phase_probes()->void:
+	var pre:=PhaseProbe.new();pre.name="ReadOnlyDrySolverBeforeGame";pre.process_physics_priority=-100
+	pre.callback=observe_solver_phase.bind("before",pre.process_physics_priority)
+	root.add_child(pre)
+	var post:=PhaseProbe.new();post.name="ReadOnlyDrySolverAfterGame";post.process_physics_priority=100
+	post.callback=observe_solver_phase.bind("after",post.process_physics_priority)
+	root.add_child(post)
 func stop(code:int)->void:
 	if is_instance_valid(g):g.trace.close()
 	if output!=null:output.close()
@@ -217,6 +237,7 @@ func run()->void:
 	check(g.state=="RUNNING" and g.run_id==1 and g.shots==4 and not g.tire.freeze and is_equal_approx(g.tire.linear_velocity.length(),13.0) and g.tick==0,"actual one public Space at legal launch tick0")
 	record("launch",body_row(),true)
 	if bad:stop(4);return
+	install_phase_probes()
 	var first_hit:Dictionary={}
 	var prior_fragments:Array[Dictionary]=[]
 	var prefix:Array[int]=[]
