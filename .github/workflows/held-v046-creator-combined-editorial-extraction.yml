@@ -1,0 +1,241 @@
+name: Held original Creator combined actual native editorial extraction
+# Read-only exact previous artifact; no checkout, game execution, or rerender.
+on:
+  push:
+    branches:
+      - godot/future-v046-creator-combined-editorial-extraction-hosted-qa
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: held-v046-creator-combined-editorial-extraction
+  cancel-in-progress: false
+jobs:
+  extract:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v046-creator-combined-editorial-extraction-hosted-qa' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Fetch only exact immutable prior artifact and verify official receipts
+        shell: bash
+        timeout-minutes: 12
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = dseeker/tirechaos
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-creator-combined-editorial-extraction-hosted-qa
+          test -n "$GH_TOKEN"
+          ROOT="$RUNNER_TEMP/creator-combined-original-extraction-$GITHUB_RUN_ID"
+          mkdir "$ROOT"
+          echo "EXTRACTION_ROOT=$ROOT" >> "$GITHUB_ENV"
+          echo "EDITORIAL=$ROOT/editorial" >> "$GITHUB_ENV"
+          API="https://api.github.com/repos/dseeker/tirechaos"
+          auth=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
+          curl --fail --silent --show-error --connect-timeout 20 --max-time 90 "${auth[@]}" "$API/git/commits/$GITHUB_SHA" -o "$ROOT/current-commit.json"
+          curl --fail --silent --show-error --connect-timeout 20 --max-time 90 "${auth[@]}" "$API/compare/6d59476cbd2075e072aa45e94c2b658e12bb8731...$GITHUB_SHA" -o "$ROOT/current-compare.json"
+          curl --fail --silent --show-error --connect-timeout 20 --max-time 90 "${auth[@]}" "$API/actions/runs/52834644844" -o "$ROOT/original-run.json"
+          curl --fail --silent --show-error --connect-timeout 20 --max-time 90 "${auth[@]}" "$API/actions/artifacts/18276727685" -o "$ROOT/original-artifact.json"
+          /usr/bin/python3 - "$ROOT" "$GITHUB_SHA" <<'PY'
+          import json,pathlib,sys
+          root=pathlib.Path(sys.argv[1]);head=sys.argv[2]
+          def unique(rows):
+              out={}
+              for k,v in rows:
+                  if k in out:raise ValueError("duplicate key "+k)
+                  out[k]=v
+              return out
+          def get(n):return json.loads((root/n).read_text(),object_pairs_hook=unique)
+          c=get("current-commit.json");comparison=get("current-compare.json");run=get("original-run.json");a=get("original-artifact.json")
+          assert c["sha"]==head and [x["sha"] for x in c["parents"]]==["6d59476cbd2075e072aa45e94c2b658e12bb8731"]
+          assert comparison["ahead_by"]==comparison["total_commits"]==1 and comparison["behind_by"]==0 and [(f["filename"],f["status"]) for f in comparison["files"]]==[(".github/workflows/held-v046-creator-combined-editorial-extraction.yml","added")]
+          assert run["id"]==52834644844 and run["head_sha"]=="6d59476cbd2075e072aa45e94c2b658e12bb8731" and run["status"]=="completed" and run["conclusion"]=="success" and run["run_attempt"]==1 and run["event"]=="push"
+          assert run["head_repository"]["full_name"]=="dseeker/tirechaos" and run["path"]==".github/workflows/held-v046-creator-combined-native-capture.yml"
+          assert a["id"]==18276727685 and a["name"]=="v046-creator-combined-native-capture-raw" and a["size_in_bytes"]==711799219 and not a["expired"] and a["digest"]=="sha256:f926c92a6dbfec543bd3b80f85b885f6817e36672af5a066428694ca7ec92a65"
+          assert a["workflow_run"]["id"]==run["id"] and a["workflow_run"]["head_sha"]==run["head_sha"] and a["workflow_run"]["head_repository_id"]==a["workflow_run"]["repository_id"]==1158191377
+          print("actual official successful immutable prior artifact and exact workflow-only child")
+          PY
+          # Curl follows the official temporary redirect, but never forwards
+          # Authorization to a different host (no --location-trusted).
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 600 "${auth[@]}" "$API/actions/artifacts/18276727685/zip" -o "$ROOT/original.zip" --write-out 'actual_http=%{http_code} exact_download_bytes=%{size_download}\n' | tee "$ROOT/download-receipt.txt"
+          test "$(stat -c '%s' "$ROOT/original.zip")" = 711799219
+          echo "f926c92a6dbfec543bd3b80f85b885f6817e36672af5a066428694ca7ec92a65  $ROOT/original.zip" | sha256sum -c | tee "$ROOT/original-sha256.txt"
+      - name: Decode original 720 actual PNGs and create small before-after editorial evidence
+        shell: bash
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          if ! /usr/bin/python3 -c 'from PIL import Image, ImageDraw';then
+            sudo apt-get update -q
+            sudo apt-get install -y python3-pil
+          fi
+          /usr/bin/python3 - "$EXTRACTION_ROOT/original.zip" "$EDITORIAL" <<'PY'
+          import hashlib,io,json,math,os,pathlib,re,shutil,subprocess,sys,zipfile
+          from PIL import Image,ImageDraw
+          archive=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2])
+          AID=18276727685;RUN=52834644844
+          EXPECTED="f926c92a6dbfec543bd3b80f85b885f6817e36672af5a066428694ca7ec92a65"
+          CANDIDATE="50dc3025d47a2ec14112c2470e0a4a39b2d2073e"
+          QA="86bca568d644df0268a9b0261889a46c7a164d03"
+          WORKFLOW="6d59476cbd2075e072aa45e94c2b658e12bb8731"
+          SOURCE="440c9b90f74aeed8bd1e540b7c3cb5632999c4ed"
+          BUDGET=28_000_000
+          def need(ok,label):
+              if not ok:raise ValueError(label)
+          def unique(rows):
+              out={}
+              for k,v in rows:
+                  if k in out:raise ValueError("duplicate key "+k)
+                  out[k]=v
+              return out
+          def dec(b):return json.loads(b,object_pairs_hook=unique,parse_constant=lambda k:(_ for _ in ()).throw(ValueError(k)))
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def file_sha(p):
+              with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
+          def size_now():return sum(p.stat().st_size for p in out.iterdir() if p.is_file())
+          def equal(a,b):
+              if isinstance(a,(int,float)) and not isinstance(a,bool) and isinstance(b,(int,float)) and not isinstance(b,bool):
+                  return math.isfinite(a) and math.isfinite(b) and abs(a-b)<=1e-4
+              if type(a)!=type(b):return False
+              if isinstance(a,list):return len(a)==len(b) and all(equal(x,y) for x,y in zip(a,b))
+              if isinstance(a,dict):return a.keys()==b.keys() and all(equal(a[k],b[k]) for k in a)
+              return a==b
+          def comparable(c):
+              art=c["actual_art"];fs=c["frames"];rows=[]
+              for f in fs:
+                  row={k:f[k] for k in ("body_pose","body_speed","body_velocity","body_spin","hits","running","time_scale","camera_pose","camera_fov","body_full","body_height_ratio","body_clear","actual_skate","actual_formation")}
+                  row["relative_tick"]=f["tick"]-fs[0]["tick"];row["relative_process"]=f["process_frame"]-fs[0]["process_frame"]
+                  row["props"]=[{k:b[k] for k in ("id","actual","displacement","speed","projection")} for b in f["props"]];rows.append(row)
+              contacts=[{**{k:x[k] for k in ("prop","actual_speed_mps","actual_source")},"relative_tick":x["tick"]-fs[0]["tick"]} for x in c["direct_contacts"]]
+              return {"source_hull":{k:art[k] for k in ("original_geometry_sha","original_collider_sha","original_ground_face_count","original_collider_face_count","ramp_collider_size","ramp_collider_pose")},"launch":c["launch"],"initial_props":c["initial_props"],"frames":rows,"contacts":contacts}
+          need(archive.stat().st_size==711799219 and file_sha(archive)==EXPECTED,"exact prior official raw artifact byte length and SHA256")
+          out.mkdir(parents=True,exist_ok=False)
+          z=zipfile.ZipFile(archive)
+          names=z.namelist()
+          need(len(names)==len(set(names)) and all(not n.startswith("/") and "\\" not in n and ".." not in pathlib.PurePosixPath(n).parts for n in names) and z.testzip() is None,"original ZIP unique safe entries and complete CRC")
+          def get(n):
+              need(n in names,"original entry absent "+n);return z.read(n)
+          def obj(n):return dec(get(n))
+          identity=obj("identity.json")
+          need(identity["run"]==str(RUN) and identity["attempt"]=="1" and identity["workflow"]==WORKFLOW and identity["runtime"]==identity["route"]==CANDIDATE and identity["qa"]==QA and identity["source"]==SOURCE,"original exact actual runtime/QA identity")
+          pre=get("source-pre.json")
+          need(pre==get("source-post-import.json")==get("source-final.json") and sha(pre)==get("source-pre.sha256").decode().split()[0],"exact original all-tracked pre/import/final manifest")
+          manifest=dec(pre)
+          need(len(manifest)>3600 and all(r["expected_git_blob"]==r["actual_git_blob"] and re.fullmatch(r"[a-f0-9]{64}",r["sha256"]) for r in manifest),"actual original all source files matched")
+          for n in ("post-import-tracked.patch","post-import-staged.patch","final-tracked.patch","final-staged.patch"):need(not get(n),"original tracked drift "+n)
+          verified=obj("verified.json");paired=obj("actual-before-after-verification.json")
+          need(verified["acceptance"] and paired["acceptance"] and not verified["public_media_eligible"] and not paired["public_media_eligible"] and not verified["editorial_accepted"] and not paired["editorial_accepted"],"original all six native and paired technical gates, no art acceptance")
+          evidence_entries=["identity.json","source-pre.json","source-post-import.json","source-final.json","source-pre.sha256","source-guard.log","post-import-status.txt","post-import-tracked.patch","post-import-staged.patch","final-status.txt","final-tracked.patch","final-staged.patch","engine-version.txt","engine-executable-sha256.log","editor-archive-sha256.log","selected-vulkan-device.json","verified.json","actual-before-after-verification.json","final-result.txt"]
+          captures={};reports={};corrected={};verified_pngs=0
+          for v in range(3):
+              for arm in ("stock","positive"):
+                  name=f"camera-{v}-{arm}";prefix=name+"/raw/"
+                  c=obj(prefix+"candidate-capture.json");q=obj(prefix+"candidate-native-verification.json");frames=c["frames"]
+                  need(c["base_public_source"]==SOURCE and c["candidate_source"]==c["route_source"]==CANDIDATE and c["camera_choice"]==v and c["art_expected"]==(arm=="positive") and c["native_raw_complete"] and not c["public_media_eligible"] and not c["editorial_accepted"] and not c["physical_gpu_qualified"],"actual exact held source arm "+name)
+                  need(q["technical_gate_passed"] and q["actual_unique_pngs"]==120 and q["actual_direct_dynamic_contacts"]==["Prop_000","Prop_001","Prop_002"],"original actual camera/contact gate "+name)
+                  need(len(frames)==120 and all(f["index"]==i and f["path"]==f"frame_{i:04d}.png" and f["actual_framebuffer"]==[1280,720] and f["draw_calls"]>0 and f["primitives"]>0 for i,f in enumerate(frames)),"actual source 120 consecutive frame schema "+name)
+                  need(all(frames[i]["tick"]-frames[i-1]["tick"]==4 and frames[i]["process_frame"]-frames[i-1]["process_frame"]==1 for i in range(1,120)),"actual source four physical ticks per draw "+name)
+                  seen=set()
+                  for f in frames:
+                      b=get(prefix+f["path"])
+                      need(sha(b)==f["sha256"],"actual raw frame source SHA "+name+"/"+f["path"])
+                      with Image.open(io.BytesIO(b)) as im:
+                          im.load();need(im.format=="PNG" and im.size==(1280,720),"actual original PNG decode")
+                      seen.add(f["sha256"]);verified_pngs+=1
+                  need(len(seen)==120,"unique original moving frames")
+                  trace=get(prefix+"runtime.jsonl");need(sha(trace)==c["trace_sha256"],"original source trace bytes")
+                  t=[dec(l) for l in trace.splitlines() if l.strip()]
+                  effects=[r["data"] for r in t if r["event"]=="creator_contact_fx"]
+                  need(effects==c["actual_contact_fx_records"] and len(effects)==(3 if arm=="positive" else 0),"actual original trace and native source effect records")
+                  live=sum(f["actual_contact_fx"]["actual_live_spectacle_nodes"]>0 and f["actual_contact_fx"]["actual_active_emitters"]>0 for f in frames)
+                  medium=sum(any(b.get("actual_visible",0)>0 for b in f["actual_contact_fx"]["actual_material_batches"]) for f in frames)
+                  need(medium==q["actual_live_medium_frames"] and (live>=4 and medium>=3 if arm=="positive" else live==medium==0),"independently recomputed actual live native source medium/fine emitter witness")
+                  # A local variable named live was reused by the original verifier's
+                  # report serializer. Original acceptance gate evaluated true count
+                  # before the reuse. Preserve original bytes, expose corrected integer.
+                  need(isinstance(q["actual_live_fx_frames"],list),"expected original report field provenance")
+                  corrected[name]={"actual_live_fx_frame_count":live,"actual_live_medium_frames":medium,"original_live_fx_field_is_list":True,"actual_contact_records":effects}
+                  captures[name]=c;reports[name]=q
+                  evidence_entries += [prefix+"candidate-capture.json",prefix+"candidate-native-verification.json",prefix+"runtime.jsonl",name+"/command.txt",name+"/engine.log",name+"/exit-code.txt",name+"/verify.log",name+"/verify-exit-code.txt",name+"/x11-live.txt",name+"/total-wall-seconds.txt"]
+          need(verified_pngs==720,"720 actual original raw frames fully SHA/PNG decoded")
+          metadata_hashes={}
+          with zipfile.ZipFile(out/"source-evidence.zip","w",compression=zipfile.ZIP_DEFLATED,compresslevel=7) as dst:
+              for n in evidence_entries:
+                  b=get(n);metadata_hashes[n]=sha(b);dst.writestr(n,b)
+          def im_for(name,index):
+              b=get(f"{name}/raw/frame_{index:04d}.png")
+              with Image.open(io.BytesIO(b)) as im:return im.convert("RGB")
+          def label(draw,xy,text):draw.text(xy,text,fill="white")
+          boards={};previews={}
+          for v in range(3):
+              stock=f"camera-{v}-stock";positive=f"camera-{v}-positive"
+              a,b=captures[stock],captures[positive];q=reports[positive];frames=b["frames"]
+              need(equal(comparable(a),comparable(b)),"independent actual physical/camera/hull paired equality "+str(v))
+              first=min(x["tick"] for x in b["direct_contacts"] if x["prop"] in ("Prop_000","Prop_001","Prop_002"))
+              contact=min(range(120),key=lambda i:abs(frames[i]["tick"]-first))
+              moving=q["best_candidate_window"]["dual_frame_indexes"]
+              live=[i for i in moving if frames[i]["actual_contact_fx"]["actual_live_spectacle_nodes"]>0 and any(x.get("actual_visible",0)>0 for x in frames[i]["actual_contact_fx"]["actual_material_batches"])]
+              # Honest fallback only for review if visible action and live medium do not overlap.
+              action=live[len(live)//2] if live else (moving[len(moving)//2] if moving else contact)
+              selected=[0,max(0,contact-4),contact,action,min(119,contact+36),119]
+              full=Image.new("RGB",(2560,1508),"#111923");dr=ImageDraw.Draw(full)
+              for row,i in enumerate((0,action)):
+                  for col,name in enumerate((stock,positive)):
+                      x=col*1280;y=row*754
+                      label(dr,(x+8,y+8),f"{name} | original full 1280x720 | actual frame {i}")
+                      full.paste(im_for(name,i),(x,y+34))
+              full_path=out/f"camera-{v}-full-paired.png";full.save(full_path,compress_level=7)
+              thumb=Image.new("RGB",(1280,6*386),"#111923");dr=ImageDraw.Draw(thumb)
+              for row,i in enumerate(selected):
+                  for col,name in enumerate((stock,positive)):
+                      x=col*640;y=row*386
+                      label(dr,(x+6,y+4),f"{name} | actual frame {i}, {frames[i]['body_speed']*3.6:.0f} km/h")
+                      im=im_for(name,i);im.thumbnail((640,360));thumb.paste(im,(x,y+26))
+              thumb_path=out/f"camera-{v}-matched-actual-board.jpg";thumb.save(thumb_path,quality=88)
+              boards[str(v)]={"actual_camera_type":b["camera_type"],"actual_contact_frame":contact,"actual_action_frame":action,"actual_action_has_dual_medium_overlap":bool(live),"actual_full_png_indices":[0,action],"actual_review_jpeg_indices":selected,"full_png_sha256":file_sha(full_path),"review_jpeg_sha256":file_sha(thumb_path),"actual_same_pair_source_exact_python_equality":comparable(a)==comparable(b)}
+          need(size_now()<BUDGET-1_000_000,"mandatory small full PNG boards+exact metadata fit editorial transfer budget")
+          # Optional silent 720p editorial motion proxy: genuine original 120
+          # fixed-step actual PNGs, no generated images/interpolation/sound. Lossy
+          # explicitly and not eligible for future release media or final assembly.
+          for v in range(3):
+              name=f"camera-{v}-positive";dst=out/f"camera-{v}-positive-editorial-720p.mp4"
+              if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+                  previews[str(v)]={"available":False,"reason":"runner ffmpeg unavailable"};continue
+              tmp=out/f".{name}-encode.log"
+              with tmp.open("wb") as err:
+                  proc=subprocess.Popen(["ffmpeg","-v","error","-f","image2pipe","-framerate","30","-vcodec","png","-i","pipe:0","-an","-c:v","libx264","-preset","fast","-crf","23","-pix_fmt","yuv420p","-movflags","+faststart",str(dst)],stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=err)
+                  try:
+                      for i in range(120):proc.stdin.write(get(f"{name}/raw/frame_{i:04d}.png"))
+                      proc.stdin.close();rc=proc.wait(timeout=180)
+                  except Exception:
+                      proc.kill();proc.wait();rc=1
+              tmp.unlink()
+              if rc!=0 or not dst.is_file() or size_now()>BUDGET-1_000_000:
+                  dst.unlink(missing_ok=True);previews[str(v)]={"available":False,"reason":"encoder or bounded editorial transfer budget"};continue
+              probe=dec(subprocess.check_output(["ffprobe","-v","error","-count_frames","-show_entries","stream=codec_type,width,height,r_frame_rate,nb_read_frames,duration","-of","json",str(dst)]))
+              streams=probe["streams"]
+              need(len(streams)==1 and streams[0]["codec_type"]=="video" and streams[0]["width"]==1280 and streams[0]["height"]==720 and streams[0]["nb_read_frames"]=="120" and streams[0]["r_frame_rate"]=="30/1","actual editorial 720p 120-frame original timing decode")
+              previews[str(v)]={"available":True,"sha256":file_sha(dst),"actual_source_frame_hashes":[f["sha256"] for f in captures[name]["frames"]],"actual_frame_count":120,"actual_resolution":[1280,720],"fps":30,"audio":"none","lossy_editorial_only":True}
+          result={"original_artifact_id":AID,"original_run":RUN,"original_raw_sha256":EXPECTED,"original_raw_size":archive.stat().st_size,"original_crc_ok":True,"original_all_source_manifest_sha256":sha(pre),"actual_original_png_frames_independently_decoded":verified_pngs,"original_technical_gate_passed":True,"actual_native_effect_count_recomputed":corrected,"boards":boards,"preview_movies":previews,"original_metadata_entry_sha256":metadata_hashes,"metadata_zip_sha256":file_sha(out/"source-evidence.zip"),"public_media_eligible":False,"editorial_accepted":False,"physical_gpu_qualified":False,"rerendered":False}
+          (out/"editorial-extraction.json").write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
+          need(size_now()<=BUDGET,"editorial transfer budget")
+          print("ACTUAL ORIGINAL NATIVE EXTRACTION GREEN frames",verified_pngs,"output bytes",size_now(),"no marketing approval")
+          PY
+          cp "$EXTRACTION_ROOT/original-run.json" "$EXTRACTION_ROOT/original-artifact.json" "$EXTRACTION_ROOT/download-receipt.txt" "$EXTRACTION_ROOT/original-sha256.txt" "$EDITORIAL/"
+          /usr/bin/python3 - "$EDITORIAL" <<'PY'
+          import pathlib,sys
+          p=pathlib.Path(sys.argv[1]);total=sum(f.stat().st_size for f in p.iterdir() if f.is_file())
+          assert total<=29_000_000,total
+          print("bounded editorial transfer bytes",total)
+          PY
+      - name: Preserve independently decoded small actual editorial bundle
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v046-creator-combined-original-editorial-review
+          path: ${{ env.EDITORIAL }}/
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 1
