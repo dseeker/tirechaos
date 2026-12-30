@@ -22,6 +22,27 @@ var queries:=0
 var peak_queries:=0
 var peak_active:=0
 var total_projected:=0
+# Explicit full-quality Web review only. No saved/default change.
+var _ray_reuse:ReusableRayParameters
+
+class ReusableRayParameters extends RefCounted:
+	var parameters:PhysicsRayQueryParameters3D
+	var allocations:=0
+	func configure(from_point:Vector3,to_point:Vector3,mask:int,excluded:Array[RID])->PhysicsRayQueryParameters3D:
+		if parameters==null:
+			parameters=PhysicsRayQueryParameters3D.new()
+			allocations+=1
+		# A private object, only used for synchronous intersect_ray.
+		# Reset every per-call field, including documented stock defaults.
+		parameters.from=from_point;parameters.to=to_point
+		parameters.collision_mask=mask;parameters.exclude=excluded
+		parameters.collide_with_bodies=true;parameters.collide_with_areas=false
+		parameters.hit_back_faces=true;parameters.hit_from_inside=false
+		return parameters
+
+static func ray_reuse_requested_for(web:bool,full_quality:bool,args:PackedStringArray)->bool:
+	return web and full_quality and "--web-shadow-ray-reuse-review" in args and "--no-web-shadow-ray-reuse-review" not in args
+
 static func enabled()->bool:
 	return (OS.has_feature("web") or "--web-stable-shadows" in OS.get_cmdline_user_args()) and not "--web-shadowmaps" in OS.get_cmdline_user_args()
 static func install(light:DirectionalLight3D)->void:
@@ -33,6 +54,7 @@ static func install(light:DirectionalLight3D)->void:
 	light.add_child(system)
 func _ready()->void:
 	add_to_group("web_projected_ground_shadows")
+	if ray_reuse_requested_for(OS.has_feature("web"),WebProfile.ipad_full_quality_active(),OS.get_cmdline_user_args()):_ray_reuse=ReusableRayParameters.new()
 	top_level=true;global_transform=Transform3D.IDENTITY
 	scope=sun
 	while scope.get_parent()!=null and not scope.get_parent() is Viewport:scope=scope.get_parent()
@@ -118,8 +140,13 @@ func _select(camera:Camera3D)->void:
 	peak_active=maxi(peak_active,active.size())
 func _ray(space:PhysicsDirectSpaceState3D,p:Vector2,top:float,bottom:float,exclude:Array[RID])->Dictionary:
 	queries+=1
-	var q:=PhysicsRayQueryParameters3D.create(Vector3(p.x,top,p.y),Vector3(p.x,bottom,p.y),GROUND_MASK,exclude)
-	q.collide_with_bodies=true;q.collide_with_areas=false
+	var from_point:=Vector3(p.x,top,p.y)
+	var to_point:=Vector3(p.x,bottom,p.y)
+	var q:PhysicsRayQueryParameters3D
+	if _ray_reuse!=null:q=_ray_reuse.configure(from_point,to_point,GROUND_MASK,exclude)
+	else:
+		q=PhysicsRayQueryParameters3D.create(from_point,to_point,GROUND_MASK,exclude)
+		q.collide_with_bodies=true;q.collide_with_areas=false
 	return space.intersect_ray(q)
 func footprint(center:Vector3,extent:Vector3,ground_y:float,to_sun:Vector3)->Dictionary:
 	var hover:=maxf(0.0,center.y-ground_y-extent.y*.5)

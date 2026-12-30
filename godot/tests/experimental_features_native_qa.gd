@@ -62,8 +62,8 @@ func run()->void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--experimental-test-phase="):phase=arg.trim_prefix("--experimental-test-phase=")
 	var p:=root.get_node("PlayerSettings")
-	var expected_feature_ids:Array[String]=["proton_scatter_bake","avalanche_summit","terrain3d_swiss","terrain3d_caldera","voxel_native","photogrammetry_detail","everest_survey_relief","surveyed_cinema_lighting","standalone_daylight","outdoor_contact_grade","surface_fx_textured","material_shard_tier","stable_regional_ground_stream","hud_motion_review","touch_first_controls","touch_copy_review","real_carton_material"]
-	check(p.experimental_values.size()==expected_feature_ids.size() and p.values.master==.65,"existing settings format retains exact seventeen known feature choices without changing audio preference")
+	var expected_feature_ids:Array[String]=["proton_scatter_bake","avalanche_summit","terrain3d_swiss","terrain3d_caldera","voxel_native","photogrammetry_detail","everest_survey_relief","surveyed_cinema_lighting","standalone_daylight","outdoor_contact_grade","surface_fx_textured","material_shard_tier","stable_regional_ground_stream","hud_motion_review","touch_first_controls","touch_copy_review","real_carton_material","tire_height_r8_review","lake_impact_uniform_reuse"]
+	check(p.experimental_values.size()==expected_feature_ids.size() and p.values.master==.65,"existing settings format retains exact nineteen known feature choices without changing audio preference")
 	for key in expected_feature_ids:check(p.experimental_values.has(key),"known feature key "+key)
 	check(ExperimentalFeatures.requested(&"proton_scatter_bake",PackedStringArray(["--scatter-live","--scatter-baked=custom.res"]),false)==false,"historical explicit live-scatter flag wins")
 	check(ExperimentalFeatures.requested(&"voxel_native",PackedStringArray(["--voxel-runtime-qa","--voxel-fallback"]),false)==false,"historical explicit baked voxel fallback wins")
