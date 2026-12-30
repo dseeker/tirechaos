@@ -29,6 +29,10 @@ var layout_hint:Label
 var actions_were_visible:=false
 var wide_help_text:=""
 var wide_help_tooltip:=""
+var wide_help_font_size:=13
+var wide_help_font_override:=false
+var wide_power_tooltip:=""
+var wide_range_visible:=true
 var wide_hint_text:=""
 var wide_hint_tooltip:=""
 var wide_column_separation:=0
@@ -214,18 +218,30 @@ func _compact_short(on:bool)->void:
 	compact_short_active=on
 	# Both actual pointer surfaces stay >=44px; compact only the generous
 	# display padding, not the original Range values or input callback.
-	angle.custom_minimum_size=Vector2(124,68) if on else Vector2(132,82)
-	power.custom_minimum_size=Vector2(170,52) if on else Vector2(184,58)
-	heading.add_theme_font_size_override("font_size",16 if on else 18)
-	energy.add_theme_font_size_override("font_size",16 if on else 18)
+	angle.custom_minimum_size=Vector2(124,56) if on else Vector2(132,82)
+	power.custom_minimum_size=Vector2(170,48) if on else Vector2(184,58)
+	heading.add_theme_font_size_override("font_size",15 if on else 18)
+	energy.add_theme_font_size_override("font_size",14 if on else 18)
+	# Short display keeps the full numerical range on the existing energy
+	# readout, so the redundant read-only second label needs no separate row.
+	var range_label:Label=power.get_parent().get_node("ExactPowerRange")
+	range_label.visible=false if on else wide_range_visible
 	if on:
 		layout_column.add_theme_constant_override("separation",2)
-		layout_help.text="DRAG / RELEASE · SPACE Launch · C Camera · P Pause · F7 Map · V Replay · F12 Settings · NO CAREER RECORDS" if wide_help_text.contains("NO CAREER RECORDS") else "DRAG / RELEASE · SPACE Launch · T Timing · C Camera · P Pause · R Reset · F8 Garage · V Replay · M Audio · F12 Settings"
+		layout_help.add_theme_font_size_override("font_size",12)
+		layout_help.text="SPACE Release · F7 Map · C Cam · P Pause · V Replay · F12 Settings · NO RECORDS" if wide_help_text.contains("NO CAREER RECORDS") else "SPACE Launch · T Timing · C Cam · P Pause · R Reset · F8 Garage · V Replay · M Audio · F12 Settings"
 		layout_help.tooltip_text=wide_help_text
+		power.tooltip_text=wide_power_tooltip+"\n"+wide_help_text
 	else:
 		_restore_column_spacing()
+		_restore_help_font()
 		layout_help.text=wide_help_text
 		layout_help.tooltip_text=wide_help_tooltip
+		power.tooltip_text=wide_power_tooltip
+
+func _restore_help_font()->void:
+	if wide_help_font_override:layout_help.add_theme_font_size_override("font_size",wide_help_font_size)
+	else:layout_help.remove_theme_font_size_override("font_size")
 
 func _restore_column_spacing()->void:
 	if wide_column_separation_override:layout_column.add_theme_constant_override("separation",wide_column_separation)
@@ -243,6 +259,10 @@ func sync_compact_actions(ready:bool,viewport:Vector2)->void:
 		# Stock helper has already restored its own action row. Preserve
 		# original stage visibility, e.g. native exploration hides the row.
 		wide_help_text=layout_help.text;wide_help_tooltip=layout_help.tooltip_text
+		wide_help_font_size=layout_help.get_theme_font_size("font_size")
+		wide_help_font_override=layout_help.has_theme_font_size_override("font_size")
+		wide_power_tooltip=power.tooltip_text
+		wide_range_visible=(power.get_parent().get_node("ExactPowerRange") as Label).visible
 		wide_hint_text=layout_hint.text;wide_hint_tooltip=layout_hint.tooltip_text
 		wide_column_separation=layout_column.get_theme_constant("separation")
 		wide_column_separation_override=layout_column.has_theme_constant_override("separation")
@@ -277,6 +297,9 @@ func sync_compact_actions(ready:bool,viewport:Vector2)->void:
 		layout_hint.text=wide_hint_text;layout_hint.tooltip_text=wide_hint_tooltip
 		layout_help.text=wide_help_text;layout_help.tooltip_text=wide_help_tooltip
 		_restore_column_spacing()
+		_restore_help_font()
+		power.tooltip_text=wide_power_tooltip
+		(power.get_parent().get_node("ExactPowerRange") as Label).visible=wide_range_visible
 		angle.custom_minimum_size=wide_dial_min;power.custom_minimum_size=wide_meter_min
 		heading.add_theme_font_size_override("font_size",18);energy.add_theme_font_size_override("font_size",18)
 		compact_layout_active=false;compact_short_active=false
@@ -289,7 +312,7 @@ func synchronize(radial:bool,power_text:String,ready:bool)->void:
 	power.sync_available(ready)
 	var value:=float(angle.source.value)
 	heading.text=("COMPASS   %05.1f°"%fposmod(value,360.)) if radial else ("AIM   %+.1f°"%value)
-	energy.text=power_text
+	energy.text=power_text.replace("LAUNCH / ","")+"   ·   RANGE %.1f–%.1f m/s"%[power.source.min_value,power.source.max_value] if compact_short_active else power_text
 	var range_label:Label=power.get_parent().get_node("ExactPowerRange")
 	range_label.text="%.1f  MIN     /     MAX  %.1f  m/s"%[power.source.min_value,power.source.max_value]
 	angle.queue_redraw()

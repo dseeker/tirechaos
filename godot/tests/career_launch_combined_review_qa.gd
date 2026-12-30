@@ -78,6 +78,11 @@ func measure(g:Node3D,label:String,original_ids:Array,original_signals:Array)->b
 		check(inst.compact_layout_active==compact_wanted and inst.compact_short_active==(compact_wanted and view.size.y<440.),"actual narrow instrument layout follows viewport "+label)
 		check(action_identity(inst)==original_action_identity and action_parents(inst,action_flow),"actual same original special action IDs/signals and one owner "+label)
 		check(inst.compact_actions.visible==action_flow and (not action_flow or not inst.original_actions.visible),"actual special action flow only under narrow instrument "+label)
+		var range_label:Label=inst.power.get_parent().get_node("ExactPowerRange")
+		if inst.compact_short_active:
+			check(not range_label.visible and inst.energy.text.contains("RANGE %.1f–%.1f m/s"%[g.power_slider.min_value,g.power_slider.max_value]) and inst.layout_help.get_line_count()==1,"actual compact range remains visible in same energy readout and key legend is one line "+label)
+		else:
+			check(range_label.visible and not inst.energy.text.contains("RANGE ") and not inst.layout_help.text.is_empty(),"actual original separate range and key legend restored "+label)
 	elif stock_active:
 		check(g.aim_slider.get_parent().get_parent()==g.career_stock_layout.compact and g.power_slider.get_parent().get_parent()==g.career_stock_layout.compact and g.launch_button.get_parent()==g.career_stock_layout.compact,"actual stock original Range/Launch reflow ownership "+label)
 	else:
