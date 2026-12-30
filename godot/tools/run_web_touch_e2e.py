@@ -15,6 +15,7 @@ from web_touch_avalanche_reset import verify_planning_return, verify_fresh_count
 from web_touch_settings_scroll import measured_scrollbar, verify_scroll_arbitration
 from web_touch_qa_server import PROTECTED_LARGE, copy_paced_large, verify_initial_large_pace
 from web_touch_cdp_surface import METHOD, screenshot_deadline, capture_page_surface, verify_same_target, bind_device_metrics
+from web_touch_cdp_screencast import METHOD as SCREENCAST_METHOD, capture_screencast_surface
 
 PUBLIC="440c9b90f74aeed8bd1e540b7c3cb5632999c4ed"
 MODE_GROUPS={"playgrounds":("02","05","06","12"),"precision":("03","04","08","09"),"adrenaline":("07","10","11")}
@@ -80,12 +81,19 @@ def assert_zero_input_fallback(x):
  assert state(x)["actual_input_mouse_from_touch"] is False and state(x)["actual_input_touch_from_mouse"] is False
  assert adapter(x).get("direct_screen_events") is True and adapter(x).get("emulate_mouse_from_touch") is False
 class TouchDriver:
- def __init__(self,page,out,profile,layout_arm="both"):
+ def __init__(self,page,out,profile,layout_arm="both",geographic_screencast=False):
   self.page=page;self.out=out;self.profile=profile;self.cdp=page.context.new_cdp_session(page)
+  self.geographic_screencast=geographic_screencast;self.screencast_session=0;self.native_display_initial=None
   self.layout_arm=layout_arm;self.evidence=[];self.actions=[];self.screens=[];self.target_sizes=[];self.cancel_witnesses=[];self.completed_modes=[];self.completed_geographic=[];self.rotation_witnesses=[];self.action_sheet_scroll_witnesses=[];self.screenshot_attempts=[];self.legacy_witnesses=[];self.device_metrics_bindings=[];self.fingers={};self.last=None
  def bind_initial_device_metrics(self):
   assert not self.device_metrics_bindings
+  if self.geographic_screencast:self.native_display_initial=self.actual_native_display()
   self.device_metrics_bindings.append({"phase":"initial-before-navigation",**bind_device_metrics(self.page,self.cdp,LAND,DPR)})
+ def actual_native_display(self):
+  # Independent actual virtual platform screen; not page's emulated DPR.
+  native=self.cdp.send("Emulation.getScreenInfos")["screenInfos"]
+  assert len(native)==1 and native[0]["devicePixelRatio"]==DPR and [native[0]["width"],native[0]["height"]]==list(LAND),native
+  return native
  def read(self):
   self.last=self.page.evaluate(READ)
   return self.last
@@ -473,20 +481,40 @@ class TouchDriver:
   # Capture the actual current page compositor surface once via its same CDP
   # session. PNG stays lossless; no stale alternate viewport or retry.
   before=self.read();self.geometry(before);start=time.monotonic()
-  record={"label":label,"actual_capture_method":METHOD,"status":"RED_PENDING","original_timeout_seconds":120,"before_seq":before["q"]["seq"],"before_frame":state(before)["frame"]}
+  record={"label":label,"actual_capture_method":SCREENCAST_METHOD if self.geographic_screencast else METHOD,"status":"RED_PENDING","original_timeout_seconds":120,"before_seq":before["q"]["seq"],"before_frame":state(before)["frame"]}
   self.screenshot_attempts.append(record);path=self.out/(label+".png")
   assert not path.exists()
   try:
    with screenshot_deadline(120.):
     x=self.wait(lambda y:y["q"]["seq"]>before["q"]["seq"] and state(y)["frame"]>state(before)["frame"] and y["w"]["frame"]>before["w"]["frame"],"actual-fresh-render-for-screenshot-"+label,60)
     self.geometry(x);assert x["viewport"]["dpr"]==DPR
-    raw,capture=capture_page_surface(self.page,self.cdp,x["viewport"]["inner"],x["viewport"]["visual"],x["viewport"]["dpr"])
+    if self.geographic_screencast:
+     # Preselected exact transport only for actual geographic route, never
+     # after a failed screenshot. The tiny pinned Chromium probe verified
+     # lossless native DPR2 RGB stripes in this startup platform profile.
+     assert x["viewport"]["inner"]==list(LAND) and x["canvas"]["backing"]==[n*DPR for n in LAND]
+     native=self.actual_native_display()
+     record["actual_native_screen"]=native
+     raw,capture=capture_screencast_surface(self.page,self.cdp,x["viewport"]["inner"],x["viewport"]["visual"],x["viewport"]["dpr"],self.screencast_session,raw_sink=path.write_bytes)
+     self.screencast_session=capture["actual_screencast_session_id"]
+     capture["actual_native_screen"]=native
+    else:raw,capture=capture_page_surface(self.page,self.cdp,x["viewport"]["inner"],x["viewport"]["visual"],x["viewport"]["dpr"])
     # Bracket actual surface with same target + scene and observed actual
     # render state; no fabricated exact physics-tick association.
     after=self.read();self.geometry(after);verify_same_target(self.page,self.cdp,capture)
     assert same(state(x),state(after),("scene_instance_id","world_instance_id")) and after["viewport"]["inner"]==x["viewport"]["inner"] and after["canvas"]["backing"]==x["canvas"]["backing"]
     assert after["q"]["seq"]>=x["q"]["seq"] and state(after)["frame"]>=state(x)["frame"]
-    path.write_bytes(raw);size=capture["actual_pixel_size"];digest=hash_file(path)
+    if self.geographic_screencast:
+     assert path.read_bytes()==raw
+     assert self.actual_native_display()==native
+     assert same(state(x),state(after),("actual_geographic_stage","career_mode","body_instance_id","state","explore_visible","launch_serial","camera_manual_view","body_frozen","renderer","physics_engine","physics_hz","actual_render_scale_3d","settings_values")),("geographic capture state changed",label,state(x),state(after))
+     assert state(x)["actual_render_scale_3d"]==1.0 and state(x)["settings_values"]["quality"]==2 and state(x)["renderer"]=="gl_compatibility" and state(x)["physics_engine"]=="Jolt Physics" and state(x)["physics_hz"]==120
+     if label.endswith("-map-ready"):assert state(x)["state"]=="READY" and state(x)["explore_visible"] and state(x)["body_frozen"]
+     elif label.endswith("-launch-panel"):assert state(x)["state"]=="READY" and not state(x)["explore_visible"] and state(x)["body_frozen"]
+     elif label.endswith("-actual-run"):assert state(x)["state"]=="RUNNING" and not state(x)["body_frozen"] and state(x)["launch_serial"]==1
+     else:raise AssertionError(("unexpected geographic capture label",label))
+    else:path.write_bytes(raw)
+    size=capture["actual_pixel_size"];digest=hash_file(path)
     record.update(capture);record.update(status="GREEN",fresh_seq=x["q"]["seq"],fresh_frame=state(x)["frame"],after_seq=after["q"]["seq"],after_frame=state(after)["frame"],actual_capture_elapsed_seconds=time.monotonic()-start,image_sha256=digest)
     self.screens.append({"path":path.name,"sha256":digest,"pixel_size":size,"actual_readback":x,"actual_readback_after":after,"actual_surface_capture":dict(record)})
   except BaseException as exc:
@@ -927,10 +955,11 @@ def main():
  p=argparse.ArgumentParser();p.add_argument("--dist",type=pathlib.Path,required=True);p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--out",type=pathlib.Path,required=True);p.add_argument("--profile",choices=["dedicated-ipad","ordinary-touch","ordinary-inherited"],required=True);p.add_argument("--all-modes",action="store_true");p.add_argument("--persistence",action="store_true");p.add_argument("--route-group",choices=["full","core","playgrounds","precision","adrenaline","preferences","layout-default","layout-negative","geographic-swiss","geographic-everest"],default="full");p.add_argument("--chromium",default=shutil.which("google-chrome") or shutil.which("chromium"));a=p.parse_args()
  assert a.chromium and not a.out.exists();a.out.mkdir(parents=True)
  if a.route_group!="full":assert a.profile=="dedicated-ipad" and not a.all_modes and not a.persistence,("partition groups are dedicated-only, not an ordinary or partial full gate",a)
+ geographic_screencast=a.route_group in ("geographic-swiss","geographic-everest")
  layout_arm={"layout-default":"default","layout-negative":"negative"}.get(a.route_group,"both")
  requested_modes=MODE_GROUPS.get(a.route_group,ALL_MATRIX_MODE_IDS if a.route_group=="full" and a.all_modes else ())
  seal=json.loads(a.seal.read_text());assert seal["runtime_commit"]=="5e0d514239a48ffb754d41165f42832e9685fe7e" and seal["runtime_tree"]=="55fc5f03c57701e8f558e773384cccd6bd5d91fe" and seal["build_profile"]==a.profile;inventory=verify_dist(a.dist.resolve(),seal)
- server_log=[];network=[];console=[];errors=[];paced_responses=[];driver=None;stream=None;actual_bodies=[];result={"status":"RED","public_media_eligible":False,"actual_hardware_ipad":False,"runtime_commit":seal["runtime_commit"],"runtime_tree":seal["runtime_tree"],"qa_commit":seal["qa_commit"],"profile":a.profile,"all_modes_requested":a.all_modes,"route_group":a.route_group,"layout_arm":layout_arm,"requested_mode_ids":list(requested_modes),"actual_completed_mode_ids":[],"actual_group_complete":False}
+ server_log=[];network=[];console=[];errors=[];paced_responses=[];driver=None;stream=None;actual_bodies=[];result={"status":"RED","public_media_eligible":False,"actual_hardware_ipad":False,"runtime_commit":seal["runtime_commit"],"runtime_tree":seal["runtime_tree"],"qa_commit":seal["qa_commit"],"profile":a.profile,"all_modes_requested":a.all_modes,"route_group":a.route_group,"layout_arm":layout_arm,"requested_mode_ids":list(requested_modes),"actual_completed_mode_ids":[],"actual_group_complete":False,"actual_capture_profile":"native-display-dpr2-screencast" if geographic_screencast else "existing-from-surface"}
  with tempfile.TemporaryDirectory() as tmp:
   pathlib.Path(tmp,"tirechaos").symlink_to(a.dist.resolve(),target_is_directory=True)
   class Handler(http.server.SimpleHTTPRequestHandler):
@@ -949,12 +978,14 @@ def main():
   server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Handler,directory=tmp));threading.Thread(target=server.serve_forever,daemon=True).start();base=f"http://127.0.0.1:{server.server_port}/tirechaos/"
   try:
    with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path=a.chromium,headless=True,args=["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"])
+    browser_args=["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]
+    if geographic_screencast:browser_args.append("--screen-info={2360x1640 devicePixelRatio=2}")
+    browser=pw.chromium.launch(executable_path=a.chromium,headless=True,args=browser_args)
     context=browser.new_context(viewport={"width":LAND[0],"height":LAND[1]},screen={"width":LAND[0],"height":LAND[1]},device_scale_factor=DPR,is_mobile=True,has_touch=True,user_agent=UA)
     page=context.new_page();page.add_init_script(DOM_OBSERVER);page.on("pageerror",lambda e:errors.append(str(e)));page.on("console",lambda m:console.append(m.type+": "+m.text))
     def response(r):
      if r.url.startswith(base):network.append({"url":r.url,"status":r.status,"headers":r.headers})
-    page.on("response",response);driver=TouchDriver(page,a.out,a.profile,layout_arm)
+    page.on("response",response);driver=TouchDriver(page,a.out,a.profile,layout_arm,geographic_screencast)
     driver.bind_initial_device_metrics()
     stream=InitialResponseStream(driver.cdp,inventory,base)
     query="?qa=1&touch-e2e=1"+("&touch-controls=1" if a.profile=="ordinary-touch" else "")+("&legacy-settings-proof=1" if a.route_group=="preferences" or a.persistence else "")

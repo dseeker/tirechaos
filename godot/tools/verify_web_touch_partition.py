@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Aggregate independent actual tablet routes; partial GREEN never full GREEN."""
-import argparse,hashlib,json,pathlib,struct
+import argparse,hashlib,json,math,pathlib,struct
 from PIL import Image
 from web_touch_avalanche_reset import verify_planning_return, verify_fresh_countdown
 from web_touch_settings_scroll import measured_scrollbar, verify_scroll_arbitration
@@ -14,8 +14,9 @@ def sha_file(p):
     with p.open("rb") as f:
         for b in iter(lambda:f.read(1024*1024),b""):h.update(b)
     return h.hexdigest()
-def screen_manifest(rows,folder):
+def screen_manifest(rows,folder,geographic=False,native_screen=None):
     assert rows,"no actual route screenshots"
+    prior_session=0
     for r in rows:
         path=pathlib.PurePosixPath(r["path"]);assert len(path.parts)==1 and path.suffix==".png"
         f=folder/path.name;assert f.is_file() and sha_file(f)==r["sha256"]
@@ -25,7 +26,23 @@ def screen_manifest(rows,folder):
         with Image.open(f) as im:assert im.format=="PNG" and list(im.size)==r["pixel_size"];im.verify()
         with Image.open(f) as im:im.load()
         cap=r["actual_surface_capture"];before=r["actual_readback"];after=r["actual_readback_after"]
-        assert cap["status"]=="GREEN" and cap["actual_capture_method"]=="CDP Page.captureScreenshot fromSurface" and cap["target_id"] and cap["url"]
+        assert cap["status"]=="GREEN" and cap["actual_capture_method"]==("CDP Page.startScreencast PNG" if geographic else "CDP Page.captureScreenshot fromSurface") and cap["target_id"] and cap["url"]
+        if geographic:
+            assert native_screen==cap["actual_native_screen"] and len(native_screen)==1 and native_screen[0]["devicePixelRatio"]==2 and [native_screen[0]["width"],native_screen[0]["height"]]==[1180,820]
+            session=cap["actual_screencast_session_id"];assert type(session) is int and session>prior_session;prior_session=session
+            meta=cap["actual_screencast_metadata"];assert abs(meta["deviceWidth"]-1180)<=1.5 and abs(meta["deviceHeight"]-820)<=1.5
+            assert all(math.isfinite(meta[k]) for k in ("deviceWidth","deviceHeight","pageScaleFactor","offsetTop","scrollOffsetX","scrollOffsetY","timestamp"))
+            assert abs(meta["pageScaleFactor"]-1.)<=1e-5 and all(abs(meta[k])<=1.5 for k in ("offsetTop","scrollOffsetX","scrollOffsetY"))
+            assert math.isfinite(cap["actual_screencast_start_epoch"]) and 0<=meta["timestamp"]-cap["actual_screencast_start_epoch"]<=120.5
+            vis=cap["actual_screencast_visible"];assert vis and all(r.get("visible") is True for r in vis)
+            assert before["viewport"]["inner"]==after["viewport"]["inner"]==[1180,820] and before["viewport"]["dpr"]==after["viewport"]["dpr"]==2 and before["canvas"]["backing"]==after["canvas"]["backing"]==[2360,1640]
+            b=before["q"]["state"];a=after["q"]["state"]
+            assert all(b.get(k)==a.get(k) for k in ("actual_geographic_stage","career_mode","body_instance_id","state","explore_visible","launch_serial","camera_manual_view","body_frozen","renderer","physics_engine","physics_hz","actual_render_scale_3d","settings_values"))
+            assert b["actual_render_scale_3d"]==1.0 and b["settings_values"]["quality"]==2 and b["renderer"]=="gl_compatibility" and b["physics_engine"]=="Jolt Physics" and b["physics_hz"]==120
+            if cap["label"].endswith("-map-ready"):assert b["state"]=="READY" and b["explore_visible"] and b["body_frozen"]
+            elif cap["label"].endswith("-launch-panel"):assert b["state"]=="READY" and not b["explore_visible"] and b["body_frozen"]
+            elif cap["label"].endswith("-actual-run"):assert b["state"]=="RUNNING" and not b["body_frozen"] and b["launch_serial"]==1
+            else:raise AssertionError(("unexpected geographic pixel evidence",cap["label"]))
         assert cap["actual_pixel_size"]==cap["expected_pixel_size"]==r["pixel_size"]==[round(n*cap["actual_device_dpr"]) for n in before["viewport"]["inner"]]
         assert cap["actual_device_dpr"]==2 and cap["image_sha256"]==r["sha256"] and cap["original_timeout_seconds"]==120 and cap["actual_capture_elapsed_seconds"]<=120.5
         assert cap["fresh_seq"]>cap["before_seq"] and cap["fresh_frame"]>cap["before_frame"] and cap["fresh_seq"]==before["q"]["seq"] and cap["fresh_frame"]==before["q"]["state"]["frame"]
@@ -40,6 +57,8 @@ def verify_route(folder,group,seal,qa):
     assert x["source_export_exact_after"] is True and x["actual_hardware_ipad"] is False and x["public_media_eligible"] is False
     geographic_expected={"geographic-swiss":[4],"geographic-everest":[5]}.get(group,[])
     assert x["actual_completed_geographic_stages"]==geographic_expected
+    assert x["actual_capture_profile"]==("native-display-dpr2-screencast" if geographic_expected else "existing-from-surface")
+    assert (x["actual_native_screen_initial"] is not None)==bool(geographic_expected)
     assert sorted(x["requested_mode_ids"])==sorted(ids) and sorted(x["actual_completed_mode_ids"])==sorted(ids)
     assert x["actual_touch_core"]==(group=="core") and x["actual_same_origin_persistence"]==(group=="preferences") and not x["actual_all_modes"]
     body=x["actual_browser_response_sha256"];assert len(body)==4 and {r["path"] for r in body}==PROTECTED
@@ -186,7 +205,9 @@ def verify_route(folder,group,seal,qa):
                     w=rows[0];assert check(w["actual_avalanche_before"],w["actual"])==w["actual_avalanche_lifecycle"]
                 first=next(w["actual_avalanche_lifecycle"] for w in x["actual_state_evidence"] if w["label"]=="matrix-storm-reset")
                 assert first["before_released"]>0
-    screen_manifest(x["actual_screenshots"],route_report.parent)
+    screen_manifest(x["actual_screenshots"],route_report.parent,bool(geographic_expected),x["actual_native_screen_initial"])
+    if geographic_expected:
+        prefix="geographic-"+str(geographic_expected[0]);assert [r["path"] for r in x["actual_screenshots"]]==[prefix+s+".png" for s in ("-map-ready","-launch-panel","-actual-run")]
     attempts=x["actual_screenshot_attempts"]
     assert len(attempts)==len(x["actual_screenshots"]) and all(r["status"]=="GREEN" for r in attempts)
     assert len({r["label"] for r in attempts})==len(attempts)
