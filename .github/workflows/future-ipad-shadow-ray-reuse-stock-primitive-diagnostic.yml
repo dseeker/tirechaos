@@ -1,0 +1,156 @@
+name: Held dedicated Web shadow ray reuse stock primitive diagnostic
+on:
+  push:
+    branches:
+      - godot/future-ipad-shadow-ray-reuse-stock-primitive-diagnostic-20261230
+permissions:
+  contents: read
+concurrency:
+  group: held-ipad-shadow-ray-reuse-stock-diagnostic-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  QA_SOURCE: ea9057fd9d5ee7d885cd37621364d09ac4d0d30a
+  QA_TREE: ea1c4b78ca195202f2932b333799ea59e79b0651
+  QA_BRANCH: refs/heads/godot/future-ipad-shadow-ray-reuse-stock-primitive-diagnostic-20261230
+  QA_WORKFLOW: .github/workflows/future-ipad-shadow-ray-reuse-stock-primitive-diagnostic.yml
+jobs:
+  tiny-actual-web:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-ipad-shadow-ray-reuse-stock-primitive-diagnostic-20261230'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - name: Isolated evidence locations
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/tc-shadow-ray-reuse-stock-diagnostic-${GITHUB_RUN_ID}"
+          mkdir -p "$ROOT/logs" "$ROOT/engine"
+          printf '%s\n' "TC_ROOT=$ROOT" "GODOT_CI_BIN=$ROOT/editor" "XDG_DATA_HOME=$ROOT/editor-data" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            .github/workflows/future-ipad-shadow-ray-reuse-stock-primitive-diagnostic.yml
+            godot/scripts/web_stable_ground_shadows.gd
+            godot/scripts/web_profile.gd
+            godot/shaders/web_projected_ground_shadow.gdshader
+            godot/tests/web_stable_ground_shadows_qa.gd
+            godot/tests/web_shadow_ray_reuse_raster_qa.gd
+            godot/tools/test_web_shadow_ray_reuse_raster.py
+            godot/tools/web_shadow_ray_reuse_cdp_surface.py
+            godot/tools/install_godot_ci.sh
+      - name: Verify exact event-only source and immutable source blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = "$QA_BRANCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$TC_ROOT/logs/event-child-identity.txt"
+          git checkout --detach "$QA_SOURCE"
+          cat > "$TC_ROOT/logs/source-pins.txt" <<'PINS'
+          godot/scripts/web_stable_ground_shadows.gd 17b915c31f304c2ff8915cd736d4bd7c99a8e33c
+          godot/scripts/web_profile.gd 8c3c03e9a484eac59b73f73bc2ee7218e8de586d
+          godot/shaders/web_projected_ground_shadow.gdshader 679d9a474c4a2620726146bc5669f91209e1a5f5
+          godot/tests/web_stable_ground_shadows_qa.gd 0c0886ffc20e4cd077cf9c053985a38ed9cd0def
+          godot/tests/web_shadow_ray_reuse_raster_qa.gd 7bb0ec6ec9fe9d8948bd3f5223f9a7ee577511af
+          godot/tools/test_web_shadow_ray_reuse_raster.py abd86b59eb263149b0bd476203ecff0647f9f3da
+          godot/tools/web_shadow_ray_reuse_cdp_surface.py 949f05385cb9006f7fcbe8e10ab6d41061d8fe5f
+          godot/tools/install_godot_ci.sh cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          PINS
+          while read -r p h; do test "$(git hash-object "$p")" = "$h"; done < "$TC_ROOT/logs/source-pins.txt"
+          git status --short --untracked-files=all > "$TC_ROOT/logs/pre-source-status.txt"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          python3 - <<'PY'
+          import ast
+          from pathlib import Path
+          for p in (Path("godot/tools/test_web_shadow_ray_reuse_raster.py"),Path("godot/tools/web_shadow_ray_reuse_cdp_surface.py")):ast.parse(p.read_text())
+          PY
+      - name: Exact official Godot and Web engine
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$TC_ROOT/logs/install.log"
+          test "$("$GODOT_CI_BIN/godot" --version)" = 4.8.stable.official.6b1d9928d
+          test "$(sha256sum "$GODOT_CI_BIN/godot" | cut -d' ' -f1)" = 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a
+          python3 - <<'PY' | tee "$TC_ROOT/logs/engine-extraction.log"
+          import hashlib,json,os,zipfile
+          from pathlib import Path
+          root=Path(os.environ["TC_ROOT"])
+          template=Path(os.environ["XDG_DATA_HOME"])/"godot/export_templates/4.8.stable/web_nothreads_release.zip"
+          expected={
+              "index.js":"c430d0e8fbfdbb756b1809ef7b5bb5a3131325ed100bd23c8ff9f353129bbd16",
+              "index.wasm":"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0",
+              "index.audio.position.worklet.js":"9563a71ccf01e408b2ca37f5a0c9945a49f03c24971c3c7b88bc0c8f047a74a9",
+              "index.audio.worklet.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"}
+          with zipfile.ZipFile(template) as z:
+              assert z.testzip() is None
+              members={}
+              for item in z.infolist():
+                  if item.is_dir() or not item.filename.endswith((".js",".wasm")):continue
+                  b=z.read(item);h=hashlib.sha256(b).hexdigest()
+                  for output,digest in expected.items():
+                      if h!=digest:continue
+                      assert output not in members
+                      members[output]={"member":item.filename,"sha256":h,"bytes":len(b)}
+                      (root/"engine"/output).write_bytes(b)
+              assert set(members)==set(expected),members
+          print(json.dumps({"actual_template_sha256":hashlib.sha256(template.read_bytes()).hexdigest(),"actual_template_crc_passed":True,"actual_members":members},indent=2))
+          PY
+      - name: Exact browser and Python dependencies
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$TC_ROOT/venv"
+          "$TC_ROOT/venv/bin/pip" install "playwright==1.62.0" "Pillow==13.0.0" 2>&1 | tee "$TC_ROOT/logs/pip-install.log"
+          "$TC_ROOT/venv/bin/pip" freeze > "$TC_ROOT/logs/pip-freeze.txt"
+          curl -fsSL --retry 2 https://storage.googleapis.com/chrome-for-testing-public/151.0.7922.34/linux64/chrome-headless-shell-linux64.zip -o "$TC_ROOT/chrome.zip"
+          echo "3cfc2bd00d1bafcf8a68dc74c9c92bb7150ddc8d26ade948a776316e1cec4f14  $TC_ROOT/chrome.zip" | sha256sum -c -
+          unzip -tq "$TC_ROOT/chrome.zip"
+          unzip -q "$TC_ROOT/chrome.zip" -d "$TC_ROOT"
+          CHROME="$TC_ROOT/chrome-headless-shell-linux64/chrome-headless-shell"
+          echo "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f  $CHROME" | sha256sum -c -
+          "$CHROME" --version | tee "$TC_ROOT/logs/browser-version.txt"
+          grep -F '151.0.7922.34' "$TC_ROOT/logs/browser-version.txt"
+          printf '%s\n' "TC_CHROME=$CHROME" >> "$GITHUB_ENV"
+      - name: Actual stock-only primitive diagnostic on exact tiny PCK
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          timeout --signal=TERM --kill-after=10 240 "$TC_ROOT/venv/bin/python" godot/tools/test_web_shadow_ray_reuse_raster.py --godot "$GODOT_CI_BIN/godot" --engine-dir "$TC_ROOT/engine" --browser "$TC_CHROME" --out "$TC_ROOT/result" --diagnostic-stock-only 2>&1 | tee "$TC_ROOT/logs/tiny-actual.log" || status=$?
+          echo "$status" > "$TC_ROOT/logs/tiny-actual-exit.txt"
+          test "$status" = 0
+          test -f "$TC_ROOT/result/summary.json"
+          python3 -c 'import json,sys;r=json.load(open(sys.argv[1])); assert r["status"]=="DIAGNOSTIC_ONLY_STOCK_GREEN" and r["actual_stock_only"] and not r["actual_four_independent_arms"] and not r["actual_tiny_projector_geometry_raster_parity"]' "$TC_ROOT/result/summary.json"
+      - name: Strict final source drift guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --short --untracked-files=all > "$TC_ROOT/logs/post-source-status.txt"
+          git diff --binary HEAD -- > "$TC_ROOT/logs/post-source-tracked.patch"
+          test "$(git rev-parse HEAD)" = "$QA_SOURCE"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          while read -r p h; do test "$(git hash-object "$p")" = "$h"; done < "$TC_ROOT/logs/source-pins.txt"
+      - name: Preserve all actual evidence even RED
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ipad-shadow-ray-reuse-stock-primitive-diagnostic-${{ github.run_id }}
+          path: |
+            ${{ env.TC_ROOT }}/logs
+            ${{ env.TC_ROOT }}/result/*.log
+            ${{ env.TC_ROOT }}/result/*.json
+            ${{ env.TC_ROOT }}/result/stock
+          if-no-files-found: warn
+          retention-days: 7
