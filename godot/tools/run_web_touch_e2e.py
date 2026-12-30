@@ -697,7 +697,8 @@ class TouchDriver:
   self.snap("06-stage-choice-sheet")
   self.tap_key(self.label(z,first,"TouchChoiceSheet"),"actual-select-first-stage")
   z=self.wait(lambda x:not adapter(x).get("choice_sheet_open") and controls(x)["garage/stage_picker"]["selected"]==0,"actual-stage-selected")
-  old=state(z)["world_instance_id"];self.tap_key(self.label(z,"LOAD MOUNTAIN  →"),"actual-load-mountain")
+  old=state(z)["world_instance_id"];load=self.target(z,"garage/short_load_button");assert normal(load["text"])==normal("LOAD MOUNTAIN  →")
+  self.tap_key("garage/short_load_button","actual-load-mountain")
   z=self.wait(lambda x:state(x).get("state")=="READY" and not state(x).get("garage_visible") and state(x).get("world_instance_id")!=old,"actual-stage-loaded",300)
   assert state(z)["career_selected_tire"]=="child_bike" and state(z)["stage_score"]==0 and state(z)["shots"]==5
   self.settings_categories()
@@ -878,7 +879,7 @@ def main():
  if a.route_group!="full":assert a.profile=="dedicated-ipad" and not a.all_modes and not a.persistence,("partition groups are dedicated-only, not an ordinary or partial full gate",a)
  layout_arm={"layout-default":"default","layout-negative":"negative"}.get(a.route_group,"both")
  requested_modes=MODE_GROUPS.get(a.route_group,ALL_MATRIX_MODE_IDS if a.route_group=="full" and a.all_modes else ())
- seal=json.loads(a.seal.read_text());assert seal["runtime_commit"]=="275c768ab724851285ad3c16a5655ac2bd413770" and seal["runtime_tree"]=="d0278c728d54e43a707883095af447fd151d06d3" and seal["build_profile"]==a.profile;inventory=verify_dist(a.dist.resolve(),seal)
+ seal=json.loads(a.seal.read_text());assert seal["runtime_commit"]=="fc6a2ef56c506c557a1eacd7a6443fb750118962" and seal["runtime_tree"]=="2375cda8b3cef24483b5d9b3fac86393c4724778" and seal["build_profile"]==a.profile;inventory=verify_dist(a.dist.resolve(),seal)
  server_log=[];network=[];console=[];errors=[];paced_responses=[];driver=None;stream=None;actual_bodies=[];result={"status":"RED","public_media_eligible":False,"actual_hardware_ipad":False,"runtime_commit":seal["runtime_commit"],"runtime_tree":seal["runtime_tree"],"qa_commit":seal["qa_commit"],"profile":a.profile,"all_modes_requested":a.all_modes,"route_group":a.route_group,"layout_arm":layout_arm,"requested_mode_ids":list(requested_modes),"actual_completed_mode_ids":[],"actual_group_complete":False}
  with tempfile.TemporaryDirectory() as tmp:
   pathlib.Path(tmp,"tirechaos").symlink_to(a.dist.resolve(),target_is_directory=True)

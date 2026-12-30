@@ -10,8 +10,8 @@ import argparse, hashlib, json, pathlib, re, subprocess
 
 PUBLIC="440c9b90f74aeed8bd1e540b7c3cb5632999c4ed"
 PUBLIC_TREE="c29caf6c41eddaafee537fb3eb3ff2480bffb953"
-RUNTIME="275c768ab724851285ad3c16a5655ac2bd413770"
-RUNTIME_TREE="d0278c728d54e43a707883095af447fd151d06d3"
+RUNTIME="fc6a2ef56c506c557a1eacd7a6443fb750118962"
+RUNTIME_TREE="2375cda8b3cef24483b5d9b3fac86393c4724778"
 READBACK_SOURCE="godot/tests/web_touch_e2e_readback_qa.gd"
 READBACK_RUNTIME="godot/scripts/web_touch_e2e_readback_qa.gd"
 # Actual build_web stages scripts but not tests. Exact tracked passive
@@ -20,11 +20,60 @@ LEGACY_PROBE_SOURCE="godot/tests/legacy_tablet_settings_actual_probe.gd"
 LEGACY_PROBE_RUNTIME="godot/scripts/web_touch_legacy_settings_actual_probe_qa.gd"
 AUTOLOAD='WebTouchE2EReadback="*res://scripts/web_touch_e2e_readback_qa.gd"'
 REQUIRED_PINS={
- "godot/project.godot","godot/export_presets.cfg","godot/scripts/web_status.gd",
- "godot/scripts/web_profile.gd","godot/tools/build_web.py",
- "godot/scripts/player_settings.gd","godot/scripts/mode_navigation.gd",
- "godot/scripts/ipad_web_portrait_layout_policy.gd","godot/scripts/ipad_web_portrait_viewport_review.gd","godot/scripts/ipad_web_responsive_layout_policy.gd","godot/scripts/legacy_tablet_settings_layout.gd","godot/tests/legacy_tablet_settings_actual_probe.gd","godot/scripts/touch_copy_review.gd","godot/scripts/swiss/swiss_career_touch_launch_panel.gd","godot/scripts/touch_first_controls.gd","godot/scripts/touch_first_profile.gd","godot/scripts/web_touch_cancel_bridge.gd",
- "godot/scripts/experimental_features.gd","godot/scripts/descent.gd","godot/scripts/free_explore_map.gd","godot/scripts/free_explore_panel.gd","godot/scripts/swiss/swiss_nextgen_stage.gd","godot/scripts/everest/everest_nextgen_stage.gd","godot/scripts/everest/everest_launch_panel.gd","godot/scripts/free_explore_choice.gd","godot/scripts/career_progress.gd","godot/scripts/everest_scale_director.gd","godot/scenes/swiss_nextgen_stage.tscn","godot/scenes/everest_nextgen_stage.tscn","godot/scripts/touch_preference_provenance.gd","godot/web/shell.html","godot/tools/ipad_web_full_quality_review.py","godot/scripts/mode_hub.gd","godot/scripts/career_garage.gd","godot/scripts/golf_timing_hud.gd","godot/scripts/avalanche.gd","godot/scripts/chaos_creator.gd","godot/scripts/tire_trials.gd","godot/scripts/advanced_trials.gd","godot/scripts/tire_lab.gd","godot/assets/ASSET-SOURCES.md",
+ "godot/assets/ASSET-SOURCES.md",
+ "godot/docs/CURRENT-TOUCH-FIRST-COPY-REVIEW.md",
+ "godot/export_presets.cfg",
+ "godot/project.godot",
+ "godot/scenes/everest_nextgen_stage.tscn",
+ "godot/scenes/swiss_nextgen_stage.tscn",
+ "godot/scripts/advanced_trials.gd",
+ "godot/scripts/avalanche.gd",
+ "godot/scripts/career_garage.gd",
+ "godot/scripts/career_progress.gd",
+ "godot/scripts/career_tire_art.gd",
+ "godot/scripts/chaos_creator.gd",
+ "godot/scripts/cinematic_hud_art.gd",
+ "godot/scripts/descent.gd",
+ "godot/scripts/descent_hud_art.gd",
+ "godot/scripts/everest/everest_launch_panel.gd",
+ "godot/scripts/everest/everest_nextgen_stage.gd",
+ "godot/scripts/everest_scale_director.gd",
+ "godot/scripts/experimental_features.gd",
+ "godot/scripts/free_explore_choice.gd",
+ "godot/scripts/free_explore_map.gd",
+ "godot/scripts/free_explore_panel.gd",
+ "godot/scripts/golf_timing_hud.gd",
+ "godot/scripts/ipad_web_portrait_layout_policy.gd",
+ "godot/scripts/ipad_web_portrait_viewport_review.gd",
+ "godot/scripts/ipad_web_responsive_layout_policy.gd",
+ "godot/scripts/legacy_tablet_settings_layout.gd",
+ "godot/scripts/mode_hub.gd",
+ "godot/scripts/mode_navigation.gd",
+ "godot/scripts/player_settings.gd",
+ "godot/scripts/swiss/swiss_career_touch_launch_panel.gd",
+ "godot/scripts/swiss/swiss_nextgen_stage.gd",
+ "godot/scripts/tire_lab.gd",
+ "godot/scripts/tire_trials.gd",
+ "godot/scripts/touch_copy_review.gd",
+ "godot/scripts/touch_first_controls.gd",
+ "godot/scripts/touch_first_profile.gd",
+ "godot/scripts/touch_preference_provenance.gd",
+ "godot/scripts/web_profile.gd",
+ "godot/scripts/web_status.gd",
+ "godot/scripts/web_touch_cancel_bridge.gd",
+ "godot/tests/experimental_features_native_qa.gd",
+ "godot/tests/legacy_tablet_settings_actual_probe.gd",
+ "godot/tests/swiss_career_touch_launch_qa.gd",
+ "godot/tests/tire_reference_copy_review_qa.gd",
+ "godot/tests/touch_copy_review_source_qa.gd",
+ "godot/tests/touch_preference_provenance_qa.gd",
+ "godot/tools/build_web.py",
+ "godot/tools/ipad_web_full_quality_review.py",
+ "godot/tools/ipad_webkit_compat_review.py",
+ "godot/tools/test_experimental_earned_career_web.py",
+ "godot/tools/test_experimental_features_web.py",
+ "godot/tools/test_ipad_webkit_compat_review.py",
+ "godot/web/shell.html",
 }
 def git(root,*args):
  return subprocess.check_output(["git","-C",str(root),*args],stderr=subprocess.STDOUT).decode().strip()
@@ -43,7 +92,7 @@ def check_runtime(root,ref,tree,pins):
  assert git(root,"rev-parse","HEAD")==ref and git(root,"rev-parse","HEAD^{tree}")==tree
  assert git(root,"rev-parse",PUBLIC+"^{tree}")==PUBLIC_TREE
  subprocess.run(["git","-C",str(root),"merge-base","--is-ancestor",PUBLIC,ref],check=True)
- assert ref!=PUBLIC and REQUIRED_PINS<=set(pins), sorted(REQUIRED_PINS-set(pins))
+ assert ref!=PUBLIC and REQUIRED_PINS==set(pins), sorted(REQUIRED_PINS-set(pins))
  for path,sha in pins.items():
   assert exact_hex(sha) and not pathlib.PurePosixPath(path).is_absolute() and ".." not in pathlib.PurePosixPath(path).parts
   assert git(root,"rev-parse",ref+":"+path)==sha,(path,sha)
@@ -158,7 +207,7 @@ def archive_prepare(a):
  import shutil
  src=a.source.resolve();root=a.checkout.resolve();record=a.record.resolve();assert a.authorize_scratch_instrumentation and src!=root and outside(root,src) and outside(record,root) and not root.exists() and not record.exists()
  tracked,tree_sha=archive_tree(a.tree_manifest)
- pins=json.loads(a.runtime_pins.read_text());assert REQUIRED_PINS<=set(pins)
+ pins=json.loads(a.runtime_pins.read_text());assert REQUIRED_PINS==set(pins)
  for path,sha in pins.items():assert tracked[path]["sha"]==sha,(path,sha)
  assert exact_hex(a.qa_commit) and exact_hex(a.readback_blob)
  raw=a.qa_readback.read_bytes();assert git_blob(raw)==a.readback_blob

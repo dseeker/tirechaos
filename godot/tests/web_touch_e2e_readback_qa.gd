@@ -143,7 +143,7 @@ func _fields(scene:Node,nav:Node,vr:Rect2)->Dictionary:
 			if card is Control:_add(controls,"hub/"+str(card.name),card,vr)
 	for k in ["garage_button","launch_button","shot_button","aim_slider","angle_slider","power_slider","extra_slider","offset_slider","reset_button","map_menu","select_course","input_hint","controls","help_label","hints"]:_add(controls,"scene/"+k,_member(scene,k),vr)
 	var garage:Variant=_member(scene,"career_panel")
-	for k in ["hero_action","stage_picker","mode_picker","catalog_scroll","hero_scroll","true_scale_button","detail_view_button"]:_add(controls,"garage/"+k,_member(garage,k),vr)
+	for k in ["hero_action","stage_picker","mode_picker","catalog_scroll","hero_scroll","true_scale_button","detail_view_button","short_load_button","short_back_button"]:_add(controls,"garage/"+k,_member(garage,k),vr)
 	var tires:Variant=_member(garage,"rows")
 	if tires is Array:
 		for i in mini(tires.size(),CareerProgress.TIRE_IDS.size()):_add(controls,"garage/tire/"+CareerProgress.TIRE_IDS[i],tires[i],vr)
@@ -251,7 +251,7 @@ func _state(scene:Node,nav:Node)->Dictionary:
 			var v:Variant=_primitive(_member(cam,k))
 			if v!=null:s["camera_"+k]=v
 	var garage:Variant=_member(scene,"career_panel")
-	if is_instance_valid(garage):s["garage_visible"]=garage.visible;s["garage_inspected"]=garage.inspected
+	if is_instance_valid(garage):s["garage_visible"]=garage.visible;s["garage_inspected"]=garage.inspected;s["garage_short_layout_active"]=_member(garage,"touch_short_layout_active")
 	var hub:Variant=_member(nav,"hub")
 	if is_instance_valid(hub):s["hub_visible"]=hub.visible
 	var timing:Variant=_member(scene,"timing_hud")
