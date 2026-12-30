@@ -1,0 +1,69 @@
+{
+  "actual_tiff": {
+    "epsg": 2157,
+    "geotransform": [
+      568201.9239329593,
+      0.9999891098139183,
+      0.0,
+      830829.475584358,
+      0.0,
+      -1.0000114147635402
+    ],
+    "header_sha256": "e27da98ff38591e8f379be98a9c4bebc2d43b9773ab1953f404043190c34e247",
+    "height": 23382,
+    "nodata": -9999.0,
+    "pixel_is_area": true,
+    "row_bytes": 65784,
+    "strip_start": 187496,
+    "width": 16446
+  },
+  "archive_last_modified": "Fri, 10 Aug 2018 11:32:45 GMT",
+  "archive_sha256": "ed35fc1b1e9ed021048a2042b048444a1f89713f4ed6c2cc6bde01bfa759c72d",
+  "capture_date": "Oct 2017",
+  "crop_raw_bytes": 16064064,
+  "crop_raw_file": "P_578812-dsm-crop.f32",
+  "crop_raw_sha256": "1e739a397a429c5db78529271cc5e098d6dc1450d4ebefea73097a22272f4b9c",
+  "crop_stats": {
+    "max_m": 163.03700256347656,
+    "min_m": 53.62099838256836,
+    "nodata": 2788821,
+    "posts": 4016016,
+    "valid": 1227195
+  },
+  "licences": [
+    {
+      "bytes": 321,
+      "member": "P_578812/Copyright_and_Licence.txt",
+      "sha256": "1949494c4eaef5ee6c5d2b570c1cdc437bc12afaa668c3e875917c0f613ec6cb"
+    },
+    {
+      "bytes": 530,
+      "member": "GSI_Licence_CC_BY_40.txt",
+      "sha256": "992bcb42e0fda45aff9e5c6933ce7574fdaac2e8530feafed96ba3848e576e39"
+    }
+  ],
+  "official_url": "https://gsi.geodata.gov.ie/downloads/LIDAR/P_578812.zip",
+  "source": "P_578812",
+  "source_core_global_indices": [
+    9798,
+    16829,
+    11798,
+    18829
+  ],
+  "source_crop_dimensions": [
+    2004,
+    2004
+  ],
+  "source_crop_global_indices": [
+    9796,
+    16827,
+    11800,
+    18831
+  ],
+  "source_original_tiff_compressed_bytes": 5328152,
+  "source_original_tiff_crc32": "f3bfef8f",
+  "source_original_tiff_full_bytes": 1538348984,
+  "source_original_tiff_full_sha256": "d18f7fdd767a67462b2ddbe5d25961acfd825bd69f1d64867ecadd3425b9a108",
+  "source_owner": "Geological Survey Ireland",
+  "source_product": "DSM exact sibling of original DTM"
+}

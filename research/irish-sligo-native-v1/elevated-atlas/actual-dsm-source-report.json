@@ -1,0 +1,1208 @@
+{
+  "actual_overlap_checks": [
+    {
+      "a": "P_578812",
+      "a_only_valid": 1456,
+      "b": "P_578814",
+      "b_only_valid": 1454,
+      "both_nodata": 5106,
+      "both_valid": 0,
+      "both_valid_bitwise_mismatch": 0,
+      "global_half_open": [
+        9796,
+        16827,
+        11800,
+        16831
+      ],
+      "max_absolute_difference_m": null,
+      "posts": 8016
+    },
+    {
+      "a": "P_578812",
+      "a_only_valid": 2634,
+      "b": "P_580812",
+      "b_only_valid": 2636,
+      "both_nodata": 2746,
+      "both_valid": 0,
+      "both_valid_bitwise_mismatch": 0,
+      "global_half_open": [
+        11796,
+        16827,
+        11800,
+        18831
+      ],
+      "max_absolute_difference_m": null,
+      "posts": 8016
+    },
+    {
+      "a": "P_578812",
+      "a_only_valid": 4,
+      "b": "P_580814",
+      "b_only_valid": 4,
+      "both_nodata": 8,
+      "both_valid": 0,
+      "both_valid_bitwise_mismatch": 0,
+      "global_half_open": [
+        11796,
+        16827,
+        11800,
+        16831
+      ],
+      "max_absolute_difference_m": null,
+      "posts": 16
+    },
+    {
+      "a": "P_578814",
+      "a_only_valid": 4000,
+      "b": "P_578816",
+      "b_only_valid": 4000,
+      "both_nodata": 16,
+      "both_valid": 0,
+      "both_valid_bitwise_mismatch": 0,
+      "global_half_open": [
+        9796,
+        14827,
+        11800,
+        14831
+      ],
+      "max_absolute_difference_m": null,
+      "posts": 8016
+    },
+    {
+      "a": "P_578814",
+      "a_only_valid": 4,
+      "b": "P_580812",
+      "b_only_valid": 4,
+      "both_nodata": 8,
+      "both_valid": 0,
+      "both_valid_bitwise_mismatch": 0,
+      "global_half_open": [
+        11796,
+        16827,
+        11800,
+        16831
+      ],
+      "max_absolute_difference_m": null,
+      "posts": 16
+    },
+    {
+      "a": "P_578814",
+      "a_only_valid": 4000,
+      "b": "P_580814",
+      "b_only_valid": 4000,
+      "both_nodata": 16,
+      "both_valid": 0,
+      "both_valid_bitwise_mismatch": 0,
+      "global_half_open": [
+        11796,
+        14827,
+        11800,
+        16831
+      ],
+      "max_absolute_difference_m": null,
+      "posts": 8016
+    },
+    {
+      "a": "P_578814",
+      "a_only_valid": 4,
+      "b": "P_580816",
+      "b_only_valid": 4,
+      "both_nodata": 8,
+      "both_valid": 0,
+      "both_valid_bitwise_mismatch": 0,
+      "global_half_open": [
+        11796,
+        14827,
+        11800,
+        14831
+      ],
+      "max_absolute_difference_m": null,
+      "posts": 16
+    },
+    {
+      "a": "P_578816",
+      "a_only_valid": 4,
+      "b": "P_580814",
+      "b_only_valid": 4,
+      "both_nodata": 8,
+      "both_valid": 0,
+      "both_valid_bitwise_mismatch": 0,
+      "global_half_open": [
+        11796,
+        14827,
+        11800,
+        14831
+      ],
+      "max_absolute_difference_m": null,
+      "posts": 16
+    },
+    {
+      "a": "P_578816",
+      "a_only_valid": 4000,
+      "b": "P_580816",
+      "b_only_valid": 4000,
+      "both_nodata": 16,
+      "both_valid": 0,
+      "both_valid_bitwise_mismatch": 0,
+      "global_half_open": [
+        11796,
+        12827,
+        11800,
+        14831
+      ],
+      "max_absolute_difference_m": null,
+      "posts": 8016
+    },
+    {
+      "a": "P_580812",
+      "a_only_valid": 4000,
+      "b": "P_580814",
+      "b_only_valid": 4000,
+      "both_nodata": 16,
+      "both_valid": 0,
+      "both_valid_bitwise_mismatch": 0,
+      "global_half_open": [
+        11796,
+        16827,
+        13800,
+        16831
+      ],
+      "max_absolute_difference_m": null,
+      "posts": 8016
+    },
+    {
+      "a": "P_580814",
+      "a_only_valid": 4000,
+      "b": "P_580816",
+      "b_only_valid": 4000,
+      "both_nodata": 16,
+      "both_valid": 0,
+      "both_valid_bitwise_mismatch": 0,
+      "global_half_open": [
+        11796,
+        14827,
+        13800,
+        14831
+      ],
+      "max_absolute_difference_m": null,
+      "posts": 8016
+    }
+  ],
+  "actual_source_receipts": [
+    {
+      "actual_tiff": {
+        "epsg": 2157,
+        "geotransform": [
+          568201.9239329593,
+          0.9999891098139183,
+          0.0,
+          830829.475584358,
+          0.0,
+          -1.0000114147635402
+        ],
+        "header_sha256": "e27da98ff38591e8f379be98a9c4bebc2d43b9773ab1953f404043190c34e247",
+        "height": 23382,
+        "nodata": -9999.0,
+        "pixel_is_area": true,
+        "row_bytes": 65784,
+        "strip_start": 187496,
+        "width": 16446
+      },
+      "archive_last_modified": "Fri, 10 Aug 2018 11:32:45 GMT",
+      "archive_sha256": "ed35fc1b1e9ed021048a2042b048444a1f89713f4ed6c2cc6bde01bfa759c72d",
+      "capture_date": "Oct 2017",
+      "crop_raw_bytes": 16064064,
+      "crop_raw_file": "P_578812-dsm-crop.f32",
+      "crop_raw_sha256": "1e739a397a429c5db78529271cc5e098d6dc1450d4ebefea73097a22272f4b9c",
+      "crop_stats": {
+        "max_m": 163.03700256347656,
+        "min_m": 53.62099838256836,
+        "nodata": 2788821,
+        "posts": 4016016,
+        "valid": 1227195
+      },
+      "licences": [
+        {
+          "bytes": 321,
+          "member": "P_578812/Copyright_and_Licence.txt",
+          "sha256": "1949494c4eaef5ee6c5d2b570c1cdc437bc12afaa668c3e875917c0f613ec6cb"
+        },
+        {
+          "bytes": 530,
+          "member": "GSI_Licence_CC_BY_40.txt",
+          "sha256": "992bcb42e0fda45aff9e5c6933ce7574fdaac2e8530feafed96ba3848e576e39"
+        }
+      ],
+      "official_url": "https://gsi.geodata.gov.ie/downloads/LIDAR/P_578812.zip",
+      "source": "P_578812",
+      "source_core_global_indices": [
+        9798,
+        16829,
+        11798,
+        18829
+      ],
+      "source_crop_dimensions": [
+        2004,
+        2004
+      ],
+      "source_crop_global_indices": [
+        9796,
+        16827,
+        11800,
+        18831
+      ],
+      "source_original_tiff_compressed_bytes": 5328152,
+      "source_original_tiff_crc32": "f3bfef8f",
+      "source_original_tiff_full_bytes": 1538348984,
+      "source_original_tiff_full_sha256": "d18f7fdd767a67462b2ddbe5d25961acfd825bd69f1d64867ecadd3425b9a108",
+      "source_owner": "Geological Survey Ireland",
+      "source_product": "DSM exact sibling of original DTM"
+    },
+    {
+      "actual_tiff": {
+        "epsg": 2157,
+        "geotransform": [
+          568201.9239329593,
+          0.9999891098139183,
+          0.0,
+          830829.475584358,
+          0.0,
+          -1.0000114147635402
+        ],
+        "header_sha256": "e27da98ff38591e8f379be98a9c4bebc2d43b9773ab1953f404043190c34e247",
+        "height": 23382,
+        "nodata": -9999.0,
+        "pixel_is_area": true,
+        "row_bytes": 65784,
+        "strip_start": 187496,
+        "width": 16446
+      },
+      "archive_last_modified": "Fri, 10 Aug 2018 11:32:48 GMT",
+      "archive_sha256": "902299bb2e3c9a35401adf60bc95f217dc0f3dbb39cc296f665a1f5d904a7b02",
+      "capture_date": "Oct 2017",
+      "crop_raw_bytes": 16064064,
+      "crop_raw_file": "P_578814-dsm-crop.f32",
+      "crop_raw_sha256": "2fe3716d3d04158a4a2f8e4eba5cc6b5e9bc35fe0627227a6db0cef52c511bc3",
+      "crop_stats": {
+        "max_m": 197.86199951171875,
+        "min_m": 53.58100128173828,
+        "nodata": 777774,
+        "posts": 4016016,
+        "valid": 3238242
+      },
+      "licences": [
+        {
+          "bytes": 321,
+          "member": "P_578814/Copyright_and_Licence.txt",
+          "sha256": "1949494c4eaef5ee6c5d2b570c1cdc437bc12afaa668c3e875917c0f613ec6cb"
+        },
+        {
+          "bytes": 530,
+          "member": "GSI_Licence_CC_BY_40.txt",
+          "sha256": "992bcb42e0fda45aff9e5c6933ce7574fdaac2e8530feafed96ba3848e576e39"
+        }
+      ],
+      "official_url": "https://gsi.geodata.gov.ie/downloads/LIDAR/P_578814.zip",
+      "source": "P_578814",
+      "source_core_global_indices": [
+        9798,
+        14829,
+        11798,
+        16829
+      ],
+      "source_crop_dimensions": [
+        2004,
+        2004
+      ],
+      "source_crop_global_indices": [
+        9796,
+        14827,
+        11800,
+        16831
+      ],
+      "source_original_tiff_compressed_bytes": 11050626,
+      "source_original_tiff_crc32": "23fc439a",
+      "source_original_tiff_full_bytes": 1538348984,
+      "source_original_tiff_full_sha256": "23b35c76ff9b3850ffde566ba0108cacb9e662218e949d0b5c30738083f1d1c3",
+      "source_owner": "Geological Survey Ireland",
+      "source_product": "DSM exact sibling of original DTM"
+    },
+    {
+      "actual_tiff": {
+        "epsg": 2157,
+        "geotransform": [
+          568201.9239329593,
+          0.9999891098139183,
+          0.0,
+          830829.475584358,
+          0.0,
+          -1.0000114147635402
+        ],
+        "header_sha256": "e27da98ff38591e8f379be98a9c4bebc2d43b9773ab1953f404043190c34e247",
+        "height": 23382,
+        "nodata": -9999.0,
+        "pixel_is_area": true,
+        "row_bytes": 65784,
+        "strip_start": 187496,
+        "width": 16446
+      },
+      "archive_last_modified": "Fri, 10 Aug 2018 11:32:51 GMT",
+      "archive_sha256": "c3d45f36e8fe157e9283ad827d38a8db3ce69cae9789c489fafc537d6dedeaaf",
+      "capture_date": "Oct 2017",
+      "crop_raw_bytes": 16064064,
+      "crop_raw_file": "P_578816-dsm-crop.f32",
+      "crop_raw_sha256": "dd8a84311897a89e35667a389b333deb0038ec359b76c1ca5dc384a7bd33a122",
+      "crop_stats": {
+        "max_m": 192.76499938964844,
+        "min_m": 67.2699966430664,
+        "nodata": 134060,
+        "posts": 4016016,
+        "valid": 3881956
+      },
+      "licences": [
+        {
+          "bytes": 321,
+          "member": "P_578816/Copyright_and_Licence.txt",
+          "sha256": "1949494c4eaef5ee6c5d2b570c1cdc437bc12afaa668c3e875917c0f613ec6cb"
+        },
+        {
+          "bytes": 530,
+          "member": "GSI_Licence_CC_BY_40.txt",
+          "sha256": "992bcb42e0fda45aff9e5c6933ce7574fdaac2e8530feafed96ba3848e576e39"
+        }
+      ],
+      "official_url": "https://gsi.geodata.gov.ie/downloads/LIDAR/P_578816.zip",
+      "source": "P_578816",
+      "source_core_global_indices": [
+        9798,
+        12829,
+        11798,
+        14829
+      ],
+      "source_crop_dimensions": [
+        2004,
+        2004
+      ],
+      "source_crop_global_indices": [
+        9796,
+        12827,
+        11800,
+        14831
+      ],
+      "source_original_tiff_compressed_bytes": 12979614,
+      "source_original_tiff_crc32": "168c4043",
+      "source_original_tiff_full_bytes": 1538348984,
+      "source_original_tiff_full_sha256": "87872fb18d00a30ae9d684eb8139257620b71ad8f676fe2818927412aab9155e",
+      "source_owner": "Geological Survey Ireland",
+      "source_product": "DSM exact sibling of original DTM"
+    },
+    {
+      "actual_tiff": {
+        "epsg": 2157,
+        "geotransform": [
+          568201.9239329593,
+          0.9999891098139183,
+          0.0,
+          830829.475584358,
+          0.0,
+          -1.0000114147635402
+        ],
+        "header_sha256": "e27da98ff38591e8f379be98a9c4bebc2d43b9773ab1953f404043190c34e247",
+        "height": 23382,
+        "nodata": -9999.0,
+        "pixel_is_area": true,
+        "row_bytes": 65784,
+        "strip_start": 187496,
+        "width": 16446
+      },
+      "archive_last_modified": "Fri, 10 Aug 2018 11:33:23 GMT",
+      "archive_sha256": "594caf389feaad0a3a9ebdab279c3ea956800ebc1267f913940b4f8f0d141782",
+      "capture_date": "Oct 2017",
+      "crop_raw_bytes": 16064064,
+      "crop_raw_file": "P_580812-dsm-crop.f32",
+      "crop_raw_sha256": "d063f6a9730af5c9c4302512d538d241298af1676fbb894e5487892e1a4e8e48",
+      "crop_stats": {
+        "max_m": 171.7899932861328,
+        "min_m": 53.689998626708984,
+        "nodata": 250454,
+        "posts": 4016016,
+        "valid": 3765562
+      },
+      "licences": [
+        {
+          "bytes": 321,
+          "member": "P_580812/Copyright_and_Licence.txt",
+          "sha256": "1949494c4eaef5ee6c5d2b570c1cdc437bc12afaa668c3e875917c0f613ec6cb"
+        },
+        {
+          "bytes": 530,
+          "member": "GSI_Licence_CC_BY_40.txt",
+          "sha256": "992bcb42e0fda45aff9e5c6933ce7574fdaac2e8530feafed96ba3848e576e39"
+        }
+      ],
+      "official_url": "https://gsi.geodata.gov.ie/downloads/LIDAR/P_580812.zip",
+      "source": "P_580812",
+      "source_core_global_indices": [
+        11798,
+        16829,
+        13798,
+        18829
+      ],
+      "source_crop_dimensions": [
+        2004,
+        2004
+      ],
+      "source_crop_global_indices": [
+        11796,
+        16827,
+        13800,
+        18831
+      ],
+      "source_original_tiff_compressed_bytes": 12102142,
+      "source_original_tiff_crc32": "c32b55b2",
+      "source_original_tiff_full_bytes": 1538348984,
+      "source_original_tiff_full_sha256": "0b20eccd8d638941bdde89e9b40f18edceea07b2a5dd04b204e5771825c33b95",
+      "source_owner": "Geological Survey Ireland",
+      "source_product": "DSM exact sibling of original DTM"
+    },
+    {
+      "actual_tiff": {
+        "epsg": 2157,
+        "geotransform": [
+          568201.9239329593,
+          0.9999891098139183,
+          0.0,
+          830829.475584358,
+          0.0,
+          -1.0000114147635402
+        ],
+        "header_sha256": "e27da98ff38591e8f379be98a9c4bebc2d43b9773ab1953f404043190c34e247",
+        "height": 23382,
+        "nodata": -9999.0,
+        "pixel_is_area": true,
+        "row_bytes": 65784,
+        "strip_start": 187496,
+        "width": 16446
+      },
+      "archive_last_modified": "Fri, 10 Aug 2018 11:33:25 GMT",
+      "archive_sha256": "58d8073385283f5d4537996d216f80c0105e486845a35c8653ece54f47c860bf",
+      "capture_date": "Oct 2017",
+      "crop_raw_bytes": 16064064,
+      "crop_raw_file": "P_580814-dsm-crop.f32",
+      "crop_raw_sha256": "71b4b40bb8bcb7bfdfd58cc9a90bb430fdc0182138b76f834b88156c8c0ab8a7",
+      "crop_stats": {
+        "max_m": 228.7740020751953,
+        "min_m": 97.66999816894531,
+        "nodata": 16016,
+        "posts": 4016016,
+        "valid": 4000000
+      },
+      "licences": [
+        {
+          "bytes": 321,
+          "member": "P_580814/Copyright_and_Licence.txt",
+          "sha256": "1949494c4eaef5ee6c5d2b570c1cdc437bc12afaa668c3e875917c0f613ec6cb"
+        },
+        {
+          "bytes": 530,
+          "member": "GSI_Licence_CC_BY_40.txt",
+          "sha256": "992bcb42e0fda45aff9e5c6933ce7574fdaac2e8530feafed96ba3848e576e39"
+        }
+      ],
+      "official_url": "https://gsi.geodata.gov.ie/downloads/LIDAR/P_580814.zip",
+      "source": "P_580814",
+      "source_core_global_indices": [
+        11798,
+        14829,
+        13798,
+        16829
+      ],
+      "source_crop_dimensions": [
+        2004,
+        2004
+      ],
+      "source_crop_global_indices": [
+        11796,
+        14827,
+        13800,
+        16831
+      ],
+      "source_original_tiff_compressed_bytes": 12222795,
+      "source_original_tiff_crc32": "d1eb40fe",
+      "source_original_tiff_full_bytes": 1538348984,
+      "source_original_tiff_full_sha256": "80ba1062c9c6cae3944149cd6118dde6fcf3a2572e769d28111b343c39c88ba5",
+      "source_owner": "Geological Survey Ireland",
+      "source_product": "DSM exact sibling of original DTM"
+    },
+    {
+      "actual_tiff": {
+        "epsg": 2157,
+        "geotransform": [
+          568201.9239329593,
+          0.9999891098139183,
+          0.0,
+          830829.475584358,
+          0.0,
+          -1.0000114147635402
+        ],
+        "header_sha256": "e27da98ff38591e8f379be98a9c4bebc2d43b9773ab1953f404043190c34e247",
+        "height": 23382,
+        "nodata": -9999.0,
+        "pixel_is_area": true,
+        "row_bytes": 65784,
+        "strip_start": 187496,
+        "width": 16446
+      },
+      "archive_last_modified": "Fri, 10 Aug 2018 11:33:29 GMT",
+      "archive_sha256": "1ee9f52a7bb4bae7f0668b6d672b766d3ad28d70abf5e486e02ee062bf8438b1",
+      "capture_date": "Oct 2017",
+      "crop_raw_bytes": 16064064,
+      "crop_raw_file": "P_580816-dsm-crop.f32",
+      "crop_raw_sha256": "79e676eb69db39c248124993b809dcf7781568527752eff1b6bc0b6a1466d779",
+      "crop_stats": {
+        "max_m": 184.03900146484375,
+        "min_m": 68.94000244140625,
+        "nodata": 16016,
+        "posts": 4016016,
+        "valid": 4000000
+      },
+      "licences": [
+        {
+          "bytes": 321,
+          "member": "P_580816/Copyright_and_Licence.txt",
+          "sha256": "1949494c4eaef5ee6c5d2b570c1cdc437bc12afaa668c3e875917c0f613ec6cb"
+        },
+        {
+          "bytes": 530,
+          "member": "GSI_Licence_CC_BY_40.txt",
+          "sha256": "992bcb42e0fda45aff9e5c6933ce7574fdaac2e8530feafed96ba3848e576e39"
+        }
+      ],
+      "official_url": "https://gsi.geodata.gov.ie/downloads/LIDAR/P_580816.zip",
+      "source": "P_580816",
+      "source_core_global_indices": [
+        11798,
+        12829,
+        13798,
+        14829
+      ],
+      "source_crop_dimensions": [
+        2004,
+        2004
+      ],
+      "source_crop_global_indices": [
+        11796,
+        12827,
+        13800,
+        14831
+      ],
+      "source_original_tiff_compressed_bytes": 12639443,
+      "source_original_tiff_crc32": "687e5ac1",
+      "source_original_tiff_full_bytes": 1538348984,
+      "source_original_tiff_full_sha256": "467d98775f94dfb13f84b5c0b118d145c19d3ec6e0f80a610ae0f475c93cbfc4",
+      "source_owner": "Geological Survey Ireland",
+      "source_product": "DSM exact sibling of original DTM"
+    }
+  ],
+  "capture_date": "Oct 2017 DSM and DTM; circa 2018 landcover",
+  "class_observed_surface_deltas": {
+    "1": {
+      "both_measured": 60733,
+      "max_m": 24.779998779296875,
+      "min_m": -0.259002685546875,
+      "missing_dsm": 0,
+      "name": "Amenity Grassland",
+      "negative_delta_posts": 37,
+      "positive_10m_posts": 2720,
+      "positive_2m_posts": 9317,
+      "positive_5m_posts": 5830,
+      "positive_half_m_posts": 13503,
+      "post_count": 60733,
+      "quantiles_m": [
+        0.0,
+        0.0,
+        4.686001586914062,
+        15.061756591796877
+      ],
+      "zero_delta_posts": 34034
+    },
+    "10": {
+      "both_measured": 11478,
+      "max_m": 6.555999755859375,
+      "min_m": -0.06699371337890625,
+      "missing_dsm": 0,
+      "name": "Dry Heath",
+      "negative_delta_posts": 29,
+      "positive_10m_posts": 0,
+      "positive_2m_posts": 229,
+      "positive_5m_posts": 14,
+      "positive_half_m_posts": 797,
+      "post_count": 11478,
+      "quantiles_m": [
+        0.0,
+        0.029998779296875,
+        0.3589935302734375,
+        2.75928840637206
+      ],
+      "zero_delta_posts": 3589
+    },
+    "11": {
+      "both_measured": 2794,
+      "max_m": 4.6199951171875,
+      "min_m": -0.0489959716796875,
+      "missing_dsm": 0,
+      "name": "Exposed Rock and Sediments",
+      "negative_delta_posts": 2,
+      "positive_10m_posts": 0,
+      "positive_2m_posts": 90,
+      "positive_5m_posts": 0,
+      "positive_half_m_posts": 245,
+      "post_count": 2794,
+      "quantiles_m": [
+        0.0,
+        0.0,
+        0.3704025268554693,
+        3.14820541381836
+      ],
+      "zero_delta_posts": 1925
+    },
+    "12": {
+      "both_measured": 400692,
+      "max_m": 31.444000244140625,
+      "min_m": -0.5159988403320312,
+      "missing_dsm": 0,
+      "name": "Hedgerows",
+      "negative_delta_posts": 674,
+      "positive_10m_posts": 15996,
+      "positive_2m_posts": 144845,
+      "positive_5m_posts": 51777,
+      "positive_half_m_posts": 241286,
+      "post_count": 400692,
+      "quantiles_m": [
+        0.0,
+        1.0890045166015625,
+        5.851892089843773,
+        15.372098541259733
+      ],
+      "zero_delta_posts": 57105
+    },
+    "13": {
+      "both_measured": 4075027,
+      "max_m": 25.639007568359375,
+      "min_m": -0.6569976806640625,
+      "missing_dsm": 0,
+      "name": "Improved Grassland",
+      "negative_delta_posts": 3404,
+      "positive_10m_posts": 10613,
+      "positive_2m_posts": 82009,
+      "positive_5m_posts": 33810,
+      "positive_half_m_posts": 158589,
+      "post_count": 4075027,
+      "quantiles_m": [
+        0.0,
+        0.0,
+        0.05999755859375,
+        4.310005187988281
+      ],
+      "zero_delta_posts": 3311150
+    },
+    "14": {
+      "both_measured": 45585,
+      "max_m": 17.785995483398438,
+      "min_m": -0.15900421142578125,
+      "missing_dsm": 0,
+      "name": "Other Artificial Surfaces",
+      "negative_delta_posts": 36,
+      "positive_10m_posts": 482,
+      "positive_2m_posts": 5386,
+      "positive_5m_posts": 1661,
+      "positive_half_m_posts": 9768,
+      "post_count": 45585,
+      "quantiles_m": [
+        0.0,
+        0.0,
+        2.548004150390625,
+        10.216962890624977
+      ],
+      "zero_delta_posts": 25479
+    },
+    "15": {
+      "both_measured": 46718,
+      "max_m": 9.698005676269531,
+      "min_m": -0.03000640869140625,
+      "missing_dsm": 0,
+      "name": "Raised Bog",
+      "negative_delta_posts": 57,
+      "positive_10m_posts": 0,
+      "positive_2m_posts": 873,
+      "positive_5m_posts": 239,
+      "positive_half_m_posts": 1709,
+      "post_count": 46718,
+      "quantiles_m": [
+        0.0,
+        0.0,
+        0.0800018310546875,
+        3.4856602478027376
+      ],
+      "zero_delta_posts": 34330
+    },
+    "16": {
+      "both_measured": 26322,
+      "max_m": 27.429000854492188,
+      "min_m": -0.3000030517578125,
+      "missing_dsm": 0,
+      "name": "Rivers and Streams",
+      "negative_delta_posts": 65,
+      "positive_10m_posts": 1177,
+      "positive_2m_posts": 8720,
+      "positive_5m_posts": 4332,
+      "positive_half_m_posts": 13276,
+      "post_count": 26322,
+      "quantiles_m": [
+        0.0,
+        0.5154991149902344,
+        6.8170013427734375,
+        15.761739578247075
+      ],
+      "zero_delta_posts": 3855
+    },
+    "17": {
+      "both_measured": 238547,
+      "max_m": 22.830001831054688,
+      "min_m": -1.25,
+      "missing_dsm": 0,
+      "name": "Scrub",
+      "negative_delta_posts": 430,
+      "positive_10m_posts": 1503,
+      "positive_2m_posts": 84866,
+      "positive_5m_posts": 29666,
+      "positive_half_m_posts": 128424,
+      "post_count": 238547,
+      "quantiles_m": [
+        0.0,
+        0.759002685546875,
+        5.407989501953125,
+        8.646000213623047
+      ],
+      "zero_delta_posts": 43208
+    },
+    "18": {
+      "both_measured": 715182,
+      "max_m": 27.182998657226562,
+      "min_m": -0.7289962768554688,
+      "missing_dsm": 0,
+      "name": "Transitional Forest",
+      "negative_delta_posts": 1025,
+      "positive_10m_posts": 8085,
+      "positive_2m_posts": 238630,
+      "positive_5m_posts": 124430,
+      "positive_half_m_posts": 322604,
+      "post_count": 715182,
+      "quantiles_m": [
+        0.0,
+        0.2809906005859375,
+        6.372001647949219,
+        10.211006164550781
+      ],
+      "zero_delta_posts": 158190
+    },
+    "19": {
+      "both_measured": 88074,
+      "max_m": 30.165000915527344,
+      "min_m": -0.56500244140625,
+      "missing_dsm": 0,
+      "name": "Treelines",
+      "negative_delta_posts": 60,
+      "positive_10m_posts": 8785,
+      "positive_2m_posts": 53084,
+      "positive_5m_posts": 28131,
+      "positive_half_m_posts": 68921,
+      "post_count": 88074,
+      "quantiles_m": [
+        0.00299835205078125,
+        3.0099945068359375,
+        9.985000610351562,
+        18.81307792663576
+      ],
+      "zero_delta_posts": 5953
+    },
+    "2": {
+      "both_measured": 33951,
+      "max_m": 8.863006591796875,
+      "min_m": -0.298004150390625,
+      "missing_dsm": 0,
+      "name": "Bare Peat",
+      "negative_delta_posts": 108,
+      "positive_10m_posts": 0,
+      "positive_2m_posts": 462,
+      "positive_5m_posts": 17,
+      "positive_half_m_posts": 1755,
+      "post_count": 33951,
+      "quantiles_m": [
+        0.0,
+        0.0,
+        0.1399993896484375,
+        2.3730010986328125
+      ],
+      "zero_delta_posts": 22478
+    },
+    "20": {
+      "both_measured": 128123,
+      "max_m": 29.404006958007812,
+      "min_m": -0.47698974609375,
+      "missing_dsm": 0,
+      "name": "Ways",
+      "negative_delta_posts": 525,
+      "positive_10m_posts": 4830,
+      "positive_2m_posts": 22094,
+      "positive_5m_posts": 13011,
+      "positive_half_m_posts": 35785,
+      "post_count": 128123,
+      "quantiles_m": [
+        0.0,
+        0.00099945068359375,
+        5.0800018310546875,
+        15.902118682861323
+      ],
+      "zero_delta_posts": 59040
+    },
+    "21": {
+      "both_measured": 3332701,
+      "max_m": 31.777000427246094,
+      "min_m": -1.1429977416992188,
+      "missing_dsm": 0,
+      "name": "Wet Grassland",
+      "negative_delta_posts": 5790,
+      "positive_10m_posts": 9949,
+      "positive_2m_posts": 116166,
+      "positive_5m_posts": 40974,
+      "positive_half_m_posts": 236585,
+      "post_count": 3332701,
+      "quantiles_m": [
+        0.0,
+        0.0,
+        0.25,
+        5.657005310058594
+      ],
+      "zero_delta_posts": 2086211
+    },
+    "22": {
+      "both_measured": 55577,
+      "max_m": 10.830001831054688,
+      "min_m": -0.40799713134765625,
+      "missing_dsm": 0,
+      "name": "Wet Heath",
+      "negative_delta_posts": 129,
+      "positive_10m_posts": 8,
+      "positive_2m_posts": 1657,
+      "positive_5m_posts": 214,
+      "positive_half_m_posts": 3962,
+      "post_count": 55577,
+      "quantiles_m": [
+        0.0,
+        0.0,
+        0.21099853515625,
+        3.5290069580078125
+      ],
+      "zero_delta_posts": 33355
+    },
+    "3": {
+      "both_measured": 2651,
+      "max_m": 12.720993041992188,
+      "min_m": -0.029998779296875,
+      "missing_dsm": 0,
+      "name": "Bare Soil and Disturbed Ground",
+      "negative_delta_posts": 1,
+      "positive_10m_posts": 26,
+      "positive_2m_posts": 331,
+      "positive_5m_posts": 257,
+      "positive_half_m_posts": 381,
+      "post_count": 2651,
+      "quantiles_m": [
+        0.0,
+        0.0,
+        4.636993408203125,
+        9.88299560546875
+      ],
+      "zero_delta_posts": 2050
+    },
+    "4": {
+      "both_measured": 85737,
+      "max_m": 8.074005126953125,
+      "min_m": -0.05999755859375,
+      "missing_dsm": 0,
+      "name": "Blanket Bog",
+      "negative_delta_posts": 113,
+      "positive_10m_posts": 0,
+      "positive_2m_posts": 371,
+      "positive_5m_posts": 19,
+      "positive_half_m_posts": 2281,
+      "post_count": 85737,
+      "quantiles_m": [
+        0.0,
+        0.0,
+        0.100006103515625,
+        1.305195312499997
+      ],
+      "zero_delta_posts": 58459
+    },
+    "5": {
+      "both_measured": 214441,
+      "max_m": 30.763999938964844,
+      "min_m": -0.542999267578125,
+      "missing_dsm": 0,
+      "name": "Broadleaved Forest and Woodland",
+      "negative_delta_posts": 420,
+      "positive_10m_posts": 26860,
+      "positive_2m_posts": 165493,
+      "positive_5m_posts": 106994,
+      "positive_half_m_posts": 187432,
+      "post_count": 214441,
+      "quantiles_m": [
+        0.1959991455078125,
+        4.989997863769531,
+        11.189002990722656,
+        18.527999877929688
+      ],
+      "zero_delta_posts": 7204
+    },
+    "6": {
+      "both_measured": 24083,
+      "max_m": 18.18499755859375,
+      "min_m": -0.0370025634765625,
+      "missing_dsm": 0,
+      "name": "Buildings",
+      "negative_delta_posts": 6,
+      "positive_10m_posts": 343,
+      "positive_2m_posts": 19049,
+      "positive_5m_posts": 4756,
+      "positive_half_m_posts": 20984,
+      "post_count": 24083,
+      "quantiles_m": [
+        0.10199127197265626,
+        3.589996337890625,
+        5.708801269531249,
+        11.028719482421875
+      ],
+      "zero_delta_posts": 626
+    },
+    "7": {
+      "both_measured": 519828,
+      "max_m": 27.652999877929688,
+      "min_m": -0.0500030517578125,
+      "missing_dsm": 0,
+      "name": "Coniferous Forest",
+      "negative_delta_posts": 41,
+      "positive_10m_posts": 309915,
+      "positive_2m_posts": 479304,
+      "positive_5m_posts": 448067,
+      "positive_half_m_posts": 493950,
+      "post_count": 519828,
+      "quantiles_m": [
+        3.234996032714844,
+        11.341999053955078,
+        17.76800537109375,
+        20.824996948242188
+      ],
+      "zero_delta_posts": 7843
+    },
+    "8": {
+      "both_measured": 17860,
+      "max_m": 8.513992309570312,
+      "min_m": -0.04999542236328125,
+      "missing_dsm": 0,
+      "name": "Cultivated Land",
+      "negative_delta_posts": 15,
+      "positive_10m_posts": 0,
+      "positive_2m_posts": 346,
+      "positive_5m_posts": 106,
+      "positive_half_m_posts": 647,
+      "post_count": 17860,
+      "quantiles_m": [
+        0.0,
+        0.0,
+        0.0999908447265625,
+        3.7944378662109344
+      ],
+      "zero_delta_posts": 13744
+    },
+    "9": {
+      "both_measured": 274377,
+      "max_m": 13.814002990722656,
+      "min_m": -0.12999725341796875,
+      "missing_dsm": 0,
+      "name": "Cutover Bog",
+      "negative_delta_posts": 521,
+      "positive_10m_posts": 378,
+      "positive_2m_posts": 17429,
+      "positive_5m_posts": 4468,
+      "positive_half_m_posts": 30739,
+      "post_count": 274377,
+      "quantiles_m": [
+        0.0,
+        0.0,
+        0.7509994506835938,
+        5.885002136230469
+      ],
+      "zero_delta_posts": 171372
+    }
+  },
+  "coverage": {
+    "DSM_missing": 0,
+    "both_valid": 10400481,
+    "negative_delta": 13488,
+    "no_fill_or_resample": true,
+    "original_owner_posts": 10400481,
+    "signed_difference_exact_float64": true,
+    "valid_DSM": 10400481,
+    "valid_DTM": 10400481
+  },
+  "epsg": 2157,
+  "exact_class_grid_sha256": "b20f4bd072c5c485f4eb7b76ccc5516dde21ab7aba9e9fc522d29e9c56ce00fb",
+  "exact_dtm_grid_sha256": "012e1a15618ad1b0d5cf65cd19c2140d63f7b6c4e7e36689a3c560bfe67ba8cb",
+  "interpretation": "DSM includes canopy, roofs, other objects and acquisition artifacts. NLC class area is not an individual tree/building footprint or species. Signed differences retained without clamp. No inferred topology or physics bodies.",
+  "licence": "Contains Irish Public Sector Data (Geological Survey Ireland) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.",
+  "native_global_half_open": [
+    11478,
+    12829,
+    13719,
+    17470
+  ],
+  "native_posts": [
+    2241,
+    4641
+  ],
+  "outputs": {
+    "signed_surface_minus_terrain": {
+      "bytes": 16722686,
+      "encoding": "float64",
+      "file": "sligo-native-dsm-minus-dtm.tif",
+      "file_sha256": "9257f46056f238562ca4e4f4c201763b92610ac33a3c6dc7f9e58186a969b058",
+      "nodata": -9999.0,
+      "raw_sha256": "4ff161d34e81e110985989997c84aa627158df1089e6debb4d1aae253ee7ca50"
+    },
+    "source_dsm": {
+      "bytes": 22052378,
+      "encoding": "float32",
+      "file": "sligo-native-dsm.tif",
+      "file_sha256": "0c28e6ce713161d71aecab3132574e176d403a8e4cb1941fb8a3812cd7246ae7",
+      "nodata": -9999.0,
+      "raw_sha256": "e858c8e84e8146de06adb03ba6dbb1217d7f47aef79a493a2643e40a6071f96e"
+    }
+  },
+  "schema": "irish_sligo_same_survey_dsm_dtm_v1",
+  "selected_owner_rows": [
+    {
+      "global_half_open": [
+        11478,
+        16829,
+        11798,
+        17470
+      ],
+      "owner": "P_578812",
+      "raw_dsm_sha256": "f28883b7d0163eab1aea399a303301aa8390e995b3df09b20830b7aaa578b689",
+      "stats": {
+        "max_m": 163.03700256347656,
+        "min_m": 60.52000045776367,
+        "nodata": 0,
+        "posts": 205120,
+        "valid": 205120
+      }
+    },
+    {
+      "global_half_open": [
+        11478,
+        14829,
+        11798,
+        16829
+      ],
+      "owner": "P_578814",
+      "raw_dsm_sha256": "7296d97016d5eff5f09250a8667597e7196b7e40bab1e898d567106610eeae49",
+      "stats": {
+        "max_m": 193.8459930419922,
+        "min_m": 103.23300170898438,
+        "nodata": 0,
+        "posts": 640000,
+        "valid": 640000
+      }
+    },
+    {
+      "global_half_open": [
+        11478,
+        12829,
+        11798,
+        14829
+      ],
+      "owner": "P_578816",
+      "raw_dsm_sha256": "c65b03165722c39297c13abc33b1a1fec3b103ee315d2e16cfb32c0f0df3cb8b",
+      "stats": {
+        "max_m": 176.9550018310547,
+        "min_m": 95.44000244140625,
+        "nodata": 0,
+        "posts": 640000,
+        "valid": 640000
+      }
+    },
+    {
+      "global_half_open": [
+        11798,
+        16829,
+        13719,
+        17470
+      ],
+      "owner": "P_580812",
+      "raw_dsm_sha256": "7f518d93ffda9b456784577fc24a373aafb3ea18cbf35e925f5e04ffd1642315",
+      "stats": {
+        "max_m": 171.7899932861328,
+        "min_m": 70.41999816894531,
+        "nodata": 0,
+        "posts": 1231361,
+        "valid": 1231361
+      }
+    },
+    {
+      "global_half_open": [
+        11798,
+        14829,
+        13719,
+        16829
+      ],
+      "owner": "P_580814",
+      "raw_dsm_sha256": "7de4047854f0f66b0c50bf6edc6fc09cf9391fc6e977093925facd1f2a97c879",
+      "stats": {
+        "max_m": 228.7740020751953,
+        "min_m": 97.66999816894531,
+        "nodata": 0,
+        "posts": 3842000,
+        "valid": 3842000
+      }
+    },
+    {
+      "global_half_open": [
+        11798,
+        12829,
+        13719,
+        14829
+      ],
+      "owner": "P_580816",
+      "raw_dsm_sha256": "e103bd973552e824d78274c2e48681b269735ccc2bf0ddf3c3099dd160df0f93",
+      "stats": {
+        "max_m": 184.03900146484375,
+        "min_m": 69.35399627685547,
+        "nodata": 0,
+        "posts": 3842000,
+        "valid": 3842000
+      }
+    }
+  ],
+  "source_only_not_topology_or_gameplay": true,
+  "source_pack_sha256": "b155ead3d175a2033d6327279b8e38acf4b7418c5279e89734d16df9769abf15",
+  "source_pixel_edge_geotransform": [
+    579679.7989354035,
+    0.9999891098139183,
+    0.0,
+    818000.3291443565,
+    0.0,
+    -1.0000114147635402
+  ]
+}

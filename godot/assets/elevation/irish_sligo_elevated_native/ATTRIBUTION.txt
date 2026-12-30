@@ -1,0 +1,4 @@
+Contains Irish Public Sector Data (Geological Survey Ireland) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.
+National Land Cover 2018: © Tailte Éireann and Environmental Protection Agency, CC BY 4.0.
+Same-survey October 2017 DSM and DTM original measured data; signed delta derived losslessly. No inferred topology or gameplay claim.
+See manifest.json and research/irish-sligo-native-v1/elevated-atlas/README.md.
