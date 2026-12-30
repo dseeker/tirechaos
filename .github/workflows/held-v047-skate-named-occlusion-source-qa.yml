@@ -1,0 +1,258 @@
+name: Held shared Skate genuine named occlusion source QA
+# Inert source only; unique reviewed activation and attempt1.
+on:
+  push:
+    branches:
+      - godot/future-v047-skate-named-occlusion-hosted-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-v047-skate-named-occlusion-source
+  cancel-in-progress: false
+env:
+  FORMAL: 288ddc91b0488c4c94ec1976d49e5660bc032036
+  FORMAL_TREE: 9415a5b8912909096e8e5ba2377d7bf26f90afc9
+  QA_SOURCE: a5d454297bb39d0ae446a8f2b8cdeb2cc6b66446
+  QA_TREE: 10609a645c5b9db3553d4adf280c4a048d7bd864
+  QA_WORKFLOW: .github/workflows/held-v047-skate-named-occlusion-source-qa.yml
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  source:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v047-skate-named-occlusion-hosted-qa' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Initialize exact headless evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/skate-fixed-action-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$EVIDENCE"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/skate-fixed-action-engine/bin" >> "$GITHUB_ENV"
+          printf '{"run":"%s","attempt":"%s","ref":"%s","workflow":"%s","formal":"%s","formal_tree":"%s","qa":"%s","qa_tree":"%s","status":"RED_PENDING","native_raster_proven":false,"public_media_eligible":false}\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" "$FORMAL" "$FORMAL_TREE" "$QA_SOURCE" "$QA_TREE" > "$EVIDENCE/identity.json"
+      - name: Checkout exact held workflow child
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Verify exact candidate ancestry, source blobs and full tracked manifest
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          exec > >(tee "$EVIDENCE/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v047-skate-named-occlusion-hosted-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$FORMAL^{tree}")" = "$FORMAL_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git rev-parse HEAD~2)" = a16f5e5dc814efe716ea537b6b79ce1f8dc0fc48
+          test "$(git rev-parse HEAD~3)" = 7ec8184a46b9bbc38e4f2477a3321fe20879a8f9
+          test "$(git rev-parse HEAD~4)" = "$FORMAL"
+          diff -u <(printf '%s\n' docs/SKATE-ACTION-FRAMING-REVIEW.md godot/scripts/skate_camera_rig.gd godot/scripts/experimental_features.gd godot/tests/experimental_features_native_qa.gd godot/tests/skate_action_framing_qa.gd godot/tests/skate_action_preferences_qa.gd godot/tools/test_experimental_earned_career_web.py godot/tools/test_experimental_features_web.py godot/tools/verify_skate_action_framing.py docs/SKATE-ACTION-NAMED-OCCLUSION-REVIEW.md godot/tests/skate_action_named_occlusion_qa.gd godot/tools/verify_skate_action_named_occlusion.py | sort) <(git diff --name-only "$FORMAL" "$QA_SOURCE" | sort)
+          for spec in "godot/scripts/skate_camera_rig.gd:c3a4afeeff73a28020a3e9821932d58f514da357" "godot/scripts/experimental_features.gd:48992fe602a7cbeadfd6fa90529e61c9448002d0" "godot/tests/skate_action_framing_qa.gd:a1e3956a4062043d945226b8e380ea10203a5d52" "godot/tests/skate_action_preferences_qa.gd:e80aa21eebbfe673bc36d177a0d460fae28762c9" "godot/tools/verify_skate_action_framing.py:bb2d245b3b84772314e2d02dc95a4705739a740f" "godot/tests/experimental_features_native_qa.gd:8a896dec4fee96fb3d8ba03dc75f8bbf0b0e6418" "godot/tools/test_experimental_earned_career_web.py:6a5030a2ea98ffe385838fe89c2054d4b7ed28ac" "godot/tools/test_experimental_features_web.py:cf47b1e85e8dcfc98a9acf5e15ef158558aed3a6" "docs/SKATE-ACTION-FRAMING-REVIEW.md:9ed1e7b7ce2b79b2ab039a481f4de3987d290542" "godot/tests/skate_action_named_occlusion_qa.gd:7aa194d99d103ce76c804e143f03b118e7024bb8" "godot/tools/verify_skate_action_named_occlusion.py:c8f6e53eda80e6b23b19cebd4642d208d64fd4f0" "docs/SKATE-ACTION-NAMED-OCCLUSION-REVIEW.md:994c85d61b3fefd6fda555ae2b9ac57ebd5cb808";do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git rev-parse "$QA_SOURCE:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          test "$(git rev-parse HEAD:godot/assets/impact_fx/contact_chips.png.import)" = e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+          test -z "$(git status --porcelain --untracked-files=all)"
+          python3 -c 'import ast,pathlib;ast.parse(pathlib.Path("godot/tools/verify_skate_action_framing.py").read_text())'
+          cat > "$EVIDENCE/rehash-source.py" <<'PY'
+          import hashlib,json,pathlib,subprocess,sys
+          root=pathlib.Path('.').resolve(); dest=pathlib.Path(sys.argv[1])
+          rows=[];bad=[]
+          for record in subprocess.check_output(['git','ls-tree','-rz','--full-tree','HEAD']).split(b'\0'):
+              if not record:continue
+              meta,raw=record.split(b'\t',1);mode,kind,expected=meta.decode().split();name=raw.decode()
+              path=root/name
+              assert kind=='blob' and mode in ('100644','100755') and path.is_file() and not path.is_symlink(),name
+              size=path.stat().st_size
+              git_hash=hashlib.sha1(b'blob '+str(size).encode()+b'\0');sha=hashlib.sha256()
+              with path.open('rb') as f:
+                  for chunk in iter(lambda:f.read(1024*1024),b''):git_hash.update(chunk);sha.update(chunk)
+              actual=git_hash.hexdigest()
+              rows.append({'path':name,'mode':mode,'expected_git_blob':expected,'actual_git_blob':actual,'bytes':size,'sha256':sha.hexdigest()})
+              if actual!=expected:bad.append(name)
+          dest.write_text(json.dumps(rows,sort_keys=True,separators=(',',':'))+'\n')
+          print('actual tracked source files',len(rows),'bytes',sum(r['bytes'] for r in rows),'mismatches',bad)
+          assert not bad,bad
+          PY
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-pre.json"
+          sha256sum "$EVIDENCE/source-pre.json" | tee "$EVIDENCE/source-pre.sha256"
+      - name: Install exact pinned Godot editor only
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p "$GODOT_CI_BIN"
+          work="$RUNNER_TEMP/geographic-source-qa-engine-download"
+          mkdir -p "$work"
+          cd "$work"
+          archive=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$archive" -o "$archive"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip' | sha256sum -c | tee "$EVIDENCE/editor-archive-sha256.log"
+          unzip -tq "$archive"
+          unzip -q "$archive"
+          install -m755 Godot_v4.8-stable_linux.x86_64 "$GODOT_CI_BIN/godot"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$EVIDENCE/engine-executable-sha256.log"
+          "$GODOT_CI_BIN/godot" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+      - name: Clean exact import, actual parser and strict post-import source bytes
+        id: imported
+        shell: bash
+        timeout-minutes: 13
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/geographic-source-import-profile"
+          mkdir -p "$profile/config" "$profile/data" "$profile/cache"
+          mkdir -m 700 "$profile/runtime"
+          export XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime"
+          timeout --kill-after=10 660 "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee "$EVIDENCE/import.log"
+          git status --porcelain --untracked-files=all > "$EVIDENCE/post-import-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/post-import-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/post-import-staged.patch"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-post-import.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-post-import.json"
+          test ! -s "$EVIDENCE/post-import-tracked.patch"
+          test ! -s "$EVIDENCE/post-import-staged.patch"
+          if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log"; then exit 1;fi
+          for script in tests/skate_action_named_occlusion_qa.gd tests/skate_action_framing_qa.gd tests/skate_action_preferences_qa.gd tests/experimental_features_native_qa.gd;do
+            test -f "godot/$script"
+            timeout --kill-after=5 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://$script" 2>&1 | tee "$EVIDENCE/parse-$(basename "$script").log"
+            if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/parse-$(basename "$script").log";then exit 1;fi
+          done
+      - name: Actual original Free legal named-occluder source routes
+        if: always() && steps.imported.outcome == 'success'
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+          mkdir -p "$EVIDENCE/public"
+          for route in child-occlusion;do
+          for arm in stock positive negative comfort-stock comfort;do
+            flags=()
+            case "$arm" in
+              positive|comfort) flags=(--skate-action-framing);;
+              negative) flags=(--skate-action-framing --no-skate-action-framing);;
+            esac
+            dir="$EVIDENCE/route-$route-$arm";mkdir -p "$dir"
+            raw="$EVIDENCE/public/$route-$arm"
+            profile="$RUNNER_TEMP/skate-action-qa-$route-$arm"
+            cmd=("$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/skate_action_named_occlusion_qa.gd -- --v04-world-preview "--skate-route=$route" "--skate-arm=$arm" "--skate-raw=$raw" "--trace=$raw/runtime.jsonl" --trace-stride=1 "${flags[@]}")
+            mkdir -p "$profile"/{data,config,cache,runtime};chmod 700 "$profile/runtime"
+            printf '%q ' "${cmd[@]}" > "$dir/command.txt";printf '\n' >> "$dir/command.txt"
+            set +e
+            XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" timeout --signal=INT --kill-after=10 180 "${cmd[@]}" > "$dir/engine.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" > "$dir/exit-code.txt";tail -20 "$dir/engine.log"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$dir/engine.log";then fail=1;fi
+          done
+          done
+          exit "$fail"
+      - name: Actual saved Settings preference and explicit negative five sequential phases
+        if: always() && steps.imported.outcome == 'success'
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+          profile="$RUNNER_TEMP/skate-action-pref-qa"
+          export SKATE_ACTION_PREF_ISOLATED=1
+          mkdir -p "$profile"/{data,config,cache,runtime};chmod 700 "$profile/runtime"
+          for phase in fresh on negative disable off;do
+            dir="$EVIDENCE/prefs-$phase";mkdir -p "$dir"
+            flags=()
+            if [[ "$phase" = negative ]];then flags=(--no-skate-action-framing);fi
+            cmd=("$GODOT_CI_BIN/godot" --headless --path godot --script res://tests/skate_action_preferences_qa.gd -- "--skate-action-pref-phase=$phase" "${flags[@]}")
+            printf '%q ' "${cmd[@]}" > "$dir/command.txt";printf '\n' >> "$dir/command.txt"
+            set +e
+            XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" timeout --signal=INT --kill-after=10 60 "${cmd[@]}" > "$dir/engine.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" > "$dir/exit-code.txt";tail -20 "$dir/engine.log"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$dir/engine.log";then fail=1;break;fi
+            mapfile -d '' -t cfg < <(find "$profile/data" -type f -name tirechaos-settings.cfg -print0)
+            if [[ "${#cfg[@]}" = 1 ]];then cp -- "${cfg[0]}" "$dir/actual-settings.cfg";else fail=1;break;fi
+          done
+          exit "$fail"
+      - name: Independently verify original actual route comparator and resource/preference witnesses
+        if: always() && steps.imported.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          python3 godot/tools/verify_skate_action_named_occlusion.py "$EVIDENCE/public" > "$EVIDENCE/public-verification.json" 2> "$EVIDENCE/public-verification.stderr.log"
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$EVIDENCE/public-verification-exit.txt"
+          cat "$EVIDENCE/public-verification.json"
+          python3 - "$EVIDENCE" <<'PY'
+          import json,pathlib,re,sys
+          root=pathlib.Path(sys.argv[1]);errors=[];reports={}
+          def unique(pairs):
+              out={}
+              for k,v in pairs:
+                  if k in out:raise ValueError("duplicate key "+k)
+                  out[k]=v
+              return out
+          def need(v,n):
+              if not v:raise ValueError(n)
+          def load(p):return json.loads(p.read_text(),object_pairs_hook=unique)
+          def engine(d):
+              need((d/'exit-code.txt').read_text().strip()=='0',"actual process nonzero")
+              log=(d/'engine.log').read_text()
+              need(not re.search(r'SCRIPT ERROR:|Parse Error:|Failed to load script',log,re.I),"actual engine errors")
+              return log
+          try:
+              need((root/'public-verification-exit.txt').read_text().strip()=='0' and load(root/'public-verification.json')["acceptance"],"independent actual full public route comparator RED")
+              for route in ('child-occlusion',):
+                  for a in 'stock positive negative comfort-stock comfort'.split():engine(root/f'route-{route}-{a}')
+          except Exception as e:errors.append(str(e))
+          for phase in ("fresh","on","negative","disable","off"):
+              try:
+                  d=root/f'prefs-{phase}';log=engine(d)
+                  prefix="SKATE ACTION PREF "
+                  rows=[json.loads(line[len(prefix):],object_pairs_hook=unique) for line in log.splitlines() if line.startswith(prefix)]
+                  need(len(rows)==1 and rows[0]['phase']==phase and rows[0]['failures']==0 and rows[0]['checks']>=6,"actual saved UI preference checks")
+                  q=rows[0]['actual']
+                  need(q['saved']==(phase in ("fresh","on","negative")) and q['runtime_effective']==(phase in ("on","disable")) and not q['default_on'],"actual persisted vs startup effective preference")
+                  need((d/'actual-settings.cfg').is_file(),"actual disposable saved config evidence")
+                  reports[f'prefs-{phase}']=rows[0]
+              except Exception as e:errors.append(phase+": "+str(e))
+          result={"acceptance":not errors,"actual_source_reports":reports,"native_raster_proven":False,"public_media_eligible":False,"errors":errors}
+          (root/'verified.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
+          print(result);sys.exit(not result['acceptance'])
+          PY
+      - name: Strict final source manifest and identity guard (including failed runs)
+        if: always()
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$EVIDENCE/final-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-final.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-final.json"
+          test ! -s "$EVIDENCE/final-tracked.patch"
+          test ! -s "$EVIDENCE/final-staged.patch"
+      - name: Preserve actual raw source, source route, parser and independent comparison evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v047-skate-named-occlusion-headless-raw
+          path: ${{ env.EVIDENCE }}/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
