@@ -442,17 +442,20 @@ func _apply_short_touch_layout(active:bool)->void:
 	touch_short_layout_active=active
 	# Layout and ornamental typography only. The original picker/load/
 	# Return nodes and their callbacks never move, duplicate or change.
-	for edge in ["top","bottom","left","right"]:short_margin.add_theme_constant_override("margin_"+edge,12 if active else 30)
-	short_contents.add_theme_constant_override("separation",4 if active else 10)
+	for edge in ["top","bottom","left","right"]:
+		var compact_margin:=8 if edge in ["top","bottom"] else 12
+		short_margin.add_theme_constant_override("margin_"+edge,compact_margin if active else 30)
+	short_contents.add_theme_constant_override("separation",2 if active else 10)
 	body_layout.add_theme_constant_override("separation",10 if active else 20)
-	hero_column.add_theme_constant_override("separation",5 if active else 7)
+	hero_column.add_theme_constant_override("separation",3 if active else 7)
+	hero_header.add_theme_constant_override("separation",0 if active else 1)
 	footer_controls.add_theme_constant_override("separation",8 if active else 12)
 	short_breadcrumb.visible=not active
 	short_collection_hint.visible=not active
 	short_footer_caption.visible=not active
 	short_title.add_theme_font_size_override("font_size",34 if active else 49)
 	short_collection_title.add_theme_font_size_override("font_size",18 if active else 23)
-	hero_name.add_theme_font_size_override("font_size",30 if active else 42)
+	hero_name.add_theme_font_size_override("font_size",26 if active else 42)
 	hero_rank.add_theme_font_size_override("font_size",16 if active else 20)
 	hero_size.add_theme_font_size_override("font_size",13 if active else 15)
 	mode_note.add_theme_font_size_override("font_size",13 if active else 14)

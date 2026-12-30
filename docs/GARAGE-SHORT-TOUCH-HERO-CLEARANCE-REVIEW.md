@@ -1,0 +1,7 @@
+# Short Garage actual hero-scroll clearance successor (held source)
+
+Exact parent fc6a2ef56c506c557a1eacd7a6443fb750118962. The actual compact 720×400 route now kept the outer margin/contents fully inside the modal and original fixed stage [267,301;248,44], Load [523,301;185,44], mode [12,301;247,44], Return [621,13;87,44] and route note visible. The strict route still correctly failed before Swiss because the genuine hero scroll visible height was 39 (<44), at [323,250;385,39], versus collection scroll 190. Preserve both prior red routes; this is not a gate relaxation.
+
+Only active short-touch ornamental spacing changes: top/bottom outer margin 12→8 (horizontal stays 12), vertical VBox gap 4→2, hero column gap 5→3, hero header gap 1→0, displayed hero title font 30→26. No information, route note, control target size, original callbacks/IDs, render quality or actual chooser/score state changes. The stock-wide restoration remains exact (margin 30, VBox 10, hero column 7, header 1, title 42). Estimated recovered vertical room is ~24–29 logical units; actual hero scroll must meet at least the existing strict 44 logical gate, preferably ≥60, as measured by actual next run. Do not infer success from the estimate. The current exact Swiss actual QA is unchanged, including real resize and strict target geometry, and prior actual RED is retained. Physical CSS/iPad remain separate.
+
+Source-only, no parser, actual route or hosted activation yet.
