@@ -2,7 +2,7 @@
 """Explicit local-only launcher for one held exact-release capture arm.
 No workflow, export, release upload, retries, or automatic fallback.
 """
-import argparse,json,os,pathlib,subprocess,sys
+import argparse,json,os,pathlib,signal,subprocess,sys
 from verify_showcase_action_takes import verify,SOURCE,TREE,TAG
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 SCRIPTS={"everest":"showcase_everest_natural_action_take.gd","creator":"showcase_creator_action_take.gd","irish":"showcase_irish_stock_action_take.gd"}
@@ -12,7 +12,7 @@ PROD=["godot/scripts","godot/assets","godot/scenes","godot/shaders","godot/proje
 def req(ok,label):
     if not ok:raise RuntimeError(label)
 def git(*args):
-    return subprocess.check_output(["git",*args],cwd=ROOT,text=True).strip()
+    return subprocess.check_output(["git",*args],cwd=ROOT,text=True,timeout=30).strip()
 def production_guard():
     req(git("rev-parse",SOURCE+"^{tree}")==TREE,"exact released tree")
     changed=set(git("diff","--name-only",SOURCE,"--").splitlines())
@@ -21,7 +21,7 @@ def production_guard():
     req(not git("diff","--name-only",SOURCE,"--",*PROD),"exact production source")
     req(not git("diff","--name-only","HEAD","--"),"clean tracked QA and runtime source")
 def api(path):
-    return json.loads(subprocess.check_output(["gh","api","repos/dseeker/tirechaos/"+path],cwd=ROOT,text=True))
+    return json.loads(subprocess.check_output(["gh","api","repos/dseeker/tirechaos/"+path],cwd=ROOT,text=True,timeout=30))
 def receipt(config,arm_dir):
     release=api("releases/tags/"+TAG);ref=api("git/ref/tags/"+TAG)
     req(release["id"]==502908856 and release["tag_name"]==TAG and release["draft"] is False and release["published_at"]=="2026-12-29T19:26:29Z" and ref["object"]["type"]=="commit" and ref["object"]["sha"]==SOURCE,"actual public release/tag verified before capture")
@@ -29,7 +29,25 @@ def receipt(config,arm_dir):
     p=arm_dir/"public-release-receipt.json";p.write_text(json.dumps(raw,indent=2)+"\n");return p,raw
 def run(args,env,log,timeout):
     with log.open("wb") as f:
-        subprocess.run(args,cwd=ROOT,env=env,stdout=f,stderr=subprocess.STDOUT,check=True,timeout=timeout)
+        # Xvfb wrapper and its renderer descendants must be bounded too.
+        # Preserve log and all partial evidence on timeout, no fallback.
+        proc=subprocess.Popen(args,cwd=ROOT,env=env,stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
+        try:
+            rc=proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            try:os.killpg(proc.pid,signal.SIGTERM)
+            except ProcessLookupError:pass
+            try:proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                try:os.killpg(proc.pid,signal.SIGKILL)
+                except ProcessLookupError:pass
+                proc.wait()
+            # Even if the wrapper exited on TERM, its group may contain a
+            # surviving renderer. Kill remaining members, not other jobs.
+            try:os.killpg(proc.pid,signal.SIGKILL)
+            except ProcessLookupError:pass
+            raise
+        if rc:raise subprocess.CalledProcessError(rc,args)
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--godot",required=True,type=pathlib.Path)
@@ -43,7 +61,7 @@ def main():
     p.add_argument("--approved-native-capture",action="store_true")
     a=p.parse_args();production_guard()
     a.godot=a.godot.resolve();req(a.godot.is_file(),"explicit exact Godot executable")
-    banner=subprocess.check_output([str(a.godot),"--version"],text=True).strip()
+    banner=subprocess.check_output([str(a.godot),"--version"],text=True,timeout=15).strip()
     req(banner.startswith("4.8.stable") and "6b1d9928d" in banner,"exact expected actual Godot4.8 stable build")
     view=a.camera if a.camera is not None else (2 if a.kind=="everest" else 1)
     if a.kind=="everest":req(view in [2,3] and a.heading in [0.,90.,270.,330.] and a.power in [.5,4.],"predeclared original legal geographic choice")
