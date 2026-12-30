@@ -383,7 +383,7 @@ func _visible_height(p:Vector2,k:Vector2i)->float:
 	return _coarse_render_height(p,k)
 func _fir_transform(site:Dictionary,y:float,mesh:Mesh)->Transform3D:
 	var scale:float=site.height/maxf(.1,mesh.get_aabb().size.y)
-	var r:=Basis(Vector3.UP,site.yaw).scaled(Vector3.ONE*scale)
+	var r:=preload("res://scripts/swiss/swiss_foliage_width_coherent.gd").live_basis(float(site.yaw),scale,float(site.width),mature_visual)
 	var p:Vector3=site.p;p.y=y
 	return Transform3D(r,p-r*fir_root)
 func _sync_visual_forest(p:Vector3)->void:
