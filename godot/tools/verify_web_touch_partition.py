@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Aggregate independent actual tablet routes; partial GREEN never full GREEN."""
 import argparse,hashlib,json,pathlib,struct
+from PIL import Image
 RUNTIME="275c768ab724851285ad3c16a5655ac2bd413770"
 RTREE="d0278c728d54e43a707883095af447fd151d06d3"
 GROUPS={"core":(),"playgrounds":("02","05","06","12"),"precision":("03","04","08","09"),"adrenaline":("07","10","11"),"preferences":(),"layout-default":(),"layout-negative":(),"geographic-swiss":(),"geographic-everest":()}
@@ -19,6 +20,8 @@ def screen_manifest(rows,folder):
         with f.open("rb") as stream:h=stream.read(24)
         assert h[:8]==b"\x89PNG\r\n\x1a\n" and h[12:16]==b"IHDR"
         assert list(struct.unpack(">II",h[16:24]))==r["pixel_size"]
+        with Image.open(f) as im:assert im.format=="PNG" and list(im.size)==r["pixel_size"];im.verify()
+        with Image.open(f) as im:im.load()
         cap=r["actual_surface_capture"];before=r["actual_readback"];after=r["actual_readback_after"]
         assert cap["status"]=="GREEN" and cap["actual_capture_method"]=="CDP Page.captureScreenshot fromSurface" and cap["target_id"] and cap["url"]
         assert cap["actual_pixel_size"]==cap["expected_pixel_size"]==r["pixel_size"]==[round(n*cap["actual_device_dpr"]) for n in before["viewport"]["inner"]]
@@ -54,6 +57,12 @@ def verify_route(folder,group,seal,qa):
     assert x["actual_actions"] and x["actual_measured_touch_targets"] and x["actual_state_evidence"] and x["actual_dom_cancel_witnesses"]
     assert all(r["qualifies"] for r in x["actual_measured_touch_targets"])
     labels={w["label"] for w in x["actual_state_evidence"]}
+    copy_witnesses=[w["actual_touch_copy_proof"] for w in x["actual_state_evidence"] if w["label"]=="actual-touch-copy-runtime-ready"]
+    assert len(copy_witnesses)>=1
+    for p in copy_witnesses:
+        expected=group not in ("layout-default","layout-negative")
+        assert p["expected"]==expected and p["actual_feature"]["runtime_effective"]==expected and not p["actual_feature"]["saved"] and not p["actual_feature"]["default_on"]
+        assert ("[F8]" not in p["actual_existing_main_menu_label"])==expected
     for w in x["actual_state_evidence"]:
         state=w["actual"]["q"]["state"]
         assert state["renderer"]=="gl_compatibility" and state["physics_engine"]=="Jolt Physics" and state["physics_hz"]==120 and state["settings_values"]["quality"]==2 and state["actual_render_scale_3d"]==1.0,(group,w["label"],state)
@@ -96,6 +105,10 @@ def verify_route(folder,group,seal,qa):
             direct=label!="actual-same-origin-restart-explicitFalse"
             assert p["actual_direct_requested"]==p["actual_direct_adapter_present"]==direct and p["legacy_layout_active"]==(not direct) and p["actual_mouse_from_touch"]==(not direct)
         assert len(by)==4
+        for w in x["actual_state_evidence"]:
+            if w["label"] in by:
+                proof=w["actual_touch_copy_proof"];expected=w["label"]!="actual-same-origin-restart-explicitFalse"
+                assert proof["expected"]==proof["actual_feature"]["runtime_effective"]==expected and not proof["actual_feature"]["saved"] and ("[F8]" not in proof["actual_existing_main_menu_label"])==expected
     elif group in ("layout-default","layout-negative"):
         assert len(rotation)==2 and {"actual-responsive-owner-ready","actual-control-hub-open","actual-control-hub-visible","actual-rotation-820x1180","actual-rotation-1180x820","actual-control-career-selection","actual-control-career-return"}<=labels
     elif group in ("geographic-swiss","geographic-everest"):
@@ -104,6 +117,9 @@ def verify_route(folder,group,seal,qa):
         required|={"actual-touch-slider-changed-scale_launch/aim_slider","actual-touch-slider-restored-scale_launch/aim_slider","actual-touch-slider-changed-scale_launch/power_slider","actual-touch-slider-restored-scale_launch/power_slider"}
         assert required<=labels,(group,sorted(required-labels))
         by={w["label"]:w["actual"]["q"]["state"] for w in x["actual_state_evidence"]}
+        actual_panel=next(w["actual"]["q"]["controls"] for w in x["actual_state_evidence"] if w["label"]==tag+"-actual-launch-panel")
+        assert actual_panel["scale_launch/tip"]["visible"] and "TAP LAUNCH" in actual_panel["scale_launch/tip"]["text"] and not any(k in actual_panel["scale_launch/tip"]["text"].upper() for k in ("F7","A/D","W/S","SPACE RELEASE","SPACE LAUNCH"))
+        assert actual_panel["scale_launch/garage_button"]["text"].strip()=="MAP" and not actual_panel.get("swiss_career_launch/launch_button",{}).get("visible",False)
         start=by[tag+"-true-scale-ready"];press=by[tag+"-held-launch-actual-owner-start"];cancel=by[tag+"-held-launch-actual-dom-cancel"];motion=by[tag+"-actual-motion"];result=by[tag+"-natural-result"];reset=by[tag+"-actual-retry"]
         expected_path="swiss_nextgen_stage.tscn" if index==4 else "everest_nextgen_stage.tscn"
         assert start["scene"].endswith(expected_path) and all(t["actual_geographic_stage"]==index and t["career_mode"]==3 for t in (start,press,cancel,motion,result,reset))

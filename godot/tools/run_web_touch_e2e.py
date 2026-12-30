@@ -6,7 +6,7 @@ Only actual CDP touchStart/Move/End/Cancel gestures on real UI geometry.
 Refuse unsealed exports, non-active adapter, missing target or false proof.
 """
 import argparse, functools, hashlib, http.server, json, math, pathlib, shutil, tempfile, threading, time
-from urllib.parse import urlsplit, unquote
+from urllib.parse import urlsplit, unquote, parse_qs
 from PIL import Image
 from playwright.sync_api import sync_playwright
 from web_touch_cdp_stream import InitialResponseStream
@@ -124,7 +124,8 @@ class TouchDriver:
     except (AssertionError,KeyError,TypeError,ZeroDivisionError):return False
    x=self.wait(owners_settled,"actual-preference-owners-settled-"+label,60)
    assert state(x)["settings_persistence"]["touch_preference"]["mode"]==mode and state(x)["settings_persistence"]["touch_preference"]["explicit_value"]==value
-  self.evidence.append({"label":label,"actual":x})
+  proof=self._copy_profile(x,active)
+  self.evidence.append({"label":label,"actual":x,"actual_touch_copy_proof":proof})
  def _legacy_owner(self,x,active):
   # Passive runtime probe is independent of normal driver geometry. The
   # inherited direct owner and explicit saved-OFF geometry owner are
@@ -236,6 +237,21 @@ class TouchDriver:
   self.rotate(LAND);self.snap("actual-control-landscape")
   self.career_hero("actual-control-career-selection")
   self.wait(lambda x:not state(x).get("hub_visible") and state(x)["scene"].endswith("descent_next_gen.tscn"),"actual-control-career-return")
+ def _copy_profile(self,x,active):
+  # Exact source1eb7 copy feature is independent from layout and never
+  # enables a disabled direct-touch session. Verify actual runtime status,
+  # actual URL and a real existing label, not a generic string heuristic.
+  query=parse_qs(urlsplit(self.page.url).query)
+  positive=self.profile=="dedicated-ipad" and self.layout_arm=="both"
+  if positive:assert query.get("touch-copy-review")==["1"] and "no-touch-copy-review" not in query
+  elif self.profile=="dedicated-ipad" and self.layout_arm=="negative":assert query.get("touch-copy-review")==["1"] and query.get("no-touch-copy-review")==["1"]
+  else:assert "touch-copy-review" not in query and "no-touch-copy-review" not in query
+  feature=x["w"]["experimental_features"]["touch_copy_review"]
+  expected=positive and active
+  assert feature["id"]=="touch_copy_review" and feature["default_on"] is False and feature["saved"] is False and feature["runtime_effective"]==expected,(feature,expected)
+  button=controls(x).get("nav/main_menu_button")
+  assert button and normal(button["text"])==normal("☰ MAIN MENU" if expected else "☰ MAIN MENU [F8]"),(button,expected)
+  return {"expected":expected,"actual_feature":feature,"actual_existing_main_menu_label":button["text"],"query":query}
  def ready(self):
   x=self.wait(lambda x:adapter(x).get("direct_screen_events") is True and state(x)["scene"].endswith("descent_next_gen.tscn") and state(x).get("state")=="READY","actual-ready",300)
   assert state(x)["renderer"]=="gl_compatibility" and state(x)["physics_engine"]=="Jolt Physics" and state(x)["physics_hz"]==120
@@ -253,6 +269,7 @@ class TouchDriver:
    try:self._responsive_owner(z,True);return True
    except (AssertionError,KeyError,TypeError,ZeroDivisionError):return False
   x=self.wait(owner_ready,"actual-responsive-owner-ready",60)
+  proof=self._copy_profile(x,True);self.evidence.append({"label":"actual-touch-copy-runtime-ready","actual":x,"actual_touch_copy_proof":proof})
   return x
  def geometry(self,x):
   rect=x["canvas"]["css"];back=x["canvas"]["backing"];ev=x["q"]["viewport_engine"]
@@ -592,7 +609,8 @@ class TouchDriver:
   # actual subsequent natural launch is still separately checked.
   self.action("SETTINGS")
   v=self.wait(lambda v:v["w"].get("settings_visible") is True,"actual-post-cancel-settings")
-  self.tap_key(self.label(v,"RETURN TO GAME"),"actual-post-cancel-normal-release")
+  assert normal(self.target(v,"settings/return_button")["text"])==normal("RETURN TO GAME")
+  self.tap_key("settings/return_button","actual-post-cancel-normal-release")
   self.wait(lambda v:v["w"].get("settings_visible") is False,"actual-post-cancel-settings-return")
  def settings_categories(self):
   self.action("SETTINGS")
@@ -654,6 +672,7 @@ class TouchDriver:
   x=self.ready();initial=state(x);self.snap("01-ready-landscape")
   self.tap_key("nav/main_menu_button","actual-open-mode-hub")
   self.wait(lambda x:state(x).get("hub_visible") is True,"actual-hub-visible")
+  h=self.read();assert normal(self.target(h,"hub/back")["text"])==normal("RETURN TO GAME" if self.profile=="dedicated-ipad" and self.layout_arm=="both" else "RETURN TO GAME [ESC]")
   self.snap("02-hub-landscape")
   self.rotate(PORTRAIT);self.snap("03-hub-portrait");self.rotate(LAND)
   if self.profile=="dedicated-ipad" and self.layout_arm=="both":self.rotate((1280,720));self.snap("03a-hub-exact-16x9-restored");self.rotate(LAND)
@@ -746,9 +765,13 @@ class TouchDriver:
   self.tap_key("explore/stage_button",tag+"-load")
   x=self.wait(lambda x:state(x)["scene"].endswith(scene) and state(x).get("actual_geographic_stage")==index and state(x).get("state")=="READY" and state(x).get("explore_visible"),tag+"-true-scale-ready",300)
   s=state(x);assert s["career_mode"]==3 and s["career_save_sha256"]==initial_save and s["shots_left"]==5 and s["launch_serial"]==0 and s["body_frozen"] is True and s["selected_tire_id"]==s["career_selected_tire"]
+  assert normal(self.target(x,"explore/cancel_button")["text"]) in (normal("RETURN"),normal("RETURN WITHOUT MOVING"))
   self.snap(tag+"-map-ready")
   self.tap_key("explore/cancel_button",tag+"-map-close")
   x=self.wait(lambda x:not state(x).get("explore_visible") and controls(x).get("scale_launch/launch_button",{}).get("fully_visible"),tag+"-actual-launch-panel")
+  assert not controls(x).get("swiss_career_launch/launch_button",{}).get("visible",False),("incorrect career panel in recordless route",index)
+  panel=controls(x)["scale_launch/tip"];assert panel["visible"] and "TAP LAUNCH" in panel["text"] and not any(k in panel["text"].upper() for k in ("F7","A/D","W/S","SPACE RELEASE","SPACE LAUNCH")),("touch copy overridden by geographic source",index,panel)
+  assert normal(self.target(x,"scale_launch/garage_button")["text"])==normal("MAP")
   self.snap(tag+"-launch-panel")
   # Real source sliders must move and restore actual game-owned heading and
   # power, not merely a QA property. Preserve default legal launch route.
@@ -883,7 +906,7 @@ def main():
     page.on("response",response);driver=TouchDriver(page,a.out,a.profile,layout_arm)
     stream=InitialResponseStream(driver.cdp,inventory,base)
     query="?qa=1&touch-e2e=1"+("&touch-controls=1" if a.profile=="ordinary-touch" else "")+("&legacy-settings-proof=1" if a.route_group=="preferences" or a.persistence else "")
-    if a.profile=="dedicated-ipad" and layout_arm!="default":query+="&ipad-portrait=1&ipad-landscape=1"+("&no-ipad-portrait=1&no-ipad-landscape=1" if layout_arm=="negative" else "")
+    if a.profile=="dedicated-ipad" and layout_arm!="default":query+="&ipad-portrait=1&ipad-landscape=1&touch-copy-review=1"+("&no-ipad-portrait=1&no-ipad-landscape=1&no-touch-copy-review=1" if layout_arm=="negative" else "")
     page.goto(base+query,wait_until="domcontentloaded",timeout=60000)
     first=driver.play_document("initial")
     # Browser response bytes independently verified before any reload.

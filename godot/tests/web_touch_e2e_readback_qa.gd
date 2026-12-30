@@ -108,6 +108,7 @@ func _record(c:Control,vr:Rect2)->Dictionary:
 		parent=parent.get_parent()
 	var row:Dictionary={"instance_id":c.get_instance_id(),"path":str(c.get_path()),"name":str(c.name),"class":c.get_class(),"layer":layer,"visible":c.is_visible_in_tree(),"enabled":enabled_now,"rect_uv":_norm(rect,vr),"clip_uv":_norm(clipped,vr),"fully_visible":vr.encloses(rect) and clipped.is_equal_approx(rect),"actual_mouse_filter":int(c.mouse_filter),"size_engine":_vec2(c.size)}
 	if c is Button:row["text"]=c.text
+	if c is Label:row["text"]=c.text
 	if c is BaseButton:row["button_pressed"]=c.button_pressed
 	if c is FreeExploreMap:
 		var local_rect:Rect2=c.image_rect
@@ -140,7 +141,7 @@ func _fields(scene:Node,nav:Node,vr:Rect2)->Dictionary:
 	if cards is Array:
 		for card in cards:
 			if card is Control:_add(controls,"hub/"+str(card.name),card,vr)
-	for k in ["garage_button","launch_button","shot_button","aim_slider","angle_slider","power_slider","extra_slider","offset_slider","reset_button","map_menu","select_course"]:_add(controls,"scene/"+k,_member(scene,k),vr)
+	for k in ["garage_button","launch_button","shot_button","aim_slider","angle_slider","power_slider","extra_slider","offset_slider","reset_button","map_menu","select_course","input_hint","controls","help_label","hints"]:_add(controls,"scene/"+k,_member(scene,k),vr)
 	var garage:Variant=_member(scene,"career_panel")
 	for k in ["hero_action","stage_picker","mode_picker","catalog_scroll","hero_scroll","true_scale_button","detail_view_button"]:_add(controls,"garage/"+k,_member(garage,k),vr)
 	var tires:Variant=_member(garage,"rows")
@@ -159,7 +160,9 @@ func _fields(scene:Node,nav:Node,vr:Rect2)->Dictionary:
 		for i in choice_rows.size():_add(controls,"explore/choice_row/"+str(i),choice_rows[i],vr)
 	var scale_panel:Variant=_member(scene,"exploration_launch_panel")
 	if not is_instance_valid(scale_panel):scale_panel=_member(scene,"launch_panel")
-	for k in ["aim_slider","power_slider","launch_button","reset_button","camera_button","garage_button","tire_picker"]:_add(controls,"scale_launch/"+k,_member(scale_panel,k),vr)
+	for k in ["aim_slider","power_slider","launch_button","reset_button","camera_button","garage_button","tire_picker","tip"]:_add(controls,"scale_launch/"+k,_member(scale_panel,k),vr)
+	var swiss_career_panel:Variant=_member(scene,"career_touch_launch_panel")
+	for k in ["ridge_picker","aim_slider","power_slider","launch_button","return_button","tire_picker","configuration_scroll"]:_add(controls,"swiss_career_launch/"+k,_member(swiss_career_panel,k),vr)
 	var settings:=get_node_or_null("/root/PlayerSettings")
 	var web_status:=get_node_or_null("/root/WebStatus")
 	var web_bar:Variant=_member(web_status,"bar")
