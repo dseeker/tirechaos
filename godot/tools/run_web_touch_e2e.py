@@ -1043,6 +1043,7 @@ def main():
    result["actual_device_metrics_bindings"]=driver.device_metrics_bindings if driver else []
    result["actual_legacy_settings_witnesses"]=driver.legacy_witnesses if driver else []
    result["actual_action_sheet_scroll_witnesses"]=driver.action_sheet_scroll_witnesses if driver else []
+   result["actual_native_screen_initial"]=driver.native_display_initial if driver else None
    result["actual_screenshot_attempts"]=driver.screenshot_attempts if driver else []
    if stream is not None:
     report=stream.snapshot();result["actual_browser_response_sha256"]=report["actual_browser_response_sha256"];result["actual_cdp_stream_report"]=report
