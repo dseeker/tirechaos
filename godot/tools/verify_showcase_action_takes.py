@@ -55,6 +55,13 @@ def everest(q,r,t,w):
     return {"actual_surface_contact":contacts[0],"actual_source_event":w,"metrics":q["metrics"]}
 def creator(q,r,t,w):
     req(not q["staged"] and q["actual_source_launch"]["no_tire_pose_write"] and q["actual_source_launch"]["no_camera_pose_write"] and q["actual_source_launch"]["no_target_write_after_launch"] and len(q["actual_source_launch"]["layout"])==6,"actual original public layout and legal release")
+    recipes={"chain-v1":[(0,2,0),(0,6,.1),(1,10,-.1),(0,14,0),(3,19,0),(0,26,0)],"staggered-v2":[(0,2,.3),(0,3.6,-.7),(1,5.5,-1.2),(0,9,-1.5),(3,19,-2.6),(0,26,-3.1)]}
+    actual=q["actual_source_launch"];recipe=actual.get("layout_recipe","chain-v1")
+    req(recipe in recipes and q["release_receipt"]["configuration"].get("recipe","chain-v1")==recipe,"actual predeclared recipe receipt")
+    launch=next(e for e in t if e["event"]=="sandbox_launch")
+    placement=[e["data"] for e in t if e["event"]=="placement" and e["seq"]<launch["seq"]]
+    def match(rows):return len(rows)==6 and all(row["kind"]==kind and math.isclose(row["x"],x,abs_tol=1e-6) and math.isclose(row["z"],z,abs_tol=1e-6) for row,(kind,x,z) in zip(rows,recipes[recipe]))
+    req(match(actual["layout"]) and match(placement),"actual original public placement trace matches exact legal recipe before launch")
     o=[x["observation"] for x in r];view=o[0]["source_camera_choice"];lo,hi=r[0]["physics_tick"],r[-1]["physics_tick"]
     contacts={e["data"]["prop"]:e["physics_tick"] for e in t if e["event"]=="sandbox_contact" and lo<=e["physics_tick"]<=hi and any(c["prop"]==e["data"]["prop"] and abs(c["physics_tick"]-e["physics_tick"])<=1 for c in q["actual_direct_body_entered"])}
     req(w["event"]=="sandbox_contact" and w["data"]["prop"] in contacts and len(contacts)>=2 and lo+24<=w["physics_tick"]<=lo+180,"two actual source contacts/independent body callback in window")
@@ -100,6 +107,7 @@ def verify(d,kind,route=False,prior=None):
         req(prior is not None,"native requires separately green exact prior headless route")
         p,_,pr,_,pw,_=verify(prior,kind,True)
         req(p["initial_pose"]==q["initial_pose"] and p["initial_velocity"]==q["initial_velocity"] and p["initial_spin"]==q["initial_spin"] and p["camera_type"]==q["camera_type"],"exact same source initial physical release and camera")
+        if kind=="creator":req(p["actual_source_launch"].get("layout_recipe","chain-v1")==q["actual_source_launch"].get("layout_recipe","chain-v1"),"same predeclared Creator recipe")
         req(physical_rows(kind,pr)==physical_rows(kind,r),"actual headless/native same physical route")
         req(pw["event"]==w["event"] and pw["data"]==w["data"] and pw["physics_tick"]-pr[0]["physics_tick"]==w["physics_tick"]-r[0]["physics_tick"],"actual source event same relative window")
         if kind=="everest":req(q["actual_sun"]["lux"]>0 and q["actual_sun"]["fixed_source_direction_alignment"]>.99,"released actual source sun")

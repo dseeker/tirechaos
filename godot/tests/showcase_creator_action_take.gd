@@ -7,6 +7,9 @@ const LensObserver=preload("res://tests/showcase_lens_observer.gd")
 const Fit=preload("res://scripts/impact_framing.gd")
 const N:=120
 const LAYOUT:Array[Vector3]=[Vector3(0,2,0),Vector3(0,6,.1),Vector3(1,10,-.1),Vector3(0,14,0),Vector3(3,19,0),Vector3(0,26,0)]
+# Distinct legal user arrangement based on the observed original centerline
+# shielding and negative-z travel, not a change to any game or camera rule.
+const STAGGERED_V2:Array[Vector3]=[Vector3(0,2,.3),Vector3(0,3.6,-.7),Vector3(1,5.5,-1.2),Vector3(0,9,-1.5),Vector3(3,19,-2.6),Vector3(0,26,-3.1)]
 var g:ChaosCreator
 var actor:RigidBody3D
 var out:=""
@@ -17,6 +20,7 @@ var receipt_path:=""
 var receipt:Dictionary={}
 var route_only:=false
 var view:=1
+var layout_recipe:="chain-v1"
 var flags:Array[String]=[]
 var errors:Array[String]=[]
 var rows:Array[Dictionary]=[]
@@ -140,10 +144,11 @@ func run()->void:
 		elif a.begins_with("--trace="):trace_path=a.trim_prefix("--trace=")
 		elif a.begins_with("--capture-release-receipt="):receipt_path=a.trim_prefix("--capture-release-receipt=")
 		elif a.begins_with("--action-creator-camera="):view=int(a.trim_prefix("--action-creator-camera="))
+		elif a.begins_with("--action-creator-layout="):layout_recipe=a.trim_prefix("--action-creator-layout=")
 		elif a=="--showcase-headless-route-proof":route_only=true
 		elif a.begins_with("--"):flags.append(a)
 	receipt=Receipt.read(receipt_path,source,tag)
-	if receipt.is_empty() or view not in [0,1,2] or out.is_empty() or trace_path!=out.path_join("runtime.jsonl") or DirAccess.dir_exists_absolute(out) or route_only!=(DisplayServer.get_name()=="headless") or not OS.has_feature("editor") or Engine.physics_ticks_per_second!=120 or "--dev-trial-tires" not in flags:quit(2);return
+	if receipt.is_empty() or layout_recipe not in ["chain-v1","staggered-v2"] or receipt.get("configuration",{}).get("recipe","chain-v1")!=layout_recipe or view not in [0,1,2] or out.is_empty() or trace_path!=out.path_join("runtime.jsonl") or DirAccess.dir_exists_absolute(out) or route_only!=(DisplayServer.get_name()=="headless") or not OS.has_feature("editor") or Engine.physics_ticks_per_second!=120 or "--dev-trial-tires" not in flags:quit(2);return
 	if not route_only and (RenderingServer.get_current_rendering_method()!="forward_plus" or RenderingServer.get_current_rendering_driver_name()!="vulkan"):quit(2);return
 	if DirAccess.make_dir_recursive_absolute(out)!=OK:quit(2);return
 	RenderingServer.render_loop_enabled=false
@@ -152,7 +157,8 @@ func run()->void:
 	for i in 5:await physics_frame
 	if not need(g.choose_tire("suv") and g.layout.is_empty() and not g.running,"Actual recordless public Creator tire selection and empty layout"):finish(4);return
 	# All locations are legal original Creator placements, before release.
-	for p in LAYOUT:
+	var selected_layout:Array[Vector3]=STAGGERED_V2 if layout_recipe=="staggered-v2" else LAYOUT
+	for p in selected_layout:
 		if not need(g.add_object(int(p.x),p.y,p.z),"Actual public Creator placement"):finish(4);return
 	for i in 12:await physics_frame
 	props_initial=props_state()
@@ -163,7 +169,7 @@ func run()->void:
 	var prelaunch_camera:Dictionary={"pose":pose(g.camera),"fov":g.camera.fov,"source_camera_choice":g.camera_choice,"actual_formation":g.formation.snapshot(),"actual_skate":g.skate.snapshot()}
 	if not need(g.camera_choice==view and g.launch(),"Actual original public camera and legal trial release"):finish(4);return
 	actor=g.tire;actor.body_entered.connect(body_contact)
-	initial={"pose":pose(actor),"velocity":vec(actor.linear_velocity),"spin":vec(actor.angular_velocity),"power_mps":g.power,"heading_deg":g.heading,"layout":g.layout.duplicate(true),"actual_tire_mass_kg":actor.mass,"no_camera_pose_write":true,"no_tire_pose_write":true,"no_target_write_after_launch":true,"actual_prelaunch_camera":prelaunch_camera}
+	initial={"pose":pose(actor),"velocity":vec(actor.linear_velocity),"spin":vec(actor.angular_velocity),"power_mps":g.power,"heading_deg":g.heading,"layout":g.layout.duplicate(true),"layout_recipe":layout_recipe,"actual_tire_mass_kg":actor.mass,"no_camera_pose_write":true,"no_tire_pose_write":true,"no_target_write_after_launch":true,"actual_prelaunch_camera":prelaunch_camera}
 	var acquired:=false
 	for i in 30:
 		await process_frame

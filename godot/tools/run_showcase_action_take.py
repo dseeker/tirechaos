@@ -55,6 +55,7 @@ def main():
     p.add_argument("--mode",required=True,choices=["parse-only","headless-route","native"])
     p.add_argument("--out",required=True,type=pathlib.Path)
     p.add_argument("--camera",type=int)
+    p.add_argument("--creator-layout",choices=["chain-v1","staggered-v2"],default="chain-v1")
     p.add_argument("--heading",type=float,default=90.)
     p.add_argument("--power",type=float,default=4.)
     p.add_argument("--headless-proof",type=pathlib.Path)
@@ -66,8 +67,10 @@ def main():
     view=a.camera if a.camera is not None else (2 if a.kind=="everest" else 1)
     if a.kind=="everest":req(view in [2,3] and a.heading in [0.,90.,270.,330.] and a.power in [.5,4.],"predeclared original legal geographic choice")
     if a.kind=="creator":req(view in [0,1,2],"actual original Creator camera")
+    else:req(a.creator_layout=="chain-v1","Creator recipe only applies to Creator")
     if a.kind=="irish":req(a.camera is None,"original automatic orbit only")
     cfg={"kind":a.kind,"view":view if a.kind!="irish" else "automatic","heading":a.heading if a.kind=="everest" else 0.,"power":a.power if a.kind=="everest" else "original legal config","engine":banner}
+    if a.kind=="creator":cfg["recipe"]=a.creator_layout
     d=a.out.resolve();req(d!=ROOT and ROOT not in d.parents and not d.exists(),"new isolated output outside source")
     if a.mode=="native":
         req(a.approved_native_capture and a.headless_proof is not None,"separate native approval and actual prior qualified route")
@@ -89,7 +92,7 @@ def main():
     raw=d/"raw"
     flags=["--v04-world-preview","--capture-mode","--lens-effects","--film-look","--film-grade","--trace-stride=1"]
     if a.kind=="everest":flags += ["--true-scale-everest","--surveyed-cinema-lighting","--action-everest-camera="+str(view),"--action-everest-heading="+str(a.heading),"--action-everest-power="+str(a.power)]
-    if a.kind=="creator":flags += ["--dev-trial-tires","--action-creator-camera="+str(view)]
+    if a.kind=="creator":flags += ["--dev-trial-tires","--action-creator-camera="+str(view),"--action-creator-layout="+a.creator_layout]
     if a.kind=="irish":flags += ["--irish-scale","--desktop-outdoor-contact-look"]
     flags += ["--capture-dir="+str(raw),"--capture-source-sha="+SOURCE,"--capture-release-tag="+TAG,"--trace="+str(raw/"runtime.jsonl"),"--capture-release-receipt="+str(proof)]
     if a.mode=="headless-route":
