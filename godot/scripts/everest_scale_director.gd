@@ -10,6 +10,15 @@ const SLAB_SECONDS:=2.25
 var view:=View.SUMMIT
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var formation_enabled:=false
+# Optional launch-only source reacquisition: never changes tire or ongoing
+# manual orbit tracking. The ordinary stock controller remains unchanged.
+var formation_launch_review:=false
+var formation_launch_pending:=false
+var formation_launch_attempted:=false
+var formation_launch_mounted:=false
+var formation_launch_mount_count:=0
+var formation_launch_old_distance:=0.0
+var formation_launch_new_distance:=0.0
 var manual_view:=0 # 0 auto Skate / 1 formation / 2 human eye / 3 manual Skate
 var skate:=SkateCameraRig.new()
 var automatic_cinematics:=0
@@ -55,6 +64,7 @@ var visibility_guard_before_px:=0.0
 
 func configure(source:Node3D,subject_radius:float,calibrated_attributes:CameraAttributesPhysical=null) -> void:
 	terrain=source
+	formation_launch_review=ExperimentalFeatures.runtime_requested(&"geographic_formation_acquisition") and ExperimentalFeatures.unavailable_reason(&"geographic_formation_acquisition").is_empty()
 	radius=maxf(.12,subject_radius)
 	camera_near=clampf(radius*.3,.08,.42)
 	near=camera_near
@@ -74,6 +84,9 @@ func configure(source:Node3D,subject_radius:float,calibrated_attributes:CameraAt
 func reset() -> void:
 	skate.reset();automatic_cinematics=0
 	formation.stop()
+	formation_launch_pending=formation_launch_review
+	formation_launch_attempted=false;formation_launch_mounted=false;formation_launch_mount_count=0
+	formation_launch_old_distance=0.0;formation_launch_new_distance=0.0
 	impact_cinematic.reset()
 	initialized=false
 	sampled=false
@@ -290,6 +303,38 @@ func ready_ground_view(source:Node3D,tire:RigidBody3D,subject_radius:float,dt:fl
 	cancel_impact()
 	ground_eye_view(source,tire,clampf(dt,0.0,.12),false)
 
+# A legal Atlas placement may move the actual tire hundreds of metres
+# while the previous camera is still above the old place. At first genuine
+# RUNNING track only, seed the same Formation controller from a terrain-
+# clear local orbit pose IF the existing camera is grossly stale.
+# No teleport of the tire, no per-hit camera changes and no mid-run cuts.
+func _acquire_formation_launch(p:Vector3,v:Vector3)->void:
+	var old_distance:=global_position.distance_to(p)
+	var far_distance:=maxf(7.5,radius*17.)
+	if not is_finite(old_distance) or old_distance<=far_distance*1.75:return
+	formation_launch_attempted=true;formation_launch_old_distance=old_distance
+	var direction:=Vector3(v.x,0.,v.z)
+	if direction.length_squared()<.04:direction=GroundEyeCamera.planar(forward)
+	direction=direction.normalized()
+	var side:=Vector3(-direction.z,0.,direction.x)
+	var distance:=maxf(4.8,radius*10.)
+	var margin:=maxf(.45,radius*.4)
+	var height_provider:=Callable(terrain,"height")
+	for azimuth:float in [55.,-55.,90.,-90.,145.,-145.,0.,180.]:
+		var a:=deg_to_rad(azimuth);var elevation:=deg_to_rad(28.)
+		var offset:=(-direction*cos(a)+side*sin(a))*distance*cos(elevation)+Vector3.UP*distance*sin(elevation)
+		var eye:=formation._safe_destination(self,p,p+offset,height_provider,margin)
+		var actual_distance:=eye.distance_to(p)
+		if not eye.is_finite() or actual_distance>far_distance or actual_distance<maxf(.75,radius*2.) or eye.y<_height(eye)+margin-.001:continue
+		if not skate.visible(self,null,height_provider,p,eye):continue
+		global_position=eye;_aim_subject(p)
+		formation_launch_mounted=true;formation_launch_mount_count+=1;formation_launch_new_distance=actual_distance
+		return
+	# If no local source-safe eye exists, the original continuous controller
+	# and terrain guard retain sole ownership. Never force a blocked mount.
+func formation_launch_snapshot()->Dictionary:
+	return {"review":formation_launch_review,"pending":formation_launch_pending,"attempted":formation_launch_attempted,"mounted":formation_launch_mounted,"mount_count":formation_launch_mount_count,"old_distance":formation_launch_old_distance,"new_distance":formation_launch_new_distance}
+
 func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,running:bool=true) -> void:
 	if not is_instance_valid(source) or not is_instance_valid(tire):return
 	if source!=terrain or not is_instance_valid(physical):configure(source,subject_radius)
@@ -308,6 +353,9 @@ func track(source:Node3D,tire:RigidBody3D,subject_radius:float,real_dt:float,run
 	if not running:
 		ground_eye_view(source,tire,dt,false);return
 	ground_eye_last={}
+	if formation_launch_pending:
+		formation_launch_pending=false
+		if formation_enabled and not formation.active and not reduce_motion:_acquire_formation_launch(p,v)
 	if formation_enabled:
 		skate.reset()
 		view=View.FORMATION
