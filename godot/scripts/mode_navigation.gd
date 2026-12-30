@@ -314,14 +314,15 @@ func _native_surface_topmost(kind:String,content:Control,backdrop:Control,scene:
 		return backdrop==null and _native_ref(_native_career_launch)==content and not _other_modal_visible()
 	return false
 
-func _register_native_surface(kind:String,content:Control,backdrop:ColorRect,outer:Control,scene:Node,minimum:Callable=Callable())->bool:
+func _register_native_surface(kind:String,content:Control,backdrop:ColorRect,outer:Control,scene:Node,minimum:Callable=Callable(),prepare_before_fit:Callable=Callable())->bool:
+	if prepare_before_fit.is_valid() and kind!="garage":return false
 	if not _native_safe_kind.is_empty() or not _native_surface_topmost(kind,content,backdrop,scene):return false
 	_native_safe_kind=kind
 	_native_safe_content=weakref(content)
 	_native_safe_scene=weakref(scene)
 	var cancel:Callable=touch_review.cancel_native_surface_reflow.bind(kind,content,backdrop,scene)
 	if kind=="hub":cancel=touch_review.cancel_native_hub_reflow.bind(hub)
-	if not native_hub_safe_area.register_native_root(get_tree().root,content,true,cancel,backdrop,outer,minimum):
+	if not native_hub_safe_area.register_native_root(get_tree().root,content,true,cancel,backdrop,outer,minimum,prepare_before_fit):
 		_native_safe_kind=""
 		_native_safe_content=null
 		_native_safe_scene=null
@@ -455,14 +456,28 @@ func _start_native_garage_safe_area()->void:
 	if not _native_career_matches(scene):return
 	var garage:Variant=_native_ref(_native_career_garage)
 	var outer:Control=_native_ref(_native_career_outer) as Control
-	if is_instance_valid(garage.native_safe_margin):_register_native_surface("garage",garage.native_safe_margin,garage as ColorRect,outer,scene)
+	if not is_instance_valid(garage.native_safe_margin):return
+	if garage.touch_short_layout_requested:
+		# Never capture a stale overflowing Container's offsets as an inset
+		# baseline. The existing hidden layout only restores its original zero.
+		var margin:Control=garage.native_safe_margin
+		if Vector4(margin.offset_left,margin.offset_top,margin.offset_right,margin.offset_bottom)!=Vector4.ZERO:return
+		_register_native_surface("garage",margin,garage as ColorRect,outer,scene,Callable(),Callable(garage,"native_short_prepare_before_fit"))
+	else:_register_native_surface("garage",garage.native_safe_margin,garage as ColorRect,outer,scene)
 
 func native_career_garage_before_show(garage:Control)->void:
 	if not is_instance_valid(garage) or garage!=_native_ref(_native_career_garage) or not _native_career_matches(get_tree().current_scene) or garage.visible:return
 	_native_garage_return_launch=_native_safe_kind=="launch" and _retire_native_safe_surface()
 
 func native_career_garage_opened(garage:Control)->void:
-	if is_instance_valid(garage) and garage==_native_ref(_native_career_garage) and garage.is_visible_in_tree():_start_native_garage_safe_area()
+	if not is_instance_valid(garage) or garage!=_native_ref(_native_career_garage) or not garage.is_visible_in_tree():return
+	if bool(garage.get("touch_short_layout_requested")):_start_native_garage_safe_area.call_deferred()
+	else:_start_native_garage_safe_area()
+
+func native_garage_layout_settled(garage:Control)->void:
+	if not is_instance_valid(garage) or garage!=_native_ref(_native_career_garage) or not native_safe_reflow_active() or _native_safe_kind!="garage":return
+	var margin:Control=garage.get("native_safe_margin") as Control
+	if native_safe_surface_current("garage",margin,garage,get_tree().current_scene):native_hub_safe_area.request_sample()
 
 func native_career_garage_before_hide(garage:Control)->void:
 	if is_instance_valid(garage) and garage==_native_ref(_native_career_garage) and garage.is_visible_in_tree() and _native_safe_kind=="garage":

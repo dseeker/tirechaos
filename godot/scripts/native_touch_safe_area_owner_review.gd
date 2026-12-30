@@ -13,6 +13,7 @@ var _root_ref:WeakRef
 var _backdrop_ref:WeakRef
 var _outer_ref:WeakRef
 var _minimum_required:Callable
+var _prepare_before_fit:Callable
 var _cancel_before_layout:Callable
 var _baseline:=Vector4.ZERO
 var _applied:=Vector4.ZERO
@@ -81,24 +82,34 @@ static func eligible_layout(window:Window,control:Control,backdrop:ColorRect=nul
 	if not is_instance_valid(layer) or layer.transform!=Transform2D.IDENTITY or layer.follow_viewport_enabled:return false
 	return true
 
+static func prospective_extent(policy:Dictionary,offsets:Vector4)->Vector2:
+	var visible:Rect2=policy.logical_visible
+	return visible.size+Vector2(offsets.z-offsets.x,offsets.w-offsets.y)
+
 static func fits_minimum(policy:Dictionary,offsets:Vector4,minimum:Vector2)->bool:
-	var available:Vector2=policy.logical_visible.size+Vector2(offsets.z-offsets.x,offsets.w-offsets.y)
+	var available:=prospective_extent(policy,offsets)
 	return available.x>=minimum.x and available.y>=minimum.y
 
 func _ready()->void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	set_process(_active)
 
-func register_native_root(window:Window,content:Control,touch_active:bool,cancel_before_layout:Callable,backdrop:ColorRect=null,outer:Control=null,minimum_required:Callable=Callable())->bool:
+func register_native_root(window:Window,content:Control,touch_active:bool,cancel_before_layout:Callable,backdrop:ColorRect=null,outer:Control=null,minimum_required:Callable=Callable(),prepare_before_fit:Callable=Callable())->bool:
 	# Explicit native review only; negative wins, ordinary/Web/headless no-op.
 	# Owner must accept the existing actual ownership cancellation callable.
 	if _active or _stopping or not _fault.is_empty() or not is_inside_tree() or not requested(OS.get_cmdline_user_args(),OS.has_feature("ios"),touch_active,DisplayServer.get_name()=="headless"):return false
 	if not eligible_layout(window,content,backdrop,outer) or not cancel_before_layout.is_valid():return false
+	if prepare_before_fit.is_valid():
+		# This extra presentation step belongs only to the exact Garage backdrop.
+		if not is_instance_valid(backdrop) or prepare_before_fit.get_object()!=backdrop or prepare_before_fit.get_method()!=&"native_short_prepare_before_fit":return false
+		var script:Script=backdrop.get_script() as Script
+		if not is_instance_valid(script) or script.resource_path!="res://scripts/career_garage.gd":return false
 	_window_ref=weakref(window)
 	_root_ref=weakref(content)
 	_backdrop_ref=weakref(backdrop) if backdrop!=null else null
 	_outer_ref=weakref(outer) if outer!=null else null
 	_minimum_required=minimum_required
+	_prepare_before_fit=prepare_before_fit
 	_cancel_before_layout=cancel_before_layout
 	_baseline=_offsets(content)
 	_applied=_baseline
@@ -167,11 +178,36 @@ func _sample_deferred(generation:int)->void:
 	var actual:=SafePolicy.for_ios_window(window)
 	var next:=plan(actual,_baseline,_last_fingerprint,_applied)
 	if not next.fingerprint_changed:return
-	if next.geometry_changed and not fits_minimum(actual,next.offsets,_minimum(control)):
+	var prepared:=false
+	if _prepare_before_fit.is_valid():
+		# Optional exact native Garage presentation pre-fit only. Existing
+		# authoritative cancellation comes first; prepare must not write offsets.
+		if _cancel_before_layout.call()!=true:
+			_fault="actual ownership cancellation was refused before preparation"
+			_stop(false)
+			return
+		control=_content();window=_window()
+		if not _active:return
+		if (_backdrop_ref!=null and not is_instance_valid(_backdrop())) or (_outer_ref!=null and not is_instance_valid(_outer())) or not eligible_layout(window,control,_backdrop(),_outer()) or _offsets(control)!=_applied:
+			_fault="owner changed before native preparation"
+			_stop(false)
+			return
+		if _prepare_before_fit.call(actual,next)!=true:
+			_fault="native preparation refused"
+			_stop(true)
+			return
+		control=_content();window=_window()
+		if not _active:return
+		if (_backdrop_ref!=null and not is_instance_valid(_backdrop())) or (_outer_ref!=null and not is_instance_valid(_outer())) or not eligible_layout(window,control,_backdrop(),_outer()) or _offsets(control)!=_applied:
+			_fault="native preparation changed owner or offsets"
+			_stop(false)
+			return
+		prepared=true
+	if (next.geometry_changed or prepared) and not fits_minimum(actual,next.offsets,_minimum(control)):
 		_fault="content minimum exceeds available safe extent"
 		_stop(true)
 		return
-	if next.requires_cancel:
+	if next.requires_cancel and not prepared:
 		# This is review-only until an existing owner-bound cancellation
 		# callback is independently accepted. No synthetic release or launch.
 		if _cancel_before_layout.call()!=true:
@@ -242,6 +278,7 @@ func _stop(restore:bool)->void:
 	_backdrop_ref=null
 	_outer_ref=null
 	_minimum_required=Callable()
+	_prepare_before_fit=Callable()
 	_window_ref=null
 	_cancel_before_layout=Callable()
 	_stopping=false
