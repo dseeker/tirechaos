@@ -1,0 +1,733 @@
+{
+  "official_run": 52829667023,
+  "raw_archive_sha256": "3bc977f7fcbbd2deb09cfeae438e331e07ba17aee57f821b0afeeb84c09b0cdb",
+  "actual_renderer": "forward_plus",
+  "source_manifest_sha256": "dbc03dd5e6387efba6578b5549443cd5d0597884458f20528f65a8616ad60c46",
+  "source_reference_sha256": "3777fef1380e6d4a1aa552cea9ff674b9a65e39db4f9719cb73b5037d1c4dd67",
+  "rows": [
+    {
+      "geometry": {
+        "active": 9,
+        "base": 1347.11743178864,
+        "cache": 4,
+        "height": 1351.79199186713,
+        "material": "res://shaders/swiss_geospatial.gdshader",
+        "mesh_rows": [
+          {
+            "hash": "b746f22e26ff5ae6a95633e538d7cd3023a6d4451ddd5f53f363f26fcb3701f3",
+            "indices": 38400,
+            "vertices": 6561
+          }
+        ],
+        "normal": [
+          -0.148842006921768,
+          0.960089564323425,
+          0.2367994338274
+        ],
+        "ray": {
+          "height": 1351.7919921875,
+          "normal": [
+            -0.148844122886658,
+            0.960088551044464,
+            0.236802786588669
+          ]
+        },
+        "source_active": true,
+        "surface_kind": "ICE"
+      },
+      "placement": {
+        "ground_y": 1351.7919921875,
+        "normal_y": 0.960088551044464,
+        "ok": true,
+        "point": "(-4455.3, -1465.4)",
+        "position": "(-4455.3, 1352.157, -1465.4)"
+      },
+      "site": "WN",
+      "source_point": [
+        -4455.2998046875,
+        -1465.40002441406
+      ],
+      "real_ready": {
+        "actual_camera_current": true,
+        "attributes": {
+          "aperture": 9,
+          "auto_exposure": false,
+          "far": 12000,
+          "focal_mm": 24,
+          "focus_m": 2.15733337402344,
+          "inverse_shutter": 505.679016113281,
+          "near": 0.0799999982118607,
+          "sensitivity": 100
+        },
+        "camera_role": "released Ready gameplay camera with HUD",
+        "draw_frames": 16,
+        "far": 12000,
+        "fov": 53.1301002502441,
+        "framebuffer": [
+          960,
+          540
+        ],
+        "logical": [
+          1600,
+          900
+        ],
+        "name": "WN-01-real-ready",
+        "near": 0.0799999982118607,
+        "pose": [
+          [
+            -4456.859375,
+            1350.08337402344,
+            -1458.06396484375
+          ],
+          [
+            0.978141069412231,
+            0,
+            0.20794266462326
+          ],
+          [
+            -0.0554253831505775,
+            0.963823437690735,
+            0.260715365409851
+          ],
+          [
+            -0.200420007109642,
+            -0.266541689634323,
+            0.942755222320557
+          ]
+        ],
+        "projection_sha256": "434011d4384371de0296c6e9ed0bb119f55456714b50a6f535213a925234f6a3",
+        "source_reference": {
+          "dated_2022_source_texel": [
+            100,
+            762
+          ],
+          "dated_photo_rgb": [
+            0.345098048448563,
+            0.39215686917305,
+            0.235294118523598
+          ],
+          "is_reference_not_albedo": true,
+          "photo_sha256": "3777fef1380e6d4a1aa552cea9ff674b9a65e39db4f9719cb73b5037d1c4dd67",
+          "pixel_m": 5
+        },
+        "tire_position": [
+          -4455.2998046875,
+          1352.15747070312,
+          -1465.40002441406
+        ]
+      },
+      "fixed_inspection": {
+        "actual_camera_current": true,
+        "attributes": {
+          "aperture": 8,
+          "auto_exposure": false,
+          "far": 12000,
+          "focal_mm": 24,
+          "focus_m": 25,
+          "inverse_shutter": 640,
+          "near": 0.0799999982118607,
+          "sensitivity": 100
+        },
+        "camera_role": "QA matched fixed source inspection, no gameplay camera claim",
+        "draw_frames": 16,
+        "far": 12000,
+        "fov": 53.1301002502441,
+        "framebuffer": [
+          960,
+          540
+        ],
+        "logical": [
+          1600,
+          900
+        ],
+        "name": "WN-02-fixed-source-inspection",
+        "near": 0.0799999982118607,
+        "pose": [
+          [
+            -4452.4951171875,
+            1357.60803222656,
+            -1484.89697265625
+          ],
+          [
+            -0.965714335441589,
+            0,
+            -0.259607136249542
+          ],
+          [
+            -0.0990557745099068,
+            0.924343943595886,
+            0.368478238582611
+          ],
+          [
+            0.239966288208961,
+            0.381560295820236,
+            -0.892652213573456
+          ]
+        ],
+        "projection_sha256": "434011d4384371de0296c6e9ed0bb119f55456714b50a6f535213a925234f6a3",
+        "source_reference": {
+          "dated_2022_source_texel": [
+            100,
+            762
+          ],
+          "dated_photo_rgb": [
+            0.345098048448563,
+            0.39215686917305,
+            0.235294118523598
+          ],
+          "is_reference_not_albedo": true,
+          "photo_sha256": "3777fef1380e6d4a1aa552cea9ff674b9a65e39db4f9719cb73b5037d1c4dd67",
+          "pixel_m": 5
+        },
+        "tire_position": [
+          -4455.2998046875,
+          1352.15747070312,
+          -1465.40002441406
+        ]
+      }
+    },
+    {
+      "geometry": {
+        "active": 9,
+        "base": 245.067119528771,
+        "cache": 2,
+        "height": 249.950693540275,
+        "material": "res://shaders/swiss_geospatial.gdshader",
+        "mesh_rows": [
+          {
+            "hash": "791031769b3ee49aff9ee5465b9819a53cf077ad512666f29ea3517d786d73c8",
+            "indices": 38400,
+            "vertices": 6561
+          }
+        ],
+        "normal": [
+          -0.232912674546242,
+          0.971930325031281,
+          -0.0332128591835499
+        ],
+        "ray": {
+          "height": 249.950698852539,
+          "normal": [
+            -0.232907593250275,
+            0.971931278705597,
+            -0.0332208089530468
+          ]
+        },
+        "source_active": true,
+        "surface_kind": "GRASS"
+      },
+      "placement": {
+        "ground_y": 249.950698852539,
+        "normal_y": 0.971931278705597,
+        "ok": true,
+        "point": "(3114.7, -3949.4)",
+        "position": "(3114.7, 250.3149, -3949.4)"
+      },
+      "site": "EN",
+      "source_point": [
+        3114.69995117188,
+        -3949.39990234375
+      ],
+      "real_ready": {
+        "actual_camera_current": true,
+        "attributes": {
+          "aperture": 9,
+          "auto_exposure": false,
+          "far": 12000,
+          "focal_mm": 24,
+          "focus_m": 2.15733337402344,
+          "inverse_shutter": 505.679016113281,
+          "near": 0.0799999982118607,
+          "sensitivity": 100
+        },
+        "camera_role": "released Ready gameplay camera with HUD",
+        "draw_frames": 16,
+        "far": 12000,
+        "fov": 53.1301002502441,
+        "framebuffer": [
+          960,
+          540
+        ],
+        "logical": [
+          1600,
+          900
+        ],
+        "name": "EN-01-real-ready",
+        "near": 0.0799999982118607,
+        "pose": [
+          [
+            3113.140625,
+            249.329772949219,
+            -3942.06372070312
+          ],
+          [
+            0.978148341178894,
+            0,
+            0.207908183336258
+          ],
+          [
+            -0.0270770955830812,
+            0.9914830327034,
+            0.127389967441559
+          ],
+          [
+            -0.206137448549271,
+            -0.130235850811005,
+            0.969817519187927
+          ]
+        ],
+        "projection_sha256": "434011d4384371de0296c6e9ed0bb119f55456714b50a6f535213a925234f6a3",
+        "source_reference": {
+          "dated_2022_source_texel": [
+            1614,
+            266
+          ],
+          "dated_photo_rgb": [
+            0.109803922474384,
+            0.125490203499794,
+            0.129411771893501
+          ],
+          "is_reference_not_albedo": true,
+          "photo_sha256": "3777fef1380e6d4a1aa552cea9ff674b9a65e39db4f9719cb73b5037d1c4dd67",
+          "pixel_m": 5
+        },
+        "tire_position": [
+          3114.69995117188,
+          250.31494140625,
+          -3949.39990234375
+        ]
+      },
+      "fixed_inspection": {
+        "actual_camera_current": true,
+        "attributes": {
+          "aperture": 8,
+          "auto_exposure": false,
+          "far": 12000,
+          "focal_mm": 24,
+          "focus_m": 25,
+          "inverse_shutter": 640,
+          "near": 0.0799999982118607,
+          "sensitivity": 100
+        },
+        "camera_role": "QA matched fixed source inspection, no gameplay camera claim",
+        "draw_frames": 16,
+        "far": 12000,
+        "fov": 53.1301002502441,
+        "framebuffer": [
+          960,
+          540
+        ],
+        "logical": [
+          1600,
+          900
+        ],
+        "name": "EN-02-fixed-source-inspection",
+        "near": 0.0799999982118607,
+        "pose": [
+          [
+            3133.64892578125,
+            254.90299987793,
+            -3954.78100585938
+          ],
+          [
+            -0.156303182244301,
+            0,
+            -0.987709164619446
+          ],
+          [
+            -0.408522129058838,
+            0.910456120967865,
+            0.0646478831768036
+          ],
+          [
+            0.899265825748444,
+            0.413605690002441,
+            -0.142307177186012
+          ]
+        ],
+        "projection_sha256": "434011d4384371de0296c6e9ed0bb119f55456714b50a6f535213a925234f6a3",
+        "source_reference": {
+          "dated_2022_source_texel": [
+            1614,
+            266
+          ],
+          "dated_photo_rgb": [
+            0.109803922474384,
+            0.125490203499794,
+            0.129411771893501
+          ],
+          "is_reference_not_albedo": true,
+          "photo_sha256": "3777fef1380e6d4a1aa552cea9ff674b9a65e39db4f9719cb73b5037d1c4dd67",
+          "pixel_m": 5
+        },
+        "tire_position": [
+          3114.69995117188,
+          250.31494140625,
+          -3949.39990234375
+        ]
+      }
+    },
+    {
+      "geometry": {
+        "active": 9,
+        "base": 1272.52004419205,
+        "cache": 1,
+        "height": 1278.06611327082,
+        "material": "res://shaders/swiss_geospatial.gdshader",
+        "mesh_rows": [
+          {
+            "hash": "7b66d808c8cf01b67d03a0fbf6f2a4bb7fbe49fcd435c9e521832b96116fd04b",
+            "indices": 38400,
+            "vertices": 6561
+          }
+        ],
+        "normal": [
+          -0.212650805711746,
+          0.93682998418808,
+          -0.277721136808395
+        ],
+        "ray": {
+          "height": 1278.06616210938,
+          "normal": [
+            -0.212645918130875,
+            0.936829924583435,
+            -0.277725368738174
+          ]
+        },
+        "source_active": true,
+        "surface_kind": "POWDER"
+      },
+      "placement": {
+        "ground_y": 1278.06616210938,
+        "normal_y": 0.936829924583435,
+        "ok": true,
+        "point": "(-3925.3, 754.6)",
+        "position": "(-3925.3, 1278.437, 754.6)"
+      },
+      "site": "WS",
+      "source_point": [
+        -3925.30004882812,
+        754.599975585938
+      ],
+      "real_ready": {
+        "actual_camera_current": true,
+        "attributes": {
+          "aperture": 9,
+          "auto_exposure": false,
+          "far": 12000,
+          "focal_mm": 24,
+          "focus_m": 2.15733337402344,
+          "inverse_shutter": 505.679016113281,
+          "near": 0.0799999982118607,
+          "sensitivity": 100
+        },
+        "camera_role": "released Ready gameplay camera with HUD",
+        "draw_frames": 16,
+        "far": 12000,
+        "fov": 53.1301002502441,
+        "framebuffer": [
+          960,
+          540
+        ],
+        "logical": [
+          1600,
+          900
+        ],
+        "name": "WS-01-real-ready",
+        "near": 0.0799999982118607,
+        "pose": [
+          [
+            -3926.859375,
+            1280.29577636719,
+            761.936096191406
+          ],
+          [
+            0.978147983551025,
+            0,
+            0.207909867167473
+          ],
+          [
+            0.0500173233449459,
+            0.970631241798401,
+            -0.235315173864365
+          ],
+          [
+            -0.201803833246231,
+            0.240572184324265,
+            0.949421048164368
+          ]
+        ],
+        "projection_sha256": "434011d4384371de0296c6e9ed0bb119f55456714b50a6f535213a925234f6a3",
+        "source_reference": {
+          "dated_2022_source_texel": [
+            206,
+            1206
+          ],
+          "dated_photo_rgb": [
+            0.352941185235977,
+            0.388235300779343,
+            0.321568638086319
+          ],
+          "is_reference_not_albedo": true,
+          "photo_sha256": "3777fef1380e6d4a1aa552cea9ff674b9a65e39db4f9719cb73b5037d1c4dd67",
+          "pixel_m": 5
+        },
+        "tire_position": [
+          -3925.30004882812,
+          1278.43688964844,
+          754.599975585938
+        ]
+      },
+      "fixed_inspection": {
+        "actual_camera_current": true,
+        "attributes": {
+          "aperture": 8,
+          "auto_exposure": false,
+          "far": 12000,
+          "focal_mm": 24,
+          "focus_m": 25,
+          "inverse_shutter": 640,
+          "near": 0.0799999982118607,
+          "sensitivity": 100
+        },
+        "camera_role": "QA matched fixed source inspection, no gameplay camera claim",
+        "draw_frames": 16,
+        "far": 12000,
+        "fov": 53.1301002502441,
+        "framebuffer": [
+          960,
+          540
+        ],
+        "logical": [
+          1600,
+          900
+        ],
+        "name": "WS-02-fixed-source-inspection",
+        "near": 0.0799999982118607,
+        "pose": [
+          [
+            -3908.00708007812,
+            1301.08801269531,
+            764.031005859375
+          ],
+          [
+            0.580239176750183,
+            0,
+            -0.814446151256561
+          ],
+          [
+            -0.590743780136108,
+            0.688399314880371,
+            -0.42086598277092
+          ],
+          [
+            0.560664176940918,
+            0.725331962108612,
+            0.399436235427856
+          ]
+        ],
+        "projection_sha256": "434011d4384371de0296c6e9ed0bb119f55456714b50a6f535213a925234f6a3",
+        "source_reference": {
+          "dated_2022_source_texel": [
+            206,
+            1206
+          ],
+          "dated_photo_rgb": [
+            0.352941185235977,
+            0.388235300779343,
+            0.321568638086319
+          ],
+          "is_reference_not_albedo": true,
+          "photo_sha256": "3777fef1380e6d4a1aa552cea9ff674b9a65e39db4f9719cb73b5037d1c4dd67",
+          "pixel_m": 5
+        },
+        "tire_position": [
+          -3925.30004882812,
+          1278.43688964844,
+          754.599975585938
+        ]
+      }
+    },
+    {
+      "geometry": {
+        "active": 9,
+        "base": 987.402655079961,
+        "cache": 2,
+        "height": 982.665053455159,
+        "material": "res://shaders/swiss_geospatial.gdshader",
+        "mesh_rows": [
+          {
+            "hash": "b29c793fc7cddf1784132fe2443ea71d779a74102409ae0ac741aaebc933fb7d",
+            "indices": 38400,
+            "vertices": 6561
+          }
+        ],
+        "normal": [
+          0.0288860816508532,
+          0.934392035007477,
+          0.355073541402817
+        ],
+        "ray": {
+          "height": 982.6650390625,
+          "normal": [
+            0.0288850739598274,
+            0.934380769729614,
+            0.355103194713593
+          ]
+        },
+        "source_active": true,
+        "surface_kind": "GRASS"
+      },
+      "placement": {
+        "ground_y": 982.6650390625,
+        "normal_y": 0.934380769729614,
+        "ok": true,
+        "point": "(544.7, 3632.6)",
+        "position": "(544.7, 983.033, 3632.6)"
+      },
+      "site": "ES",
+      "source_point": [
+        544.700012207031,
+        3632.60009765625
+      ],
+      "real_ready": {
+        "actual_camera_current": true,
+        "attributes": {
+          "aperture": 9,
+          "auto_exposure": false,
+          "far": 12000,
+          "focal_mm": 24,
+          "focus_m": 2.15733337402344,
+          "inverse_shutter": 505.679016113281,
+          "near": 0.0799999982118607,
+          "sensitivity": 100
+        },
+        "camera_role": "released Ready gameplay camera with HUD",
+        "draw_frames": 16,
+        "far": 12000,
+        "fov": 53.1301002502441,
+        "framebuffer": [
+          960,
+          540
+        ],
+        "logical": [
+          1600,
+          900
+        ],
+        "name": "ES-01-real-ready",
+        "near": 0.0799999982118607,
+        "pose": [
+          [
+            543.140686035156,
+            983.302307128906,
+            3639.93627929688
+          ],
+          [
+            0.978148341178894,
+            0,
+            0.207908183336258
+          ],
+          [
+            0.00746005540713668,
+            0.999356031417847,
+            -0.0350974202156067
+          ],
+          [
+            -0.207774311304092,
+            0.0358814932405949,
+            0.977518498897552
+          ]
+        ],
+        "projection_sha256": "434011d4384371de0296c6e9ed0bb119f55456714b50a6f535213a925234f6a3",
+        "source_reference": {
+          "dated_2022_source_texel": [
+            1100,
+            1782
+          ],
+          "dated_photo_rgb": [
+            0.65490198135376,
+            0.670588254928589,
+            0.682352960109711
+          ],
+          "is_reference_not_albedo": true,
+          "photo_sha256": "3777fef1380e6d4a1aa552cea9ff674b9a65e39db4f9719cb73b5037d1c4dd67",
+          "pixel_m": 5
+        },
+        "tire_position": [
+          544.700012207031,
+          983.033020019531,
+          3632.60009765625
+        ]
+      },
+      "fixed_inspection": {
+        "actual_camera_current": true,
+        "attributes": {
+          "aperture": 8,
+          "auto_exposure": false,
+          "far": 12000,
+          "focal_mm": 24,
+          "focus_m": 25,
+          "inverse_shutter": 640,
+          "near": 0.0799999982118607,
+          "sensitivity": 100
+        },
+        "camera_role": "QA matched fixed source inspection, no gameplay camera claim",
+        "draw_frames": 16,
+        "far": 12000,
+        "fov": 53.1301002502441,
+        "framebuffer": [
+          960,
+          540
+        ],
+        "logical": [
+          1600,
+          900
+        ],
+        "name": "ES-02-fixed-source-inspection",
+        "near": 0.0799999982118607,
+        "pose": [
+          [
+            535.263977050781,
+            1028.80505371094,
+            3615.30908203125
+          ],
+          [
+            -0.92872941493988,
+            0,
+            0.370758205652237
+          ],
+          [
+            0.321010708808899,
+            0.500351846218109,
+            0.804114580154419
+          ],
+          [
+            -0.185509547591209,
+            0.865822196006775,
+            -0.464691460132599
+          ]
+        ],
+        "projection_sha256": "434011d4384371de0296c6e9ed0bb119f55456714b50a6f535213a925234f6a3",
+        "source_reference": {
+          "dated_2022_source_texel": [
+            1100,
+            1782
+          ],
+          "dated_photo_rgb": [
+            0.65490198135376,
+            0.670588254928589,
+            0.682352960109711
+          ],
+          "is_reference_not_albedo": true,
+          "photo_sha256": "3777fef1380e6d4a1aa552cea9ff674b9a65e39db4f9719cb73b5037d1c4dd67",
+          "pixel_m": 5
+        },
+        "tire_position": [
+          544.700012207031,
+          983.033020019531,
+          3632.60009765625
+        ]
+      }
+    }
+  ]
+}
