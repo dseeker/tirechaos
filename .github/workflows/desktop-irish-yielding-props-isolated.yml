@@ -1,0 +1,193 @@
+name: Held desktop actual Irish yielding props child and adult Jolt source (isolated)
+on:
+  push:
+    branches:
+      - godot/desktop-irish-yielding-props-isolated-run
+permissions:
+  contents: read
+concurrency:
+  group: desktop-irish-yielding-props-isolated-run-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  isolated-irish-yielding:
+    name: Actual 8 isolated low-yield recipe/tire profiles plus stock/negative fallback
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      SOURCE_COMMIT: 58dcfbde7752114f035ebc6b61e1a46bbc698a66
+      SOURCE_TREE: ddd28f27f72a4220041b9ef4a73b5c72282ab738
+      WORKFLOW_PATH: .github/workflows/desktop-irish-yielding-props-isolated.yml
+      GODOT_ARCHIVE_SHA: df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
+      GODOT_BINARY_SHA: 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a
+    steps:
+      - name: Initialize isolated raw evidence directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/desktop-irish-yielding-props-isolated"
+          mkdir -p "$evidence"
+          echo "EVIDENCE=$evidence" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Exact event commit, source parent, source tree and tracked manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = "refs/heads/godot/desktop-irish-yielding-props-isolated-run"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE_COMMIT"
+          test "$(git rev-parse HEAD^{tree})" != "$SOURCE_TREE"
+          test "$(git rev-parse "HEAD^^{tree}")" = "$SOURCE_TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$WORKFLOW_PATH"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          cat >"$EVIDENCE/source_guard.py" <<'PY'
+          import hashlib,json,os,pathlib,subprocess,sys
+          root=pathlib.Path.cwd()
+          source=os.environ["SOURCE_COMMIT"]
+          pins={"godot/scripts/irish_yielding_prop.gd":"3c0b21ca2f712f8c7f56507ad65cfe14b7b721de","godot/scripts/descent_target.gd":"68f8d5eb6ac7ae45b57643701f30e48678be244f","godot/scripts/descent.gd":"e9da6099e65cb3533a3265564c2872c72bc1d862","godot/scripts/career_movable_prop.gd":"8d3d4e60e0537063c23b036e7e4cd550f706d531","godot/scripts/career_light_carton.gd":"c7e7808e2ac76c08f25888933514a5d473e11dd8","godot/scripts/career_tire_art.gd":"df04be240ce197cc0d9d4d7ccc504be1bb25f60b","godot/scripts/career_runtime.gd":"4a0b311c77ba812e2ab946de1847e0f9106fb6cb","godot/scripts/experimental_features.gd":"e75ec8233486c1058216cd35143fe566768a76d0","godot/project.godot":"ea29b8f6ef9dd252b7752f0157e5d4985cf7238f","godot/assets/ASSET-SOURCES.md":"0575b79812fe8b78080f7f84ce45f4820d237b9d","godot/tests/irish_yielding_prop_qa.gd":"09508afd2807b525f2016a15e33af692bd3dbc95","godot/tools/compare_irish_yielding_prop.py":"3933049d9e664c2ff26e2bce73e2cefcf7efbd88","docs/IRISH-YIELDING-PROP-REVIEW.md":"a83927b14562b3c682d95bff0d1e96c4eea571de","godot/assets/models/photogrammetry_detail/rock_09.glb":"420d437692604694e2a1f31d2ee29002b9bcb934"}
+          def git(*args):return subprocess.check_output(["git",*args])
+          rows=[]
+          for entry in git("ls-tree","-r","-z",source,"--","godot","docs/IRISH-YIELDING-PROP-REVIEW.md").split(b"\0"):
+              if not entry:continue
+              meta,path=entry.split(b"\t",1)
+              mode,kind,oid=meta.decode().split()
+              relative=os.fsdecode(path);p=root/relative
+              if mode=="120000":data=os.fsencode(os.readlink(p))
+              else:
+                  assert kind=="blob" and mode in ("100644","100755") and p.is_file(),relative
+                  data=p.read_bytes()
+              actual=hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+              assert actual==oid,(relative,actual,oid)
+              if relative in pins:assert actual==pins[relative],relative
+              rows.append({"path":relative,"mode":mode,"blob":actual,"size":len(data),"sha256":hashlib.sha256(data).hexdigest()})
+          assert len(rows)>3500
+          found={r["path"] for r in rows}
+          assert set(pins)<=found
+          out=pathlib.Path(os.environ["EVIDENCE"])/(sys.argv[1]+".json")
+          out.write_text(json.dumps(rows,sort_keys=True,separators=(",",":"))+"\n")
+          print("TRACKED",len(rows),"BYTES",sum(r["size"] for r in rows),"MANIFEST_SHA",hashlib.sha256(out.read_bytes()).hexdigest())
+          PY
+          python "$EVIDENCE/source_guard.py" before | tee "$EVIDENCE/source-before.log"
+      - name: Install exact official Godot 4.8 editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/irish-prop-godot"
+          archive="$RUNNER_TEMP/irish-prop-godot/editor.zip"
+          curl --fail --location --retry 2 --max-time 180 \
+            https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip \
+            -o "$archive"
+          echo "$GODOT_ARCHIVE_SHA  $archive" | sha256sum --check
+          unzip -tq "$archive"
+          unzip -q "$archive" -d "$RUNNER_TEMP/irish-prop-godot"
+          editor="$RUNNER_TEMP/irish-prop-godot/Godot_v4.8-stable_linux.x86_64"
+          echo "$GODOT_BINARY_SHA  $editor" | sha256sum --check
+          chmod +x "$editor"
+          "$editor" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+          echo "GODOT_EDITOR=$editor" >> "$GITHUB_ENV"
+      - name: Actual exact full import and original/low-yield SceneTree test parsers
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/irish-prop-import-user/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/irish-prop-import-user/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/irish-prop-import-user/cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          echo '9bf52d54498c4bd8fa7d2726f909cf31b09f8b5d0a8de81aad43b19bd36fd082  godot/assets/models/photogrammetry_detail/rock_09.glb' | sha256sum --check
+          timeout 420 "$GODOT_EDITOR" --headless --path godot --editor --import --quit >"$EVIDENCE/import.log" 2>&1
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log"
+          for test in career_movable_prop_qa irish_yielding_prop_qa; do
+            timeout 90 "$GODOT_EDITOR" --headless --path godot --script "res://tests/$test.gd" --check-only >"$EVIDENCE/$test-parser.log" 2>&1
+            ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script|ERROR:' "$EVIDENCE/$test-parser.log"
+          done
+          python -B -c 'import ast,pathlib;ast.parse(pathlib.Path("godot/tools/compare_irish_yielding_prop.py").read_text())'
+      - name: Ten fresh actual source profiles, no fake contacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_profile() {
+            local arm="$1"; shift
+            local arm_dir="$EVIDENCE/$arm"
+            mkdir "$arm_dir"
+            export XDG_DATA_HOME="$arm_dir/irish-yielding-prop-qa-data"
+            export XDG_CONFIG_HOME="$arm_dir/config"
+            export XDG_CACHE_HOME="$arm_dir/cache"
+            export IRISH_YIELDING_PROP_ISOLATED=1
+            mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+            set +e
+            timeout --kill-after=10 75 "$GODOT_EDITOR" --headless --path godot \
+              --script res://tests/irish_yielding_prop_qa.gd -- "$@" >"$arm_dir/contract.log" 2>&1
+            local rc=$?
+            set -e
+            printf '%s\n' "$rc" >"$arm_dir/return-code.txt"
+            find "$XDG_DATA_HOME" -type f -print >"$arm_dir/actual-user-files.txt"
+            echo "arm=$arm actual_rc=$rc"
+          }
+          run_profile stock --irish-yielding-recipe=farm_lath --irish-yielding-tire=child_bike
+          run_profile negative --irish-yielding-props-review --no-irish-yielding-props-review --irish-yielding-recipe=farm_lath --irish-yielding-tire=child_bike
+          for recipe in farm_lath empty_pail orchard_apple loose_field_pebble; do
+            for tire in child_bike adult_bike; do
+              run_profile "$recipe-$tire" --irish-yielding-props-review "--irish-yielding-recipe=$recipe" "--irish-yielding-tire=$tire"
+            done
+          done
+      - name: Independent actual solver, genuine stock fallback and post-contact tire continuation
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json,os,pathlib,re,subprocess
+          root=pathlib.Path(os.environ["EVIDENCE"]);errors=[];arms={};witnesses=[]
+          ids=["stock","negative"]+[f"{r}-{t}" for r in ("farm_lath","empty_pail","orchard_apple","loose_field_pebble") for t in ("child_bike","adult_bike")]
+          for arm in ids:
+              p=root/arm;rc=p/"return-code.txt";log=p/"contract.log";raw=list(p.rglob("irish-yielding-prop-witness.json"))
+              partial={"actual_rc":int(rc.read_text()) if rc.is_file() else None,"actual_log_sha256":hashlib.sha256(log.read_bytes()).hexdigest() if log.is_file() else None,"actual_witness_files":[{"bytes":f.stat().st_size,"sha256":hashlib.sha256(f.read_bytes()).hexdigest()} for f in raw]}
+              arms[arm]=partial
+              expected=0 if arm in ("stock","negative") else 1
+              if not rc.is_file() or not log.is_file() or len(raw)!=expected:
+                  errors.append(arm+": actual process or unique witness mismatch");continue
+              ret=int(rc.read_text());text=log.read_text(errors="replace")
+              if ret!=0 or re.search(r"SCRIPT ERROR:|Parse Error:|ERROR:",text):errors.append(arm+": actual process nonzero or engine error")
+              if "Godot Engine v4.8.stable.official.6b1d9928d" not in text:errors.append(arm+": actual engine banner missing")
+              if not expected:
+                  if "IRISH_YIELDING_DEFAULT_NEGATIVE 2/2" not in text or "PASS actual disabled metadata retains original finite carton" not in text:errors.append(arm+": actual real fallback not proved")
+                  continue
+              q=json.loads(raw[0].read_bytes());witnesses.append(str(raw[0]))
+              recipe,tire=arm.rsplit("-",1)
+              if q.get("recipe")!=recipe or q.get("tire_id")!=tire or q.get("failures")!=0 or q.get("isolated_not_gameplay") is not True:errors.append(arm+": actual scope/profile or fixture gates failed")
+              if "PASS actual enabled missing metadata keeps original finite carton" not in text or "PASS actual enabled unknown metadata keeps original finite carton" not in text:errors.append(arm+": actual opt-in fallback not proved")
+              partial.update({"checks":q.get("checks"),"failures":q.get("failures"),"rows":len(q.get("rows",[])),"first_step":q.get("actual_first_hit_step"),"forward_prop":q.get("actual_forward_prop_delta_mps"),"prop_displacement":q.get("max_prop_movement_m"),"tire_continuation":q.get("actual_tire_forward_first120_after_hit_m")})
+          if len(witnesses)==8:
+              proc=subprocess.run(["python","-B","godot/tools/compare_irish_yielding_prop.py",*witnesses],capture_output=True,text=True)
+              (root/"strict-comparator.log").write_text(proc.stdout+proc.stderr)
+              if proc.returncode!=0:errors.append("strict independent actual finite solver and continuation comparator failed")
+          result={"passed":not errors,"errors":errors,"profiles":arms,"isolated_not_gameplay":True,"natural_ireland_route_qualified":False,"raster_or_hardware_claim":False}
+          (root/"independent-result.json").write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
+          print(json.dumps(result,indent=2))
+          raise SystemExit(1 if errors else 0)
+          PY
+      - name: Exact tracked source post guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python "$EVIDENCE/source_guard.py" after | tee "$EVIDENCE/source-after.log"
+          cmp "$EVIDENCE/before.json" "$EVIDENCE/after.json"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          git status --porcelain --untracked-files=normal >"$EVIDENCE/untracked-after.txt"
+      - name: Preserve all actual evidence, including RED arms
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-irish-yielding-props-isolated-actual
+          path: ${{ env.EVIDENCE }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
