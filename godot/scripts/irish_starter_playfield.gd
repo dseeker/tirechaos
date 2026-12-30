@@ -43,8 +43,8 @@ const POCKETS:=[
 # original x=-12 launch (inner +/-10, middle +/-25, outside +/-45). Each
 # pocket staggers depth and sideways offsets instead of a continuous row.
 # No observed tire trajectory was used. Clearances skip, never relocate.
-const FAN_CAPS:=[8,8,8,8,5,5]
-const FAN_NAMES:=["inner_south","inner_north","middle_south","middle_north","outer_south","outer_north"]
+const FAN_CAPS:=[8,8,8,8,5,5,7,5,5]
+const FAN_NAMES:=["inner_south","inner_north","middle_south","middle_north","outer_south","outer_north","farmyard_center","outer_south_followthrough","outer_north_followthrough"]
 const FAN_POCKETS:=[
 	[
 		[Vector2(-5.3,-2.8),"carton",22.],
@@ -122,10 +122,42 @@ const FAN_POCKETS:=[
 		[Vector2(12.7,25.9),"farm_lath",71.],
 		[Vector2(18.6,31.6),"loose_field_pebble",0.]
 	]
+	, [
+		# Irregular farmyard spill beyond the first tee: an open approach,
+		# separate staggered objects, and a bypass on either side.
+		[Vector2(12.,.1),"carton",29.],
+		[Vector2(16.1,-.15),"empty_pail",-19.],
+		[Vector2(20.3,1.25),"carton",54.],
+		[Vector2(24.4,-1.15),"carton",-23.],
+		[Vector2(28.6,.65),"empty_pail",13.],
+		[Vector2(34.1,-1.5),"carton",-52.],
+		[Vector2(39.4,1.1),"carton",42.],
+		[Vector2(16.8,1.6),"carton",7.],
+		[Vector2(22.7,-2.0),"empty_pail",-21.],
+		[Vector2(30.2,-2.5),"carton",39.],
+		[Vector2(36.5,2.7),"carton",-13.]
+	], [
+		# Beyond the initial wide fan, independent loose supply pockets.
+		[Vector2(20.8,-27.5),"carton",15.],
+		[Vector2(25.3,-32.8),"empty_pail",-39.],
+		[Vector2(29.8,-36.2),"carton",51.],
+		[Vector2(35.5,-39.4),"carton",-21.],
+		[Vector2(42.8,-44.3),"empty_pail",16.],
+		[Vector2(27.5,-25.1),"carton",-35.],
+		[Vector2(34.1,-31.2),"carton",58.]
+	], [
+		[Vector2(21.3,29.8),"carton",-12.],
+		[Vector2(25.8,33.7),"empty_pail",41.],
+		[Vector2(31.5,36.1),"carton",-58.],
+		[Vector2(37.1,39.6),"carton",25.],
+		[Vector2(44.2,45.1),"empty_pail",-14.],
+		[Vector2(27.1,26.8),"carton",49.],
+		[Vector2(34.6,32.4),"carton",-42.]
+	]
 ]
 
 static func build(world:MountainWorld,protected_rings:Array[Vector3])->Dictionary:
-	var report:Dictionary={"accepted":[],"rejected":[],"group_counts":[0,0,0,0],"max_count":28,"placement_static":true,"fan_accepted":[],"fan_rejected":[],"fan_group_counts":[0,0,0,0,0,0],"fan_group_names":FAN_NAMES,"fan_max_count":42,"fan_candidate_count":64}
+	var report:Dictionary={"accepted":[],"rejected":[],"group_counts":[0,0,0,0],"max_count":28,"placement_static":true,"fan_accepted":[],"fan_rejected":[],"fan_group_counts":[0,0,0,0,0,0,0,0,0],"fan_group_names":FAN_NAMES,"fan_max_count":59,"fan_candidate_count":89}
 	if world.biome!=0 or not world.regional_profile is IrishRegionalTerrain or world.regional_profile is IrishMappedTerrain:return report
 	var index:=0
 	var bounds_cache:Dictionary={}
@@ -171,7 +203,7 @@ static func build(world:MountainWorld,protected_rings:Array[Vector3])->Dictionar
 			fan_index+=1
 			if int(report.fan_group_counts[group])>=FAN_CAPS[group]:
 				report.fan_rejected.append({"id":id,"site":[p.x,p.y],"reason":"authored fan pocket cap"});continue
-			if absf(p.y)<1.6:
+			if group<6 and absf(p.y)<1.6:
 				report.fan_rejected.append({"id":id,"site":[p.x,p.y],"reason":"existing central starter corridor kept open"});continue
 			var why:=clearance_reason(world,p,bounds_cache,obstacles,protected_rings,ramps,true)
 			if not why.is_empty():
