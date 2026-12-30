@@ -242,9 +242,12 @@ func _world_probes(scene:Node,vr:Rect2,controls:Dictionary)->Array[Dictionary]:
 
 func _state(scene:Node,nav:Node)->Dictionary:
 	var s:Dictionary={"scene":scene.scene_file_path,"scene_instance_id":scene.get_instance_id(),"paused":get_tree().paused,"time_scale":Engine.time_scale,"physics_tick":Engine.get_physics_frames(),"frame":Engine.get_process_frames(),"renderer":RenderingServer.get_current_rendering_method(),"physics_engine":ProjectSettings.get_setting("physics/3d/physics_engine"),"physics_hz":Engine.physics_ticks_per_second}
-	for k in ["state","phase","run_id","shots","shot","attempt","attempts","running","active","launches","released","hits","stage_score","score","bowling_score","curling_score","distance","total_path","path_m","current_speed","camera_choice","camera_view","biome","power","aim","heading","touch_site_index","touch_world_index","layout","budget_used","shots_left","launch_serial","path_length","elapsed","physical_hits","hit_ids","selected_tire_id"]:
+	for k in ["state","phase","run_id","shots","shot","attempt","attempts","running","active","launches","released","hits","stage_score","score","bowling_score","curling_score","distance","total_path","path_m","current_speed","camera_choice","camera_view","biome","power","aim","heading","touch_site_index","touch_world_index","layout","budget_used","shots_left","launch_serial","path_length","elapsed","physical_hits","hit_ids","selected_tire_id","score_base","score_final","last_record_saved","preview_mode","tire_count"]:
 		var value:Variant=_primitive(_member(scene,k))
 		if value!=null:s[k]=value
+	if scene.scene_file_path=="res://scenes/avalanche.tscn":
+		var storm_layout:Variant=_member(scene,"layout")
+		if storm_layout is Array:s["actual_avalanche_layout_sha256"]=JSON.stringify(storm_layout).sha256_text()
 	var tire:Variant=_member(scene,"tire")
 	if not is_instance_valid(tire):tire=_member(scene,"active_tire")
 	if tire is Node3D:

@@ -11,6 +11,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 from web_touch_cdp_stream import InitialResponseStream
 from web_touch_transition_receipt import verify_transition_receipt
+from web_touch_avalanche_reset import verify_planning_return, verify_fresh_countdown
 from web_touch_qa_server import PROTECTED_LARGE, copy_paced_large, verify_initial_large_pace
 from web_touch_cdp_surface import METHOD, screenshot_deadline, capture_page_surface, verify_same_target, bind_device_metrics
 
@@ -864,7 +865,18 @@ class TouchDriver:
     x=self.wait(lambda x:state(x).get("released",0)>0 and state(x).get("active",0)>0,"matrix-real-storm-release",300,physics=True)
     old=camera(x);self.action("CHANGE CAMERA");self.wait(lambda x:camera(x)!=old,"matrix-storm-camera")
     self.snap("matrix-02-storm")
-    self.action("RETURN TO PLANNING");self.wait(lambda x:state(x).get("phase")=="PLANNING" and state(x).get("released",0)==0,"matrix-storm-reset")
+    # Exact current runtime keeps the historical released count when returning
+    # to planning; begin() owns the reset to zero. Prove both real actions.
+    prior=self.read();assert state(prior)["released"]>0
+    self.action("RETURN TO PLANNING")
+    x=self.wait(lambda x:state(x).get("phase")=="PLANNING" and state(x).get("active")==0,"matrix-storm-reset")
+    proof=verify_planning_return(prior,x);self.evidence[-1].update(actual_avalanche_before=prior,actual_avalanche_lifecycle=proof)
+    prior=x;self.action("START AVALANCHE")
+    x=self.wait(lambda x:state(x).get("phase")=="COUNTDOWN" and state(x).get("released")==0 and state(x).get("active")==0,"matrix-storm-fresh-countdown")
+    proof=verify_fresh_countdown(prior,x);self.evidence[-1].update(actual_avalanche_before=prior,actual_avalanche_lifecycle=proof)
+    prior=self.read();self.action("RETURN TO PLANNING")
+    x=self.wait(lambda x:state(x).get("phase")=="PLANNING" and state(x).get("active")==0,"matrix-storm-retry-planning")
+    proof=verify_planning_return(prior,x);self.evidence[-1].update(actual_avalanche_before=prior,actual_avalanche_lifecycle=proof)
    elif kind=="creator":
     self.placement(kind);old=state(self.read()).get("launches",0);self.action("LAUNCH")
     x=self.wait(lambda x:state(x).get("running") and state(x).get("launches")==old+1 and math.sqrt(sum(v*v for v in state(x).get("body_velocity",[0,0,0])))>.1,"matrix-creator-running",120,physics=True)

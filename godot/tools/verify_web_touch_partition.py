@@ -2,6 +2,7 @@
 """Aggregate independent actual tablet routes; partial GREEN never full GREEN."""
 import argparse,hashlib,json,pathlib,struct
 from PIL import Image
+from web_touch_avalanche_reset import verify_planning_return, verify_fresh_countdown
 RUNTIME="5e0d514239a48ffb754d41165f42832e9685fe7e"
 RTREE="55fc5f03c57701e8f558e773384cccd6bd5d91fe"
 GROUPS={"core":(),"playgrounds":("02","05","06","12"),"precision":("03","04","08","09"),"adrenaline":("07","10","11"),"preferences":(),"layout-default":(),"layout-negative":(),"geographic-swiss":(),"geographic-everest":()}
@@ -159,7 +160,7 @@ def verify_route(folder,group,seal,qa):
         assert len({t["career_save_sha256"] for t in (start,press,cancel,motion,result,reset,by[tag+"-hub-return"])})==1
     else:
         specific={
-            "02":{"actual-world-dom-cancel-avalanche","actual-world-drag-cancel-avalanche","actual-once-world-placement-avalanche","matrix-real-storm-release","matrix-storm-camera","matrix-storm-reset"},
+            "02":{"actual-world-dom-cancel-avalanche","actual-world-drag-cancel-avalanche","actual-once-world-placement-avalanche","matrix-real-storm-release","matrix-storm-camera","matrix-storm-reset","matrix-storm-fresh-countdown","matrix-storm-retry-planning"},
             "05":{"actual-world-dom-cancel-creator","actual-world-drag-cancel-creator","actual-once-world-placement-creator","matrix-creator-running","matrix-creator-camera","matrix-creator-stop"},
             "06":{"matrix-lab-motion","matrix-lab-camera","matrix-lab-reset"},
             "12":{"matrix-real-explore-map","actual-map-pinch-zoom","actual-map-pair-dom-cancel","actual-map-pan","matrix-explore-running","matrix-explore-camera"}}
@@ -168,6 +169,12 @@ def verify_route(folder,group,seal,qa):
             needed|=specific.get(n,{"matrix-real-trial-motion-"+n,"matrix-trial-camera-"+n,"matrix-trial-reset-"+n})
             if n=="03":needed.add("actual-held-bowling-charge-actual-dom-cancel")
             assert needed<=labels,(n,"missing actual mode witness",sorted(needed-labels))
+            if n=="02":
+                for label,check in (("matrix-storm-reset",verify_planning_return),("matrix-storm-fresh-countdown",verify_fresh_countdown),("matrix-storm-retry-planning",verify_planning_return)):
+                    rows=[w for w in x["actual_state_evidence"] if w["label"]==label];assert len(rows)==1
+                    w=rows[0];assert check(w["actual_avalanche_before"],w["actual"])==w["actual_avalanche_lifecycle"]
+                first=next(w["actual_avalanche_lifecycle"] for w in x["actual_state_evidence"] if w["label"]=="matrix-storm-reset")
+                assert first["before_released"]>0
     screen_manifest(x["actual_screenshots"],route_report.parent)
     attempts=x["actual_screenshot_attempts"]
     assert len(attempts)==len(x["actual_screenshots"]) and all(r["status"]=="GREEN" for r in attempts)
