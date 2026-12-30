@@ -94,7 +94,36 @@ func _run()->void:
 	var f:=FileAccess.open("user://formation-geometry-witness.json",FileAccess.WRITE)
 	if f==null:quit(7);return
 	f.store_string(JSON.stringify({"profile":profile,"tire_id":tire_id,"source_site":[site.x,site.y],"source_radius":cam.subject_radius,"source_envelope":envelope,"source_before":before,"source_after":after,"mesh_rows":mesh_rows,"save_before":save_before,"save_after":save_after,"settings_before":settings_before,"settings_after":settings_after,"checks":checks,"failures":failures,"camera_mutated":false,"actual_raster_qualified":false}))
-	f.close();quit(0 if failures==0 else 1)
+	f.close()
+	# Nothing below this boundary can change the sealed actual source witness.
+	# Native CPU Vulkan may retain a large live world at automatic teardown.
+	# Explicit ordinary scene disposal first, and no new drawing after the
+	# readback, with separate cleanup proof and genuine engine quit required.
+	if DisplayServer.get_name()=="headless":
+		quit(0 if failures==0 else 1);return
+	var sealed_hash:=FileAccess.get_sha256("user://formation-geometry-witness.json")
+	var cleanup_start:=Time.get_ticks_msec()
+	print("FORMATION_GEOMETRY_SEALED ",sealed_hash)
+	var source_body:Node=g.tire
+	var render_active:=RenderingServer.is_render_loop_enabled()
+	RenderingServer.set_render_loop_enabled(false)
+	var render_stopped:=not RenderingServer.is_render_loop_enabled()
+	print("FORMATION_GEOMETRY_CLEANUP_RENDER_STOPPED ",render_stopped)
+	current_scene=null
+	g.queue_free()
+	await process_frame
+	await process_frame
+	var disposed:=not is_instance_valid(g) and not is_instance_valid(source_body) and current_scene==null
+	var cleanup_save:=FileAccess.get_sha256(CareerProgress.SAVE_PATH) if FileAccess.file_exists(CareerProgress.SAVE_PATH) else "missing"
+	var cleanup_settings:=FileAccess.get_sha256(settings_path) if FileAccess.file_exists(settings_path) else "missing"
+	var sealed_unchanged:=FileAccess.get_sha256("user://formation-geometry-witness.json")==sealed_hash
+	var cleanup_ok:=render_active and render_stopped and disposed and sealed_unchanged and cleanup_save==save_after and cleanup_settings==settings_after
+	var receipt:=FileAccess.open("user://formation-geometry-cleanup-receipt.json",FileAccess.WRITE)
+	if receipt==null:quit(8);return
+	receipt.store_string(JSON.stringify({"sealed_sha256":sealed_hash,"sealed_unchanged":sealed_unchanged,"native_render_loop_was_active":render_active,"native_render_loop_stopped_after_witness":render_stopped,"actual_source_scene_and_body_disposed":disposed,"actual_two_process_frames":true,"save_unchanged":cleanup_save==save_after,"settings_unchanged":cleanup_settings==settings_after,"source_checks":checks,"source_failures":failures,"cleanup_ok":cleanup_ok,"cleanup_elapsed_ms":Time.get_ticks_msec()-cleanup_start}))
+	receipt.close()
+	print("FORMATION_GEOMETRY_CLEANUP_QUIT ",cleanup_ok)
+	quit(0 if failures==0 and cleanup_ok else 1)
 
 func _uniform(mat:ShaderMaterial,key:StringName)->Dictionary:
 	var value:Variant=mat.get_shader_parameter(key)
