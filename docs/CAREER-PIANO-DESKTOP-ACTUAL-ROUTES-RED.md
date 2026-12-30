@@ -1,0 +1,26 @@
+# Official desktop intact piano legal route actual results (strict RED retained)
+
+Official 52813846634 exact68a445fc workflow-only corrected explicit --whimsical-targets, source2f3a713c direct public440c, four arms/12 actual profiles. All exact tracked source pre/post, pinned editor/import/parser green. Original 52812972318 had all12 target missing due absent opt-in, preserved separately. Corrected run concludes failure; no retry or promotion.
+
+Actual raw ZIP IDs and SHA256 (official seven-day expiry2027-01-06), each independently CRC31:
+- arm0 artifact18265519713, 3b8ba47738f4f2ad7fd4ebebed8669d49999af7fb93c8abcf002c4de0ad60a21
+- arm1 artifact18268090985, a2b927f33e4fb5012739782b31e22c468c65c4587c38472ba812bb0de05533d1
+- arm2 artifact18267730839, 38f1891c76b4628287e80a4e21f5ede5fe93a4d1b588505e1a896bc51a8227ce
+- arm3 artifact18265749445, 813b085d96cc661a41880eb8f3dfe6bfecf9c0a731eaa2df5045c16a5bb4ed2d
+
+All12 real explicit legal Free Exploration map placements, original actual source target B0-FUN-00, actual monster tire normal 11m/s launch. Actual all12 one genuine target ledger hit and expected original proxy/finite child contact recipient; each direct actual base150. Positive identifies real child88kg with proxy layer0, real manifold estimate and source actor, intact no fracture/fragment release, repeated contacts do not duplicate score. Positive actual extent and further genuine contacts:
+- arm0: actual tick65 first target velocity about[-4.914,.452,1.277]m/s from near zero, estimate364.704Ns, signed gap-.0698mm. Correct direction depends on approach, not universally +x. Total target motion1.84865m. Four finite events, one score. Stock and positive still genuinely rolling after12000 physical ticks (last speed6.84/6.01m/s approximate), negative natural RUN COMPLETE tick7361. Lifecycle terminal/replay not qualified for stock/positive.
+- arm1: actual tick67 first response[3.234,.939,-2.433]m/s from near zero, estimate499.999Ns, signed gap-12.670mm, actual tire after[7.014,2.376,-.833]. Total4.46887m. Two finite events, one score. Positive actual RUN COMPLETE tick11388, replay actually starts11389 with1421 stored frames. Actual replay playback existing12fps requires ~118s, while fixture replay bound2400 physics ticks ~20s; replay completion gate RED, not evidence replay is broken. Stock/negative still naturally rolling at12000 ticks.
+- arm2: actual first tick73 incoming6.889m/s, body actual [3.848,-.316,-.567]→[5.188,1.018,.0145]m/s, estimate342.579Ns, signed gap-5.8797mm, tire after[4.332,3.606,1.849], total4.250318m. Actual second finite event tick400 first_scored_hit=false. Positive20/20 all genuine lifecycle, actual pause/resume, natural RUN COMPLETE tick1035, replay frames127 actual start1036/end2306, fresh stage2307, save missing→missing. Stock/negative10/10 natural terminal850/803, only independent strict default/negative rows RED.
+- arm3: actual tick63 first velocity[-4.220,.672,-.427]m/s from near zero, estimate349.112Ns, signed gap-7.1575mm, tire after[-4.105,4.551,-1.411]. Target motion1.647639m. Four finite events, one score. All three profiles still genuinely rolling at12000 ticks; no forced finish. Positive pause/resume exact fixture gate also RED; actual trace pause tick72/resume80, actual active body returns at same position and saved velocity in adjacent sample45 (same as step43), sample44 parked/frozen zero. Original fixture did not serialize nested pause-check subconditions; cannot certify exact full gate or blame source transport from these rows. Preserve RED; a separate actual detailed pause witness could identify which subcondition failed.
+
+## Existing cinematic coupling independently repeated across all four routes
+
+Stock and explicit negative both feature OFF, same actual source target/launch, identical full actual sampled physics rows to first hit inclusive; first divergence next sample in every arm. Actual same hit-frame cinematic sample factors differ:
+- arm0 hit65, first row divergence38, factor stock .997559129780479 vs negative .995090192352206 (real elapsed .0055186667 vs .0078664583).
+- arm1 hit67, divergence40, .995047768051814 vs .995270338250764.
+- arm2 hit64, divergence37, .997139936789478 vs .996204608812483.
+- arm3 hit63, divergence36, .969029812461805 vs .971400966523177.
+Exact original physical contact/target score prior to slow clock, then actual idle process time factor differs. Existing public4.8 headless rate uses idle delta/scale, actual native measured clock, engine caches one scale per outer frame. Strong source/actual evidence for cadence coupling; no source-path proof of disabled flag divergence before contact, strict comparator still RED. Future separate existing comfort diagnostic and deterministic presentation-time architecture bf7e03e; no primary cinematic test changed, no terminal policy or route shortening.
+
+Actual legal exploration proof (not natural career route) demonstrates real forward relative to approach finite intact momentum and displacement, real scoring unique, one complete lifecycle arm, other genuine route lifecycle limits, full normal-cinematic exact parity still unqualified. High-spin split held actual geometric RED; no safe fracture release or public integration claim. No source/runtime fixes or rerun in this evidence note.
