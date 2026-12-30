@@ -39,8 +39,93 @@ const POCKETS:=[
 		[Vector2(135.5,15.1),"carton",-50.],[Vector2(145.1,-3.6),"empty_pail",15.]
 	]
 ]
+# Second independent authored field: broad geometric aim sectors around the
+# original x=-12 launch (inner +/-10, middle +/-25, outside +/-45). Each
+# pocket staggers depth and sideways offsets instead of a continuous row.
+# No observed tire trajectory was used. Clearances skip, never relocate.
+const FAN_CAPS:=[8,8,8,8,5,5]
+const FAN_NAMES:=["inner_south","inner_north","middle_south","middle_north","outer_south","outer_north"]
+const FAN_POCKETS:=[
+	[
+		[Vector2(-5.3,-2.8),"carton",22.],
+		[Vector2(6.6,-2.1),"carton",-37.],
+		[Vector2(15.1,-3.6),"farm_lath",54.],
+		[Vector2(25.2,-7.2),"carton",15.],
+		[Vector2(-2.2,-1.7),"empty_pail",9.],
+		[Vector2(9.2,-3.4),"empty_pail",-23.],
+		[Vector2(18.9,-4.8),"carton",42.],
+		[Vector2(28.7,-7.9),"farm_lath",71.],
+		[Vector2(1.,-2.),"carton",-14.],
+		[Vector2(4.,-3.3),"farm_lath",63.],
+		[Vector2(11.9,-4.3),"carton",28.],
+		[Vector2(22.5,-5.7),"empty_pail",-31.]
+	],
+	[
+		[Vector2(-4.6,2.4),"carton",7.],
+		[Vector2(8.7,2.1),"carton",68.],
+		[Vector2(16.2,4.1),"farm_lath",-49.],
+		[Vector2(26.,6.),"carton",31.],
+		[Vector2(-1.5,1.8),"empty_pail",14.],
+		[Vector2(10.3,4.7),"empty_pail",-12.],
+		[Vector2(19.6,5.3),"carton",-66.],
+		[Vector2(29.6,8.),"farm_lath",73.],
+		[Vector2(2.4,3.8),"carton",49.],
+		[Vector2(5.4,3.8),"farm_lath",-22.],
+		[Vector2(13.1,5.7),"carton",17.],
+		[Vector2(23.1,7.1),"empty_pail",8.]
+	],
+	[
+		[Vector2(-6.5,-4.5),"carton",40.],
+		[Vector2(5.9,-7.7),"carton",-34.],
+		[Vector2(15.7,-15.),"carton",63.],
+		[Vector2(22.1,-16.2),"carton",-17.],
+		[Vector2(-3.5,-6.),"empty_pail",9.],
+		[Vector2(8.5,-9.3),"carton",31.],
+		[Vector2(18.6,-12.1),"farm_lath",-43.],
+		[Vector2(29.5,-20.4),"carton",52.],
+		[Vector2(2.7,-10.),"farm_lath",74.],
+		[Vector2(10.4,-12.7),"empty_pail",18.],
+		[Vector2(25.3,-18.5),"empty_pail",39.],
+		[Vector2(28.2,-15.6),"farm_lath",-27.]
+	],
+	[
+		[Vector2(-6.2,4.8),"carton",-38.],
+		[Vector2(8.2,8.6),"carton",56.],
+		[Vector2(15.1,11.),"carton",-27.],
+		[Vector2(25.1,18.3),"carton",19.],
+		[Vector2(-2.2,8.5),"empty_pail",0.],
+		[Vector2(5.8,10.6),"farm_lath",73.],
+		[Vector2(21.2,17.4),"carton",-59.],
+		[Vector2(29.7,21.),"carton",37.],
+		[Vector2(1.2,9.5),"farm_lath",45.],
+		[Vector2(11.3,12.8),"empty_pail",18.],
+		[Vector2(18.3,15.2),"farm_lath",-11.],
+		[Vector2(28.4,16.9),"empty_pail",-14.]
+	],
+	[
+		[Vector2(-6.8,-7.8),"carton",22.],
+		[Vector2(0.5,-13.1),"farm_lath",-40.],
+		[Vector2(7.7,-20.4),"carton",58.],
+		[Vector2(15.3,-28.3),"carton",-16.],
+		[Vector2(-3.8,-10.5),"empty_pail",9.],
+		[Vector2(4.5,-17.8),"carton",-49.],
+		[Vector2(11.8,-24.7),"farm_lath",62.],
+		[Vector2(18.1,-31.),"orchard_apple",0.]
+	],
+	[
+		[Vector2(-7.,7.5),"carton",24.],
+		[Vector2(1.,14.4),"farm_lath",-63.],
+		[Vector2(9.2,22.),"carton",15.],
+		[Vector2(16.,27.5),"carton",48.],
+		[Vector2(-3.3,11.2),"empty_pail",8.],
+		[Vector2(5.3,17.3),"carton",-38.],
+		[Vector2(12.7,25.9),"farm_lath",71.],
+		[Vector2(18.6,31.6),"loose_field_pebble",0.]
+	]
+]
+
 static func build(world:MountainWorld,protected_rings:Array[Vector3])->Dictionary:
-	var report:Dictionary={"accepted":[],"rejected":[],"group_counts":[0,0,0,0],"max_count":28,"placement_static":true}
+	var report:Dictionary={"accepted":[],"rejected":[],"group_counts":[0,0,0,0],"max_count":28,"placement_static":true,"fan_accepted":[],"fan_rejected":[],"fan_group_counts":[0,0,0,0,0,0],"fan_group_names":FAN_NAMES,"fan_max_count":42,"fan_candidate_count":64}
 	if world.biome!=0 or not world.regional_profile is IrishRegionalTerrain or world.regional_profile is IrishMappedTerrain:return report
 	var index:=0
 	var bounds_cache:Dictionary={}
@@ -76,9 +161,40 @@ static func build(world:MountainWorld,protected_rings:Array[Vector3])->Dictionar
 			world.target_count+=1
 			report.group_counts[group]=int(report.group_counts[group])+1
 			report.accepted.append({"id":id,"site":[p.x,p.y],"recipe":str(recipe[1]),"yaw_deg":recipe[2],"normal_y":n.y,"group":group,"actual_position":LabTrace.vec(t.global_position)})
+	# The original source loop, caps, placements and report remain exact.
+	# New deterministic field is strictly appended afterwards.
+	var fan_index:=0
+	for group:int in FAN_POCKETS.size():
+		for recipe:Array in FAN_POCKETS[group]:
+			var p:Vector2=recipe[0]
+			var id:="B0-STARTER-FAN-%02d"%fan_index
+			fan_index+=1
+			if int(report.fan_group_counts[group])>=FAN_CAPS[group]:
+				report.fan_rejected.append({"id":id,"site":[p.x,p.y],"reason":"authored fan pocket cap"});continue
+			if absf(p.y)<1.6:
+				report.fan_rejected.append({"id":id,"site":[p.x,p.y],"reason":"existing central starter corridor kept open"});continue
+			var why:=clearance_reason(world,p,bounds_cache,obstacles,protected_rings,ramps,true)
+			if not why.is_empty():
+				report.fan_rejected.append({"id":id,"site":[p.x,p.y],"reason":why});continue
+			var t:=DescentTarget.new();t.kind=0;t.career_light_mass=CareerLightCarton.MASS
+			t.target_id=id;t.name=id
+			t.set_meta("irish_yielding_recipe",str(recipe[1]))
+			t.set_meta("irish_starter_group",4+group)
+			t.set_meta("irish_starter_fan_group",str(FAN_NAMES[group]))
+			t.position=Vector3(p.x,world.surface_fx_height(p.x,p.y)+DescentTarget.LIGHT_SIZE.y*.5+.015,p.y)
+			var n:=world.normal_at(p.x,p.y)
+			var yaw:=deg_to_rad(float(recipe[2]))
+			var f:=Vector3(sin(yaw),0,cos(yaw)).slide(n).normalized()
+			if f.length_squared()>.1:t.basis=Basis(n.cross(f).normalized(),n,f)
+			world.targets.add_child(t)
+			world.regional_cartons.append(t)
+			world.target_count+=1
+			report.fan_group_counts[group]=int(report.fan_group_counts[group])+1
+			report.fan_accepted.append({"id":id,"site":[p.x,p.y],"recipe":str(recipe[1]),"yaw_deg":recipe[2],"normal_y":n.y,"group":group,"group_name":FAN_NAMES[group],"actual_position":LabTrace.vec(t.global_position)})
+	report["total_accepted_count"]=report.accepted.size()+report.fan_accepted.size()
 	return report
 
-static func clearance_reason(world:MountainWorld,p:Vector2,bounds_cache:Dictionary,obstacles:Array[Node],protected_rings:Array[Vector3],ramps:Array[Node])->String:
+static func clearance_reason(world:MountainWorld,p:Vector2,bounds_cache:Dictionary,obstacles:Array[Node],protected_rings:Array[Vector3],ramps:Array[Node],fan_cluster:bool=false)->String:
 	if p.distance_to(Vector2(world.START,0.))<4.2:return "clear original launch aperture"
 	# Preserve actual existing optional route layout and ramp access. The
 	# original challenge planner runs first, and never sees these additions.
@@ -94,7 +210,7 @@ static func clearance_reason(world:MountainWorld,p:Vector2,bounds_cache:Dictiona
 	for t in world.targets.get_children():
 		if not t is DescentTarget:continue
 		var other:=Vector2(t.global_position.x,t.global_position.z)
-		var gap:=3.2 if t.kind>=3 else (1.75 if t.career_light_mass>0. else 2.6)
+		var gap:=3.2 if t.kind>=3 else ((1.20 if fan_cluster else 1.75) if t.career_light_mass>0. else 2.6)
 		if p.distance_to(other)<gap or not body_clear(t,p,PROP_RADIUS_M+.25,bounds_cache):return "existing target "+t.target_id
 	if is_instance_valid(world.scenery):
 		for b in world.scenery.fixed:
