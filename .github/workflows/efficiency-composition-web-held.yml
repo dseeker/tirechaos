@@ -1,0 +1,215 @@
+name: Three efficiency lanes actual full-quality Web source and pixels (held)
+on:
+  push:
+    branches:
+      - godot/future-efficiency-composition-web-proof-20261230
+permissions:
+  contents: read
+concurrency:
+  group: efficiency-composition-web-proof-single-attempt
+  cancel-in-progress: false
+env:
+  SOURCE: fa2c4e743a10914d3476e6d63ef424f563c75f8d
+  SOURCE_TREE: 529ef77e4e6326e5353dec80a21753a59ff15fca
+  RUNTIME: 4541a59da07da84aa8f54e13f78c2cd826693536
+  RUNTIME_TREE: 7183f61c53b1a50a47046db3eb6169d47238d15c
+  BASE: 5e0d514239a48ffb754d41165f42832e9685fe7e
+  BASE_TREE: 55fc5f03c57701e8f558e773384cccd6bd5d91fe
+  WORKFLOW_PATH: .github/workflows/efficiency-composition-web-held.yml
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  exact-web-composition:
+    if: github.ref == 'refs/heads/godot/future-efficiency-composition-web-proof-20261230' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Initialize isolated raw evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/tc-efficiency-web-proof-raw"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          echo "STAGE=$RUNNER_TEMP/tc-efficiency-web-proof-stage" >> "$GITHUB_ENV"
+          echo "OUT=$RUNNER_TEMP/tc-efficiency-web-proof-output" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/tc-efficiency-engine/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/tc-efficiency-engine/data" >> "$GITHUB_ENV"
+          test "$GITHUB_REF" = refs/heads/godot/future-efficiency-composition-web-proof-20261230
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          printf '{"candidate":"%s","tree":"%s","runtime":"%s","workflow":"%s","run_id":"%s","attempt":"%s","qa_only":true,"physical_ipad":false,"public_artifact":false,"status":"RED_PENDING"}\n' "$SOURCE" "$SOURCE_TREE" "$RUNTIME" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$RAW/identity.json"
+      - name: Checkout exact held workflow child
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Verify ancestry and all tracked source bytes
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$RUNTIME"
+          test "$(git rev-parse HEAD~3)" = "$BASE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$RUNTIME^{tree}")" = "$RUNTIME_TREE"
+          test "$(git rev-parse "$BASE^{tree}")" = "$BASE_TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$WORKFLOW_PATH"
+          test "$(git status --porcelain --untracked-files=all)" = ""
+          test "$(git rev-parse HEAD:qa/run_efficiency_composition_web.py)" = 015b503a367b281617ff965ddbeb361787f5108d
+          test "$(git rev-parse HEAD:qa/verify_efficiency_composition_web.py)" = 5e02f41259edcfcae85efb834dce1830d43ee075
+          test "$(git rev-parse HEAD:docs/IPAD-FULL-QUALITY-EFFICIENCY-COMPOSITION-WEB-HELD.md)" = 5b97ffd4b51c52e0a3041523ea556ff2971d9b4a
+          test "$(git rev-parse HEAD:godot/scripts/experimental_features.gd)" = 9b856f53827832cf4e0a1c3761d0b0e192b23d2d
+          test "$(git rev-parse HEAD:godot/tests/lake_impact_uniform_web_pixels_qa.gd)" = 156ca2f74883c5d527a02ee853a158597f6a82a2
+          test "$(git rev-parse HEAD:godot/tests/web_shadow_ray_reuse_raster_qa.gd)" = 829b701b64c17f7b1b4ee18e7f4ff862202c1bc4
+          test "$(git rev-parse HEAD:godot/tools/test_web_shadow_ray_reuse_raster.py)" = c07d5cb97f1c805ad28938d68c65839880674e0c
+          test "$(git rev-parse HEAD:godot/tools/web_shadow_ray_reuse_cdp_surface.py)" = 949f05385cb9006f7fcbe8e10ab6d41061d8fe5f
+          test "$(git rev-parse HEAD:godot/tools/web_touch_cdp_stream.py)" = 77bb754cceb9256d2a4e2adc4b0c96b11f13d6a3
+          test "$(git rev-parse HEAD:godot/tools/web_touch_qa_server.py)" = 24aea0f0d8c4c27ce1c712071a7e5b66526c4b9a
+          test "$(git rev-parse HEAD:qa/verify_lake_impact_uniform_web_probe.py)" = 9a92fe17122eda469d1225a3d45a797ea0fe14df
+          git show -s --format=%H%n%T%n%P HEAD | tee "$RAW/workflow-git.txt"
+          git diff --name-status HEAD~3 HEAD | tee "$RAW/runtime-to-workflow-diff.txt"
+          cat > "$RAW/verify-tracked.py" <<'PY'
+          import hashlib,pathlib,subprocess,sys
+          root=pathlib.Path.cwd()
+          raw=subprocess.check_output(["git","ls-tree","-rlz","HEAD"])
+          rows=[]; total=0
+          for line in raw.split(b"\0"):
+              if not line: continue
+              meta,path=line.split(b"\t",1)
+              mode,kind,want,size=meta.decode().split()
+              assert kind=="blob" and mode in ("100644","100755"),(path,mode,kind)
+              p=root/path.decode(); n=int(size)
+              assert p.is_file() and not p.is_symlink() and p.stat().st_size==n,p
+              h=hashlib.sha1(f"blob {n}\0".encode())
+              with p.open("rb") as f:
+                  for chunk in iter(lambda:f.read(1024*1024),b""):h.update(chunk)
+              assert h.hexdigest()==want,(p,h.hexdigest(),want)
+              rows.append(f"{want}\t{n}\t{path.decode()}\n");total+=n
+          assert len(rows)==3766,(len(rows),total)
+          pathlib.Path(sys.argv[1]).write_text("".join(rows))
+          print("Actual exact tracked Git blob bytes",len(rows),total)
+          PY
+          python3 "$RAW/verify-tracked.py" "$RAW/tracked-before.tsv"
+          python3 - <<'PY'
+          import ast
+          from pathlib import Path
+          for p in (Path("qa/run_efficiency_composition_web.py"),Path("qa/verify_efficiency_composition_web.py"),Path("qa/verify_lake_impact_uniform_web_probe.py"),Path("godot/tools/test_web_shadow_ray_reuse_raster.py"),Path("godot/tools/web_shadow_ray_reuse_cdp_surface.py"),Path("godot/tools/web_touch_cdp_stream.py"),Path("godot/tools/web_touch_qa_server.py")):
+              ast.parse(p.read_text(),filename=str(p));print("Actual exact Python source parsed",p)
+          PY
+      - name: Install exact official Godot 4.8 and matching Web templates
+        shell: bash
+        timeout-minutes: 14
+        run: |
+          set -euo pipefail
+          mkdir -p "$GODOT_CI_BIN" "$XDG_DATA_HOME/godot/export_templates/4.8.stable"
+          work="$RUNNER_TEMP/tc-efficiency-engine-download"
+          mkdir -p "$work"; cd "$work"
+          base=https://github.com/godotengine/godot-builds/releases/download/4.8-stable
+          editor=Godot_v4.8-stable_linux.x86_64.zip
+          templates=Godot_v4.8-stable_export_templates.tpz
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 "$base/$editor" -o "$editor"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip' | sha256sum -c | tee "$RAW/editor-archive-sha.txt"
+          unzip -tq "$editor"; unzip -q "$editor"
+          install -m755 Godot_v4.8-stable_linux.x86_64 "$GODOT_CI_BIN/godot"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$RAW/editor-binary-sha.txt"
+          "$GODOT_CI_BIN/godot" --version | tee "$RAW/editor-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$RAW/editor-version.txt"
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 480 "$base/$templates" -o "$templates"
+          echo 'b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  Godot_v4.8-stable_export_templates.tpz' | sha256sum -c | tee "$RAW/template-archive-sha.txt"
+          out="$XDG_DATA_HOME/godot/export_templates/4.8.stable"
+          for name in version.txt web_nothreads_release.zip web_nothreads_debug.zip; do
+            unzip -p "$templates" "templates/$name" > "$out/$name"
+            test -s "$out/$name"; sha256sum "$out/$name"
+          done | tee "$RAW/template-files-sha.txt"
+          unzip -tq "$out/web_nothreads_release.zip"
+          unzip -tq "$out/web_nothreads_debug.zip"
+      - name: Install exact official Chromium and runtime-compatible Playwright
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/tc-efficiency-chrome"
+          mkdir -p "$work"; cd "$work"
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 300 https://storage.googleapis.com/chrome-for-testing-public/151.0.7922.34/linux64/chrome-headless-shell-linux64.zip -o chrome-headless-shell-linux64.zip
+          test "$(stat -c %s chrome-headless-shell-linux64.zip)" = 120231126
+          echo '3cfc2bd00d1bafcf8a68dc74c9c92bb7150ddc8d26ade948a776316e1cec4f14  chrome-headless-shell-linux64.zip' | sha256sum -c | tee "$RAW/chrome-archive-sha.txt"
+          unzip -tq chrome-headless-shell-linux64.zip; unzip -q chrome-headless-shell-linux64.zip
+          chromium="$work/chrome-headless-shell-linux64/chrome-headless-shell"
+          test -x "$chromium"
+          test "$(stat -c %s "$chromium")" = 196975952
+          echo "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f  $chromium" | sha256sum -c | tee "$RAW/chrome-binary-sha.txt"
+          "$chromium" --version | tee "$RAW/chrome-version.txt"
+          grep -F '151.0.7922.34' "$RAW/chrome-version.txt"
+          ldd "$chromium" | tee "$RAW/chrome-dependencies.txt"
+          if grep -F 'not found' "$RAW/chrome-dependencies.txt"; then exit 1; fi
+          python3 -m venv "$RUNNER_TEMP/tc-efficiency-venv"
+          py="$RUNNER_TEMP/tc-efficiency-venv/bin/python"
+          "$py" -m pip install --disable-pip-version-check playwright==1.62.0 pillow==13.0.0
+          "$py" - <<'PY' | tee "$RAW/playwright-version.txt"
+          import importlib.metadata,json,pathlib,playwright
+          assert importlib.metadata.version("playwright")=="1.62.0"
+          assert importlib.metadata.version("pillow")=="13.0.0"
+          p=pathlib.Path(playwright.__file__).parent/"driver/package/browsers.json"
+          row=next(x for x in json.loads(p.read_text())["browsers"] if x["name"]=="chromium-headless-shell")
+          assert row["revision"]=="1234" and row["browserVersion"]=="151.0.7922.34",row
+          print(row)
+          PY
+          echo "BROWSER=$chromium" >> "$GITHUB_ENV"
+          echo "PYTHON_QA=$py" >> "$GITHUB_ENV"
+      - name: One actual dedicated full-quality Web PCK, four isolated compound arms
+        shell: bash
+        timeout-minutes: 145
+        run: |
+          set -euo pipefail
+          test ! -e "$STAGE"; test ! -e "$OUT"
+          timeout --signal=INT --kill-after=30s 8520s "$PYTHON_QA" qa/run_efficiency_composition_web.py --stage "$STAGE" --out "$OUT" --godot "$GODOT_CI_BIN/godot" --chromium "$BROWSER" 2>&1 | tee "$RAW/actual-driver.log"
+      - name: Independent unchanged component comparators and mixed-arm parity
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          "$PYTHON_QA" qa/verify_efficiency_composition_web.py "$OUT" 2>&1 | tee "$RAW/independent-browser-comparator.log"
+          for arm in stock all-positive all-negative mixed; do
+            test -s "$OUT/$arm/r8.json"
+            test -s "$OUT/$arm/lake.json"
+            test -s "$OUT/$arm/raw-result.json"
+            test -s "$OUT/$arm/actual-source-transport.json"
+            for phase in dry fixture_impact stable_wet expired; do test -s "$OUT/$arm/lake-$phase.png"; done
+          done
+      - name: Verify immutable source and preserve final raw evidence
+        if: always()
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          test -n "${RAW:-}"; test -f "$RAW/verify-tracked.py"
+          python3 "$RAW/verify-tracked.py" "$RAW/tracked-after.tsv"
+          cmp "$RAW/tracked-before.tsv" "$RAW/tracked-after.tsv"
+          git status --porcelain --untracked-files=all | tee "$RAW/final-git-status.txt"
+          test ! -s "$RAW/final-git-status.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Retain private diagnostic logs, hashes and viewport PNGs, including failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: efficiency-composition-full-quality-web-diagnostic-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/tc-efficiency-web-proof-raw/
+            ${{ runner.temp }}/tc-efficiency-web-proof-output/*.log
+            ${{ runner.temp }}/tc-efficiency-web-proof-output/*.json
+            ${{ runner.temp }}/tc-efficiency-web-proof-output/stock/*.json
+            ${{ runner.temp }}/tc-efficiency-web-proof-output/stock/*.log
+            ${{ runner.temp }}/tc-efficiency-web-proof-output/stock/*.png
+            ${{ runner.temp }}/tc-efficiency-web-proof-output/all-positive/*.json
+            ${{ runner.temp }}/tc-efficiency-web-proof-output/all-positive/*.log
+            ${{ runner.temp }}/tc-efficiency-web-proof-output/all-positive/*.png
+            ${{ runner.temp }}/tc-efficiency-web-proof-output/all-negative/*.json
+            ${{ runner.temp }}/tc-efficiency-web-proof-output/all-negative/*.log
+            ${{ runner.temp }}/tc-efficiency-web-proof-output/all-negative/*.png
+            ${{ runner.temp }}/tc-efficiency-web-proof-output/mixed/*.json
+            ${{ runner.temp }}/tc-efficiency-web-proof-output/mixed/*.log
+            ${{ runner.temp }}/tc-efficiency-web-proof-output/mixed/*.png
+          if-no-files-found: warn
+          retention-days: 7
