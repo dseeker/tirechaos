@@ -1,0 +1,185 @@
+name: Held desktop actual Jolt elastic barrel source contract (isolated; no gameplay)
+on:
+  push:
+    branches:
+      - godot/desktop-barrel-elastic-source-contract-run
+permissions:
+  contents: read
+concurrency:
+  group: desktop-barrel-elastic-source-contract-run-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  isolated-elastic-contract:
+    name: Actual source closed SoftBody child and heavy / contact-mask controls
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    env:
+      SOURCE_COMMIT: 39aa65f4d083772ee20f4058fe6540d514f77137
+      SOURCE_TREE: 6f9a428da089a2dcc852e152c79c48e392c4991f
+      WORKFLOW_PATH: .github/workflows/desktop-barrel-elastic-source-contract.yml
+      GODOT_ARCHIVE_SHA: df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
+      GODOT_BINARY_SHA: 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a
+    steps:
+      - name: Initialize isolated raw evidence directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/desktop-barrel-elastic-source-contract"
+          mkdir -p "$evidence"
+          echo "EVIDENCE=$evidence" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Exact event commit, source parent, source tree and tracked manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = "refs/heads/godot/desktop-barrel-elastic-source-contract-run"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE_COMMIT"
+          test "$(git rev-parse HEAD^{tree})" != "$SOURCE_TREE"
+          test "$(git rev-parse "HEAD^^{tree}")" = "$SOURCE_TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$WORKFLOW_PATH"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          cat >"$EVIDENCE/source_guard.py" <<'PY'
+          import hashlib,json,os,pathlib,subprocess,sys
+          root=pathlib.Path.cwd()
+          source=os.environ["SOURCE_COMMIT"]
+          pins={"godot/scripts/career_tire_art.gd":"df04be240ce197cc0d9d4d7ccc504be1bb25f60b","godot/scripts/career_runtime.gd":"4a0b311c77ba812e2ab946de1847e0f9106fb6cb","godot/scripts/career_movable_prop.gd":"8d3d4e60e0537063c23b036e7e4cd550f706d531","godot/tests/career_movable_prop_qa.gd":"70233e2d026e567469bf8457bf6a323254c60d13","godot/project.godot":"ea29b8f6ef9dd252b7752f0157e5d4985cf7238f","godot/assets/ASSET-SOURCES.md":"0575b79812fe8b78080f7f84ce45f4820d237b9d","godot/assets/models/barrel.glb":"d467c37b1bbbf02c63e78d074e681c12031024de","godot/tests/desktop_barrel_elastic_contract_qa.gd":"2df6292b83ea45f0b8ec0e0dd41ffbd96ade7b69","godot/tools/compare_desktop_barrel_elastic_contract.py":"9fceb3ab11e3163fc0d03ae57c60b0a7c73d9d36","docs/DESKTOP-BARREL-ELASTIC-AND-PERMANENT-DENT-REVIEW.md":"f81be275e005ab8f9616cdfcfef0ddd97a7366a1"}
+          def git(*args):return subprocess.check_output(["git",*args])
+          rows=[]
+          for entry in git("ls-tree","-r","-z",source,"--","godot","docs/DESKTOP-BARREL-ELASTIC-AND-PERMANENT-DENT-REVIEW.md").split(b"\0"):
+              if not entry:continue
+              meta,path=entry.split(b"\t",1)
+              mode,kind,oid=meta.decode().split()
+              relative=os.fsdecode(path);p=root/relative
+              if mode=="120000":data=os.fsencode(os.readlink(p))
+              else:
+                  assert kind=="blob" and mode in ("100644","100755") and p.is_file(),relative
+                  data=p.read_bytes()
+              actual=hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+              assert actual==oid,(relative,actual,oid)
+              if relative in pins:assert actual==pins[relative],relative
+              rows.append({"path":relative,"mode":mode,"blob":actual,"size":len(data),"sha256":hashlib.sha256(data).hexdigest()})
+          assert len(rows)>3500
+          found={r["path"] for r in rows}
+          assert set(pins)<=found
+          out=pathlib.Path(os.environ["EVIDENCE"])/(sys.argv[1]+".json")
+          out.write_text(json.dumps(rows,sort_keys=True,separators=(",",":"))+"\n")
+          print("TRACKED",len(rows),"BYTES",sum(r["size"] for r in rows),"MANIFEST_SHA",hashlib.sha256(out.read_bytes()).hexdigest())
+          PY
+          python "$EVIDENCE/source_guard.py" before | tee "$EVIDENCE/source-before.log"
+      - name: Install exact official Godot 4.8 editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/barrel-godot"
+          archive="$RUNNER_TEMP/barrel-godot/editor.zip"
+          curl --fail --location --retry 2 --max-time 180 \
+            https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip \
+            -o "$archive"
+          echo "$GODOT_ARCHIVE_SHA  $archive" | sha256sum --check
+          unzip -tq "$archive"
+          unzip -q "$archive" -d "$RUNNER_TEMP/barrel-godot"
+          editor="$RUNNER_TEMP/barrel-godot/Godot_v4.8-stable_linux.x86_64"
+          echo "$GODOT_BINARY_SHA  $editor" | sha256sum --check
+          chmod +x "$editor"
+          "$editor" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+          echo "GODOT_EDITOR=$editor" >> "$GITHUB_ENV"
+      - name: Actual exact full import, source GLB and SceneTree test parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/barrel-import-user/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/barrel-import-user/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/barrel-import-user/cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          echo '45932a0b1491afb76d6d5cbf760ae86c1ee230558cf219a1e6d7495fd61caa18  godot/assets/models/barrel.glb' | sha256sum --check
+          timeout 420 "$GODOT_EDITOR" --headless --path godot --editor --import --quit >"$EVIDENCE/import.log" 2>&1
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log"
+          for test in desktop_barrel_elastic_contract_qa; do
+            timeout 90 "$GODOT_EDITOR" --headless --path godot --script "res://tests/$test.gd" --check-only >"$EVIDENCE/$test-parser.log" 2>&1
+            ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script|ERROR:' "$EVIDENCE/$test-parser.log"
+          done
+          python -B -c 'import ast,pathlib;ast.parse(pathlib.Path("godot/tools/compare_desktop_barrel_elastic_contract.py").read_text())'
+      - name: Four actual independent source soft-body profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          for tire in child_bike heavy_truck; do
+            for profile in positive negative; do
+              arm_dir="$EVIDENCE/$tire-$profile"
+              mkdir "$arm_dir"
+              export XDG_DATA_HOME="$arm_dir/barrel-elastic-contract-qa-data"
+              export XDG_CONFIG_HOME="$arm_dir/config"
+              export XDG_CACHE_HOME="$arm_dir/cache"
+              export BARREL_ELASTIC_CONTRACT_ISOLATED=1
+              mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+              flags=(--barrel-elastic-contact)
+              if [ "$profile" = negative ]; then flags+=(--no-barrel-elastic-contact); fi
+              set +e
+              timeout --kill-after=10 100 "$GODOT_EDITOR" --headless --path godot \
+                --script res://tests/desktop_barrel_elastic_contract_qa.gd -- \
+                "--barrel-test-tire=$tire" "${flags[@]}" >"$arm_dir/contract.log" 2>&1
+              rc=$?
+              set -e
+              printf '%s\n' "$rc" >"$arm_dir/return-code.txt"
+              find "$XDG_DATA_HOME" -type f -print >"$arm_dir/actual-user-files.txt"
+              echo "tire=$tire profile=$profile actual_rc=$rc"
+            done
+          done
+      - name: Independently decode and compare actual full soft-body point clouds, sensor and finite actor
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json,os,pathlib,re,subprocess
+          root=pathlib.Path(os.environ["EVIDENCE"]);errors=[];arms={};folders=[]
+          for tire in ("child_bike","heavy_truck"):
+              for profile in ("positive","negative"):
+                  name=tire+"-"+profile;p=root/name;rc=p/"return-code.txt";log=p/"contract.log";raw=list(p.rglob("barrel-elastic-witness.json"));points=list(p.rglob("barrel-elastic-points.f32"))
+                  partial={"actual_rc":int(rc.read_text()) if rc.is_file() else None,"actual_log_sha256":hashlib.sha256(log.read_bytes()).hexdigest() if log.is_file() else None,"actual_witness_files":[{"bytes":f.stat().st_size,"sha256":hashlib.sha256(f.read_bytes()).hexdigest()} for f in raw],"actual_point_cloud_files":[{"bytes":f.stat().st_size,"sha256":hashlib.sha256(f.read_bytes()).hexdigest()} for f in points]}
+                  arms[name]=partial
+                  if not rc.is_file() or not log.is_file() or len(raw)!=1 or len(points)!=1 or raw[0].parent!=points[0].parent:
+                      errors.append(name+": actual process or unique witness/point cloud missing");continue
+                  ret=int(rc.read_text());text=log.read_text(errors="replace")
+                  if ret!=0 or re.search(r"SCRIPT ERROR:|Parse Error:|ERROR:",text):errors.append(name+": actual process nonzero or engine error")
+                  if "Godot Engine v4.8.stable.official.6b1d9928d" not in text:errors.append(name+": actual engine banner missing")
+                  q=json.loads(raw[0].read_bytes());folders.append(str(raw[0].parent))
+                  if q.get("isolated_not_gameplay") is not True or q.get("elastic_not_plastic") is not True or q.get("contact_enabled") is not (profile=="positive") or q.get("tire_id")!=tire or q.get("failures")!=0:errors.append(name+": actual scope/profile or fixture gates failed")
+                  if len(q.get("rows",[]))!=542 or q.get("raw_bytes")!=542*751*3*4 or points[0].stat().st_size!=q.get("raw_bytes") or hashlib.sha256(points[0].read_bytes()).hexdigest()!=q.get("raw_sha256"):errors.append(name+": complete actual point source identity")
+                  partial.update({"checks":q.get("checks"),"failures":q.get("failures"),"rows":len(q.get("rows",[])),"actual_sensor_events":len(q.get("actual_sensor_events",[])),"actual_direct_rigid_manifolds":len(q.get("actual_rigid_direct_manifolds",[]))})
+          if len(folders)==4:
+              proc=subprocess.run(["python","-B","godot/tools/compare_desktop_barrel_elastic_contract.py",*folders],capture_output=True,text=True)
+              (root/"strict-comparator.log").write_text(proc.stdout+proc.stderr)
+              if proc.returncode!=0:errors.append("strict independent actual point cloud/control/elastic comparator failed")
+          result={"passed":not errors,"errors":errors,"profiles":arms,"isolated_not_gameplay":True,"permanent_plastic_qualified":False,"raster_or_hardware_claim":False}
+          (root/"independent-result.json").write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
+          print(json.dumps(result,indent=2))
+          raise SystemExit(1 if errors else 0)
+          PY
+      - name: Exact tracked source post guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python "$EVIDENCE/source_guard.py" after | tee "$EVIDENCE/source-after.log"
+          cmp "$EVIDENCE/before.json" "$EVIDENCE/after.json"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          git status --porcelain --untracked-files=normal >"$EVIDENCE/untracked-after.txt"
+      - name: Preserve all actual evidence, including RED arms
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-barrel-elastic-source-contract-actual
+          path: ${{ env.EVIDENCE }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
