@@ -809,6 +809,83 @@ class TouchDriver:
   x=self.wait(lambda x:state(x).get("touch_site_index",-1)==-1 and state(x).get("layout")==before,"actual-world-drag-cancel-"+mode)
   self.tap(self.point(x,*pt));x=self.wait(lambda x:state(x).get("layout")==before+1,"actual-once-world-placement-"+mode)
   self.snap("matrix-"+mode+"-placement")
+ def atlas_modal_ui(self):
+  # UI-only exact real Irish Free Exploration. No heavy Swiss/Everest
+  # load, no physics launch, no screencast/stop dependency or state write.
+  x=self.ready();ready=state(x);old_settings=self.target(x,"settings/web_entry");settings_id=old_settings["instance_id"];initial_save=ready["career_save_sha256"]
+  self.tap_key("nav/main_menu_button","atlas-ui-open-hub")
+  self.wait(lambda z:state(z).get("hub_visible"),"atlas-ui-hub-open")
+  self.scroll_to("hub/Destination_12","hub/scroll")
+  x=self.tap_geographic_transition("hub/Destination_12","atlas-ui-irish-explore-loaded",lambda z:state(z)["scene"].endswith("descent_explore.tscn") and not state(z).get("hub_visible"))
+  if not state(x).get("explore_visible"):self.action("FREE EXPLORE MAP")
+  x=self.wait(lambda z:state(z).get("explore_visible") and "atlas_actual" in z["q"] and controls(z).get("explore/stage_open",{}).get("fully_visible"),"atlas-ui-actual-open")
+  base=state(x)
+  assert base["career_mode"]==3 and base["career_save_sha256"]==initial_save and base.get("state")=="READY" and base.get("body_frozen") is True
+  assert base["explore_stage_choice"]["selected"]==0 and base["explore_stage_choice"]["items"][0]=="Irish Meadows",base["explore_stage_choice"]
+  assert base["explore_tire_choice"]["selected"]==0 and base["explore_tire_choice"]["items"][0]=="Child's bicycle",base["explore_tire_choice"]
+  body_keys=("scene_instance_id","world_instance_id","body_instance_id","body_position","body_frozen","state","run_id","shots","stage_score","career_unique_hits","career_selected_tire","career_mode","career_save_sha256")
+  def unchanged(z):
+   assert same(base,state(z),body_keys),("Atlas changed actual frozen body/progress",base,state(z))
+   assert state(z)["map"]["selected"]==base["map"]["selected"],("Atlas changed point without confirm",base["map"],state(z)["map"])
+   assert state(z)["actual_render_scale_3d"]==1.0 and state(z)["settings_values"]==base["settings_values"]
+  def foreground(z,nested=False):
+   p=z["q"]["atlas_actual"];entry=controls(z)["settings/web_entry"]
+   assert p["actual_web"] and p["qa"] and p["atlas_owns_view"] is True and p["atlas"]["visible"] and p["choice_overlay_visible"] is nested,p
+   assert not p["settings_bar"]["visible"] and not p["settings_entry"]["visible"] and p["settings_entry"]["id"]==settings_id and p["settings_entry"]["clip"][2:]==[0,0],p
+   assert entry["instance_id"]==settings_id and entry["visible"] is False and entry["enabled"] is False and not z["w"].get("settings_visible") and not p["settings_visible"],entry
+   assert not z["w"].get("settings_button_center"),z["w"]
+   for key in ("stage_arrow","tire_arrow"):
+    row=p[key];assert row["valid"] and row["ends_with_covered_arrow"] and row["no_old_tofu_codepoint"] and row["glyph_index"]>0 and row["advance"]>0,row
+   assert z["w"]["ui_glyphs"]["complete"] is True and z["w"]["ui_glyphs"]["missing"]==[]
+   unchanged(z)
+   self.evidence.append({"label":"actual-atlas-foreground-nested" if nested else "actual-atlas-foreground","actual":z,"actual_atlas_gui_probe":p})
+  x=self.wait(lambda z:z["q"].get("atlas_actual",{}).get("atlas_owns_view") is True and not controls(z).get("settings/web_entry",{}).get("visible",True) and not z["w"].get("settings_button_center"),"atlas-ui-settings-hidden")
+  foreground(x)
+  # Reproduce the actual observed overlap using the intersection of the
+  # former visible entry and the actual passive intro, not a hidden tap.
+  intro=controls(x)["explore/intro"];assert intro["visible"] and intro["class"]=="Label"
+  a=old_settings["rect_uv"];b=intro["clip_uv"];left=max(a[0],b[0]);top=max(a[1],b[1]);right=min(a[0]+a[2],b[0]+b[2]);bottom=min(a[1]+a[3],b[1]+b[3]);assert right>left and bottom>top,(a,b)
+  uv=((left+right)*.5,(top+bottom)*.5)
+  def contains(rect):return rect[0]<=uv[0]<=rect[0]+rect[2] and rect[1]<=uv[1]<=rect[1]+rect[3]
+  assert not contains(controls(x)["explore/map"]["clip_uv"])
+  assert not [k for k,t in controls(x).items() if t.get("visible") and t.get("enabled") and t.get("class") in ("Button","CheckButton","OptionButton","HSlider","SpinBox","LineEdit","TextureButton") and contains(t["clip_uv"])],("former overlap is not passive",uv)
+  before=x;press=counter(x,"touch_press");release=counter(x,"touch_release")
+  self.tap(self.point(x,*uv))
+  x=self.wait(lambda z:counter(z,"touch_press")>=press+1 and counter(z,"touch_release")>=release+1,"atlas-ui-real-passive-former-settings-tap")
+  self._normal_witness(before,x,"atlas-ui-real-passive-former-settings-tap");foreground(x)
+  # Actual original nested list and Back, then one real changed pending
+  # choice and restore for both mountain and tire. Never load a mountain.
+  for kind,initial,alternate in (("stage","Irish Meadows","Highland Run"),("tire","Child's bicycle","Adult bicycle")):
+   rowkey="explore/"+kind+"_open";statekey="explore_"+kind+"_choice"
+   x=self.read();assert normal(self.target(x,rowkey)["text"])==normal(initial+"  →")
+   if kind=="stage":
+    self.tap_key(rowkey,"atlas-ui-mountain-list-back-open")
+    x=self.wait(lambda z:state(z)[statekey]["list_open"] is True,"atlas-ui-mountain-list-back-visible");foreground(x,True)
+    self.tap_key("explore/choice_back","atlas-ui-actual-choice-back")
+    x=self.wait(lambda z:not state(z)[statekey]["list_open"],"atlas-ui-actual-choice-back-closed");foreground(x)
+   for idx,label in ((1,alternate),(0,initial)):
+    self.tap_key(rowkey,"atlas-ui-"+kind+"-list-open-"+str(idx))
+    x=self.wait(lambda z:state(z)[statekey]["list_open"] is True,"atlas-ui-"+kind+"-list-visible-"+str(idx));foreground(x,True)
+    key="explore/choice_row/"+str(idx);x=self.scroll_to(key,"explore/choice_scroll")
+    assert normal(self.target(x,key)["text"])==normal(f"{idx+1:02d} · {label}"),self.target(x,key)
+    self.tap_key(key,"atlas-ui-"+kind+"-select-"+str(idx))
+    x=self.wait(lambda z:state(z)[statekey]["selected"]==idx and not state(z)[statekey]["list_open"],"atlas-ui-"+kind+"-selected-"+str(idx));foreground(x)
+    assert normal(self.target(x,rowkey)["text"])==normal(label+"  →")
+    if kind=="stage":assert controls(x)["explore/stage_button"]["enabled"]==(idx!=0)
+  self.tap_key("explore/cancel_button","atlas-ui-return-without-moving")
+  x=self.wait(lambda z:not state(z).get("explore_visible") and controls(z).get("settings/web_entry",{}).get("fully_visible") and z["q"].get("atlas_actual",{}).get("atlas_owns_view") is False,"atlas-ui-original-settings-restored")
+  p=x["q"]["atlas_actual"];assert p["settings_bar"]["visible"] and p["settings_entry"]["visible"] and p["settings_entry"]["id"]==settings_id and self.target(x,"settings/web_entry")["instance_id"]==settings_id
+  unchanged(x)
+  self.tap_key("settings/web_entry","atlas-ui-restored-original-settings")
+  x=self.wait(lambda z:z["w"].get("settings_visible") is True,"atlas-ui-actual-settings-open");unchanged(x)
+  self.tap_key("settings/return_button","atlas-ui-original-settings-return")
+  x=self.wait(lambda z:z["w"].get("settings_visible") is False and controls(z).get("settings/web_entry",{}).get("fully_visible"),"atlas-ui-settings-returned");unchanged(x)
+  assert state(x)["settings_file_sha256"]==base["settings_file_sha256"]
+  assert_zero_input_fallback(x)
+  assert adapter(x)["active_finger"]==-1
+  self.atlas_modal_ui_complete=True
+  self.evidence.append({"label":"actual-atlas-modal-ui-only-completed","actual":x,"actual_no_geographic_launch":True,"actual_original_settings_id":settings_id})
+  return x
  def geographic_explore(self,index):
   # Fresh actual legal recordless Explore UI only. Career/Practice unlocks
   # are earned and never seeded, bypassed, or claimed by this route.
@@ -952,13 +1029,13 @@ class TouchDriver:
   assert sorted(self.completed_modes)==sorted(expected),(self.completed_modes,expected)
   return self.read()
 def main():
- p=argparse.ArgumentParser();p.add_argument("--dist",type=pathlib.Path,required=True);p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--out",type=pathlib.Path,required=True);p.add_argument("--profile",choices=["dedicated-ipad","ordinary-touch","ordinary-inherited"],required=True);p.add_argument("--all-modes",action="store_true");p.add_argument("--persistence",action="store_true");p.add_argument("--route-group",choices=["full","core","playgrounds","precision","adrenaline","preferences","layout-default","layout-negative","geographic-swiss","geographic-everest"],default="full");p.add_argument("--chromium",default=shutil.which("google-chrome") or shutil.which("chromium"));a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument("--dist",type=pathlib.Path,required=True);p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--out",type=pathlib.Path,required=True);p.add_argument("--profile",choices=["dedicated-ipad","ordinary-touch","ordinary-inherited"],required=True);p.add_argument("--all-modes",action="store_true");p.add_argument("--persistence",action="store_true");p.add_argument("--route-group",choices=["full","core","playgrounds","precision","adrenaline","preferences","layout-default","layout-negative","geographic-swiss","geographic-everest","atlas-modal-ui"],default="full");p.add_argument("--chromium",default=shutil.which("google-chrome") or shutil.which("chromium"));a=p.parse_args()
  assert a.chromium and not a.out.exists();a.out.mkdir(parents=True)
  if a.route_group!="full":assert a.profile=="dedicated-ipad" and not a.all_modes and not a.persistence,("partition groups are dedicated-only, not an ordinary or partial full gate",a)
  geographic_screencast=a.route_group in ("geographic-swiss","geographic-everest")
  layout_arm={"layout-default":"default","layout-negative":"negative"}.get(a.route_group,"both")
  requested_modes=MODE_GROUPS.get(a.route_group,ALL_MATRIX_MODE_IDS if a.route_group=="full" and a.all_modes else ())
- seal=json.loads(a.seal.read_text());assert seal["runtime_commit"]=="5e0d514239a48ffb754d41165f42832e9685fe7e" and seal["runtime_tree"]=="55fc5f03c57701e8f558e773384cccd6bd5d91fe" and seal["build_profile"]==a.profile;inventory=verify_dist(a.dist.resolve(),seal)
+ seal=json.loads(a.seal.read_text());assert seal["runtime_commit"]=="1e68cca89e59e87dab9ff0f1462e967f7d7f3942" and seal["runtime_tree"]=="670eeddc85307123d7fb4d472418e55b08ac379f" and seal["build_profile"]==a.profile;inventory=verify_dist(a.dist.resolve(),seal)
  server_log=[];network=[];console=[];errors=[];paced_responses=[];driver=None;stream=None;actual_bodies=[];result={"status":"RED","public_media_eligible":False,"actual_hardware_ipad":False,"runtime_commit":seal["runtime_commit"],"runtime_tree":seal["runtime_tree"],"qa_commit":seal["qa_commit"],"profile":a.profile,"all_modes_requested":a.all_modes,"route_group":a.route_group,"layout_arm":layout_arm,"requested_mode_ids":list(requested_modes),"actual_completed_mode_ids":[],"actual_group_complete":False,"actual_capture_profile":"native-display-dpr2-screencast" if geographic_screencast else "existing-from-surface"}
  with tempfile.TemporaryDirectory() as tmp:
   pathlib.Path(tmp,"tirechaos").symlink_to(a.dist.resolve(),target_is_directory=True)
@@ -990,6 +1067,7 @@ def main():
     stream=InitialResponseStream(driver.cdp,inventory,base)
     query="?qa=1&touch-e2e=1"+("&touch-controls=1" if a.profile=="ordinary-touch" else "")+("&legacy-settings-proof=1" if a.route_group=="preferences" or a.persistence else "")
     if a.profile=="dedicated-ipad" and layout_arm!="default":query+="&ipad-portrait=1&ipad-landscape=1&touch-copy-review=1"+("&no-ipad-portrait=1&no-ipad-landscape=1&no-touch-copy-review=1" if layout_arm=="negative" else "")
+    if a.route_group=="atlas-modal-ui":query+="&atlas-ui-proof=1"
     page.goto(base+query,wait_until="domcontentloaded",timeout=60000)
     first=driver.play_document("initial")
     # Browser response bytes independently verified before any reload.
@@ -1013,6 +1091,7 @@ def main():
      driver.ready();driver.preference_restarts()
     elif a.route_group in ("layout-default","layout-negative"):
      driver.layout_control()
+    elif a.route_group=="atlas-modal-ui":driver.atlas_modal_ui()
     elif a.route_group in ("geographic-swiss","geographic-everest"):
      driver.geographic_explore(4 if a.route_group=="geographic-swiss" else 5)
     else:raise AssertionError(a.route_group)
@@ -1029,6 +1108,7 @@ def main():
     assert sorted(driver.completed_modes)==sorted(requested_modes),(driver.completed_modes,requested_modes)
     expected_geo={"geographic-swiss":[4],"geographic-everest":[5]}.get(a.route_group,[])
     assert driver.completed_geographic==expected_geo
+    if a.route_group=="atlas-modal-ui":assert getattr(driver,"atlas_modal_ui_complete",False) is True and not driver.screens
     browser.close();result["status"]="GREEN";result["actual_touch_core"]=a.profile!="ordinary-inherited" and a.route_group in ("full","core");result["actual_all_modes"]=a.route_group=="full" and a.all_modes;result["actual_same_origin_persistence"]=a.persistence or a.route_group=="preferences";result["actual_ordinary_inherited"]=a.profile=="ordinary-inherited";result["actual_group_complete"]=True
   finally:
    server.shutdown()
@@ -1038,6 +1118,7 @@ def main():
    result["actual_dom_cancel_witnesses"]=driver.cancel_witnesses if driver else []
    result["actual_completed_mode_ids"]=driver.completed_modes if driver else []
    result["actual_completed_geographic_stages"]=driver.completed_geographic if driver else []
+   result["actual_atlas_modal_ui_only"]=bool(driver and getattr(driver,"atlas_modal_ui_complete",False))
    result["actual_paced_large_responses"]=paced_responses
    result["actual_rotation_witnesses"]=driver.rotation_witnesses if driver else []
    result["actual_device_metrics_bindings"]=driver.device_metrics_bindings if driver else []

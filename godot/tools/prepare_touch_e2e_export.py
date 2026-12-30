@@ -10,14 +10,17 @@ import argparse, hashlib, json, pathlib, re, subprocess
 
 PUBLIC="440c9b90f74aeed8bd1e540b7c3cb5632999c4ed"
 PUBLIC_TREE="c29caf6c41eddaafee537fb3eb3ff2480bffb953"
-RUNTIME="5e0d514239a48ffb754d41165f42832e9685fe7e"
-RUNTIME_TREE="55fc5f03c57701e8f558e773384cccd6bd5d91fe"
+RUNTIME="1e68cca89e59e87dab9ff0f1462e967f7d7f3942"
+RUNTIME_TREE="670eeddc85307123d7fb4d472418e55b08ac379f"
 READBACK_SOURCE="godot/tests/web_touch_e2e_readback_qa.gd"
 READBACK_RUNTIME="godot/scripts/web_touch_e2e_readback_qa.gd"
 # Actual build_web stages scripts but not tests. Exact tracked passive
 # test source is copied byte-for-byte into one additional QA-only script.
 LEGACY_PROBE_SOURCE="godot/tests/legacy_tablet_settings_actual_probe.gd"
 LEGACY_PROBE_RUNTIME="godot/scripts/web_touch_legacy_settings_actual_probe_qa.gd"
+ATLAS_PROBE_SOURCE="godot/tests/web_atlas_modal_layout_probe_qa.gd"
+ATLAS_PROBE_RUNTIME="godot/scripts/web_atlas_modal_layout_probe_qa.gd"
+ATLAS_PROBE_BLOB="c4cb3dec491a90c5c3e898ea6491b02748308644"
 AUTOLOAD='WebTouchE2EReadback="*res://scripts/web_touch_e2e_readback_qa.gd"'
 REQUIRED_PINS={
  "godot/assets/ASSET-SOURCES.md",
@@ -118,7 +121,7 @@ def verify_all_tracked(root,ref,original_project=None):
  return {"tracked_files":len(rows),"tracked_bytes":total,"all_tracked_manifest_sha256":sha_bytes(json.dumps(rows,sort_keys=True,separators=(",",":")).encode())}
 def prepare(a):
  root=a.checkout.resolve();record=a.record.resolve();assert a.authorize_scratch_instrumentation and outside(record,root)
- assert not record.exists() and not (root/READBACK_RUNTIME).exists() and not (root/LEGACY_PROBE_RUNTIME).exists()
+ assert not record.exists() and not (root/READBACK_RUNTIME).exists() and not (root/LEGACY_PROBE_RUNTIME).exists() and not (root/ATLAS_PROBE_RUNTIME).exists()
  assert git(root,"status","--porcelain","--untracked-files=all")=="","scratch checkout must be clean"
  pins=json.loads(a.runtime_pins.read_text());assert isinstance(pins,dict)
  check_runtime(root,a.runtime_commit,a.runtime_tree,pins)
@@ -127,6 +130,8 @@ def prepare(a):
  assert git(root,"rev-parse",a.qa_commit+":"+READBACK_SOURCE)==a.readback_blob
  raw=subprocess.check_output(["git","-C",str(root),"show",a.qa_commit+":"+READBACK_SOURCE])
  assert git_blob(raw)==a.readback_blob
+ assert git(root,"rev-parse",a.qa_commit+":"+ATLAS_PROBE_SOURCE)==ATLAS_PROBE_BLOB
+ atlas_probe=subprocess.check_output(["git","-C",str(root),"show",a.qa_commit+":"+ATLAS_PROBE_SOURCE]);assert git_blob(atlas_probe)==ATLAS_PROBE_BLOB
  probe=(root/LEGACY_PROBE_SOURCE).read_bytes();assert git_blob(probe)==pins[LEGACY_PROBE_SOURCE]
  project=root/"godot/project.godot";before=project.read_bytes();assert git_blob(before)==pins["godot/project.godot"]
  text=before.decode();assert text.count("[autoload]\n")==1 and AUTOLOAD not in text
@@ -134,10 +139,10 @@ def prepare(a):
  end=start+len("[autoload]\n")+match.start();after=(text[:end]+AUTOLOAD+"\n"+text[end:]).encode()
  # Exactly one new autoload line, all old project bytes preserved.
  assert after.replace((AUTOLOAD+"\n").encode(),b"",1)==before
- script=root/READBACK_RUNTIME;script.write_bytes(raw);(root/LEGACY_PROBE_RUNTIME).write_bytes(probe);project.write_bytes(after)
+ script=root/READBACK_RUNTIME;script.write_bytes(raw);(root/LEGACY_PROBE_RUNTIME).write_bytes(probe);(root/ATLAS_PROBE_RUNTIME).write_bytes(atlas_probe);project.write_bytes(after)
  assert git(root,"diff","--name-only","HEAD")=="godot/project.godot" and git(root,"diff","--cached","--name-only","HEAD")==""
- assert set(git(root,"status","--porcelain","--untracked-files=all").splitlines())=={" M godot/project.godot","?? "+READBACK_RUNTIME,"?? "+LEGACY_PROBE_RUNTIME}
- result={"public_base":PUBLIC,"public_base_tree":PUBLIC_TREE,"runtime_commit":a.runtime_commit,"runtime_tree":a.runtime_tree,"runtime_pins":pins,"qa_commit":a.qa_commit,"qa_readback_blob":a.readback_blob,"qa_readback_sha256":sha_bytes(raw),"qa_legacy_probe_source_blob":pins[LEGACY_PROBE_SOURCE],"qa_legacy_probe_sha256":sha_bytes(probe),"original_project_sha256":sha_bytes(before),"instrumented_project_sha256":sha_bytes(after),"only_overlay_paths":["godot/project.godot",READBACK_RUNTIME,LEGACY_PROBE_RUNTIME],"qa_only":True,"public_media_eligible":False,"build_profile":a.profile,"tracked_source":source_inventory}
+ assert set(git(root,"status","--porcelain","--untracked-files=all").splitlines())=={" M godot/project.godot","?? "+READBACK_RUNTIME,"?? "+LEGACY_PROBE_RUNTIME,"?? "+ATLAS_PROBE_RUNTIME}
+ result={"public_base":PUBLIC,"public_base_tree":PUBLIC_TREE,"runtime_commit":a.runtime_commit,"runtime_tree":a.runtime_tree,"runtime_pins":pins,"qa_commit":a.qa_commit,"qa_readback_blob":a.readback_blob,"qa_readback_sha256":sha_bytes(raw),"qa_legacy_probe_source_blob":pins[LEGACY_PROBE_SOURCE],"qa_legacy_probe_sha256":sha_bytes(probe),"qa_atlas_probe_source_blob":ATLAS_PROBE_BLOB,"qa_atlas_probe_sha256":sha_bytes(atlas_probe),"original_project_sha256":sha_bytes(before),"instrumented_project_sha256":sha_bytes(after),"only_overlay_paths":["godot/project.godot",READBACK_RUNTIME,LEGACY_PROBE_RUNTIME,ATLAS_PROBE_RUNTIME],"qa_only":True,"public_media_eligible":False,"build_profile":a.profile,"tracked_source":source_inventory}
  record.parent.mkdir(parents=True,exist_ok=True);record.write_text(json.dumps(result,indent=2)+"\n")
  print("QA SCRATCH PREPARED ONLY",record)
 def seal(a):
@@ -145,12 +150,12 @@ def seal(a):
  assert outside(record,root) and outside(dist,root) and outside(out,root) and outside(out,dist) and not out.exists()
  q=json.loads(record.read_text());assert q["qa_only"] and not q["public_media_eligible"]
  check_runtime(root,q["runtime_commit"],q["runtime_tree"],q["runtime_pins"])
- assert sha_file(root/"godot/project.godot")==q["instrumented_project_sha256"] and sha_file(root/READBACK_RUNTIME)==q["qa_readback_sha256"] and q["qa_legacy_probe_source_blob"]==q["runtime_pins"][LEGACY_PROBE_SOURCE] and git_blob((root/LEGACY_PROBE_SOURCE).read_bytes())==q["qa_legacy_probe_source_blob"] and sha_file(root/LEGACY_PROBE_RUNTIME)==sha_file(root/LEGACY_PROBE_SOURCE)==q["qa_legacy_probe_sha256"]
+ assert sha_file(root/"godot/project.godot")==q["instrumented_project_sha256"] and sha_file(root/READBACK_RUNTIME)==q["qa_readback_sha256"] and q["qa_legacy_probe_source_blob"]==q["runtime_pins"][LEGACY_PROBE_SOURCE] and git_blob((root/LEGACY_PROBE_SOURCE).read_bytes())==q["qa_legacy_probe_source_blob"] and sha_file(root/LEGACY_PROBE_RUNTIME)==sha_file(root/LEGACY_PROBE_SOURCE)==q["qa_legacy_probe_sha256"] and q["qa_atlas_probe_source_blob"]==ATLAS_PROBE_BLOB and git_blob((root/ATLAS_PROBE_RUNTIME).read_bytes())==ATLAS_PROBE_BLOB and sha_file(root/ATLAS_PROBE_RUNTIME)==q["qa_atlas_probe_sha256"]
  original=(root/"godot/project.godot").read_bytes().replace((AUTOLOAD+"\n").encode(),b"",1)
  assert sha_bytes(original)==q["original_project_sha256"] and verify_all_tracked(root,q["runtime_commit"],original_project=original)==q["tracked_source"]
  assert git(root,"diff","--name-only","HEAD")=="godot/project.godot" and not git(root,"diff","--cached","--name-only","HEAD")
- actual=set(git(root,"status","--porcelain","--untracked-files=all").splitlines());required={" M godot/project.godot","?? "+READBACK_RUNTIME,"?? "+LEGACY_PROBE_RUNTIME}
- uids=[name+".uid" for name in (READBACK_RUNTIME,LEGACY_PROBE_RUNTIME) if (root/(name+".uid")).is_file()];allowed=required|{"?? "+name for name in uids};assert actual==allowed,(actual,allowed)
+ actual=set(git(root,"status","--porcelain","--untracked-files=all").splitlines());required={" M godot/project.godot","?? "+READBACK_RUNTIME,"?? "+LEGACY_PROBE_RUNTIME,"?? "+ATLAS_PROBE_RUNTIME}
+ uids=[name+".uid" for name in (READBACK_RUNTIME,LEGACY_PROBE_RUNTIME,ATLAS_PROBE_RUNTIME) if (root/(name+".uid")).is_file()];allowed=required|{"?? "+name for name in uids};assert actual==allowed,(actual,allowed)
  for name in uids:assert re.fullmatch(r"uid://[a-z0-9]+\s*",(root/name).read_text())
  files={}
  for f in sorted(dist.rglob("*")):
@@ -211,7 +216,8 @@ def archive_prepare(a):
  for path,sha in pins.items():assert tracked[path]["sha"]==sha,(path,sha)
  assert exact_hex(a.qa_commit) and exact_hex(a.readback_blob)
  raw=a.qa_readback.read_bytes();assert git_blob(raw)==a.readback_blob
- probe=(src/LEGACY_PROBE_SOURCE).read_bytes();assert git_blob(probe)==pins[LEGACY_PROBE_SOURCE] and LEGACY_PROBE_RUNTIME not in tracked and READBACK_RUNTIME not in tracked
+ atlas_probe=a.qa_atlas_probe.read_bytes();assert git_blob(atlas_probe)==ATLAS_PROBE_BLOB
+ probe=(src/LEGACY_PROBE_SOURCE).read_bytes();assert git_blob(probe)==pins[LEGACY_PROBE_SOURCE] and LEGACY_PROBE_RUNTIME not in tracked and READBACK_RUNTIME not in tracked and ATLAS_PROBE_RUNTIME not in tracked
  source=archive_verify(src,tracked)
  root.mkdir(parents=True)
  for name,r in tracked.items():
@@ -220,8 +226,8 @@ def archive_prepare(a):
  project=root/"godot/project.godot";before=project.read_bytes();text=before.decode();assert AUTOLOAD not in text
  end=text.index("\n[",text.index("[autoload]")+len("[autoload]"))+1
  after=(text[:end]+AUTOLOAD+"\n"+text[end:]).encode();assert after.replace((AUTOLOAD+"\n").encode(),b"",1)==before
- project.write_bytes(after);(root/READBACK_RUNTIME).write_bytes(raw);(root/LEGACY_PROBE_RUNTIME).write_bytes(probe)
- result={"public_base":PUBLIC,"public_base_tree":PUBLIC_TREE,"runtime_commit":RUNTIME,"runtime_tree":RUNTIME_TREE,"runtime_pins":pins,"qa_commit":a.qa_commit,"qa_readback_blob":a.readback_blob,"qa_readback_sha256":sha_bytes(raw),"qa_legacy_probe_source_blob":pins[LEGACY_PROBE_SOURCE],"qa_legacy_probe_sha256":sha_bytes(probe),"original_project_sha256":sha_bytes(before),"instrumented_project_sha256":sha_bytes(after),"only_overlay_paths":["godot/project.godot",READBACK_RUNTIME,LEGACY_PROBE_RUNTIME],"qa_only":True,"public_media_eligible":False,"build_profile":a.profile,"tracked_source":source,"archive_tree_sha256":tree_sha,"archive_source":str(src),"archive_tree_manifest":str(a.tree_manifest.resolve()),"source_scope":"all immutable tracked Godot inputs; nonruntime repository docs outside export"}
+ project.write_bytes(after);(root/READBACK_RUNTIME).write_bytes(raw);(root/LEGACY_PROBE_RUNTIME).write_bytes(probe);(root/ATLAS_PROBE_RUNTIME).write_bytes(atlas_probe)
+ result={"public_base":PUBLIC,"public_base_tree":PUBLIC_TREE,"runtime_commit":RUNTIME,"runtime_tree":RUNTIME_TREE,"runtime_pins":pins,"qa_commit":a.qa_commit,"qa_readback_blob":a.readback_blob,"qa_readback_sha256":sha_bytes(raw),"qa_legacy_probe_source_blob":pins[LEGACY_PROBE_SOURCE],"qa_legacy_probe_sha256":sha_bytes(probe),"qa_atlas_probe_source_blob":ATLAS_PROBE_BLOB,"qa_atlas_probe_sha256":sha_bytes(atlas_probe),"original_project_sha256":sha_bytes(before),"instrumented_project_sha256":sha_bytes(after),"only_overlay_paths":["godot/project.godot",READBACK_RUNTIME,LEGACY_PROBE_RUNTIME,ATLAS_PROBE_RUNTIME],"qa_only":True,"public_media_eligible":False,"build_profile":a.profile,"tracked_source":source,"archive_tree_sha256":tree_sha,"archive_source":str(src),"archive_tree_manifest":str(a.tree_manifest.resolve()),"source_scope":"all immutable tracked Godot inputs; nonruntime repository docs outside export"}
  record.parent.mkdir(parents=True,exist_ok=True);record.write_text(json.dumps(result,indent=2)+"\n")
  print("EXACT ARCHIVE QA SCRATCH PREPARED ONLY",record,source)
 def archive_seal(a):
@@ -230,10 +236,10 @@ def archive_seal(a):
  q=json.loads(record.read_text());assert q["qa_only"] and not q["public_media_eligible"] and q["runtime_commit"]==RUNTIME and q["runtime_tree"]==RUNTIME_TREE
  tracked,tree_sha=archive_tree(pathlib.Path(q["archive_tree_manifest"]));assert tree_sha==q["archive_tree_sha256"]
  raw=(root/"godot/project.godot").read_bytes();original=raw.replace((AUTOLOAD+"\n").encode(),b"",1)
- assert sha_bytes(raw)==q["instrumented_project_sha256"] and sha_bytes(original)==q["original_project_sha256"] and sha_file(root/READBACK_RUNTIME)==q["qa_readback_sha256"] and q["qa_legacy_probe_source_blob"]==q["runtime_pins"][LEGACY_PROBE_SOURCE] and git_blob((root/LEGACY_PROBE_SOURCE).read_bytes())==q["qa_legacy_probe_source_blob"] and sha_file(root/LEGACY_PROBE_RUNTIME)==sha_file(root/LEGACY_PROBE_SOURCE)==q["qa_legacy_probe_sha256"]
+ assert sha_bytes(raw)==q["instrumented_project_sha256"] and sha_bytes(original)==q["original_project_sha256"] and sha_file(root/READBACK_RUNTIME)==q["qa_readback_sha256"] and q["qa_legacy_probe_source_blob"]==q["runtime_pins"][LEGACY_PROBE_SOURCE] and git_blob((root/LEGACY_PROBE_SOURCE).read_bytes())==q["qa_legacy_probe_source_blob"] and sha_file(root/LEGACY_PROBE_RUNTIME)==sha_file(root/LEGACY_PROBE_SOURCE)==q["qa_legacy_probe_sha256"] and q["qa_atlas_probe_source_blob"]==ATLAS_PROBE_BLOB and git_blob((root/ATLAS_PROBE_RUNTIME).read_bytes())==ATLAS_PROBE_BLOB and sha_file(root/ATLAS_PROBE_RUNTIME)==q["qa_atlas_probe_sha256"]
  assert archive_verify(root,tracked,original)==q["tracked_source"] and archive_verify(pathlib.Path(q["archive_source"]),tracked)==q["tracked_source"]
  actual={p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
- required=set(tracked)|{READBACK_RUNTIME,LEGACY_PROBE_RUNTIME};assert actual==required,(sorted(actual-required),sorted(required-actual))
+ required=set(tracked)|{READBACK_RUNTIME,LEGACY_PROBE_RUNTIME,ATLAS_PROBE_RUNTIME};assert actual==required,(sorted(actual-required),sorted(required-actual))
  files={}
  for f in sorted(dist.rglob("*")):
   assert not f.is_symlink(),f
@@ -246,12 +252,12 @@ def archive_seal(a):
  assert html.count("const WORLD_PREVIEW_EXPORT = "+str(dedicated).lower()+";")==1
  for mark in ("window.__tireChaosIpadFullQualityProfile = true;","window.__tireChaosTouchProfileRequested = true;"):
   assert html.count(mark)==int(dedicated),(mark,dedicated)
- result={**q,"actual_qa_overlay_status":["exact source bytes","only explicit QA autoload, readback script and exact passive probe copy"],"files":files,"package_kind":"instrumented_qa_web_export_not_public","artifact_manifest_verified":True}
+ result={**q,"actual_qa_overlay_status":["exact source bytes","only explicit QA autoload, readback script and both exact passive probe copies"],"files":files,"package_kind":"instrumented_qa_web_export_not_public","artifact_manifest_verified":True}
  out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(result,indent=2)+"\n")
  print("EXACT ARCHIVE QA EXPORT SEALED ONLY",len(files),out)
 p=argparse.ArgumentParser();sub=p.add_subparsers(dest="action",required=True)
 x=sub.add_parser("prepare");x.add_argument("--checkout",type=pathlib.Path,required=True);x.add_argument("--runtime-commit",required=True);x.add_argument("--runtime-tree",required=True);x.add_argument("--runtime-pins",type=pathlib.Path,required=True);x.add_argument("--qa-commit",required=True);x.add_argument("--readback-blob",required=True);x.add_argument("--record",type=pathlib.Path,required=True);x.add_argument("--authorize-scratch-instrumentation",action="store_true");x.add_argument("--profile",choices=["dedicated-ipad","ordinary-touch","ordinary-inherited"],required=True)
 x=sub.add_parser("seal");x.add_argument("--checkout",type=pathlib.Path,required=True);x.add_argument("--record",type=pathlib.Path,required=True);x.add_argument("--dist",type=pathlib.Path,required=True);x.add_argument("--out",type=pathlib.Path,required=True)
-x=sub.add_parser("prepare-archive");x.add_argument("--source",type=pathlib.Path,required=True);x.add_argument("--checkout",type=pathlib.Path,required=True);x.add_argument("--tree-manifest",type=pathlib.Path,required=True);x.add_argument("--runtime-pins",type=pathlib.Path,required=True);x.add_argument("--qa-commit",required=True);x.add_argument("--readback-blob",required=True);x.add_argument("--qa-readback",type=pathlib.Path,required=True);x.add_argument("--record",type=pathlib.Path,required=True);x.add_argument("--profile",choices=["dedicated-ipad","ordinary-touch","ordinary-inherited"],required=True);x.add_argument("--authorize-scratch-instrumentation",action="store_true")
+x=sub.add_parser("prepare-archive");x.add_argument("--source",type=pathlib.Path,required=True);x.add_argument("--checkout",type=pathlib.Path,required=True);x.add_argument("--tree-manifest",type=pathlib.Path,required=True);x.add_argument("--runtime-pins",type=pathlib.Path,required=True);x.add_argument("--qa-commit",required=True);x.add_argument("--readback-blob",required=True);x.add_argument("--qa-readback",type=pathlib.Path,required=True);x.add_argument("--qa-atlas-probe",type=pathlib.Path,required=True);x.add_argument("--record",type=pathlib.Path,required=True);x.add_argument("--profile",choices=["dedicated-ipad","ordinary-touch","ordinary-inherited"],required=True);x.add_argument("--authorize-scratch-instrumentation",action="store_true")
 x=sub.add_parser("seal-archive");x.add_argument("--checkout",type=pathlib.Path,required=True);x.add_argument("--record",type=pathlib.Path,required=True);x.add_argument("--dist",type=pathlib.Path,required=True);x.add_argument("--out",type=pathlib.Path,required=True)
 a=p.parse_args();{"prepare":prepare,"seal":seal,"prepare-archive":archive_prepare,"seal-archive":archive_seal}[a.action](a)

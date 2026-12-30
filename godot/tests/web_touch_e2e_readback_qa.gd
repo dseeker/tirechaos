@@ -15,7 +15,9 @@ var counters:Dictionary={"touch_press":0,"touch_release":0,"touch_cancel":0,"tou
 var prior_signature:Dictionary={}
 var observer
 var legacy_proof:=false
+var atlas_proof:=false
 const LegacySettingsActualProbe=preload("res://scripts/web_touch_legacy_settings_actual_probe_qa.gd")
+const AtlasActualProbe=preload("res://scripts/web_atlas_modal_layout_probe_qa.gd")
 
 class RawObserver extends Node:
 	var sink:Node
@@ -28,6 +30,7 @@ func _ready()->void:
 	set_process(enabled)
 	if not enabled:return
 	legacy_proof=bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('legacy-settings-proof') === '1'"))
+	atlas_proof=bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('atlas-ui-proof') === '1'"))
 	# Existing gameplay may accept an input before earlier tree nodes see it.
 	# QA observer is a separate inert root child, last in input traversal.
 	# Neither observer nor this autoload ever marks input handled.
@@ -174,6 +177,15 @@ func _fields(scene:Node,nav:Node,vr:Rect2)->Dictionary:
 	# Actual geographic and Atlas controls are scene-owned, read-only aliases.
 	var stage_choice:Variant=_member(explore,"stage_picker")
 	_add(controls,"explore/stage_open",_member(stage_choice,"open_button"),vr)
+	var tire_choice:Variant=_member(explore,"tire_picker")
+	_add(controls,"explore/tire_open",_member(tire_choice,"open_button"),vr)
+	var overlay:Variant=_member(explore,"choice_overlay")
+	if overlay is Control and overlay.is_visible_in_tree():
+		for button in overlay.find_children("*","Button",true,false):
+			if button.text.begins_with("BACK"):_add(controls,"explore/choice_back",button,vr)
+	if explore is FreeExplorePanel:
+		for label in explore.find_children("*","Label",true,false):
+			if label.text.begins_with("Every mountain and tire is available here."):_add(controls,"explore/intro",label,vr)
 	_add(controls,"explore/choice_scroll",_member(explore,"choice_scroll"),vr)
 	var choice_rows:Variant=_member(explore,"choice_rows")
 	if choice_rows is Array:
@@ -292,6 +304,13 @@ func _state(scene:Node,nav:Node)->Dictionary:
 			var active_choice:Variant=_member(explore,"active_choice")
 			var overlay:Variant=_member(explore,"choice_overlay")
 			s["explore_stage_choice"]={"selected":stage_choice.selected,"items":choices,"list_open":is_instance_valid(overlay) and active_choice==stage_choice}
+		var tire_choice:Variant=_member(explore,"tire_picker")
+		if tire_choice is FreeExploreChoice:
+			var names:Array[String]=[]
+			for i in tire_choice.item_count:names.append(tire_choice.get_item_text(i))
+			var active_tire_choice:Variant=_member(explore,"active_choice")
+			var tire_overlay:Variant=_member(explore,"choice_overlay")
+			s["explore_tire_choice"]={"selected":tire_choice.selected,"items":names,"list_open":is_instance_valid(tire_overlay) and active_tire_choice==tire_choice}
 	if scene.scene_file_path in ["res://scenes/swiss_nextgen_stage.tscn","res://scenes/everest_nextgen_stage.tscn"]:
 		var constants:Dictionary=scene.get_script().get_script_constant_map()
 		s["actual_geographic_stage"]=int(constants.get("STAGE",-1))
@@ -337,4 +356,5 @@ func _process(_delta:float)->void:
 	var root:=get_tree().root
 	var packet:Dictionary={"schema":2,"seq":seq,"viewport_engine":[vr.position.x,vr.position.y,vr.size.x,vr.size.y],"viewport_final_transform":_transform(root.get_final_transform()),"viewport_screen_transform":_transform(root.get_screen_transform()),"viewport_window_backing":[root.size.x,root.size.y],"state":state,"controls":controls,"world_probes":_world_probes(scene,vr,controls),"input_counters":counters,"input_history":input_log,"state_history":transition_log}
 	if legacy_proof:packet["legacy_settings_actual"]=LegacySettingsActualProbe.snapshot(root)
+	if atlas_proof:packet["atlas_actual"]=AtlasActualProbe.snapshot(root)
 	JavaScriptBridge.eval("window.__tireChaosTouchE2EReadback="+JSON.stringify(packet),true)
