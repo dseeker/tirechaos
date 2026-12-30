@@ -1,0 +1,209 @@
+{
+  "actual_source_archive_sha256": "d85671b327d4bab8a1aaeb2725584b604d86bc3775cb1c08a3a7624f582bae9a",
+  "actual_source_archive_bytes": 18964488,
+  "parts": [
+    {
+      "part": "vals-sheep-hut-original.glb.part00",
+      "offset": 0,
+      "bytes": 655360,
+      "sha256": "09d4aeedd24baf0dcdc282d38291da9816ffe3b1feec2ac5cb959860ce0e04c9",
+      "git_sha1": "88e600e76b2ac0db37baf7cbc0b56d35319287de"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part01",
+      "offset": 655360,
+      "bytes": 655360,
+      "sha256": "69cec2bb694412249aa495490a94382c743f79762dd9729b47730d42979cd48b",
+      "git_sha1": "fb8d2be439a177ee9ee17c3dddb2f040f7fd3359"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part02",
+      "offset": 1310720,
+      "bytes": 655360,
+      "sha256": "f36f55290c2add60abbeb38eb15f1d69cf6fea4cc36be596e457f084ae3c4dff",
+      "git_sha1": "1aecaf21c55a961b47d7fba1f766178f03e5cf7f"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part03",
+      "offset": 1966080,
+      "bytes": 655360,
+      "sha256": "8ac82dbbf1ba00faa64f9ac68c563eb961c698f7358d466e37460b3d8a088290",
+      "git_sha1": "f9566a90b3d1ff7887bcd074b2d9ce4c8fb19c4d"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part04",
+      "offset": 2621440,
+      "bytes": 655360,
+      "sha256": "e673339682fde2d796906e2bf2bbbb507c83cc5b6b38c337331102230175aa46",
+      "git_sha1": "0f39229f775aa892117f4b67410e39887c4976e8"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part05",
+      "offset": 3276800,
+      "bytes": 655360,
+      "sha256": "b70b984c55d2edfa265c5c2c33d04c035fbb25df6e2396d3a7be5f8be40abe49",
+      "git_sha1": "ce96ba96732b7438b1224c12c36f78c07e0231a9"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part06",
+      "offset": 3932160,
+      "bytes": 655360,
+      "sha256": "343963aa4c6b6b37468b39a9857f114898a16af285d416e164b7a05b7e05e843",
+      "git_sha1": "1e8152eb72674573ff4098b693807b7acda3d636"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part07",
+      "offset": 4587520,
+      "bytes": 655360,
+      "sha256": "e97c545681c6808286d05bb55b5588a6e4662fbe1a147cfb1359a5e86c7be7c9",
+      "git_sha1": "dfcb4c59d5df75a4a9bd837992adf13ccf1fd699"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part08",
+      "offset": 5242880,
+      "bytes": 655360,
+      "sha256": "bf8cb608799fba817d715e696697bc694114dcba95e65553082689d50e3c54ae",
+      "git_sha1": "902fe0a1db3bb217b2b75cf09616a10c6208fa62"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part09",
+      "offset": 5898240,
+      "bytes": 655360,
+      "sha256": "f1427c9bcf25205c78b25da73e92a5789b1a76d9d5c09333140f20ec9b850648",
+      "git_sha1": "7f00443eb8c1ca235fb488dc2666e7be77a8356b"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part10",
+      "offset": 6553600,
+      "bytes": 655360,
+      "sha256": "c824868199ba81f0cdb8afc56185da05774a579c05952e327ac4e36fc089f26a",
+      "git_sha1": "09f9f16dd501ee965024648eefdd062603a5172b"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part11",
+      "offset": 7208960,
+      "bytes": 655360,
+      "sha256": "627f8393de5e921ea7438889601efe96add74bf71a54d7ab9fa7dbdd819318cb",
+      "git_sha1": "3e9a21341cc1d0d09795ee48bcfc05c7389e5e88"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part12",
+      "offset": 7864320,
+      "bytes": 655360,
+      "sha256": "605eecb3e48a9235341cd5990b79da50c79e47f416f8468809a2472a87a0594f",
+      "git_sha1": "45ced0f98cd8623db2ee62205db8ece46ce5fe6a"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part13",
+      "offset": 8519680,
+      "bytes": 655360,
+      "sha256": "00a226c8b6968ee761c4c0fa4385e4ef1b54b441772febb565187dc0c228ed55",
+      "git_sha1": "bde49001430ee8c67ccca84c66d44184f89f58cd"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part14",
+      "offset": 9175040,
+      "bytes": 655360,
+      "sha256": "669417cbbded8f3ff53455051f56076137c0abcb84b78287f61a2b02b532651d",
+      "git_sha1": "ea5e68351ba4cc76c7c7c9d134ebdd80995797d9"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part15",
+      "offset": 9830400,
+      "bytes": 655360,
+      "sha256": "f8b09f86bdf9d69bb512747598d44035c0dd808064929b66698e7c561158126f",
+      "git_sha1": "51720ebd572085e652fe42d4842960608c4168be"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part16",
+      "offset": 10485760,
+      "bytes": 655360,
+      "sha256": "723c0466534e65cfa37c270915648a75076298e92a7a3f17539351fa79a5b7b7",
+      "git_sha1": "60b6328a6225b6f5383362edb67be05c67ffe803"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part17",
+      "offset": 11141120,
+      "bytes": 655360,
+      "sha256": "f6becc6048e7d133b7638d2ae45ffbd2bb0f4b4c331fef40ecddb518dd4fad54",
+      "git_sha1": "68aa3271bc02e8877e2702a3609d550088d82f6d"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part18",
+      "offset": 11796480,
+      "bytes": 655360,
+      "sha256": "64cd39e675665514655fb301ec77f0999293154ecb6a9f63c6d956155e58ed38",
+      "git_sha1": "ed92d49d7f06e8620da49fe5c9c5cec803ea8721"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part19",
+      "offset": 12451840,
+      "bytes": 655360,
+      "sha256": "510c3dc8054b22efc4e621193c014eabd3a99d525e30b0cada47eb1190e5967b",
+      "git_sha1": "b040757a54267c1af0d9f0dd325cdc220a4c21de"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part20",
+      "offset": 13107200,
+      "bytes": 655360,
+      "sha256": "0a660df7337b97c4127c4093e40d48da8e8a9765e165b324b75a0a7b699d6eb4",
+      "git_sha1": "618dac8e3e6927cfb1f6dd02bf929deb390425b5"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part21",
+      "offset": 13762560,
+      "bytes": 655360,
+      "sha256": "0947200fea2fe0910417617ddbde838eec47cdd824c896f02a648bec5f3fca5c",
+      "git_sha1": "0251ba843cca06657ac50940a3aab6bec979e92e"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part22",
+      "offset": 14417920,
+      "bytes": 655360,
+      "sha256": "cb17bf63f130a13f0ac222c3096cacb536748eb02bd7597ad05036ec4c48efb0",
+      "git_sha1": "1ca3b89efeea366a1b71b12dcf47526f19330b93"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part23",
+      "offset": 15073280,
+      "bytes": 655360,
+      "sha256": "ed547942cdc466aa1854ecd41ee9352606d28b6512081eb9abe5f9e9dd2c39e0",
+      "git_sha1": "a44ff494da3925a3276db153c8514ec9ffce468d"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part24",
+      "offset": 15728640,
+      "bytes": 655360,
+      "sha256": "2e4573358874f16b2cadb40f29850c47ffba639152f0952747b79810a75754ff",
+      "git_sha1": "429589ac1613fc546e7f8c29a5c9c901d5e8e78e"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part25",
+      "offset": 16384000,
+      "bytes": 655360,
+      "sha256": "7374a9c0a66832792673637517871e70d05c1c2cfb6bdece0d47de19d09e1d27",
+      "git_sha1": "74e0aa1ec861707f6dd3aea66f57b14f5976309c"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part26",
+      "offset": 17039360,
+      "bytes": 655360,
+      "sha256": "d945825fd6666afe894d6c4d2a2acdd0ac8a99715638036d8361701dcc897dcc",
+      "git_sha1": "910d0a5102512f8fff3e06324bb856050a72ad3e"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part27",
+      "offset": 17694720,
+      "bytes": 655360,
+      "sha256": "af8115860fdcf893ed1c4e778e638988d1b1ec7e8b93829f4cda63e3d95896bf",
+      "git_sha1": "e312348a8713b26361dfa4ab1bed15b1e503f5c2"
+    },
+    {
+      "part": "vals-sheep-hut-original.glb.part28",
+      "offset": 18350080,
+      "bytes": 614408,
+      "sha256": "f974a687f186ae68c053279786b9a04559391f2e619946358af8d8d367895eff",
+      "git_sha1": "ae805d76196ce6e9bc66bf217532fc3d0a2d9cac"
+    }
+  ]
+}

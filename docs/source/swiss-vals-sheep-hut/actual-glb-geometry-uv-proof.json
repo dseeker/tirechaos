@@ -1,0 +1,167 @@
+{
+  "actual_source_bounds_archive_units": [
+    [
+      -20.68965685778653,
+      -7.873138702052533,
+      -20.68979800158536
+    ],
+    [
+      20.68965685778653,
+      8.057710197736132,
+      20.689515713987703
+    ]
+  ],
+  "actual_vertices": 336204,
+  "actual_mesh_rows": [
+    {
+      "mesh": "meshNode_Material_u2_v1_0",
+      "vertices": 65532,
+      "triangles": 115933,
+      "actual_uv_inside_fraction": 1.0,
+      "actual_uv_bounds": [
+        [
+          0.000244140625,
+          0.0002743197837844491
+        ],
+        [
+          0.9997453689575195,
+          0.9978026151657104
+        ]
+      ],
+      "actual_geometry_area_archive_units2": 643.4646426746245,
+      "actual_degenerate_triangles": 0,
+      "texture_index": 0
+    },
+    {
+      "mesh": "meshNode_Material_u2_v1_0",
+      "vertices": 24968,
+      "triangles": 30571,
+      "actual_uv_inside_fraction": 1.0,
+      "actual_uv_bounds": [
+        [
+          0.00027196441078558564,
+          0.0003264142433181405
+        ],
+        [
+          0.9867649078369141,
+          0.9897767901420593
+        ]
+      ],
+      "actual_geometry_area_archive_units2": 98.56863882778427,
+      "actual_degenerate_triangles": 0,
+      "texture_index": 0
+    },
+    {
+      "mesh": "meshNode_Material_u1_v2_0",
+      "vertices": 65532,
+      "triangles": 112898,
+      "actual_uv_inside_fraction": 1.0,
+      "actual_uv_bounds": [
+        [
+          0.000244140625,
+          0.0002743197837844491
+        ],
+        [
+          0.9997289180755615,
+          0.9060057401657104
+        ]
+      ],
+      "actual_geometry_area_archive_units2": 493.99983854716436,
+      "actual_degenerate_triangles": 0,
+      "texture_index": 1
+    },
+    {
+      "mesh": "meshNode_Material_u1_v2_0",
+      "vertices": 12833,
+      "triangles": 16725,
+      "actual_uv_inside_fraction": 1.0,
+      "actual_uv_bounds": [
+        [
+          0.027460157871246338,
+          0.0010061456123366952
+        ],
+        [
+          0.9107543230056763,
+          0.9069823026657104
+        ]
+      ],
+      "actual_geometry_area_archive_units2": 52.43073411894028,
+      "actual_degenerate_triangles": 0,
+      "texture_index": 1
+    },
+    {
+      "mesh": "meshNode_Material_u1_v1_0",
+      "vertices": 65532,
+      "triangles": 88603,
+      "actual_uv_inside_fraction": 1.0,
+      "actual_uv_bounds": [
+        [
+          0.000244140625,
+          0.00024410022888332605
+        ],
+        [
+          0.9997557401657104,
+          0.9883975386619568
+        ]
+      ],
+      "actual_geometry_area_archive_units2": 301.0766998407346,
+      "actual_degenerate_triangles": 0,
+      "texture_index": 2
+    },
+    {
+      "mesh": "meshNode_Material_u1_v1_0",
+      "vertices": 65532,
+      "triangles": 82208,
+      "actual_uv_inside_fraction": 1.0,
+      "actual_uv_bounds": [
+        [
+          0.000244140625,
+          0.00024410022888332605
+        ],
+        [
+          0.9997557401657104,
+          0.9997557401657104
+        ]
+      ],
+      "actual_geometry_area_archive_units2": 324.7197832188407,
+      "actual_degenerate_triangles": 0,
+      "texture_index": 2
+    },
+    {
+      "mesh": "meshNode_Material_u1_v1_0",
+      "vertices": 36275,
+      "triangles": 38962,
+      "actual_uv_inside_fraction": 1.0,
+      "actual_uv_bounds": [
+        [
+          0.000244140625,
+          0.00024410022888332605
+        ],
+        [
+          0.9997557401657104,
+          0.9934531450271606
+        ]
+      ],
+      "actual_geometry_area_archive_units2": 145.70468565897204,
+      "actual_degenerate_triangles": 0,
+      "texture_index": 2
+    }
+  ],
+  "actual_source_textures": [
+    [
+      1024,
+      1024
+    ],
+    [
+      1024,
+      1024
+    ],
+    [
+      1024,
+      1024
+    ]
+  ],
+  "actual_point_projection_board_not_gameplay": true,
+  "actual_archive_unit_metric_claim": false,
+  "actual_material_unlit": true
+}

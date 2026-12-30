@@ -1,0 +1,71 @@
+{
+  "actual_source_mesh_vertices": 336204,
+  "actual_source_triangles": 485900,
+  "actual_imported_bounds_archive_units": [
+    [
+      -20.68965721130371,
+      -20.689517974853516,
+      -7.873141765594482
+    ],
+    [
+      20.68965721130371,
+      20.689800262451172,
+      8.05771255493164
+    ]
+  ],
+  "actual_renderer": "Blender Cycles CPU",
+  "actual_source_material_original_unlit": true,
+  "actual_source_current_lighting": "original baked illumination only; neutral world, no lights, standard view; no authored albedo or relight",
+  "physical_scale_claim": false,
+  "gameplay_claim": false,
+  "rows": [
+    {
+      "name": "01-actual-entire-source",
+      "actual_camera_position": [
+        36,
+        -44,
+        37
+      ],
+      "actual_camera_aim": [
+        0,
+        0,
+        0
+      ],
+      "actual_orthographic_scale_archive_units": 57,
+      "rendered_png": "01-actual-entire-source.png",
+      "actual_png_sha256": "77012fbc059c9a9cf69aaf63d7573ed38672e480925107eae687948bac17a750"
+    },
+    {
+      "name": "02-actual-hut-sunlit-roof",
+      "actual_camera_position": [
+        15,
+        -14,
+        9
+      ],
+      "actual_camera_aim": [
+        -0.7,
+        3.2,
+        2.4
+      ],
+      "actual_orthographic_scale_archive_units": 16,
+      "rendered_png": "02-actual-hut-sunlit-roof.png",
+      "actual_png_sha256": "e8bb6f99204f91fd77608a1816bb0ad4f2391ce25fcacd2d477546f4106e214a"
+    },
+    {
+      "name": "03-actual-hut-shadow-roof",
+      "actual_camera_position": [
+        -15,
+        12,
+        8
+      ],
+      "actual_camera_aim": [
+        -0.7,
+        3.2,
+        2.4
+      ],
+      "actual_orthographic_scale_archive_units": 16,
+      "rendered_png": "03-actual-hut-shadow-roof.png",
+      "actual_png_sha256": "04ccb43f71e6a4d947b96b9a2bb5d0a269a4d4ed10265b3df10f74d5d4a3aa48"
+    }
+  ]
+}
