@@ -1,0 +1,198 @@
+name: Future desktop native CPU Vulkan Formation shader and mesh readback (held)
+on:
+  push:
+    branches:
+      - godot/future-v046-formation-native-geometry-readback-qa-20261230
+permissions:
+  contents: read
+concurrency:
+  group: future-v046-formation-native-geometry-readback-qa-20261230-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  formation-geometry:
+    name: Actual native Forward+ frozen giant source mesh and shader readback
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      SOURCE_COMMIT: 5de5617646fe8df857d3932cba8250056cd32cf2
+      SOURCE_TREE: 2d4d9d04b7ed5b08f5951f750f3214e20cb3394a
+      WORKFLOW_PATH: .github/workflows/future-v046-formation-native-geometry-readback-qa.yml
+      GODOT_ARCHIVE_SHA: df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
+      GODOT_BINARY_SHA: 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a
+    steps:
+      - name: Initialize isolated raw evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/formation-native-geometry"
+          mkdir -p "$evidence"
+          echo "EVIDENCE=$evidence" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Exact event commit, source parent/tree and all tracked source bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE_COMMIT"
+          test "$(git rev-parse "HEAD^^{tree}")" = "$SOURCE_TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$WORKFLOW_PATH"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          cat >"$EVIDENCE/source_guard.py" <<'PY'
+          import hashlib,json,os,pathlib,subprocess,sys
+          root=pathlib.Path.cwd()
+          source=os.environ["SOURCE_COMMIT"]
+          pins={"godot/tests/formation_geometry_projection_qa.gd":"9ffeea03edf19a925c74698ca7aa899e84ebbdec","tools/formation_geometry_projection_qa.py":"c9c46245c8bb80ada994c91545f1145d9ed70057","docs/DESKTOP-FORMATION-GEOMETRY-PROJECTION-QA.md":"05a0f8338d453d751741b47a4eda4e5d8934f05a","godot/tests/formation_lens_review_qa.gd":"7b172b32d4a59b52c79d49f9478994168c8f92a5","godot/scripts/formation_lens_review.gd":"76884ca3dbe7a4325531f875aef73b3732829f34","godot/scripts/descent_camera.gd":"69da862adfaf0cf5a1a723befbda3a23986a9229","godot/scripts/descent.gd":"10b88aa5ba6a6c8f283c795daf2164f4b8056150","godot/shaders/career_tire_preview.gdshader":"8367d39265ebfe197efa6695cd0d6ea1226eea31","godot/project.godot":"ea29b8f6ef9dd252b7752f0157e5d4985cf7238f"}
+          def git(*args):return subprocess.check_output(["git",*args])
+          rows=[]
+          for entry in git("ls-tree","-r","-z",source).split(b"\0"):
+              if not entry:continue
+              meta,path=entry.split(b"\t",1)
+              mode,kind,oid=meta.decode().split()
+              relative=os.fsdecode(path);p=root/relative
+              if mode=="120000":data=os.fsencode(os.readlink(p))
+              else:
+                  assert kind=="blob" and mode in ("100644","100755") and p.is_file(),relative
+                  data=p.read_bytes()
+              actual=hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+              assert actual==oid,(relative,actual,oid)
+              if relative in pins:assert actual==pins[relative],relative
+              rows.append({"path":relative,"mode":mode,"blob":actual,"size":len(data),"sha256":hashlib.sha256(data).hexdigest()})
+          assert len(rows)>3500 and set(pins)<=set(r["path"] for r in rows)
+          out=pathlib.Path(os.environ["EVIDENCE"])/(sys.argv[1]+".json")
+          out.write_text(json.dumps(rows,sort_keys=True,separators=(",",":"))+"\n")
+          print("TRACKED",len(rows),"BYTES",sum(r["size"] for r in rows),"MANIFEST_SHA",hashlib.sha256(out.read_bytes()).hexdigest())
+          PY
+          python "$EVIDENCE/source_guard.py" before | tee "$EVIDENCE/source-before.log"
+      - name: Install exact official Godot 4.8 editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/formation-native-geometry-godot"
+          archive="$RUNNER_TEMP/formation-native-geometry-godot/editor.zip"
+          curl --fail --location --retry 2 --max-time 180 \
+            https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip \
+            -o "$archive"
+          echo "$GODOT_ARCHIVE_SHA  $archive" | sha256sum --check
+          unzip -tq "$archive"
+          unzip -q "$archive" -d "$RUNNER_TEMP/formation-native-geometry-godot"
+          editor="$RUNNER_TEMP/formation-native-geometry-godot/Godot_v4.8-stable_linux.x86_64"
+          echo "$GODOT_BINARY_SHA  $editor" | sha256sum --check
+          chmod +x "$editor"
+          "$editor" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+          echo "GODOT_EDITOR=$editor" >> "$GITHUB_ENV"
+      - name: Install isolated X11 native CPU Vulkan
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth mesa-vulkan-drivers vulkan-tools
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers vulkan-tools | tee "$EVIDENCE/native-package-versions.txt"
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -type f | sort)
+          test "${#icds[@]}" = 1
+          export VK_ICD_FILENAMES="${icds[0]}"
+          export VK_DRIVER_FILES="$VK_ICD_FILENAMES"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          echo "VK_ICD_FILENAMES=$VK_ICD_FILENAMES" >> "$GITHUB_ENV"
+          echo "VK_DRIVER_FILES=$VK_DRIVER_FILES" >> "$GITHUB_ENV"
+          echo "LIBGL_ALWAYS_SOFTWARE=1" >> "$GITHUB_ENV"
+          sha256sum "$VK_ICD_FILENAMES" | tee "$EVIDENCE/vulkan-icd-sha.txt"
+          cp "$VK_ICD_FILENAMES" "$EVIDENCE/vulkan-icd.json"
+          xvfb-run -a -s '-screen 0 1280x720x24' vulkaninfo --summary >"$EVIDENCE/vulkan-summary.txt" 2>&1
+          grep -E 'PHYSICAL_DEVICE_TYPE_CPU|deviceType.*CPU' "$EVIDENCE/vulkan-summary.txt"
+          grep -Ei 'llvmpipe|lavapipe' "$EVIDENCE/vulkan-summary.txt"
+      - name: Actual exact source import and parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/formation-geometry-import/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/formation-geometry-import/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/formation-geometry-import/cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          timeout 420 "$GODOT_EDITOR" --headless --path godot --editor --import --quit >"$EVIDENCE/import.log" 2>&1
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log"
+          timeout 90 "$GODOT_EDITOR" --headless --path godot --script res://tests/formation_geometry_projection_qa.gd --check-only >"$EVIDENCE/parser.log" 2>&1
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/parser.log"
+          python - <<'PY'
+          import ast,pathlib
+          ast.parse(pathlib.Path("tools/formation_geometry_projection_qa.py").read_text())
+          PY
+      - name: Actual nonheadless frozen legal giant source shader readback
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$EVIDENCE/formation-geometry-qa-positive/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/formation-geometry-qa-positive/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/formation-geometry-qa-positive/cache"
+          export FORMATION_GEOMETRY_QA_ISOLATED=1
+          export FORMATION_GEOMETRY_QA_PROFILE=positive
+          export FORMATION_GEOMETRY_QA_TIRE=ultra_mining_truck
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          test ! -e "$XDG_DATA_HOME/godot/app_userdata/Tire Chaos- Reforged/tirechaos-settings.cfg"
+          set +e
+          timeout --kill-after=20 900 xvfb-run -a -s '-screen 0 1280x720x24' \
+              "$GODOT_EDITOR" --path godot --rendering-method forward_plus --rendering-driver vulkan \
+              --audio-driver Dummy --resolution 1280x720 --script res://tests/formation_geometry_projection_qa.gd -- \
+              --v04-world-preview --capture-mode --capture-stage=0 --formation-lens-review \
+              >"$EVIDENCE/actual.log" 2>&1
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" >"$EVIDENCE/actual-return-code.txt"
+          find "$XDG_DATA_HOME" -type f -print >"$EVIDENCE/actual-user-files.txt"
+          echo "actual_rc=$rc"
+      - name: Independent actual material readback, source geometry and runtime guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          witness="$EVIDENCE/formation-geometry-qa-positive/data/godot/app_userdata/Tire Chaos- Reforged/formation-geometry-witness.json"
+          test -f "$EVIDENCE/actual-return-code.txt"
+          test -f "$witness"
+          grep -E 'Vulkan .*Forward\+' "$EVIDENCE/actual.log"
+          grep -Ei 'llvmpipe|lavapipe' "$EVIDENCE/actual.log"
+          python - "$witness" <<'PY'
+          import json,hashlib,sys,pathlib,math
+          p=pathlib.Path(sys.argv[1]);raw=p.read_bytes();w=json.loads(raw)
+          print("ACTUAL_WITNESS",len(raw),hashlib.sha256(raw).hexdigest())
+          assert w["profile"]=="positive" and w["tire_id"]=="ultra_mining_truck"
+          assert w["checks"]==10 and w["failures"]==0 and w["camera_mutated"] is False
+          assert w["source_before"]==w["source_after"] and w["source_before"]["frozen"]
+          assert w["save_before"]==w["save_after"]==w["settings_before"]==w["settings_after"]=="missing"
+          assert w["actual_raster_qualified"] is False
+          assert len(w["mesh_rows"])==1
+          m=w["mesh_rows"][0];assert len(m["surfaces"])==1
+          assert abs(m["authored_cull_margin"]-.8058)<.00001
+          s=m["surfaces"][0];assert s["vertex_count"]==len(s["unique_vertices"])==136960
+          mat=s["material"];assert mat["rest_verified"] is True and mat["actual_rest_vertex_displacement_bound_m"]==0
+          assert mat["sha256"]=="bf5b11240ac2fc91132b191ac5ab6b4d5c7f1ad5c570bf5d23967900c2cf0fb4"
+          for key in ("patch_a","patch_b","registration","thermal_char"):
+              assert mat[key]["evidence"] in ("actual_material","actual_rendering_server_default") and mat[key]["value"] is not None
+          assert abs(mat["patch_a"]["value"][3])+abs(mat["patch_b"]["value"][3])<=.00001
+          assert mat["thermal_char"]["value"]<=.62
+          print("Actual shader uniform and rest source readback only; old headless RED retained; no raster qualification.")
+          PY
+          test "$(cat "$EVIDENCE/actual-return-code.txt")" = 0
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:' "$EVIDENCE/actual.log"
+      - name: Exact all tracked source bytes post guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python "$EVIDENCE/source_guard.py" after | tee "$EVIDENCE/source-after.log"
+          cmp "$EVIDENCE/before.json" "$EVIDENCE/after.json"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          git status --porcelain --untracked-files=normal >"$EVIDENCE/untracked-after.txt"
+      - name: Preserve actual raw mesh, source, shader and failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: isolated-formation-native-geometry-readback-actual
+          path: ${{ env.EVIDENCE }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
