@@ -9,6 +9,7 @@ var exploration_run_origin:=Vector2.ZERO
 const CareerRuntimeProfile=preload("res://scripts/career_runtime.gd")
 const CareerLaunch=preload("res://scripts/career_launch_profile.gd")
 const CareerImpact=preload("res://scripts/career_impact_profile.gd")
+const ResistedFoleyReview=preload("res://scripts/resisted_impact_foley_review.gd")
 var terrain_fx:TireTerrainFX
 var last_career_prop_impact:Dictionary={}
 var career:CareerRuntimeProfile
@@ -832,6 +833,14 @@ func _break_target(target: DescentTarget,velocity: Vector3,direct: bool,contact_
 					target.startle_from_contact(velocity,actual_delta)
 					var cue:=foley.wildlife_impact(target.global_position,target.kind,incoming_speed)
 					event("wildlife_startle",{"target":target.target_id,"species":DescentTarget.ANIMAL_MODELS[target.kind-3],"estimated_contact_delta_ns":actual_delta,"cue":cue,"animated_avoidance":true,"visual_only":true})
+				elif ExperimentalFeatures.runtime_requested(&"resisted_impact_foley"):
+					# One existing genuinely accepted non-wildlife solid
+					# contact can sound without being a fracture or new hit.
+					var tap_point:=contact_point if contact_point.is_finite() else target.global_position
+					var tap:=ResistedFoleyReview.play(foley,target.kind,target.impact_material_kind(),tap_point,incoming_speed)
+					if not tap.is_empty():
+						tap["target"]=target.target_id
+						event("audio_cue",tap)
 				if direct:_highlight(contact_point if contact_point.is_finite() else target.global_position,incoming_speed,target)
 			return
 		awarded=_career_hit(target.target_id,"BROKEN TARGET",incoming_speed,momentum,"approach_momentum")
