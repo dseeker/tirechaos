@@ -3,6 +3,9 @@ extends Node3D
 ## Bounded local terrain and layout editor. No account, external service, or
 ## online sharing; base64 JSON layout codes can be copied to another player.
 const StandaloneLighting=preload("res://scripts/standalone_mode_lighting.gd")
+const CreatorScenicDressing=preload("res://scripts/creator_scenic_dressing.gd")
+const CreatorContactWitness=preload("res://scripts/creator_contact_witness_body.gd")
+const CreatorContactFX=preload("res://scripts/creator_accepted_contact_fx.gd")
 const KINDS=["Crate","Barrel","Boulder","Launch ramp"]
 const MAX_OBJECTS=100
 const START_X=-8.0
@@ -29,6 +32,13 @@ var camera_choice:=0
 # Optional Creator-only gameplay launch handoff; stock editor and other
 # modes unchanged. Camera presentation never writes tire/prop physics.
 var creator_camera_review:=false
+var creator_environment_review:=false
+var creator_contact_fx_review:=false
+var creator_contact_fx_root:Node3D
+var creator_fx_pending:Dictionary={}
+var creator_fx_seen:Dictionary={}
+var creator_contact_fx_records:Array[Dictionary]=[]
+var creator_contact_fx_unresolved:Array[Dictionary]=[]
 var creator_camera_mount_count:=0
 var creator_camera_seeded:=false
 var creator_chase_tracking:=false
@@ -65,6 +75,8 @@ var editor_scroll:ScrollContainer
 
 func _ready() -> void:
 	creator_camera_review=ExperimentalFeatures.runtime_requested(&"creator_camera_handoff")
+	creator_environment_review=ExperimentalFeatures.runtime_requested(&"creator_environment_review") and ExperimentalFeatures.unavailable_reason(&"creator_environment_review").is_empty()
+	creator_contact_fx_review=CreatorContactFX.enabled()
 	trace.start()
 	_setup_light()
 	terrain=Node3D.new()
@@ -138,6 +150,7 @@ func _clear_node(node:Node3D) -> void:
 
 func _rebuild_terrain() -> void:
 	if running: return
+	if creator_contact_fx_review:_reset_creator_fx(false)
 	if is_instance_valid(tire):
 		tire.queue_free()
 		tire=null
@@ -167,6 +180,8 @@ func _rebuild_terrain() -> void:
 	mat.roughness_texture=load("res://assets/terrain/leafy_grass_roughness.jpg")
 	mat.roughness=0.9
 	ground.material_override=mat
+	var editable_bounds:=Rect2(Vector2(X_MIN,Z_MIN),Vector2(X_MAX-X_MIN,Z_MAX-Z_MIN))
+	if creator_environment_review:ground.material_override=CreatorScenicDressing.material_for(editable_bounds)
 	terrain.add_child(ground)
 	var collider:=StaticBody3D.new()
 	collider.name="EditableHill"
@@ -179,6 +194,8 @@ func _rebuild_terrain() -> void:
 	var shape:=CollisionShape3D.new()
 	shape.shape=mesh.create_trimesh_shape()
 	collider.add_child(shape)
+	if creator_environment_review:
+		CreatorScenicDressing.add_scenery(terrain,editable_bounds,columns,rows,height_at,ground.material_override as ShaderMaterial)
 	_rebuild_props()
 	_event("terrain_rebuilt",{"drop":drop,"roughness":roughness,"vertices":mesh.get_faces().size()})
 	_to_editor_camera()
@@ -258,6 +275,8 @@ func _spawn(d:Dictionary) -> void:
 			rigid.add_child(visual)
 			mesh.free()
 		else: rigid.add_child(mesh)
+	elif creator_environment_review:
+		rigid.add_child(CreatorScenicDressing.ramp_visual());mesh.free()
 	else: rigid.add_child(mesh)
 	rigid.add_child(shape)
 	props.add_child(rigid)
@@ -272,12 +291,13 @@ func selected_spec()->Dictionary:
 	return TireSpec.SPECS[current_tire] if choice.selected_id.is_empty() else choice.spec()
 func launch() -> bool:
 	if running: return false
+	if creator_contact_fx_review:_reset_creator_fx(false)
 	if is_instance_valid(tire):
 		tire.queue_free()
 	var spec:Dictionary=selected_spec()
 	var actual:=not choice.selected_id.is_empty()
 	if actual:power=minf(power,float(spec.max_launch_speed))
-	tire=RigidBody3D.new()
+	tire=CreatorContactWitness.new() if creator_contact_fx_review else RigidBody3D.new()
 	tire.name="SandboxTire"
 	tire.mass=spec.mass
 	if actual:tire.inertia=choice.inertia()
@@ -315,6 +335,7 @@ func launch() -> bool:
 	var dir:=Vector3(cos(deg_to_rad(heading)),0,sin(deg_to_rad(heading)))
 	tire.linear_velocity=dir*power
 	tire.angular_velocity=Vector3(0,0,-power/spec.radius).rotated(Vector3.UP,-deg_to_rad(heading))
+	if creator_contact_fx_review:tire.call("prime_readback",tire.linear_velocity,tire.angular_velocity)
 	tire.body_entered.connect(_contact)
 	launches+=1
 	last_hits=0
@@ -335,10 +356,61 @@ func _contact(body:Node) -> void:
 		last_hits+=1
 		foley.impact(tire.position,[0,1,2,1][int(body.get_meta("prop_kind",0))],tire.linear_velocity.length())
 		_event("sandbox_contact",{"prop":str(body.name),"speed":tire.linear_velocity.length(),"position":LabTrace.vec(tire.position)})
+		if creator_contact_fx_review:_creator_fx_accepted(body)
 		_update()
+
+func _reset_creator_fx(keep_evidence:bool)->void:
+	if is_instance_valid(creator_contact_fx_root):
+		creator_contact_fx_root.visible=false
+		creator_contact_fx_root.queue_free()
+		creator_contact_fx_root=null
+	creator_fx_pending.clear();creator_fx_seen.clear()
+	if not keep_evidence:
+		creator_contact_fx_records.clear();creator_contact_fx_unresolved.clear()
+
+func _creator_fx_accepted(body:Node)->void:
+	# Original _contact already accepted and scored this distinct source prop.
+	var kind:=int(body.get_meta("prop_kind",-1))
+	if kind<0 or kind>2:return # ramp is the original solid launch surface
+	var id:=body.get_instance_id()
+	if creator_fx_seen.has(id) or creator_fx_pending.has(id):return
+	creator_fx_pending[id]={"frame":Engine.get_physics_frames(),"prop":str(body.name),"kind":kind}
+
+func _drain_creator_fx(finalize:=false)->void:
+	if not is_instance_valid(tire) or not tire.has_method("accepted_witness"):return
+	var frame:=Engine.get_physics_frames()
+	for id in creator_fx_pending.keys():
+		var accepted:Dictionary=creator_fx_pending[id]
+		var w:Dictionary=tire.call("accepted_witness",id,int(accepted.frame))
+		if w.is_empty():
+			if finalize or frame-int(accepted.frame)>4:
+				var missing:Dictionary={"prop":accepted.prop,"accepted_frame":accepted.frame,"reason":"no matched actual positive solver manifold"}
+				creator_contact_fx_unresolved.append(missing);_event("creator_contact_fx_unresolved",missing)
+				creator_fx_pending.erase(id)
+			continue
+		var body:=instance_from_id(int(id)) as RigidBody3D
+		if not is_instance_valid(body) or body.get_parent()!=props or not scored.has(id):
+			creator_fx_pending.erase(id);continue
+		var settings:=get_tree().root.get_node_or_null("PlayerSettings")
+		var low_cost:bool=WebProfile.compatibility() or (is_instance_valid(settings) and int(settings.values.get("quality",2))<2)
+		var plan:=CreatorContactFX.plan(accepted,w,float(selected_spec().radius),low_cost)
+		if plan.is_empty():
+			var rejected:Dictionary={"prop":accepted.prop,"accepted_frame":accepted.frame,"reason":"invalid actual source manifold profile"}
+			creator_contact_fx_unresolved.append(rejected);_event("creator_contact_fx_unresolved",rejected)
+			creator_fx_pending.erase(id);continue
+		creator_fx_seen[id]=true;creator_fx_pending.erase(id)
+		plan["actual_native_spawn"]=false
+		if DisplayServer.get_name()!="headless":
+			if not is_instance_valid(creator_contact_fx_root):
+				creator_contact_fx_root=Node3D.new();creator_contact_fx_root.name="CreatorAcceptedImpactFX";add_child(creator_contact_fx_root)
+			var actual:=ImpactSpectacle.create(creator_contact_fx_root,w.point,w.incoming,int(plan.material_kind),plan)
+			plan["actual_native_spawn"]=not actual.is_empty()
+			if not actual.is_empty():plan["actual_bound_chip_mesh"]=actual
+		creator_contact_fx_records.append(plan);_event("creator_contact_fx",plan)
 
 func _physics_process(delta:float) -> void:
 	if not running or not is_instance_valid(tire): return
+	if creator_contact_fx_review:_drain_creator_fx()
 	tick+=1
 	run_time+=delta
 	var p:=tire.position
@@ -352,6 +424,9 @@ func _physics_process(delta:float) -> void:
 
 func stop_run() -> void:
 	if not running: return
+	if creator_contact_fx_review:
+		_drain_creator_fx(true)
+		_reset_creator_fx(true)
 	running=false
 	tire.freeze=true
 	_event("sandbox_result",{"contacts":last_hits,"total_contacts":hits,"time":run_time,"position":LabTrace.vec(tire.position)})
@@ -591,7 +666,7 @@ func _build_ui() -> void:
 	shell.add_theme_constant_override("separation",7)
 	panel.add_child(shell)
 	shell.add_child(_label("CHAOS CREATOR",38))
-	shell.add_child(_label("LOCAL CREATIVE SANDBOX",19,ORANGE))
+	shell.add_child(_label("66 x 50 M SANDBOX / SCENIC EDGE" if creator_environment_review else "LOCAL CREATIVE SANDBOX",19,ORANGE))
 	status=_label("",21,CYAN);status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	shell.add_child(status)
 	stats=_label("",19,WHITE);stats.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
