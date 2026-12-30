@@ -1,0 +1,591 @@
+name: Tire Chaos dedicated full-quality Irish Atlas modal UI readback (held)
+on:
+  push:
+    branches:
+      - godot/future-v046-browser-atlas-modal-ui-hosted-qa
+permissions:
+  contents: read
+concurrency:
+  group: tablet-web-atlas-modal-ui-single-proof
+  cancel-in-progress: false
+env:
+  RUNTIME: 1e68cca89e59e87dab9ff0f1462e967f7d7f3942
+  RTREE: 670eeddc85307123d7fb4d472418e55b08ac379f
+  QA: e99e8672940e737e240d72dbbdcde2d392d7f084
+  QTREE: 1a9c295ed5449a1028482e763daaa3c64ffa1b72
+  BRIDGE_BLOB: 3fa6077d1c6b9de84d1f1b6b9a8c62e1a0626fab
+  ATLAS_PROBE_BLOB: c4cb3dec491a90c5c3e898ea6491b02748308644
+  DRIVER_BLOB: f9ca158aab84d438098c2d8912cce3ba93652a84
+  COMPOSER_BLOB: ffef4bed4207b0aa7fc5a3a97c8fa90fd1fbe81c
+  PIN_BLOB: bd722c5c64bf4f6c02440d3d6079003e5268dc69
+  COLLECTOR_BLOB: 77bb754cceb9256d2a4e2adc4b0c96b11f13d6a3
+  COLLECTOR_TEST_BLOB: 0d0442226018a05fbd2a0772da7dac51f501a644
+  AGGREGATE_BLOB: 6e7f7d5e52e5951280c14f505464c56585ddd217
+  PACE_HELPER_BLOB: 24aea0f0d8c4c27ce1c712071a7e5b66526c4b9a
+  PACE_TEST_BLOB: ad1f761ffcabbdb042d65eca494be123948afc78
+  SURFACE_BLOB: bf43efbaec101749b925d1ac51c5fb5426a58b5e
+  SURFACE_TEST_BLOB: 4345b12c92e2b82e3bda6b3e3edd1c5385d1748a
+  TRANSITION_RECEIPT_BLOB: c0d6a0968c941097d9e2d291a76f30dd88d44a88
+  TRANSITION_TEST_BLOB: 569df5de888d7af8d16707b34412b1fed6704a69
+  AGGREGATE_TEST_BLOB: 159ccbd90029096cc12da359c8f1a21e6d19555a
+  SCREENCAST_BLOB: 132dfce79df471b539a9aa550e41eef238c68037
+  SCREENCAST_TEST_BLOB: a6ccb0f65cc8192a879f343ac5bb14d167c48bc4
+  GEOGRAPHIC_CAPTURE_TEST_BLOB: 4cb7c00a5227ebabda7a3df22b7f9311b93b8039
+  AVALANCHE_HELPER_BLOB: 8f233d639d440b1c2bed2fb70d342a6a52315f73
+  AVALANCHE_TEST_BLOB: a52383401e87417fef22a48650c5b0173e10c75b
+  SETTINGS_SCROLL_BLOB: 86184aaaffe4175bd6f60548ca0ad34b59f780b6
+  SETTINGS_SCROLL_TEST_BLOB: 7403579f1f5eec632de25e70fdfd1bec326244c7
+  # Exact held runtime and recovered QA source prepared; activation requires separate root review.
+  RUNTIME_COMPOSITION_APPROVED: 'true'
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  build:
+    if: github.ref == 'refs/heads/godot/future-v046-browser-atlas-modal-ui-hosted-qa' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Initialize exact raw evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/tc-tablet-raw"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/tc-ipad-godot/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/tc-ipad-godot/data" >> "$GITHUB_ENV"
+          echo "QA_SOURCE=$RUNNER_TEMP/tc-ipad-qa-source" >> "$GITHUB_ENV"
+          echo "STAGE=$RUNNER_TEMP/tc-ipad-stage" >> "$GITHUB_ENV"
+          echo "DIST=$RUNNER_TEMP/tc-ipad-dist" >> "$GITHUB_ENV"
+          printf '{"runtime":"%s","runtime_tree":"%s","qa":"%s","qa_tree":"%s","workflow_sha":"%s","workflow_ref":"%s","run_id":"%s","run_attempt":"%s","public_media_eligible":false,"actual_hardware_ipad":false,"profile":"dedicated-ipad","status":"RED_PENDING"}\n' "$RUNTIME" "$RTREE" "$QA" "$QTREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$RAW/identity.json"
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-browser-atlas-modal-ui-hosted-qa
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$RUNTIME_COMPOSITION_APPROVED" = true || { printf "Final runtime composition not approved; no checkout, install, export or browser.\n" > "$RAW/composition-held-red.txt"; exit 1; }
+      - name: Checkout actual runtime at immutable commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 1e68cca89e59e87dab9ff0f1462e967f7d7f3942
+          path: exact-runtime
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Checkout exact independent QA and workflow identities
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: exact-workflow
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/tablet-web-atlas-modal-ui-qa.yml
+            /godot/tests/web_touch_e2e_readback_qa.gd
+            /godot/tests/web_atlas_modal_layout_probe_qa.gd
+            /godot/tests/web_touch_compound_runtime_pins.json
+            /godot/tools/run_web_touch_e2e.py
+            /godot/tools/web_touch_cdp_stream.py
+            /godot/tools/test_web_touch_cdp_stream.py
+            /godot/tools/web_touch_cdp_surface.py
+            /godot/tools/test_web_touch_cdp_surface.py
+            /godot/tools/web_touch_transition_receipt.py
+            /godot/tools/test_web_touch_transition_receipt.py
+            /godot/tools/web_touch_qa_server.py
+            /godot/tools/verify_web_touch_partition.py
+            /godot/tools/test_verify_web_touch_partition_rotation.py
+            /godot/tools/test_web_touch_qa_server.py
+            /godot/tools/prepare_touch_e2e_export.py
+            /godot/tools/web_touch_cdp_screencast.py
+            /godot/tools/test_web_touch_cdp_screencast.py
+            /godot/tools/test_verify_web_touch_geographic_capture.py
+            /godot/tools/web_touch_avalanche_reset.py
+            /godot/tools/test_web_touch_avalanche_reset.py
+            /godot/tools/web_touch_settings_scroll.py
+            /godot/tools/test_web_touch_settings_scroll.py
+            /godot/docs/WEB-TOUCH-E2E-QA-REVIEW.md
+      - name: Verify exact runtime, QA, workflow ancestry and complete tree
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          git -C exact-runtime rev-parse HEAD HEAD^{tree} | tee "$RAW/runtime-git.txt"
+          test "$(git -C exact-runtime rev-parse HEAD)" = "$RUNTIME"
+          test "$(git -C exact-runtime rev-parse HEAD^{tree})" = "$RTREE"
+          test -z "$(git -C exact-runtime status --porcelain --untracked-files=all)"
+          test "$(git -C exact-workflow rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C exact-workflow rev-parse HEAD^)" = "$QA"
+          test "$(git -C exact-workflow rev-parse "$QA^{tree}")" = "$QTREE"
+          test "$(git -C exact-workflow diff --name-only HEAD^ HEAD)" = .github/workflows/tablet-web-atlas-modal-ui-qa.yml
+          test -z "$(git -C exact-workflow status --porcelain --untracked-files=all)"
+          for spec in "godot/tests/web_atlas_modal_layout_probe_qa.gd:$ATLAS_PROBE_BLOB" "godot/tests/web_touch_e2e_readback_qa.gd:$BRIDGE_BLOB" "godot/tests/web_touch_compound_runtime_pins.json:$PIN_BLOB" "godot/tools/run_web_touch_e2e.py:$DRIVER_BLOB" "godot/tools/web_touch_cdp_stream.py:$COLLECTOR_BLOB" "godot/tools/test_web_touch_cdp_stream.py:$COLLECTOR_TEST_BLOB" "godot/tools/web_touch_cdp_surface.py:$SURFACE_BLOB" "godot/tools/test_web_touch_cdp_surface.py:$SURFACE_TEST_BLOB" "godot/tools/web_touch_transition_receipt.py:$TRANSITION_RECEIPT_BLOB" "godot/tools/test_web_touch_transition_receipt.py:$TRANSITION_TEST_BLOB" "godot/tools/verify_web_touch_partition.py:$AGGREGATE_BLOB" "godot/tools/test_verify_web_touch_partition_rotation.py:$AGGREGATE_TEST_BLOB" "godot/tools/web_touch_qa_server.py:$PACE_HELPER_BLOB" "godot/tools/test_web_touch_qa_server.py:$PACE_TEST_BLOB" "godot/tools/prepare_touch_e2e_export.py:$COMPOSER_BLOB" "godot/tools/web_touch_cdp_screencast.py:$SCREENCAST_BLOB" "godot/tools/test_web_touch_cdp_screencast.py:$SCREENCAST_TEST_BLOB" "godot/tools/test_verify_web_touch_geographic_capture.py:$GEOGRAPHIC_CAPTURE_TEST_BLOB" "godot/tools/web_touch_avalanche_reset.py:$AVALANCHE_HELPER_BLOB" "godot/tools/test_web_touch_avalanche_reset.py:$AVALANCHE_TEST_BLOB" "godot/tools/web_touch_settings_scroll.py:$SETTINGS_SCROLL_BLOB" "godot/tools/test_web_touch_settings_scroll.py:$SETTINGS_SCROLL_TEST_BLOB"; do
+            p="${spec%:*}"; want="${spec##*:}"
+            test "$(git -C exact-workflow rev-parse "$QA:$p")" = "$want"
+            test "$(git hash-object "exact-workflow/$p")" = "$want"
+          done
+          git -C exact-workflow show -s --format=%H%n%T%n%P HEAD | tee "$RAW/workflow-git.txt"
+          python3 - <<'PY'
+          import json,os,pathlib,subprocess
+          data=subprocess.check_output(["git","-C","exact-runtime","ls-tree","-r","-t","-l","-z","--full-tree","HEAD"])
+          entries=[]
+          for line in data.split(b"\0"):
+              if not line: continue
+              meta,path=line.split(b"\t",1);mode,kind,sha,size=meta.decode().split()
+              row={"path":path.decode(),"mode":mode,"type":kind,"sha":sha}
+              if kind=="blob": row["size"]=int(size)
+              entries.append(row)
+          (pathlib.Path(os.environ["RAW"])/"exact-runtime-tree.json").write_text(json.dumps({"sha":os.environ["RTREE"],"tree":entries,"truncated":False},sort_keys=True)+"\n")
+          PY
+          python3 - <<'PY'
+          import ast,pathlib
+          for p in (pathlib.Path("exact-workflow/godot/tools/run_web_touch_e2e.py"),pathlib.Path("exact-workflow/godot/tools/prepare_touch_e2e_export.py"),pathlib.Path("exact-workflow/godot/tools/web_touch_cdp_stream.py"),pathlib.Path("exact-workflow/godot/tools/test_web_touch_cdp_stream.py"),pathlib.Path("exact-workflow/godot/tools/web_touch_cdp_surface.py"),pathlib.Path("exact-workflow/godot/tools/test_web_touch_cdp_surface.py"),pathlib.Path("exact-workflow/godot/tools/web_touch_transition_receipt.py"),pathlib.Path("exact-workflow/godot/tools/test_web_touch_transition_receipt.py"),pathlib.Path("exact-workflow/godot/tools/test_verify_web_touch_partition_rotation.py"),pathlib.Path("exact-workflow/godot/tools/verify_web_touch_partition.py"),pathlib.Path("exact-workflow/godot/tools/web_touch_qa_server.py"),pathlib.Path("exact-workflow/godot/tools/test_web_touch_qa_server.py"),pathlib.Path("exact-workflow/godot/tools/web_touch_cdp_screencast.py"),pathlib.Path("exact-workflow/godot/tools/test_web_touch_cdp_screencast.py"),pathlib.Path("exact-workflow/godot/tools/test_verify_web_touch_geographic_capture.py"),pathlib.Path("exact-workflow/godot/tools/web_touch_avalanche_reset.py"),pathlib.Path("exact-workflow/godot/tools/test_web_touch_avalanche_reset.py"),pathlib.Path("exact-workflow/godot/tools/web_touch_settings_scroll.py"),pathlib.Path("exact-workflow/godot/tools/test_web_touch_settings_scroll.py")):
+              ast.parse(p.read_text(),filename=str(p));print("actual exact Python source parsed",p)
+          PY
+          python3 exact-workflow/godot/tools/test_web_touch_qa_server.py 2>&1 | tee "$RAW/qa-http-pacing-deterministic-tests.log"
+          grep -F "Ran 6 tests" "$RAW/qa-http-pacing-deterministic-tests.log"
+          grep -x OK "$RAW/qa-http-pacing-deterministic-tests.log"
+          python3 exact-workflow/godot/tools/test_web_touch_cdp_stream.py 2>&1 | tee "$RAW/qa-cdp-stream-deterministic-tests.log"
+          grep -F "Ran 19 tests" "$RAW/qa-cdp-stream-deterministic-tests.log"
+          grep -x OK "$RAW/qa-cdp-stream-deterministic-tests.log"
+          python3 exact-workflow/godot/tools/test_web_touch_transition_receipt.py 2>&1 | tee "$RAW/qa-geographic-receipt-deterministic-tests.log"
+          grep -F "Ran 11 tests" "$RAW/qa-geographic-receipt-deterministic-tests.log"
+          grep -x OK "$RAW/qa-geographic-receipt-deterministic-tests.log"
+          python3 exact-workflow/godot/tools/test_web_touch_avalanche_reset.py 2>&1 | tee "$RAW/qa-avalanche-deterministic-tests.log"
+          grep -F "Ran 11 tests" "$RAW/qa-avalanche-deterministic-tests.log"
+          grep -x OK "$RAW/qa-avalanche-deterministic-tests.log"
+          python3 exact-workflow/godot/tools/test_web_touch_settings_scroll.py 2>&1 | tee "$RAW/qa-settings-scroll-deterministic-tests.log"
+          grep -F "Ran 11 tests" "$RAW/qa-settings-scroll-deterministic-tests.log"
+          grep -x OK "$RAW/qa-settings-scroll-deterministic-tests.log"
+      - name: Install exact Godot editor and Web template from official pinned archives
+        shell: bash
+        timeout-minutes: 14
+        run: |
+          set -euo pipefail
+          mkdir -p "$GODOT_CI_BIN" "$XDG_DATA_HOME/godot/export_templates/4.8.stable"
+          work="$RUNNER_TEMP/tc-ipad-engine-download"
+          mkdir -p "$work"
+          cd "$work"
+          base=https://github.com/godotengine/godot-builds/releases/download/4.8-stable
+          editor=Godot_v4.8-stable_linux.x86_64.zip
+          templates=Godot_v4.8-stable_export_templates.tpz
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 "$base/$editor" -o "$editor"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip' | sha256sum -c | tee "$RAW/editor-archive-sha.txt"
+          unzip -tq "$editor"
+          unzip -q "$editor"
+          install -m755 Godot_v4.8-stable_linux.x86_64 "$GODOT_CI_BIN/godot"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$RAW/editor-binary-sha.txt"
+          "$GODOT_CI_BIN/godot" --version | tee "$RAW/editor-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$RAW/editor-version.txt"
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 480 "$base/$templates" -o "$templates"
+          echo 'b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  Godot_v4.8-stable_export_templates.tpz' | sha256sum -c | tee "$RAW/template-archive-sha.txt"
+          out="$XDG_DATA_HOME/godot/export_templates/4.8.stable"
+          for name in version.txt web_nothreads_release.zip web_nothreads_debug.zip; do
+            unzip -p "$templates" "templates/$name" > "$out/$name"
+            test -s "$out/$name"
+            sha256sum "$out/$name"
+          done | tee "$RAW/template-files-sha.txt"
+          unzip -tq "$out/web_nothreads_release.zip"
+          unzip -tq "$out/web_nothreads_debug.zip"
+      - name: Verify immutable source and prepare isolated QA overlay
+        shell: bash
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python3 exact-workflow/godot/tools/prepare_touch_e2e_export.py prepare-archive \
+            --source "$GITHUB_WORKSPACE/exact-runtime" --checkout "$QA_SOURCE" \
+            --tree-manifest "$RAW/exact-runtime-tree.json" \
+            --runtime-pins exact-workflow/godot/tests/web_touch_compound_runtime_pins.json \
+            --qa-commit "$QA" --readback-blob "$BRIDGE_BLOB" \
+            --qa-readback exact-workflow/godot/tests/web_touch_e2e_readback_qa.gd \
+            --qa-atlas-probe exact-workflow/godot/tests/web_atlas_modal_layout_probe_qa.gd \
+            --record "$RAW/overlay-record.json" --profile dedicated-ipad --authorize-scratch-instrumentation 2>&1 | tee "$RAW/overlay-preparation.log"
+      - name: Build one exact dedicated profile; require actual staged readback parser before export
+        shell: bash
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          shim="$RUNNER_TEMP/tc-ipad-godot-parser-guard"
+          cat > "$shim" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          real="$GODOT_CI_BIN/godot"
+          if [[ " $* " == *" --editor "* && " $* " == *" --import "* ]]; then
+            cmp "$QA_SOURCE/godot/scripts/web_touch_e2e_readback_qa.gd" "$STAGE/scripts/web_touch_e2e_readback_qa.gd"
+            cmp "$QA_SOURCE/godot/tests/legacy_tablet_settings_actual_probe.gd" "$STAGE/scripts/web_touch_legacy_settings_actual_probe_qa.gd"
+            cmp "$QA_SOURCE/godot/scripts/web_touch_legacy_settings_actual_probe_qa.gd" "$STAGE/scripts/web_touch_legacy_settings_actual_probe_qa.gd"
+            cmp "$QA_SOURCE/godot/scripts/web_atlas_modal_layout_probe_qa.gd" "$STAGE/scripts/web_atlas_modal_layout_probe_qa.gd"
+            cmp "$GITHUB_WORKSPACE/exact-workflow/godot/tests/web_atlas_modal_layout_probe_qa.gd" "$STAGE/scripts/web_atlas_modal_layout_probe_qa.gd"
+            sha256sum "$STAGE/scripts/web_atlas_modal_layout_probe_qa.gd" "$STAGE/scripts/web_touch_e2e_readback_qa.gd" "$STAGE/scripts/web_touch_legacy_settings_actual_probe_qa.gd" | tee "$RAW/staged-qa-script-sha.txt"
+            "$real" "$@" 2>&1 | tee "$RAW/staged-import.log"
+            if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$RAW/staged-import.log"; then exit 1; fi
+            "$real" --headless --path "$STAGE" --script res://scripts/web_touch_legacy_settings_actual_probe_qa.gd --check-only 2>&1 | tee "$RAW/legacy-probe-actual-parser.log"
+            if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$RAW/legacy-probe-actual-parser.log"; then exit 1; fi
+            "$real" --headless --path "$STAGE" --script res://scripts/web_atlas_modal_layout_probe_qa.gd --check-only 2>&1 | tee "$RAW/atlas-probe-actual-parser.log"
+            if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$RAW/atlas-probe-actual-parser.log"; then exit 1; fi
+            "$real" --headless --path "$STAGE" --script res://scripts/web_touch_e2e_readback_qa.gd --check-only 2>&1 | tee "$RAW/readback-actual-parser.log"
+            if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$RAW/readback-actual-parser.log"; then exit 1; fi
+            printf 'actual Godot4.8 readback parser passed before export\n' > "$RAW/readback-parser-ok.txt"
+          elif [[ " $* " == *" --export-release "* ]]; then
+            test -s "$RAW/readback-parser-ok.txt"
+            test ! -e "$RAW/export-started.txt"
+            printf 'one actual dedicated export start\n' > "$RAW/export-started.txt"
+            "$real" "$@" 2>&1 | tee "$RAW/actual-export.log"
+            if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$RAW/actual-export.log"; then exit 1; fi
+          else
+            "$real" "$@"
+          fi
+          SH
+          chmod 755 "$shim"
+          python3 "$QA_SOURCE/godot/tools/build_web.py" --godot "$shim" --stage-dir "$STAGE" --output "$DIST" --world-preview --ipad-full-quality-review 2>&1 | tee "$RAW/build.log"
+          test -s "$RAW/readback-parser-ok.txt"
+          test -s "$RAW/export-started.txt"
+          cmp "$QA_SOURCE/godot/scripts/web_touch_e2e_readback_qa.gd" "$STAGE/scripts/web_touch_e2e_readback_qa.gd"
+          cmp "$QA_SOURCE/godot/tests/legacy_tablet_settings_actual_probe.gd" "$STAGE/scripts/web_touch_legacy_settings_actual_probe_qa.gd"
+          cmp "$QA_SOURCE/godot/scripts/web_atlas_modal_layout_probe_qa.gd" "$STAGE/scripts/web_atlas_modal_layout_probe_qa.gd"
+          sha256sum -c "$RAW/staged-qa-script-sha.txt" | tee "$RAW/staged-qa-script-final-sha.txt"
+      - name: Independently seal all exact QA export bytes and source inputs
+        shell: bash
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python3 exact-workflow/godot/tools/prepare_touch_e2e_export.py seal-archive --checkout "$QA_SOURCE" --record "$RAW/overlay-record.json" --dist "$DIST" --out "$RAW/export-seal.json" 2>&1 | tee "$RAW/export-seal.log"
+          test -s "$RAW/export-seal.json"
+      - name: Retain the single sealed dedicated QA package for this run only
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/tc-ipad-bundle"
+          test ! -e "$bundle"
+          mkdir -p "$bundle"
+          mv "$DIST" "$bundle/dist"
+          cp "$RAW/export-seal.json" "$bundle/export-seal.json"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ["RAW"])/"export-seal.json"
+          x=json.loads(p.read_text())
+          assert x["runtime_commit"]==os.environ["RUNTIME"] and x["qa_commit"]==os.environ["QA"] and x["build_profile"]=="dedicated-ipad" and x["qa_only"] and not x["public_media_eligible"]
+          print("Single immutable internal QA PCK digest",x["files"]["index.pck"])
+          PY
+      - name: Upload single internal QA bundle (not release or Pages)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tablet-web-touch-one-exact-qa-bundle
+          path: ${{ runner.temp }}/tc-ipad-bundle/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - name: Final exact source guard, including failed routes
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RAW"
+          if [[ -d exact-runtime/.git && -d exact-workflow/.git ]]; then
+            git -C exact-runtime status --porcelain --untracked-files=all | tee "$RAW/runtime-final-status.txt"
+            git -C exact-runtime diff --binary > "$RAW/runtime-final.patch"
+            git -C exact-workflow status --porcelain --untracked-files=all | tee "$RAW/qa-final-status.txt"
+            git -C exact-workflow diff --binary > "$RAW/qa-final.patch"
+            test "$(git -C exact-runtime rev-parse HEAD)" = "$RUNTIME"
+            test "$(git -C exact-runtime rev-parse HEAD^{tree})" = "$RTREE"
+            test "$(git -C exact-workflow rev-parse HEAD)" = "$GITHUB_SHA"
+            test "$(git -C exact-workflow rev-parse HEAD^)" = "$QA"
+            test ! -s "$RAW/runtime-final-status.txt"
+            test ! -s "$RAW/qa-final-status.txt"
+            test ! -s "$RAW/runtime-final.patch"
+            test ! -s "$RAW/qa-final.patch"
+          else
+            printf 'Exact checkout missing; no source proof.\n' > "$RAW/final-source-guard-red.txt"
+            exit 1
+          fi
+          if [[ -f "$RAW/export-seal.json" ]]; then
+            printf 'One exact dedicated QA-only export sealed. No actual browser route or hardware claim.\n' > "$RAW/final-status.txt"
+          else
+            printf 'RED or incomplete export; preserve all raw, no Web or iPad claim.\n' > "$RAW/final-status.txt"
+          fi
+      - name: Preserve exact diagnostics and raw screenshots even when failing
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tablet-web-touch-partition-build-raw
+          path: ${{ runner.temp }}/tc-tablet-raw
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
+  routes:
+    needs: build
+    if: github.ref == 'refs/heads/godot/future-v046-browser-atlas-modal-ui-hosted-qa' && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - group: atlas-modal-ui
+            seconds: 1800
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      GROUP: ${{ matrix.group }}
+      ROUTE_LIMIT: ${{ matrix.seconds }}
+    steps:
+      - name: Initialize partition raw identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/tc-tablet-route-raw"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf '{"runtime":"%s","runtime_tree":"%s","qa":"%s","workflow_sha":"%s","run_id":"%s","route_group":"%s","actual_hardware_ipad":false,"public_media_eligible":false,"status":"RED_PENDING"}\n' "$RUNTIME" "$RTREE" "$QA" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GROUP" > "$RAW/identity.json"
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-browser-atlas-modal-ui-hosted-qa
+          test "$GITHUB_RUN_ATTEMPT" = 1
+      - name: Checkout only exact independent partition QA source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: exact-workflow
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/tablet-web-atlas-modal-ui-qa.yml
+            /godot/tools/run_web_touch_e2e.py
+            /godot/tools/web_touch_cdp_stream.py
+            /godot/tools/test_web_touch_cdp_stream.py
+            /godot/tools/web_touch_cdp_surface.py
+            /godot/tools/test_web_touch_cdp_surface.py
+            /godot/tools/web_touch_transition_receipt.py
+            /godot/tools/test_web_touch_transition_receipt.py
+            /godot/tools/web_touch_qa_server.py
+            /godot/tools/web_touch_cdp_screencast.py
+            /godot/tools/test_web_touch_cdp_screencast.py
+            /godot/tools/web_touch_avalanche_reset.py
+            /godot/tools/test_web_touch_avalanche_reset.py
+            /godot/tools/web_touch_settings_scroll.py
+            /godot/tools/test_web_touch_settings_scroll.py
+      - name: Verify exact partition code before any browser work
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C exact-workflow rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C exact-workflow rev-parse HEAD^)" = "$QA"
+          test "$(git -C exact-workflow rev-parse "$QA^{tree}")" = "$QTREE"
+          test "$(git -C exact-workflow diff --name-only HEAD^ HEAD)" = .github/workflows/tablet-web-atlas-modal-ui-qa.yml
+          test -z "$(git -C exact-workflow status --porcelain --untracked-files=all)"
+          for spec in "godot/tools/run_web_touch_e2e.py:$DRIVER_BLOB" "godot/tools/web_touch_cdp_stream.py:$COLLECTOR_BLOB" "godot/tools/test_web_touch_cdp_stream.py:$COLLECTOR_TEST_BLOB" "godot/tools/web_touch_cdp_surface.py:$SURFACE_BLOB" "godot/tools/test_web_touch_cdp_surface.py:$SURFACE_TEST_BLOB" "godot/tools/web_touch_transition_receipt.py:$TRANSITION_RECEIPT_BLOB" "godot/tools/test_web_touch_transition_receipt.py:$TRANSITION_TEST_BLOB" "godot/tools/web_touch_qa_server.py:$PACE_HELPER_BLOB" "godot/tools/web_touch_cdp_screencast.py:$SCREENCAST_BLOB" "godot/tools/test_web_touch_cdp_screencast.py:$SCREENCAST_TEST_BLOB" "godot/tools/web_touch_avalanche_reset.py:$AVALANCHE_HELPER_BLOB" "godot/tools/test_web_touch_avalanche_reset.py:$AVALANCHE_TEST_BLOB" "godot/tools/web_touch_settings_scroll.py:$SETTINGS_SCROLL_BLOB" "godot/tools/test_web_touch_settings_scroll.py:$SETTINGS_SCROLL_TEST_BLOB"; do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git -C exact-workflow rev-parse "$QA:$p")" = "$want"
+            test "$(git hash-object "exact-workflow/$p")" = "$want"
+          done
+          git -C exact-workflow show -s --format=%H%n%T%n%P HEAD | tee "$RAW/workflow-git.txt"
+      - name: Download the same single internal QA bundle from this run
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: tablet-web-touch-one-exact-qa-bundle
+          path: ${{ runner.temp }}/tc-ipad-bundle
+      - name: Verify bundle identity and exact file set before route
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/tc-ipad-bundle"
+          test -f "$bundle/export-seal.json";test -d "$bundle/dist"
+          cp "$bundle/export-seal.json" "$RAW/export-seal.json"
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"tc-ipad-bundle"
+          x=json.loads((p/"export-seal.json").read_text())
+          assert x["runtime_commit"]==os.environ["RUNTIME"] and x["runtime_tree"]==os.environ["RTREE"] and x["qa_commit"]==os.environ["QA"] and x["build_profile"]=="dedicated-ipad"
+          assert x["qa_only"] and not x["public_media_eligible"] and x["artifact_manifest_verified"]
+          actual={}
+          for f in (p/"dist").rglob("*"):
+              assert not f.is_symlink()
+              if f.is_file():
+                  h=hashlib.sha256()
+                  with f.open("rb") as stream:
+                      for b in iter(lambda:stream.read(1024*1024),b""):h.update(b)
+                  actual[f.relative_to(p/"dist").as_posix()]={"bytes":f.stat().st_size,"sha256":h.hexdigest()}
+          assert actual==x["files"]
+          print("Actual downloaded same immutable bundle",actual["index.pck"])
+          PY
+      - name: Install exact official Chrome for Testing and pinned Python driver
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/tc-ipad-chrome"
+          mkdir -p "$work"
+          cd "$work"
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 300 https://storage.googleapis.com/chrome-for-testing-public/151.0.7922.34/linux64/chrome-headless-shell-linux64.zip -o chrome-headless-shell-linux64.zip
+          test "$(stat -c %s chrome-headless-shell-linux64.zip)" = 120231126
+          echo '3cfc2bd00d1bafcf8a68dc74c9c92bb7150ddc8d26ade948a776316e1cec4f14  chrome-headless-shell-linux64.zip' | sha256sum -c | tee "$RAW/chrome-archive-sha.txt"
+          unzip -tq chrome-headless-shell-linux64.zip
+          unzip -q chrome-headless-shell-linux64.zip
+          chromium="$work/chrome-headless-shell-linux64/chrome-headless-shell"
+          test -x "$chromium"
+          test "$(stat -c %s "$chromium")" = 196975952
+          echo "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f  $chromium" | sha256sum -c | tee "$RAW/chrome-binary-sha.txt"
+          "$chromium" --version | tee "$RAW/chrome-version.txt"
+          grep -F '151.0.7922.34' "$RAW/chrome-version.txt"
+          ldd "$chromium" | tee "$RAW/chrome-dependencies.txt"
+          if grep -F 'not found' "$RAW/chrome-dependencies.txt"; then exit 1; fi
+          python3 -m venv "$RUNNER_TEMP/tc-ipad-venv"
+          py="$RUNNER_TEMP/tc-ipad-venv/bin/python"
+          "$py" -m pip install --disable-pip-version-check playwright==1.62.0 pillow==13.0.0
+          "$py" - <<'PY'
+          import importlib.metadata,json,pathlib,playwright
+          assert importlib.metadata.version("playwright")=="1.62.0"
+          assert importlib.metadata.version("pillow")=="13.0.0"
+          p=pathlib.Path(playwright.__file__).parent/"driver/package/browsers.json"
+          row=next(x for x in json.loads(p.read_text())["browsers"] if x["name"]=="chromium-headless-shell")
+          assert row["revision"]=="1234" and row["browserVersion"]=="151.0.7922.34",row
+          print(row)
+          PY
+          echo "BROWSER=$chromium" >> "$GITHUB_ENV"
+          echo "PYTHON_QA=$py" >> "$GITHUB_ENV"
+      - name: Exact strict surface helper controls (eight deterministic)
+        shell: bash
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          "$PYTHON_QA" exact-workflow/godot/tools/test_web_touch_cdp_surface.py 2>&1 | tee "$RAW/surface-helper-controls.log"
+          grep -F "Ran 8 tests" "$RAW/surface-helper-controls.log"
+          grep -x OK "$RAW/surface-helper-controls.log"
+          "$PYTHON_QA" exact-workflow/godot/tools/test_web_touch_cdp_screencast.py 2>&1 | tee "$RAW/screencast-helper-controls.log"
+          grep -F "Ran 8 tests" "$RAW/screencast-helper-controls.log"
+          grep -x OK "$RAW/screencast-helper-controls.log"
+      - name: One independent genuine dedicated mobile route
+        shell: bash
+        timeout-minutes: 38
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/tc-ipad-bundle"
+          timeout --signal=INT --kill-after=45s "${ROUTE_LIMIT}s" "$PYTHON_QA" exact-workflow/godot/tools/run_web_touch_e2e.py --dist "$bundle/dist" --seal "$bundle/export-seal.json" --out "$RAW/browser" --profile dedicated-ipad --route-group "$GROUP" --chromium "$BROWSER" 2>&1 | tee "$RAW/browser-driver.log"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ["RAW"]); x=json.loads((p/"browser/actual-touch-e2e.json").read_text())
+          assert x["status"]=="GREEN" and x["actual_group_complete"] is True and x["route_group"]==os.environ["GROUP"]
+          assert x["runtime_commit"]==os.environ["RUNTIME"] and x["runtime_tree"]==os.environ["RTREE"] and x["qa_commit"]==os.environ["QA"]
+          assert x["source_export_exact_after"] is True and x["actual_hardware_ipad"] is False and x["public_media_eligible"] is False
+          assert len(x["actual_browser_response_sha256"])==4
+          assert x["actual_atlas_modal_ui_only"] is True and not x["actual_screenshots"] and not x["actual_screenshot_attempts"] and not x["actual_completed_geographic_stages"] and not x["actual_completed_mode_ids"]
+          (p/"actual-route-green.json").write_text(json.dumps({"status":"GREEN","route_group":x["route_group"],"runtime":x["runtime_commit"],"qa":x["qa_commit"],"actual_hardware_ipad":False,"public_media_eligible":False},indent=2)+"\n")
+          PY
+      - name: Final exact partition QA guard, even on route failure
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RAW"
+          if ! git -C exact-workflow rev-parse HEAD >/dev/null 2>&1; then
+            printf 'No exact QA checkout; RED.\n' > "$RAW/final-source-guard-red.txt"
+            exit 1
+          fi
+          git -C exact-workflow status --porcelain --untracked-files=all | tee "$RAW/final-source-status.txt"
+          git -C exact-workflow diff --binary > "$RAW/final-source.patch"
+          test "$(git -C exact-workflow rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C exact-workflow rev-parse HEAD^)" = "$QA"
+          test ! -s "$RAW/final-source-status.txt"
+          test ! -s "$RAW/final-source.patch"
+          if [[ -f "$RAW/actual-route-green.json" ]]; then
+            printf 'Partition route GREEN only; does not qualify aggregate.\n' > "$RAW/final-route-status.txt"
+          else
+            printf 'RED or incomplete partition; preserve actual partial raw.\n' > "$RAW/final-route-status.txt"
+          fi
+      - name: Preserve all actual partition diagnostics and screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tablet-web-touch-partition-${{ matrix.group }}-raw
+          path: ${{ runner.temp }}/tc-tablet-route-raw
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
+  atlas_verify:
+    needs: [build, routes]
+    if: always() && github.ref == 'refs/heads/godot/future-v046-browser-atlas-modal-ui-hosted-qa' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      BUILD_RESULT: ${{ needs.build.result }}
+      ROUTES_RESULT: ${{ needs.routes.result }}
+    steps:
+      - name: Initialize independent Atlas raw
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/tc-tablet-aggregate-raw"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'Build result=%s\nRoute jobs result=%s\n' "$BUILD_RESULT" "$ROUTES_RESULT" | tee "$RAW/official-job-results.txt"
+      - name: Download exact build raw
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: tablet-web-touch-partition-build-raw
+          path: ${{ runner.temp }}/tc-tablet-build-raw
+      - name: Download exact Atlas route raw (absence is RED)
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: tablet-web-touch-partition-atlas-modal-ui-raw
+          path: ${{ runner.temp }}/tc-atlas-route-raw
+      - name: Independently verify actual GUI ownership, glyph, interaction and response evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' 2>&1 | tee "$RAW/atlas-verification.log"
+          import json,os,pathlib
+          raw=pathlib.Path(os.environ["RAW"]);tmp=pathlib.Path(os.environ["RUNNER_TEMP"])
+          result={"runtime":os.environ["RUNTIME"],"runtime_tree":os.environ["RTREE"],"qa":os.environ["QA"],"scope":"Irish Atlas UI only; actual engine GUI readback, not visual screenshot or gameplay","status":"RED","actual_hardware_ipad":False,"public_media_eligible":False,"actual_full_partitioned_touch_matrix":False,"build_job_result":os.environ["BUILD_RESULT"],"routes_job_result":os.environ["ROUTES_RESULT"]}
+          try:
+              build=tmp/"tc-tablet-build-raw";route=tmp/"tc-atlas-route-raw"
+              seal=json.loads((build/"export-seal.json").read_text())
+              identity=json.loads((route/"identity.json").read_text())
+              x=json.loads((route/"browser/actual-touch-e2e.json").read_text())
+              assert result["build_job_result"]==result["routes_job_result"]=="success"
+              assert identity["runtime"]==seal["runtime_commit"]==x["runtime_commit"]==result["runtime"]
+              assert identity["runtime_tree"]==seal["runtime_tree"]==x["runtime_tree"]==result["runtime_tree"]
+              assert identity["qa"]==seal["qa_commit"]==x["qa_commit"]==result["qa"]
+              assert str(identity["run_id"])==os.environ["GITHUB_RUN_ID"] and identity["workflow_sha"]==os.environ["GITHUB_SHA"]
+              assert seal["build_profile"]=="dedicated-ipad" and seal["artifact_manifest_verified"] and seal["qa_only"] and not seal["public_media_eligible"]
+              assert seal["only_overlay_paths"]==["godot/project.godot","godot/scripts/web_touch_e2e_readback_qa.gd","godot/scripts/web_touch_legacy_settings_actual_probe_qa.gd","godot/scripts/web_atlas_modal_layout_probe_qa.gd"]
+              assert seal["qa_atlas_probe_source_blob"]==os.environ["ATLAS_PROBE_BLOB"] and len(seal["qa_atlas_probe_sha256"])==64
+              assert x["status"]=="GREEN" and x["actual_group_complete"] and x["actual_atlas_modal_ui_only"] and x["source_export_exact_after"] and x["route_group"]=="atlas-modal-ui"
+              assert not x["actual_hardware_ipad"] and not x["public_media_eligible"] and not x["actual_screenshots"] and not x["actual_screenshot_attempts"] and not x["actual_completed_geographic_stages"] and not x["actual_completed_mode_ids"]
+              assert json.loads((route/"browser/browser-errors.json").read_text())==[]
+              responses={r["path"]:r for r in x["actual_browser_response_sha256"]}
+              assert len(responses)==len(x["actual_browser_response_sha256"])==4 and set(responses)=={"index.html","index.js","index.pck","index.wasm"}
+              for name,r in responses.items():
+                  assert r["actual_sha256"]==seal["files"][name]["sha256"] and r["actual_bytes"]==seal["files"][name]["bytes"] and r["actual_status"]==200 and r["loading_finished"] and not r["loading_failed"] and not r["cached"]
+                  if name in ("index.wasm","index.pck"):assert r["stream_enabled"] and r["streamed_bytes"]>0 and not r["small_body_retrieved"]
+              closed=[e for e in x["actual_state_evidence"] if e["label"]=="actual-atlas-foreground"]
+              nested=[e for e in x["actual_state_evidence"] if e["label"]=="actual-atlas-foreground-nested"]
+              assert len(closed)==7 and len(nested)==5
+              first=closed[0]["actual"];body=first["q"]["state"];entry=first["q"]["atlas_actual"]["settings_entry"]["id"]
+              for e in closed+nested:
+                  z=e["actual"];q=z["q"];s=q["state"];p=q["atlas_actual"];entry_row=q["controls"]["settings/web_entry"]
+                  assert p["actual_web"] and p["qa"] and p["atlas_owns_view"] and p["atlas"]["visible"] and p["choice_overlay_visible"]==(e["label"]=="actual-atlas-foreground-nested")
+                  assert not p["settings_entry"]["visible"] and p["settings_entry"]["id"]==entry and p["settings_entry"]["clip"][2:]==[0,0] and not entry_row["visible"] and not entry_row["enabled"] and not p["settings_visible"]
+                  for key in ("stage_arrow","tire_arrow"):
+                      g=p[key];assert g["valid"] and g["ends_with_covered_arrow"] and g["no_old_tofu_codepoint"] and g["glyph_index"]>0 and g["advance"]>0
+                  assert s["actual_render_scale_3d"]==1.0 and s["body_frozen"] is True and s["scene"].endswith("descent_explore.tscn") and s["career_mode"]==3
+                  for key in ("scene_instance_id","world_instance_id","body_instance_id","body_position","career_save_sha256","run_id","shots","stage_score","career_selected_tire"):assert s.get(key)==body.get(key)
+                  assert s["map"]["selected"]==body["map"]["selected"] and q["input_counters"]["key"]==q["input_counters"]["mouse_button"]==0 and z["viewport"]["dpr"]==2
+              witnesses=x["actual_dom_cancel_witnesses"]
+              assert any(w["label"]=="atlas-ui-real-passive-former-settings-tap" for w in witnesses)
+              assert all(m["error_logical"]<=2.5 for w in witnesses for m in w.get("actual_pointer_mapping",[]))
+              measured={m["key"] for m in x["actual_measured_touch_targets"] if m["kind"]=="actionable" and m["qualifies"] and min(m["clipped_css_width"],m["clipped_css_height"])>=44 and m["device_dpr"]==2}
+              assert {"explore/stage_open","explore/tire_open","explore/choice_back","explore/choice_row/0","explore/choice_row/1","explore/cancel_button","settings/web_entry","settings/return_button"}<=measured
+              final=x["last_actual_state"];p=final["q"]["atlas_actual"];assert not p["atlas_owns_view"] and p["settings_entry"]["visible"] and p["settings_entry"]["id"]==entry and not p["settings_visible"]
+              assert len([e for e in x["actual_state_evidence"] if e["label"]=="actual-atlas-modal-ui-only-completed"])==1
+              result.update(status="GREEN",actual_closed_modal_samples=len(closed),actual_nested_modal_samples=len(nested),actual_settings_id=entry,actual_pck_sha256=responses["index.pck"]["actual_sha256"])
+          except Exception as exc:
+              result["verification_error"]=repr(exc)
+          finally:
+              (raw/"atlas-ui-only.json").write_text(json.dumps(result,indent=2)+"\n")
+          print(json.dumps(result,indent=2));assert result["status"]=="GREEN"
+          PY
+      - name: Preserve independent Atlas-only result even RED
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tablet-web-atlas-ui-only-independent-verification-raw
+          path: ${{ runner.temp }}/tc-tablet-aggregate-raw
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
