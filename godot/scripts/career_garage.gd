@@ -40,6 +40,20 @@ var tier_labels:Array[Label]=[]
 var image_notes:Array[HBoxContainer]=[]
 var color_chips:Array[Array]=[]
 var footer_controls:BoxContainer
+var touch_short_layout_requested:=false
+var touch_short_layout_active:=false
+var short_margin:MarginContainer
+var short_contents:VBoxContainer
+var short_breadcrumb:Label
+var short_title:Label
+var short_collection_title:Label
+var short_collection_hint:Label
+var short_footer_caption:Label
+var short_load_button:Button
+var short_back_button:Button
+var short_mode_flags=Control.SIZE_FILL
+var short_mode_overrun=TextServer.OVERRUN_NO_TRIMMING
+var short_stage_overrun=TextServer.OVERRUN_NO_TRIMMING
 var tire_grid:GridContainer
 var stage_picker:OptionButton
 var mode_picker:OptionButton
@@ -122,13 +136,16 @@ func accent_for(id:String,design_id:int)->Color:
 	var c:Color=info.get("accent",Color("#a6afb7"));return c
 func _ready()->void:
 	detail_view_review=DetailView.enabled()
+	touch_short_layout_requested=ExperimentalFeatures.runtime_requested(&"touch_first_controls") and "--no-garage-touch-short-layout" not in OS.get_cmdline_user_args()
 	color=Color("#101820")
 	mouse_filter=Control.MOUSE_FILTER_STOP
 	var margin:=MarginContainer.new()
+	short_margin=margin
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for edge in ["top","bottom","left","right"]:margin.add_theme_constant_override("margin_"+edge,30)
 	add_child(margin)
 	var contents:=VBoxContainer.new()
+	short_contents=contents
 	contents.add_theme_constant_override("separation",10)
 	margin.add_child(contents)
 	var top:=HBoxContainer.new()
@@ -139,7 +156,9 @@ func _ready()->void:
 	var breadcrumb:=label("TIRE CHAOS    /    CAREER COLLECTION",15,COPPER)
 	breadcrumb.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	heading.add_child(breadcrumb)
+	short_breadcrumb=breadcrumb
 	heading.add_child(display_label("THE GARAGE",49,WHITE))
+	short_title=heading.get_child(heading.get_child_count()-1) as Label
 	overview=label("",19,ICE)
 	overview.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	overview.size_flags_horizontal=Control.SIZE_EXPAND_FILL;overview.size_flags_stretch_ratio=.9
@@ -147,6 +166,7 @@ func _ready()->void:
 	overview.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	top.add_child(overview)
 	var back:=Button.new()
+	short_back_button=back
 	back.text="RETURN  [Esc]"
 	button_skin(back)
 	back.size_flags_vertical=Control.SIZE_SHRINK_CENTER
@@ -165,7 +185,9 @@ func _ready()->void:
 	collection.size_flags_horizontal=Control.SIZE_EXPAND_FILL;collection.size_flags_stretch_ratio=.88
 	body_layout.add_child(collection)
 	collection.add_child(display_label("01   /   TIRE COLLECTION",23,ICE))
+	short_collection_title=collection.get_child(collection.get_child_count()-1) as Label
 	collection.add_child(label("Select an earned tire or inspect any locked class.",13,MUTED))
+	short_collection_hint=collection.get_child(collection.get_child_count()-1) as Label
 	catalog_scroll=ScrollContainer.new()
 	catalog_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	catalog_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
@@ -338,6 +360,7 @@ func _ready()->void:
 	controls.add_theme_constant_override("separation",12)
 	contents.add_child(controls)
 	controls.add_child(display_label("NEXT DESCENT",22,COPPER))
+	short_footer_caption=controls.get_child(controls.get_child_count()-1) as Label
 	mode_picker=OptionButton.new()
 	mode_picker.fit_to_longest_item=false
 	for n in Runtime.MODES.slice(0,3):mode_picker.add_item(n)
@@ -347,6 +370,8 @@ func _ready()->void:
 		if recommended>=0:stage_picker.select(recommended)
 		_refresh_stages();_refresh_fitting();_refresh_route_context())
 	controls.add_child(mode_picker)
+	short_mode_flags=mode_picker.size_flags_horizontal
+	short_mode_overrun=mode_picker.text_overrun_behavior
 	stage_picker=OptionButton.new()
 	stage_picker.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	stage_picker.fit_to_longest_item=false
@@ -354,7 +379,9 @@ func _ready()->void:
 	stage_picker.item_selected.connect(func(_i:int):_refresh_fitting();_refresh_route_context())
 	button_skin(stage_picker)
 	controls.add_child(stage_picker)
+	short_stage_overrun=stage_picker.text_overrun_behavior
 	var load_button:=Button.new()
+	short_load_button=load_button
 	load_button.text="LOAD MOUNTAIN  →"
 	button_skin(load_button,true)
 	load_button.pressed.connect(func():
@@ -368,7 +395,9 @@ func _ready()->void:
 		true_scale_button.focus_neighbor_bottom=preview_tabs[0].get_path();detail_view_button.focus_neighbor_bottom=preview_tabs[1].get_path()
 		preview_tabs[0].focus_neighbor_top=true_scale_button.get_path();preview_tabs[1].focus_neighbor_top=detail_view_button.get_path()
 		visibility_changed.connect(_detail_visibility_changed)
-	resized.connect(_responsive_layout);_responsive_layout();hide()
+	resized.connect(_responsive_layout)
+	if touch_short_layout_requested:get_viewport().size_changed.connect(_responsive_layout)
+	_responsive_layout();hide()
 func _select_preview_tab(index:int)->void:
 	if index<0 or index>=preview_panels.size():return
 	var changed:=active_preview_tab!=index
@@ -381,12 +410,15 @@ func _select_preview_tab(index:int)->void:
 func _responsive_layout()->void:
 	if not is_instance_valid(tire_grid) or not is_instance_valid(hero_scroll):return
 	var w:=size.x if size.x>10. else 1600.;var h:=size.y if size.y>10. else 900.
-	overview.add_theme_font_size_override("font_size",19 if w>=1200. else 17)
+	# Gate from the actual viewport, not a child's overflowing minimum.
+	var viewport:=get_viewport().get_visible_rect().size
+	_apply_short_touch_layout(touch_short_layout_requested and viewport.x<1000.0 and viewport.y<560.0)
+	overview.add_theme_font_size_override("font_size",15 if touch_short_layout_active else (19 if w>=1200. else 17))
 	var columns:=3 if w>=1860. else (2 if w>=980. else 1)
 	tire_grid.columns=columns
 	hero_scroll.custom_minimum_size.x=clampf(w*.34,350.,540.)
 	hero_column.custom_minimum_size.x=hero_scroll.custom_minimum_size.x
-	var available:=maxf(190.,w-60.-20.-hero_scroll.custom_minimum_size.x)
+	var available:=maxf(190.,w-(24. if touch_short_layout_active else 60.)-(10. if touch_short_layout_active else 20.)-hero_scroll.custom_minimum_size.x)
 	var card_width:=clampf((available-10.*float(columns-1)-18.)/float(columns),175.,292.)
 	card_height_floor=270. if h>=760. else 232.
 	for i in rows.size():
@@ -400,10 +432,36 @@ func _responsive_layout()->void:
 	# Maintain the generous standard studio but avoid cropped pedestal on
 	# short wide canvases; narrow stacks keep the full scrollable studio.
 	if not is_instance_valid(showroom_split):return
-	if footer_controls:footer_controls.vertical=w<900.
+	if footer_controls:footer_controls.vertical=w<900. and not touch_short_layout_active
 	for tab in preview_tabs:
 		if inspected>=0 and inspected<rows.size():tab.focus_neighbor_left=rows[inspected].get_path()
 	_schedule_measured_layout()
+
+func _apply_short_touch_layout(active:bool)->void:
+	if touch_short_layout_active==active:return
+	touch_short_layout_active=active
+	# Layout and ornamental typography only. The original picker/load/
+	# Return nodes and their callbacks never move, duplicate or change.
+	for edge in ["top","bottom","left","right"]:short_margin.add_theme_constant_override("margin_"+edge,12 if active else 30)
+	short_contents.add_theme_constant_override("separation",4 if active else 10)
+	body_layout.add_theme_constant_override("separation",10 if active else 20)
+	hero_column.add_theme_constant_override("separation",5 if active else 7)
+	footer_controls.add_theme_constant_override("separation",8 if active else 12)
+	short_breadcrumb.visible=not active
+	short_collection_hint.visible=not active
+	short_footer_caption.visible=not active
+	short_title.add_theme_font_size_override("font_size",34 if active else 49)
+	short_collection_title.add_theme_font_size_override("font_size",18 if active else 23)
+	hero_name.add_theme_font_size_override("font_size",30 if active else 42)
+	hero_rank.add_theme_font_size_override("font_size",16 if active else 20)
+	hero_size.add_theme_font_size_override("font_size",13 if active else 15)
+	mode_note.add_theme_font_size_override("font_size",13 if active else 14)
+	for tab in preview_tabs:tab.add_theme_font_size_override("font_size",18 if active else 22)
+	for button in [short_back_button,short_load_button,mode_picker,stage_picker]:
+		button.add_theme_font_size_override("font_size",16 if active else 18)
+	mode_picker.size_flags_horizontal=Control.SIZE_EXPAND_FILL if active else short_mode_flags
+	mode_picker.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS if active else short_mode_overrun
+	stage_picker.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS if active else short_stage_overrun
 
 # The card's anchored MarginContainer does not size its Button ancestor.
 # Measure actual typography/art minimums; never hide the tire name/spec.
