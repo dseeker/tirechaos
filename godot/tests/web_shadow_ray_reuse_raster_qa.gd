@@ -70,6 +70,29 @@ func make_world(witness:bool)->Dictionary:
 		Projector.install(sun);system=sun.get_node_or_null("WebStableGroundShadows") as WebStableGroundShadows
 	if system!=null:system.set_physics_process(false)
 	return {"stage":stage,"camera":camera,"sun":sun,"tire":tire,"system":system}
+# Diagnostic-only calibration and raw authoritative render-server readback.
+# Keep the original convenience getter assertion until actual evidence exists.
+func primitive_readback(mesh:ImmediateMesh)->Dictionary:
+	var raw_mesh:Variant=mesh.surface_get_primitive_type(0)
+	var rs:=RenderingServer.mesh_get_surface(mesh.get_rid(),0)
+	return {"mesh_getter":raw_mesh,"mesh_getter_type":typeof(raw_mesh),"mesh_triangle_constant":int(Mesh.PRIMITIVE_TRIANGLES),"rs_primitive":rs.get("primitive"),"rs_triangle_constant":int(RenderingServer.PRIMITIVE_TRIANGLES),"rs_vertex_count":rs.get("vertex_count"),"rs_index_count":rs.get("index_count"),"rs_keys":rs.keys()}
+
+func primitive_calibration()->Array:
+	var rows:Array=[]
+	for mode in [Mesh.PRIMITIVE_POINTS,Mesh.PRIMITIVE_LINES,Mesh.PRIMITIVE_TRIANGLES]:
+		var m:=ImmediateMesh.new()
+		m.surface_begin(mode)
+		m.surface_add_vertex(Vector3.ZERO)
+		if mode!=Mesh.PRIMITIVE_POINTS:m.surface_add_vertex(Vector3.RIGHT)
+		if mode==Mesh.PRIMITIVE_TRIANGLES:m.surface_add_vertex(Vector3.UP)
+		m.surface_end()
+		var row:=primitive_readback(m)
+		row["requested"]=int(mode)
+		row["actual_array_vertices"]=m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size()
+		check(row.rs_primitive==int(mode) and row.rs_vertex_count==row.actual_array_vertices,"actual known uploaded primitive calibration")
+		rows.append(row)
+	return rows
+
 func geometry(w:Dictionary)->Dictionary:
 	var system:WebStableGroundShadows=w.system
 	var camera:Camera3D=w.camera
@@ -84,7 +107,10 @@ func geometry(w:Dictionary)->Dictionary:
 		var mat:ShaderMaterial=slot.mat
 		var vertices:Array=[];var uv:Array=[];var pixels:Array=[]
 		var count:=mesh.get_surface_count()
+		var primitive:Dictionary={}
 		if count>0:
+			primitive=primitive_readback(mesh)
+			check(primitive.rs_primitive==primitive.rs_triangle_constant and primitive.rs_vertex_count==24,"actual uploaded rendering-server triangle primitive and vertex count")
 			var a:=mesh.surface_get_arrays(0)
 			check(a.size()==Mesh.ARRAY_MAX and a[Mesh.ARRAY_VERTEX] is PackedVector3Array and a[Mesh.ARRAY_TEX_UV] is PackedVector2Array,"actual immediate surface arrays")
 			if a.size()==Mesh.ARRAY_MAX and a[Mesh.ARRAY_VERTEX] is PackedVector3Array and a[Mesh.ARRAY_TEX_UV] is PackedVector2Array:
@@ -98,7 +124,7 @@ func geometry(w:Dictionary)->Dictionary:
 		var source:=str(caster.get_path()) if is_instance_valid(caster) else ""
 		var strength:Variant=mat.get_shader_parameter("strength")
 		check(not visual.visible or (count==1 and strength is float and strength>0 and strength<=.65),"actual visible shader has configured strength and mesh")
-		slots.append({"slot":i,"caster":source,"visible":visual.visible,"strength":strength,"pose":pose(visual.global_transform),"vertices":vertices,"uv":uv,"viewport_vertices":pixels,"surface_count":count,"aabb":[v3(mesh.get_aabb().position),v3(mesh.get_aabb().size)],"updated":slot.updated})
+		slots.append({"slot":i,"caster":source,"visible":visual.visible,"strength":strength,"pose":pose(visual.global_transform),"vertices":vertices,"uv":uv,"viewport_vertices":pixels,"surface_count":count,"actual_primitive_readback":primitive,"aabb":[v3(mesh.get_aabb().position),v3(mesh.get_aabb().size)],"updated":slot.updated})
 	var snap:=system.snapshot()
 	return {"slots":slots,"actors":actors,"camera":{"pose":pose(camera.global_transform),"fov":camera.fov,"projection":camera.projection,"near":camera.near,"far":camera.far,"cull_mask":camera.cull_mask},"sun":pose(w.sun.global_transform),"snapshot":snap,"elapsed":system.elapsed,"select_clock":system.select_clock,"last_queries":system.queries}
 func pixels()->String:
@@ -164,8 +190,9 @@ func run_world(witness:bool)->Dictionary:
 	return {"rows":rows,"reuse_active":expected,"actual_reusable_allocations":allocations}
 func _ready()->void:
 	if not OS.has_feature("web"):check(false,"actual Web only");get_tree().quit(1);return
+	var calibration:=primitive_calibration()
 	var actual_a:=await run_world(false)
 	var actual_b:=await run_world(true)
 	var version:=Engine.get_version_info()
-	var report:Dictionary={"checks":checks,"failures":bad,"engine":{"major":int(version.major),"minor":int(version.minor),"patch":int(version.patch),"status":str(version.status),"build":str(version.build),"hash":str(version.hash)},"renderer":RenderingServer.get_current_rendering_method(),"physics_engine":ProjectSettings.get_setting("physics/3d/physics_engine"),"physics_hz":Engine.physics_ticks_per_second,"quality_scale":get_viewport().scaling_3d_scale,"actual_full_quality":WebProfile.ipad_full_quality_active(),"production":actual_a,"ray_witness":actual_b}
+	var report:Dictionary={"checks":checks,"failures":bad,"engine":{"major":int(version.major),"minor":int(version.minor),"patch":int(version.patch),"status":str(version.status),"build":str(version.build),"hash":str(version.hash)},"renderer":RenderingServer.get_current_rendering_method(),"physics_engine":ProjectSettings.get_setting("physics/3d/physics_engine"),"physics_hz":Engine.physics_ticks_per_second,"quality_scale":get_viewport().scaling_3d_scale,"actual_full_quality":WebProfile.ipad_full_quality_active(),"actual_primitive_calibration":calibration,"production":actual_a,"ray_witness":actual_b}
 	JavaScriptBridge.eval("window.__projectorRasterResult="+JSON.stringify(report),true)

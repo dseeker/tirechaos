@@ -135,6 +135,7 @@ def validate(arm,result,folder):
 
 def run(args):
     out=args.out;out.mkdir(parents=True,exist_ok=False)
+    selected_arms={"stock":ARMS["stock"]} if args.diagnostic_stock_only else ARMS
     project=out/"project";project.mkdir();dist=out/"dist";dist.mkdir()
     for path,expected in PINS.items():
         data=(ROOT/path).read_bytes();assert git_sha(data)==expected,path
@@ -154,7 +155,7 @@ def run(args):
     for n,h in ENGINE.items():
         data=(args.engine_dir/n).read_bytes();assert sha(data)==h,n;(dist/n).write_bytes(data)
     godot("export","--headless","--export-pack","Web",str((dist/"index.pck").resolve()))
-    for arm,flags in ARMS.items():(dist/(arm+".html")).write_text(HTML.replace("ARGS",json.dumps(["--",*flags])))
+    for arm,flags in selected_arms.items():(dist/(arm+".html")).write_text(HTML.replace("ARGS",json.dumps(["--",*flags])))
     manifest={f.name:sha(f.read_bytes()) for f in dist.iterdir()}
     (out/"sealed.json").write_text(json.dumps(manifest,indent=2)+"\n")
     from playwright.sync_api import sync_playwright
@@ -165,7 +166,7 @@ def run(args):
         with sync_playwright() as pw:
             browser=pw.chromium.launch(executable_path=str(args.browser),headless=True,args=["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"])
             assert browser.version=="151.0.7922.34"
-            for arm in ARMS:
+            for arm in selected_arms:
                 folder=out/arm;folder.mkdir()
                 context=browser.new_context(viewport={"width":960,"height":540},device_scale_factor=1,has_touch=True)
                 page=context.new_page();cdp=context.new_cdp_session(page)
@@ -224,6 +225,11 @@ def run(args):
                 finally:
                     (folder/"captures.json").write_text(json.dumps(captures,indent=2)+"\n");(folder/"console.log").write_text("\n".join(console)+"\n");(folder/"errors.json").write_text(json.dumps(errors)+"\n");context.close()
             browser.close()
+        if args.diagnostic_stock_only:
+            assert set(reports)=={"stock"}
+            (out/"summary.json").write_text(json.dumps({"status":"DIAGNOSTIC_ONLY_STOCK_GREEN","actual_stock_only":True,"actual_four_independent_arms":False,"actual_tiny_projector_geometry_raster_parity":False,"actual_full_game_temporal_accepted":False,"actual_hardware_ipad":False,"performance_claim":False},indent=2)+"\n")
+            return
+        assert set(reports)==set(ARMS)
         for arm in ("positive","negative"):
             assert reports[arm]==reports["stock"],("actual ordered geometry / canonical full ray / contribution mismatch",arm)
             for phase in range(5):
@@ -240,4 +246,5 @@ def run(args):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     for name in ("godot","engine-dir","browser","out"):p.add_argument("--"+name,type=Path,required=True)
+    p.add_argument("--diagnostic-stock-only",action="store_true",help="Actual stock diagnostic only; never projector cross-arm parity acceptance")
     run(p.parse_args())
