@@ -87,6 +87,42 @@ static func layout(height:Callable,safe:Callable,origin:Vector2,branch_routes:=f
 		if not branches.is_empty():result["branch_ground"]=branches
 	return result
 
+# Ground-only alternates are intended as rolling routes, not cliff gaps.
+# Measure the entire approach and chain footprint at metre intervals, using
+# only source terrain. Limit absolute downhill grade and consecutive-grade
+# change; no tire, launch speed, observed flight path or goal score input.
+static func branch_ground_corridor(height:Callable,safe:Callable,site:Vector2,direction:Vector2)->Dictionary:
+	var previous_grade:=0.0
+	var max_downhill:=0.0
+	var max_grade_change:=0.0
+	var max_crossfall:=0.0
+	var samples:=0
+	var side:=direction.orthogonal()
+	for i in 20:
+		var q:=site+direction*(float(i)-5.0)
+		var grade:=terrain_grade(height,q,direction)
+		if grade<-.50 or grade>.04:return {}
+		max_downhill=maxf(max_downhill,-grade)
+		if i>0:
+			var change:=absf(grade-previous_grade)
+			if change>.18:return {}
+			max_grade_change=maxf(max_grade_change,change)
+			var prior:=q-direction
+			var measured_step:=float(height.call(q.x,q.y))-float(height.call(prior.x,prior.y))
+			if measured_step<-.50 or measured_step>.08:return {}
+			max_downhill=maxf(max_downhill,-measured_step)
+		previous_grade=grade
+		for lateral:float in [-1.4,0.,1.4]:
+			var p:=q+side*lateral
+			if not safe.call(p):return {}
+			var lateral_grade:=terrain_grade(height,p,direction)
+			var crossfall:=absf(terrain_grade(height,p,side))
+			if lateral_grade<-.50 or lateral_grade>.08 or crossfall>.32:return {}
+			max_downhill=maxf(max_downhill,-lateral_grade)
+			max_crossfall=maxf(max_crossfall,crossfall)
+		samples+=1
+	return {"samples":samples,"max_downhill_grade":max_downhill,"max_adjacent_grade_change":max_grade_change,"max_crossfall":max_crossfall}
+
 static func branch_ground_routes(height:Callable,safe:Callable,origin:Vector2,candidates:Array[Dictionary],primary:Dictionary)->Array[Dictionary]:
 	# Original primary/ramp/air choice is already final. Select additional
 	# complete ground-only chains from the same measured independent pool.
@@ -112,20 +148,16 @@ static func branch_ground_routes(height:Callable,safe:Callable,origin:Vector2,ca
 			if primary.has("ramp_site") and site.distance_to(primary.ramp_site)<42.0:continue
 			var angle:float=candidate.heading;var direction:=Vector2.from_angle(angle)
 			var approach:=site-direction*5.0
-			# Additional open, traversable approach footprint; retain original
-			# measured route grades and candidate slope/crossfall checks.
+			var corridor:=branch_ground_corridor(height,safe,site,direction)
+			if corridor.is_empty():continue
 			var valid:=true
-			for lateral:float in [-1.4,0.,1.4]:
-				var p:=approach+direction.orthogonal()*lateral
-				if not safe.call(p) or terrain_grade(height,p,direction)<-.65 or terrain_grade(height,p,direction)>.04 or absf(terrain_grade(height,p,direction.orthogonal()))>.32:valid=false;break
-			if not valid:continue
 			for p3:Vector3 in centers:
 				for old in used_centers:
 					if Vector2(p3.x-old.x,p3.z-old.z).length()<12.0:valid=false;break
 				if not valid:break
 			if not valid:continue
 			var sequence:="GROUND-B" if side<0. else "GROUND-C"
-			var row:Dictionary={"sequence":sequence,"site":site,"heading":angle,"points":centers.duplicate(),"summit_bearing_deg":fposmod(rad_to_deg(atan2(site.x-origin.x,-(site.y-origin.y))),360.0),"approach":approach}
+			var row:Dictionary={"sequence":sequence,"site":site,"heading":angle,"points":centers.duplicate(),"summit_bearing_deg":fposmod(rad_to_deg(atan2(site.x-origin.x,-(site.y-origin.y))),360.0),"approach":approach,"ground_corridor":corridor}
 			branches.append(row);used_sites.append(site);used_bearings.append(bearing);used_centers.append_array(centers)
 			break
 	return branches

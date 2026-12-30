@@ -45,7 +45,7 @@ func plan_json(p:Dictionary)->Dictionary:
 	for b in p.get("branch_ground",[]):
 		var points:Array=[]
 		for q:Vector3 in b.points:points.append(vec(q))
-		result.branches.append({"sequence":b.sequence,"site":xy(b.site),"heading":b.heading,"approach":xy(b.approach),"summit_bearing_deg":b.summit_bearing_deg,"points":points})
+		result.branches.append({"sequence":b.sequence,"site":xy(b.site),"heading":b.heading,"approach":xy(b.approach),"summit_bearing_deg":b.summit_bearing_deg,"points":points,"ground_corridor":b.ground_corridor.duplicate(true)})
 	return result
 func read_preview()->Dictionary:
 	# Separate off-tree read-only planner adapter, no scene geometry. Uses
