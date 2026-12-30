@@ -19,6 +19,7 @@ const FINE_MAX_CELLS:=240
 const FINE_LEAVES:=3
 var fine_active:=false
 var lush_active:=false
+var complementary_coverage:IrishSwardComplementaryCoverage
 const LUSH_LEAVES:=3
 const LUSH_TRIS_PER_LEAF:=7
 var eco:Node
@@ -42,6 +43,8 @@ func configure(owner:Node)->bool:
 	eco=owner;world=eco.world;profile=eco.profile
 	fine_active=ExperimentalFeatures.runtime_requested(&"irish_plush_fine_sward")
 	lush_active=fine_active and IrishLushSource.ready(false,profile.stage) and IrishLushSource.ground_bound(world.ground_material)
+	if IrishSwardComplementaryCoverage.eligible(OS.has_feature("web"),RenderingServer.get_current_rendering_method(),eco.low,profile.stage,ExperimentalFeatures.runtime_requested(&"irish_sward_complementary_lod"),lush_active,"grass"):
+		complementary_coverage=IrishSwardComplementaryCoverage.new()
 	var tex:=load(IrishLushSource.LEAF_COLOR if lush_active else (FINE_SOURCE_COLOR if fine_active else SOURCE_COLOR)) as Texture2D
 	if tex==null or tex.get_width()!=1024 or tex.get_height()!=1024:return false
 	material=ShaderMaterial.new();material.shader=preload("res://shaders/irish_plush_lush_sward.gdshader") if lush_active else (preload("res://shaders/irish_plush_fine_sward.gdshader") if fine_active else preload("res://shaders/irish_plush_sward.gdshader"))
@@ -145,6 +148,7 @@ func records(k:Vector2i)->Array[Dictionary]:
 func _key(p:Vector2)->Vector2i:return Vector2i((p/CELL).floor())
 func _center(k:Vector2i)->Vector2:return (Vector2(k)+Vector2.ONE*.5)*CELL
 func _drop(k:Vector2i)->void:
+	if complementary_coverage!=null:complementary_coverage.remove_cell(k)
 	var part:Dictionary=cells[k];var n:MultiMeshInstance3D=part.node
 	roots-=int(part.count);remove_child(n);n.queue_free();cells.erase(k);retires+=1
 func _add(k:Vector2i)->void:
@@ -170,6 +174,31 @@ func _add(k:Vector2i)->void:
 	add_child(inst);inst.position=origin
 	cells[k]={"node":inst,"count":data.size(),"root_sha":hash_context.finish().hex_encode()}
 	roots+=data.size();peak_roots=maxi(peak_roots,roots);builds+=1
+	if complementary_coverage!=null:
+		var counts:=IrishSwardComplementaryCoverage.root_counts(k,data)
+		var qualified:=PackedByteArray();qualified.resize(counts.size());qualified.fill(0)
+		# An actual non-empty accepted-root bin is necessary, but not
+		# sufficient. Source-dominant class 0 must also cover the center
+		# and all inset corners. Other habitats keep their legacy stems.
+		for by in IrishSwardComplementaryCoverage.BINS:
+			for bx in IrishSwardComplementaryCoverage.BINS:
+				var index:int=by*IrishSwardComplementaryCoverage.BINS+bx
+				if counts[index]<4:continue
+				var center:Vector2=Vector2(k)*CELL+(Vector2(bx,by)+Vector2(.5,.5))*IrishSwardComplementaryCoverage.SUBCELL
+				var all_qualified:bool=true
+				for offset in [Vector2.ZERO,Vector2(-.11,-.11),Vector2(.11,-.11),Vector2(-.11,.11),Vector2(.11,.11)]:
+					var point:Vector2=center+offset
+					if not _complementary_source_site(point):all_qualified=false;break
+				if all_qualified:qualified[index]=1
+		complementary_coverage.add_cell(k,counts,qualified)
+func _complementary_source_site(p:Vector2)->bool:
+	if not Rect2(profile.minimum,profile.dimensions()).has_point(p) or world.in_lake(p.x,p.y) or not eco._is_clear(p):return false
+	if profile is IrishMappedTerrain and not (profile as IrishMappedTerrain).class_at(p) in [1,2,3,4]:return false
+	var y:float=world.surface_fx_height(p.x,p.y)
+	var n:Vector3=profile.normal_at(p.x,p.y)
+	if n.y<.83 or not is_finite(y):return false
+	var cover:Color=world.regional_landcover_art.weights(p,y,n)
+	return IrishSwardComplementaryCoverage.source_qualified(cover)
 func sync(eye:Vector3)->void:
 	var p:=Vector2(eye.x,eye.z)
 	material.set_shader_parameter("sward_eye",eye)
@@ -187,6 +216,7 @@ func sync(eye:Vector3)->void:
 			if _center(k).distance_to(p)<=_load_m() and not cells.has(k) and not empty_cells.has(k):wanted.append(k)
 	wanted.sort_custom(func(x,y):return _center(x).distance_squared_to(p)<_center(y).distance_squared_to(p))
 	for k in wanted:_add(k)
+	if complementary_coverage!=null:complementary_coverage.refresh(p)
 func observe(tire:TireDeformableBody,spec:Dictionary,active:bool)->void:
 	trail.observe(world,tire,spec,active,valid_site)
 func step(delta:float,eye:Vector3)->void:
@@ -199,4 +229,6 @@ func step(delta:float,eye:Vector3)->void:
 func snapshot()->Dictionary:
 	var hashes:Dictionary={}
 	for k in cells:hashes[str(k)]=cells[k].root_sha
-	return {"enabled":true,"resident_cells":cells.size(),"roots":roots,"peak_roots":peak_roots,"triangles":roots*(LUSH_LEAVES*LUSH_TRIS_PER_LEAF if lush_active else (FINE_LEAVES*5 if fine_active else 5)),"individual_leaves":roots*(LUSH_LEAVES if lush_active else (FINE_LEAVES if fine_active else 1)),"fine_active":fine_active,"lush_active":lush_active,"builds":builds,"retires":retires,"refused":refused,"root_hashes":hashes,"cell_m":CELL,"grid":GRID,"fade_m":[FINE_FADE_START,FINE_FADE_END] if fine_active else [FADE_IN_M,FADE_OUT_M],"load_m":_load_m(),"retire_m":_exit_m(),"max_cells":_maximum_cells(),"contact":trail.snapshot(),"source_leaf":IrishLushSource.LEAF_COLOR if lush_active else (FINE_SOURCE_COLOR if fine_active else SOURCE_COLOR)}
+	var result:Dictionary={"enabled":true,"resident_cells":cells.size(),"roots":roots,"peak_roots":peak_roots,"triangles":roots*(LUSH_LEAVES*LUSH_TRIS_PER_LEAF if lush_active else (FINE_LEAVES*5 if fine_active else 5)),"individual_leaves":roots*(LUSH_LEAVES if lush_active else (FINE_LEAVES if fine_active else 1)),"fine_active":fine_active,"lush_active":lush_active,"builds":builds,"retires":retires,"refused":refused,"root_hashes":hashes,"cell_m":CELL,"grid":GRID,"fade_m":[FINE_FADE_START,FINE_FADE_END] if fine_active else [FADE_IN_M,FADE_OUT_M],"load_m":_load_m(),"retire_m":_exit_m(),"max_cells":_maximum_cells(),"contact":trail.snapshot(),"source_leaf":IrishLushSource.LEAF_COLOR if lush_active else (FINE_SOURCE_COLOR if fine_active else SOURCE_COLOR)}
+	if complementary_coverage!=null:result["complementary_coverage"]=complementary_coverage.snapshot()
+	return result

@@ -15,6 +15,8 @@ var low:=true
 var stage:=0
 var models:Array[Dictionary]=[]
 var mats:Array[ShaderMaterial]=[]
+var complementary_legacy_mats:Array[ShaderMaterial]=[]
+var complementary_legacy_requested:bool=false
 var clear_grid:Dictionary={}
 var wood_grid:Dictionary={}
 var live:Dictionary={}
@@ -77,6 +79,7 @@ var stable_tire_guard_roots:=0
 func configure(owner:RegionalUplandLandscape)->bool:
 	geo=owner;world=geo.world;profile=geo.profile;low=geo.low_budget;stage=geo.stage
 	stable_stream=ExperimentalFeatures.runtime_requested(&"stable_regional_ground_stream")
+	complementary_legacy_requested=ExperimentalFeatures.runtime_requested(&"irish_sward_complementary_lod") and IrishLushSource.ready(OS.has_feature("web"),stage) and IrishLushSource.ground_bound(world.ground_material) and not low
 	habitat_noise.seed=52483+stage*293;habitat_noise.frequency=.031;habitat_noise.fractal_octaves=3
 	fine_noise.seed=81917+stage*797;fine_noise.frequency=.19;fine_noise.fractal_octaves=2
 	if not _load_assets():return false
@@ -90,6 +93,11 @@ func configure(owner:RegionalUplandLandscape)->bool:
 
 func _material(color:Texture2D,normal:Texture2D,h:float,wind:float,kind:String)->ShaderMaterial:
 	var m:=ShaderMaterial.new();m.shader=preload("res://shaders/regional_ground_ecology.gdshader")
+	# The original shader resource remains byte-identical for all Web,
+	# ordinary, other-stage and explicit-negative material creation.
+	if complementary_legacy_requested and kind in ["grass","turf"]:
+		m.shader=preload("res://shaders/regional_ground_ecology_complementary.gdshader")
+		complementary_legacy_mats.append(m)
 	m.set_shader_parameter("plant_color",color);m.set_shader_parameter("plant_normal",normal)
 	m.set_shader_parameter("use_normal",not low and normal!=null)
 	m.set_shader_parameter("height_m",h);m.set_shader_parameter("wind_response",wind)
@@ -476,7 +484,10 @@ func step(delta:float,tire:Vector3,motion:float)->void:
 		m.set_shader_parameter("clock",clock);m.set_shader_parameter("tire_position",tire);m.set_shader_parameter("tire_motion",motion)
 	var camera:=get_viewport().get_camera_3d()
 	var eye:=camera.global_position if is_instance_valid(camera) else tire
-	if is_instance_valid(plush_sward):plush_sward.step(delta,eye)
+	if is_instance_valid(plush_sward):
+		plush_sward.step(delta,eye)
+		if plush_sward.complementary_coverage!=null:
+			for mat in complementary_legacy_mats:plush_sward.complementary_coverage.bind(mat,eye)
 	if stable_stream:
 		_stable_set_camera(eye)
 		# Actual free camera teleport/orbit jump gets world-anchored near cells
@@ -492,7 +503,9 @@ func snapshot()->Dictionary:
 	for tier in budget_blocked.values():
 		if tier==(1 if stable_stream else 2):blocked_near+=1
 	var result:Dictionary={"tire_close_guard_active":_stable_tire_guard_center().is_finite(),"tire_close_guard_builds":stable_tire_guard_builds,"tire_close_guard_roots":stable_tire_guard_roots,"stable_stream":stable_stream,"stable_counts":stable_counts.duplicate(),"stable_triangles":stable_triangles.duplicate(),"stable_builds":stable_builds,"stable_evictions":stable_evictions,"stable_primes":stable_primes,"near_stream_added":stable_near_added,"near_stream_removed":stable_near_removed,"prime_near_added":stable_prime_near_added,"max_incremental_build_ms":max_incremental_build_ms,"fully_faded_reclaims":stable_faded_reclaims,"fully_faded_reclaimed_roots":stable_faded_reclaimed_roots,"reserve_borrowed_builds":stable_borrowed_builds,"stage":stage,"low":low,"live_cells":live.size(),"instances":instances,"triangles":triangles,"roles":role_counts,"peak_cells":peak_cells,"peak_instances":peak_instances,"peak_triangles":peak_triangles,"rebuilds":rebuilds,"pending":pending,"budget_blocked":budget_blocked.size(),"blocked_near":blocked_near,"budget_rejections":budget_rejections,"close_pending":close_pending,"close_cells":close_live.size(),"close_instances":close_instances,"close_triangles":close_triangles,"total_instances":instances+close_instances,"total_triangles":triangles+close_triangles,"peak_total_instances":peak_total_instances,"peak_total_triangles":peak_total_triangles,"max_build_ms":max_build_ms}
-	if is_instance_valid(plush_sward):result["plush_sward"]=plush_sward.snapshot()
+	if is_instance_valid(plush_sward):
+		result["plush_sward"]=plush_sward.snapshot()
+		if plush_sward.complementary_coverage!=null:result["complementary_legacy_mats"]=complementary_legacy_mats.size()
 	return result
 
 # Stable visual streaming policy: independent deterministic root strata. The
