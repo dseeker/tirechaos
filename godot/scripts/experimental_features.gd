@@ -23,6 +23,9 @@ static var _active:Dictionary={}
 static var _effective:Dictionary={}
 static var _latched:=false
 static var _web_hud_opt_in:=-1
+# -2 is uncached; -1 is no recognized query, 0 negative, 1 positive.
+static var _web_touch_copy_override:=-2
+const TOUCH_COPY_QUERY_JS="(()=>{const p=new URLSearchParams(location.search);const v=p.getAll('touch-copy-review');if(v.includes('0')||p.getAll('no-touch-copy-review').includes('1'))return 0;return v.includes('1')?1:-1;})()"
 
 static func definitions()->Array[Definition]:
 	if _items.is_empty():
@@ -85,14 +88,30 @@ static func cli_decision(id:StringName,args:PackedStringArray=OS.get_cmdline_use
 	if spec==null:return null
 	for flag in spec.negative:
 		if _flag_matches(flag,args):return false
+	# Query is read only for the actual Web launch, never synthetic CLI tests
+	# or native/ordinary launch. Any explicit negative beats any positive.
+	var touch_web:=(id==&"touch_copy_review" and OS.has_feature("web") and args==OS.get_cmdline_user_args())
+	if touch_web:
+		if _web_touch_copy_override==-2:
+			_web_touch_copy_override=touch_copy_query_number(JavaScriptBridge.eval(TOUCH_COPY_QUERY_JS))
+		if _web_touch_copy_override==0:return false
 	for flag in spec.positive:
 		if _flag_matches(flag,args):return true
+	if touch_web and _web_touch_copy_override==1:return true
 	# Preserve the existing read-only explicit Web review URL. It never writes
 	# preferences; a negative launch argument still wins.
 	if id==&"hud_motion_review" and OS.has_feature("web") and args==OS.get_cmdline_user_args():
 		if _web_hud_opt_in<0:_web_hud_opt_in=int(bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('hud-motion-review') === '1'")))
 		if _web_hud_opt_in==1:return true
 	return null
+
+# JSBridge numbers may be int or float depending on engine/runtime. Do not
+# pass strings, truthy bools, null or other bridge types as a valid override.
+static func touch_copy_query_number(raw:Variant)->int:
+	if not (raw is int or raw is float):return -1
+	if raw==0:return 0
+	if raw==1:return 1
+	return -1
 
 static func _qa_baseline(args:PackedStringArray)->bool:
 	# Preserve all established capture/regression invocations. Explicit

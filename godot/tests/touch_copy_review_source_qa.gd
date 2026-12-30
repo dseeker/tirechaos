@@ -19,6 +19,38 @@ func _run()->void:
 	check(not ExperimentalFeatures.effective_requested(&"touch_copy_review",PackedStringArray(["--touch-copy-review","--no-touch-first-controls"])),"dependency OFF")
 	check(not ExperimentalFeatures.effective_requested(&"touch_copy_review",PackedStringArray(["--touch-first-controls","--touch-copy-review","--no-touch-copy-review"])),"explicit negative wins")
 	check(ExperimentalFeatures.effective_requested(&"touch_copy_review",PackedStringArray(["--touch-first-controls","--touch-copy-review"])),"explicit positive and dependency")
+	check(ExperimentalFeatures.touch_copy_query_number(0)==0 and ExperimentalFeatures.touch_copy_query_number(0.0)==0,"typed bridge negative")
+	check(ExperimentalFeatures.touch_copy_query_number(1)==1 and ExperimentalFeatures.touch_copy_query_number(1.0)==1,"typed bridge positive")
+	for invalid in [null,false,true,"1","0",-1,2,0.5]:
+		check(ExperimentalFeatures.touch_copy_query_number(invalid)==-1,"unrecognized bridge value")
+	var defaults:=ExperimentalFeatures.defaults()
+	var old:Dictionary=defaults.duplicate()
+	old.erase("touch_copy_review")
+	old["touch_first_controls"]=false
+	old["hud_motion_review"]=true
+	var migrated:=ExperimentalFeatures.validate(old)
+	check(not migrated["touch_copy_review"],"missing new key resolves OFF")
+	check(not migrated["touch_first_controls"] and migrated["hud_motion_review"],"known legacy values retained")
+	check(migrated.size()==old.size()+1,"exactly one new registry key")
+	var settings:=root.get_node_or_null("PlayerSettings")
+	check(is_instance_valid(settings),"settings autoload")
+	if settings!=null:
+		if "--expect-touch-copy-saved-off" in args or "--expect-touch-copy-saved-on" in args:
+			var conf:=ConfigFile.new()
+			check(conf.load(settings.SAVE_PATH)==OK,"read actual preseeded isolated settings")
+			var saved_on:bool="--expect-touch-copy-saved-on" in args
+			check(conf.has_section_key("experimental","touch_copy_review") and conf.get_value("experimental","touch_copy_review") is bool and conf.get_value("experimental","touch_copy_review")==saved_on,"actual stored choice unchanged")
+			check(settings.experimental_values.get("touch_copy_review")==saved_on,"actual loaded choice")
+			check(conf.get_value("experimental","hud_motion_review",false)==true and settings.experimental_values.get("hud_motion_review")==true,"prior explicit ON retained")
+		elif "--expect-touch-copy-absent" in args:
+			var conf:=ConfigFile.new()
+			check(conf.load(settings.SAVE_PATH)==OK,"read actual preseeded old settings")
+			check(not conf.has_section_key("experimental","touch_copy_review"),"no startup forced saved migration")
+			check(settings.experimental_values.get("touch_copy_review")==false,"missing saved key remains OFF")
+			check(conf.get_value("experimental","hud_motion_review",false)==true and settings.experimental_values.get("hud_motion_review")==true,"prior explicit ON retained")
+	if OS.has_feature("web") and ("--expect-touch-copy-query-on" in args or "--expect-touch-copy-query-off" in args):
+		var query_expected:bool="--expect-touch-copy-query-on" in args
+		check(ExperimentalFeatures.cli_decision(&"touch_copy_review")==query_expected,"actual launch URL/CLI arbitration")
 	check(TouchCopyReview.active()==expected,"actual session profile")
 	check(TouchCopyReview.label("legacy","touch")==("touch" if expected else "legacy"),"legacy exact / positive words")
 	var nav:=root.get_node_or_null("ModeNavigation")
