@@ -62,7 +62,7 @@ func run()->void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--experimental-test-phase="):phase=arg.trim_prefix("--experimental-test-phase=")
 	var p:=root.get_node("PlayerSettings")
-	check(p.experimental_values.size()==24 and p.values.master==.65 and p.experimental_values.has("tire_height_r8_review") and p.experimental_values.has("lake_impact_uniform_reuse"),"existing native settings format migrates all twenty-four real features without changing audio preference")
+	check(p.experimental_values.size()==25 and p.values.master==.65 and p.experimental_values.has("tire_height_r8_review") and p.experimental_values.has("lake_impact_uniform_reuse") and p.experimental_values.has("resisted_impact_foley"),"existing native settings format migrates all twenty-five real features without changing audio preference")
 	check(not ExperimentalFeatures.requested(&"swiss_impact_orbit",PackedStringArray(["--swiss-impact-orbit-review","--no-swiss-impact-orbit-review"]),false),"Swiss cinematic explicit negative wins")
 	for feature_id:StringName in [&"menu_destination_brief",&"creator_camera_handoff",&"swiss_impact_orbit",&"tire_height_r8_review",&"lake_impact_uniform_reuse"]:
 		check(ExperimentalFeatures.find(feature_id)!=null and not ExperimentalFeatures.find(feature_id).default_on,"P1 feature remains explicitly opt-in: "+str(feature_id))
@@ -75,6 +75,7 @@ func run()->void:
 	check(not ExperimentalFeatures.effective_requested(&"material_shard_tier",PackedStringArray(["--material-shard-tier","--surface-fx-textured","--no-surface-fx-textured"]),false),"negative source atlas flag disables dependent material tier")
 	check(not ExperimentalFeatures.effective_requested(&"material_shard_tier",PackedStringArray(["--material-shard-tier","--surface-fx-textured","--legacy-decorative-contact-mesh"]),false),"existing legacy impact opt-out disables dependent material tier")
 	check(not ExperimentalFeatures.requested(&"real_carton_material",PackedStringArray(["--real-carton-material","--no-real-carton-material"]),false),"carton explicit negative wins")
+	check(not ExperimentalFeatures.requested(&"resisted_impact_foley",PackedStringArray(["--resisted-impact-foley-review","--no-resisted-impact-foley-review"]),false),"resisted contact Foley explicit negative wins")
 	check(not ExperimentalFeatures.requested(&"stable_regional_ground_stream",PackedStringArray(["--stable-regional-ground-stream","--legacy-ground-stream"]),false),"existing legacy ground stream wins")
 	check(not ExperimentalFeatures.requested(&"hud_motion_review",PackedStringArray(["--hud-motion-review","--no-hud-motion-review"]),false),"HUD explicit negative wins")
 	if phase=="baseline-caldera":

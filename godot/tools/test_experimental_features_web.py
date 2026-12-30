@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as tmp:
    click(s['settings_experimental_button_center']);return wait('()=>window.__tireChaosStatus?.experimental_page_visible && !!window.__tireChaosStatus?.experimental_feature_centers',label+'-experiments')
   try:
    d=boot('default');assert d['actual_meadow_backend']['baked'],d
-   a=menu(d,'fresh');assert len(a['experimental_features'])==22
+   a=menu(d,'fresh');assert len(a['experimental_features'])==23
    assert all(key not in a['experimental_features'] for key in ('tire_height_r8_review','lake_impact_uniform_reuse'))
    for key in ('terrain3d_swiss','terrain3d_caldera','voxel_native','photogrammetry_detail','everest_survey_relief','surveyed_cinema_lighting','standalone_daylight','outdoor_contact_grade','swiss_impact_orbit'):
     x=a['experimental_features'][key];assert not x['available'] and x['reason'] and a['experimental_control_disabled'][key],(key,x)

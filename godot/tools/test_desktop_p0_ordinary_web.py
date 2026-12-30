@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory() as tmp:
             page.locator("#play").click(timeout=15000)
             d=wait('s.state==="READY" && !!s.qa_desktop_p0 && !!s.actual_meadow_backend && !!s.experimental_features',label,300000)
             require(d["renderer"]=="gl_compatibility" and d["physics_engine"]=="Jolt Physics" and d["physics_hz"]==120 and not d["physical_units"],"ordinary shipped Web profile")
-            require(len(d["experimental_features"])==19,"exact registered feature count")
+            require(len(d["experimental_features"])==23,"exact registered feature count")
             return d
         def policy(d,saved,active):
             for k in KEYS:

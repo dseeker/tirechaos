@@ -54,7 +54,7 @@ with tempfile.TemporaryDirectory() as tmp:
    # Allow existing normal career save synchronization and independently
    # prove it survives a browser restart before touching any preferences.
    page.wait_for_timeout(10000);d=boot('earned-profile-reloaded');assert d['actual_career_file_sha256']==earned_hash,(earned_hash,d)
-   a=menu(d,'fresh');assert len(a['experimental_features'])==22
+   a=menu(d,'fresh');assert len(a['experimental_features'])==23
    assert all(key not in a['experimental_features'] for key in ('tire_height_r8_review','lake_impact_uniform_reuse'))
    for key in ('terrain3d_swiss','terrain3d_caldera','voxel_native','photogrammetry_detail','everest_survey_relief','surveyed_cinema_lighting','standalone_daylight','outdoor_contact_grade','swiss_impact_orbit'):
     x=a['experimental_features'][key];assert not x['available'] and x['reason'] and a['experimental_control_disabled'][key],(key,x)
