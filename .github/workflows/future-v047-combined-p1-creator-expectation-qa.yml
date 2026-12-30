@@ -1,0 +1,293 @@
+name: Future v0.4.7 held combined P1 Creator expectation qualification
+on:
+  push:
+    branches:
+      - godot/future-v047-combined-p1-creator-expectation-qa-20261230
+permissions:
+  contents: read
+concurrency:
+  group: future-v047-combined-p1-creator-expectation-qa-20261230-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-source:
+    name: Actual combined P1 ${{ matrix.lane }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        lane: [creator]
+    env:
+      LANE: ${{ matrix.lane }}
+      SOURCE_COMMIT: 6065b256ed07e7bacc304ae372c93388ae9806de
+      SOURCE_TREE: 6d4690641d2b44b652c2c402b1d0c01b0f952ce7
+      WORKFLOW_PATH: .github/workflows/future-v047-combined-p1-creator-expectation-qa.yml
+      GODOT_ARCHIVE_SHA: df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
+      GODOT_BINARY_SHA: 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a
+    steps:
+      - name: Initialize isolated raw evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/combined-p1-native"
+          mkdir -p "$evidence"
+          echo "EVIDENCE=$evidence" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Exact event commit, source parent/tree and all tracked source bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE_COMMIT"
+          test "$(git rev-parse "HEAD^^{tree}")" = "$SOURCE_TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$WORKFLOW_PATH"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          cat >"$EVIDENCE/source_guard.py" <<'PY'
+          import hashlib,json,os,pathlib,subprocess,sys
+          root=pathlib.Path.cwd()
+          source=os.environ["SOURCE_COMMIT"]
+          pins={"godot/tests/combined_p1_registry_qa.gd":"c43a0b52c46e2159d52dd3a41e9aebcffda12ea1","godot/tools/test_combined_p1_registry_web.py":"492811cbbe501afb49d41ef9543e2a6da58d0d0f","godot/tests/combined_creator_camera_handoff_qa.gd":"be2e695092898275d572b5c926e3585d435a4bfe","godot/tools/verify_combined_creator_camera_handoff.py":"d1ab9ee138e02736dd33d4ce510d77a4f0ff8eb7","godot/tools/verify_combined_p1_historical_route.py":"e8d7b88723029d5d673c5c8fb2c9aeb2f1c95350","godot/tests/menu_destination_brief_qa.gd":"67c4c4444ae2f07d53618af2732f24a397a25cd8","godot/tests/swiss_impact_orbit_review_qa.gd":"4b4a5688ad91af57afda728457de3999d7f20a30","godot/tests/desktop_efficiency_startup_qa.gd":"c96e1af3796cba75d53d70c31cc9e14fa9c24d63","godot/tests/tire_height_r8_review_qa.gd":"e52d212498320c6a0c05c87e359d4bf4d6f360c3","godot/tests/lake_impact_uniform_reuse_qa.gd":"c24215d37b94fdeda487c70b93fe1a4dc6ee9cd6","godot/tests/current_world_legal_contact_route_qa.gd":"318a0c47cb650061efc66e60ac13fceceac4224e","godot/tools/validate_current_world_legal_contact_route.py":"85ab7cc7452b5e392a13bf04d74c368125bb0dac","godot/tests/resisted_foley_native_bus_qa.gd":"417402f859dd55cb43e44cb884016b48c9c7d472","godot/tools/verify_resisted_foley_native_bus.py":"c4830299effa3ced68a1cb8105ea69198ac28099","qa/verify_tire_height_r8_review.py":"0b5158f0721f55e09719d9fa38fb784763ec273f","qa/verify_lake_impact_uniform_reuse.py":"fc38a9c95750f03e805a952ea5bc83a1fe03e53d","qa/verify_desktop_efficiency_startup.py":"e2cfdf8a0e2f0c085121fb8b9df9fa0ca6c33de8","godot/scripts/experimental_features.gd":"eac1224e0e1a8401cb70ccbe32247864775683dc","godot/scripts/descent.gd":"672b545a0ab0a207b3a3d88ee91de9d1ae5300ce","godot/scripts/mountain_world.gd":"84664c679cdf291dba991dbe7519e3316120aa1b","godot/scripts/career_tire_art.gd":"4f7bc3ea4ec1faff17bb6f58aa7daaa899c47272","godot/scripts/lake_impact_uniforms_review.gd":"e2616222db270c194fde2dce77c2aa25b33fc79c","godot/scripts/chaos_creator.gd":"2257ff6a95bb5582a543d15ac32d38227a7c8c50","godot/scripts/mode_hub.gd":"9411163c71aa6205f31356626ad6188ddc508d67","godot/scripts/swiss/swiss_nextgen_stage.gd":"4ae9a7e51176a8cf640ce4ecc090518a09dfa547","godot/scripts/resisted_impact_foley_review.gd":"f5c7d1c6ee6d3379608bcdbed99b479fcdd98771","godot/project.godot":"ea29b8f6ef9dd252b7752f0157e5d4985cf7238f"}
+          def git(*args):return subprocess.check_output(["git",*args])
+          rows=[]
+          for entry in git("ls-tree","-r","-z",source).split(b"\0"):
+              if not entry:continue
+              meta,path=entry.split(b"\t",1)
+              mode,kind,oid=meta.decode().split()
+              relative=os.fsdecode(path);p=root/relative
+              if mode=="120000":data=os.fsencode(os.readlink(p))
+              else:
+                  assert kind=="blob" and mode in ("100644","100755") and p.is_file(),relative
+                  data=p.read_bytes()
+              actual=hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+              assert actual==oid,(relative,actual,oid)
+              if relative in pins:assert actual==pins[relative],relative
+              rows.append({"path":relative,"mode":mode,"blob":actual,"size":len(data),"sha256":hashlib.sha256(data).hexdigest()})
+          assert len(rows)>3500 and set(pins)<=set(r["path"] for r in rows)
+          out=pathlib.Path(os.environ["EVIDENCE"])/(sys.argv[1]+".json")
+          out.write_text(json.dumps(rows,sort_keys=True,separators=(",",":"))+"\n")
+          print("TRACKED",len(rows),"BYTES",sum(r["size"] for r in rows),"MANIFEST_SHA",hashlib.sha256(out.read_bytes()).hexdigest())
+          PY
+          python "$EVIDENCE/source_guard.py" before | tee "$EVIDENCE/source-before.log"
+      - name: Install exact official Godot 4.8 editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/combined-p1-native-godot"
+          archive="$RUNNER_TEMP/combined-p1-native-godot/editor.zip"
+          curl --fail --location --retry 2 --max-time 180 \
+            https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip \
+            -o "$archive"
+          echo "$GODOT_ARCHIVE_SHA  $archive" | sha256sum --check
+          unzip -tq "$archive"
+          unzip -q "$archive" -d "$RUNNER_TEMP/combined-p1-native-godot"
+          editor="$RUNNER_TEMP/combined-p1-native-godot/Godot_v4.8-stable_linux.x86_64"
+          echo "$GODOT_BINARY_SHA  $editor" | sha256sum --check
+          chmod +x "$editor"
+          "$editor" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+          echo "GODOT_EDITOR=$editor" >> "$GITHUB_ENV"
+      - name: Install actual software X11 mixer only on isolated PCM lane
+        if: matrix.lane == 'foley-pcm'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth x11-utils libgl1-mesa-dri mesa-utils
+          dpkg-query -W xvfb xauth x11-utils libgl1-mesa-dri mesa-utils >"$EVIDENCE/native-package-versions.txt"
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a glxinfo -B >"$EVIDENCE/software-display.txt"
+          grep -Ei 'llvmpipe|software' "$EVIDENCE/software-display.txt"
+      - name: Actual exact source import, targeted parser and independent syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/combined-p1-import/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/combined-p1-import/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/combined-p1-import/cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          timeout 420 "$GODOT_EDITOR" --headless --path godot --editor --import --quit >"$EVIDENCE/import.log" 2>&1
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log"
+          case "$LANE" in
+            registry-menu) tests=(combined_p1_registry_qa menu_destination_brief_qa);;
+            creator) tests=(combined_creator_camera_handoff_qa);;
+            swiss) tests=(swiss_impact_orbit_review_qa);;
+            efficiency) tests=(desktop_efficiency_startup_qa tire_height_r8_review_qa lake_impact_uniform_reuse_qa);;
+            foley-route) tests=(current_world_legal_contact_route_qa);;
+            foley-pcm) tests=(resisted_foley_native_bus_qa);;
+            *) exit 2;;
+          esac
+          for script in "${tests[@]}"; do
+            timeout 90 "$GODOT_EDITOR" --headless --path godot --script "res://tests/$script.gd" --check-only >"$EVIDENCE/$script-parser.log" 2>&1
+            ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/$script-parser.log"
+          done
+          python - <<'PY'
+          import ast,pathlib
+          for name in ("godot/tools/test_combined_p1_registry_web.py","godot/tools/verify_combined_creator_camera_handoff.py","godot/tools/verify_combined_p1_historical_route.py","godot/tools/validate_current_world_legal_contact_route.py","godot/tools/verify_resisted_foley_native_bus.py"):
+              ast.parse(pathlib.Path(name).read_text())
+          PY
+      - name: Actual independently isolated native source lane
+        shell: bash
+        run: |
+          set -euo pipefail
+          pos=(--menu-destination-brief --creator-camera-handoff --swiss-impact-orbit-review --tire-height-r8-review --lake-impact-uniform-reuse --resisted-impact-foley-review)
+          neg=(--no-menu-destination-brief --no-creator-camera-handoff --no-swiss-impact-orbit-review --no-tire-height-r8-review --no-lake-impact-uniform-reuse --no-resisted-impact-foley-review)
+          status=0
+          profile() {
+            export XDG_DATA_HOME="$1/data" XDG_CONFIG_HOME="$1/config" XDG_CACHE_HOME="$1/cache"
+            mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          }
+          execute() {
+            local log="$1"; shift
+            local rc=0
+            "$@" >"$log" 2>&1 || rc=$?
+            printf '%s\n' "$rc" >"$log.rc"
+            if [[ "$rc" != 0 ]] || grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:' "$log"; then
+              status=1
+              return 1
+            fi
+          }
+          arm_flags() {
+            flags=()
+            if [[ "$1" == positive ]]; then flags=("${pos[@]}")
+            elif [[ "$1" == negative ]]; then flags=("${pos[@]}" "${neg[@]}")
+            fi
+          }
+          case "$LANE" in
+          registry-menu)
+            profile "$EVIDENCE/p1-registry-qa-profile"
+            export P1_REGISTRY_QA_ISOLATED=1
+            for phase in fresh on negative disable off positive; do
+              export P1_REGISTRY_QA_PHASE="$phase"
+              flags=()
+              if [[ "$phase" == negative ]]; then flags=("${pos[@]}" "${neg[@]}")
+              elif [[ "$phase" == positive ]]; then flags=("${pos[@]}")
+              fi
+              execute "$EVIDENCE/registry-$phase.log" timeout --kill-after=5 90 "$GODOT_EDITOR" --headless --path godot --resolution 1600x900 --fixed-fps 60 --script res://tests/combined_p1_registry_qa.gd -- "${flags[@]}" || break
+            done
+            python - <<'PY' || status=1
+          import json,os,pathlib
+          d=pathlib.Path(os.environ["EVIDENCE"])/"p1-registry-qa-profile/data/godot/app_userdata/Tire Chaos- Reforged"
+          phases=("fresh","on","negative","disable","off","positive")
+          previous=None
+          for phase in phases:
+              r=json.loads((d/f"combined-p1-registry-{phase}.json").read_text())
+              assert r["phase"]==phase and r["failures"]==0 and r["checks"]>0 and r["physics_hz"]==120 and r["quality"]==2
+              assert r["career_before"]==r["career_after"] and r["original_other_registry_preserved"] and not r["full_optional_addon_gate_replaced"]
+              if previous is not None:assert r["settings_before"]==previous["settings_after"],phase
+              previous=r
+          print("Actual native six-phase combined settings matrix")
+          PY
+            for arm in stock positive negative; do
+              profile "$EVIDENCE/menu-brief-qa-$arm"
+              arm_flags "$arm"
+              expected=(); [[ "$arm" != positive ]] || expected=(--menu-destination-brief-qa-expect-on)
+              execute "$EVIDENCE/menu-$arm.log" timeout --kill-after=5 180 "$GODOT_EDITOR" --headless --path godot --fixed-fps 60 --script res://tests/menu_destination_brief_qa.gd -- --execute-menu-destination-brief-qa "${expected[@]}" "${flags[@]}" || true
+            done
+            ;;
+          creator)
+            mkdir -p "$EVIDENCE/creator-routes"
+            for view in 0 1 2; do
+              for arm in stock positive negative; do
+                dir="$EVIDENCE/creator-routes/$arm-$view"; mkdir -p "$dir"
+                profile "$EVIDENCE/creator-camera-handoff-qa-$arm-$view"; arm_flags "$arm"
+                if [[ "$arm" == positive ]]; then flags+=(--creator-camera-handoff-expect-on); fi
+                execute "$dir/engine.log" timeout --kill-after=5 110 "$GODOT_EDITOR" --headless --path godot --fixed-fps 30 --script res://tests/combined_creator_camera_handoff_qa.gd -- --capture-source-sha=acadf195ac1f6126d4f0eb135892d5b1d264a0f9 --capture-release-tag=held-p1-acadf "--capture-dir=$dir/raw" "--trace=$dir/raw/runtime.jsonl" --dev-trial-tires --creator-energy-recipe=control-v2 "--creator-energy-camera=$view" "${flags[@]}" || true
+              done
+            done
+            python godot/tools/verify_combined_creator_camera_handoff.py "$EVIDENCE/creator-routes" >"$EVIDENCE/creator-independent.log" 2>&1 || status=1
+            ;;
+          swiss)
+            for arm in stock positive negative comfort manual cancel navigation lens-off; do
+              profile "$EVIDENCE/swiss-$arm"
+              case "$arm" in
+                stock|positive|negative) arm_flags "$arm";;
+                *) arm_flags positive;;
+              esac
+              variant=()
+              case "$arm" in
+                comfort) variant=(--swiss-impact-comfort-qa);;
+                manual) variant=(--swiss-impact-manual-qa);;
+                cancel) variant=(--swiss-impact-cancel-qa);;
+                navigation) variant=(--swiss-impact-navigation-qa);;
+                lens-off) variant=(--swiss-impact-lens-off-qa);;
+              esac
+              execute "$EVIDENCE/swiss-$arm.log" timeout --kill-after=5 180 "$GODOT_EDITOR" --headless --path godot --fixed-fps 60 --script res://tests/swiss_impact_orbit_review_qa.gd -- --v04-world-preview --capture-mode --swiss-survey-detail --execute-swiss-impact-review-qa "${flags[@]}" "${variant[@]}" || true
+            done
+            ;;
+          efficiency)
+            mkdir -p "$EVIDENCE/r8" "$EVIDENCE/lake" "$EVIDENCE/startup"
+            for arm in stock positive negative; do
+              profile "$EVIDENCE/r8-profile-$arm"; arm_flags "$arm"
+              execute "$EVIDENCE/r8/$arm.log" timeout --kill-after=5 240 "$GODOT_EDITOR" --headless --path godot --script res://tests/tire_height_r8_review_qa.gd -- "${flags[@]}" || true
+            done
+            python qa/verify_tire_height_r8_review.py "$EVIDENCE/r8" >"$EVIDENCE/r8-independent.log" 2>&1 || status=1
+            stored_off() {
+              local cfg="$XDG_DATA_HOME/godot/app_userdata/Tire Chaos- Reforged/tirechaos-settings.cfg"
+              mkdir -p "$(dirname "$cfg")"
+              printf '[format]\nversion=1\n\n[experimental]\ntire_height_r8_review=false\nlake_impact_uniform_reuse=false\n' >"$cfg"
+            }
+            for arm in stock positive negative saved-off; do
+              profile "$EVIDENCE/lake-profile-$arm"; arm_flags "$arm"
+              if [[ "$arm" == saved-off ]]; then stored_off; flags=(--lake-uniform-qa-stored-off); fi
+              execute "$EVIDENCE/lake/$arm.log" timeout --kill-after=5 90 "$GODOT_EDITOR" --headless --path godot --script res://tests/lake_impact_uniform_reuse_qa.gd -- "${flags[@]}" || true
+            done
+            python qa/verify_lake_impact_uniform_reuse.py "$EVIDENCE/lake" >"$EVIDENCE/lake-independent.log" 2>&1 || status=1
+            for arm in stock both-positive both-negative mixed stored-off; do
+              profile "$EVIDENCE/startup-profile-$arm"; flags=()
+              case "$arm" in
+                both-positive) flags=("${pos[@]}");;
+                both-negative) flags=("${pos[@]}" "${neg[@]}");;
+                mixed) flags=(--tire-height-r8-review --lake-impact-uniform-reuse --no-lake-impact-uniform-reuse);;
+                stored-off) stored_off;flags=(--desktop-efficiency-stored-off);;
+              esac
+              execute "$EVIDENCE/startup/$arm.log" timeout --kill-after=5 90 "$GODOT_EDITOR" --headless --path godot --script res://tests/desktop_efficiency_startup_qa.gd -- "${flags[@]}" || true
+            done
+            python qa/verify_desktop_efficiency_startup.py "$EVIDENCE/startup" >"$EVIDENCE/startup-independent.log" 2>&1 || status=1
+            ;;
+          foley-route)
+            for arm in stock positive negative; do
+              dir="$EVIDENCE/resisted-$arm";mkdir -p "$dir/raw";profile "$dir/profile";arm_flags "$arm"
+              expected=();[[ "$arm" != positive ]] || expected=(--route-expected-foley=on)
+              execute "$dir/run.log" timeout --kill-after=20 420 "$GODOT_EDITOR" --headless --path godot --fixed-fps 120 --script res://tests/current_world_legal_contact_route_qa.gd -- --v04-world-preview --capture-mode --capture-stage=0 --route-case=resisted-16 "--route-observations=$dir/raw/observations.jsonl" "--trace=$dir/raw/trace.jsonl" --trace-stride=12 "${expected[@]}" "${flags[@]}" || true
+            done
+            python godot/tools/validate_current_world_legal_contact_route.py --case resisted-16 --stock "$EVIDENCE/resisted-stock/raw" --positive "$EVIDENCE/resisted-positive/raw" --negative "$EVIDENCE/resisted-negative/raw" --out "$EVIDENCE/current-exact-matrix.json" >"$EVIDENCE/current-exact-matrix.log" 2>&1 || status=1
+            python godot/tools/verify_combined_p1_historical_route.py --stock "$EVIDENCE/resisted-stock/raw/observations.jsonl" --positive "$EVIDENCE/resisted-positive/raw/observations.jsonl" --negative "$EVIDENCE/resisted-negative/raw/observations.jsonl" --out "$EVIDENCE/historical-exact-route.json" >"$EVIDENCE/historical-exact-route.log" 2>&1 || status=1
+            ;;
+          foley-pcm)
+            for arm in stock positive negative; do
+              profile "$EVIDENCE/pcm-profile-$arm"; flags=()
+              # Native GL compatibility intentionally cannot activate Swiss
+              # optics; the actual Foley material helper is renderer-independent.
+              if [[ "$arm" == positive ]]; then flags=(--resisted-impact-foley-review)
+              elif [[ "$arm" == negative ]]; then flags=(--resisted-impact-foley-review --no-resisted-impact-foley-review)
+              fi
+              execute "$EVIDENCE/$arm-native.log" timeout --kill-after=5 90 env LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24' "$GODOT_EDITOR" --path godot --display-driver x11 --audio-driver Dummy --rendering-method gl_compatibility --resolution 320x180 --script res://tests/resisted_foley_native_bus_qa.gd -- "--foley-arm=$arm" "--foley-out=$EVIDENCE/$arm" "${flags[@]}" || true
+            done
+            python godot/tools/verify_resisted_foley_native_bus.py "$EVIDENCE" >"$EVIDENCE/pcm-independent.log" 2>&1 || status=1
+            ;;
+          *) exit 2;;
+          esac
+          exit "$status"
+      - name: Exact all tracked source bytes post guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python "$EVIDENCE/source_guard.py" after | tee "$EVIDENCE/source-after.log"
+          cmp "$EVIDENCE/before.json" "$EVIDENCE/after.json"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          git status --porcelain --untracked-files=normal >"$EVIDENCE/untracked-after.txt"
+      - name: Preserve actual raw source, all arms and failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: combined-p1-native-source-${{ matrix.lane }}
+          path: ${{ env.EVIDENCE }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
