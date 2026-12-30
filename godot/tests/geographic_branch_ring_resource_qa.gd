@@ -109,7 +109,9 @@ func run()->void:
 			var site:Vector2=branch.site;var centers:Array=branch.points
 			var dir:=Vector2.from_angle(branch.heading)
 			var profile:Dictionary=Planner.branch_ground_corridor(rings.ring_ground_height,rings.ring_site_safe,site,dir)
-			check(not profile.is_empty() and profile==branch.ground_corridor and profile.samples==20 and profile.max_downhill_grade<=.50 and profile.max_adjacent_grade_change<=.18 and profile.max_crossfall<=.32,"stage %d actual source ground-only whole-corridor grade/continuity"%index)
+			print("GROUND CORRIDOR PROFILE ",JSON.stringify({"stage":index,"sequence":branch.sequence,"actual_planned":branch.ground_corridor,"actual_uncached_replay":profile,"exact_profile_equality":profile==branch.ground_corridor}))
+			check(not profile.is_empty() and profile.samples==20 and profile.max_downhill_grade<=.50 and profile.max_adjacent_grade_change<=.18 and profile.max_crossfall<=.32,"stage %d actual source uncached whole-corridor grade/continuity limits"%index)
+			check(profile==branch.ground_corridor,"stage %d actual exact planning/uncached profile equality"%index)
 			check(centers.size()==3 and branch.sequence in ["GROUND-B","GROUND-C"] and rings.ring_site_safe(branch.approach),"stage %d actual complete distinct safe branch layout"%index)
 			for old in used_sites:
 				check(site.distance_to(old)>=55.0 and absf(wrapf((site-s.world.summit).angle()-(old-s.world.summit).angle(),-PI,PI))>=TAU/6.0,"actual extra route mutually separated by at least 60 degrees and 55m")
