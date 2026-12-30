@@ -154,14 +154,16 @@ static func ensure_height() -> void:
 		_height=tex.get_image()
 		if _height.is_compressed(): _height.decompress()
 		if _height_r8_review_requested() and _height_r8_eligible(_height):
-			# get_image() is an independent CPU copy. height_sample() only
-			# reads base-level red. Keep the actual source texture unchanged.
+			# Actual headless resource path proved get_image() may share
+			# the source Image despite the API description. Never mutate
+			# that readback: isolate a distinct CPU image before conversion.
 			var size:=_height.get_size()
-			_height.convert(Image.FORMAT_R8)
-			if _height.is_empty() or _height.get_size()!=size or _height.has_mipmaps() or _height.get_format()!=Image.FORMAT_R8:
-				# Unexpected engine/format behavior must preserve original path.
-				_height=tex.get_image()
-				if _height.is_compressed(): _height.decompress()
+			var isolated:=_height.duplicate() as Image
+			if isolated!=null and isolated!=_height and _height_r8_eligible(isolated) and isolated.get_size()==size:
+				isolated.convert(Image.FORMAT_R8)
+				if not isolated.is_empty() and isolated.get_size()==size and not isolated.has_mipmaps() and isolated.get_format()==Image.FORMAT_R8:
+					_height=isolated
+			# Any unexpected image/format behavior retains original readback.
 
 static func height_sample(index:int,u:float,v:float) -> float:
 	ensure_height()
