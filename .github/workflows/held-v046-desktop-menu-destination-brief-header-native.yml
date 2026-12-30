@@ -1,0 +1,368 @@
+name: Held desktop Hub destination briefing actual native and logical QA
+# Inactive source; separate exact trigger ref requires root review.
+on:
+  push:
+    branches:
+      - godot/future-v046-desktop-menu-destination-brief-header-native-hosted-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-v046-desktop-menu-destination-brief-header-native
+  cancel-in-progress: false
+env:
+  SOURCE: 440c9b90f74aeed8bd1e540b7c3cb5632999c4ed
+  SOURCE_TREE: c29caf6c41eddaafee537fb3eb3ff2480bffb953
+  QA_SOURCE: 37707139dac4bb1a110a193c87091a35205fb93b
+  QA_TREE: 394ba8d10776a8c64c0854e184396c3c0da06761
+  QA_WORKFLOW: .github/workflows/held-v046-desktop-menu-destination-brief-header-native.yml
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  native-ready:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v046-desktop-menu-destination-brief-header-native-hosted-qa' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Initialize exact native diagnostic evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/desktop-menu-destination-brief-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$EVIDENCE"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/desktop-menu-brief-engine/bin" >> "$GITHUB_ENV"
+          printf '{"run":"%s","attempt":"%s","ref":"%s","workflow":"%s","source":"%s","qa":"%s","qa_tree":"%s","status":"RED_PENDING","actual_physical_gpu":false,"public_media_eligible":false}\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" "$SOURCE" "$QA_SOURCE" "$QA_TREE" > "$EVIDENCE/identity.json"
+      - name: Checkout exact workflow-only child and runtime ancestry
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Verify exact original source and corrected eight-path Hub QA scope
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          exec > >(tee "$EVIDENCE/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-desktop-menu-destination-brief-header-native-hosted-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse HEAD~2)" = 00ca78ba6ee463e9f8fe0c9daa1cf8340a01e95f
+          test "$(git rev-parse '00ca78ba6ee463e9f8fe0c9daa1cf8340a01e95f^{tree}')" = 6af610c6b11f1a329a2fb48229506ae09fa9f804
+          test "$(git rev-parse HEAD~3)" = d543bebac0e140030e4a676a4135e0ce07f91d5a
+          test "$(git rev-parse 'd543bebac0e140030e4a676a4135e0ce07f91d5a^{tree}')" = 572dcf57024c29faacf3889335f29d8c64011213
+          test "$(git rev-parse HEAD~4)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          diff -u <(printf '%s\n' docs/DESKTOP-MODE-DESTINATION-BRIEF-REVIEW.md docs/DESKTOP-MODE-DESTINATION-BRIEF-HEADER-CORRECTION.md godot/scripts/mode_hub.gd godot/scripts/experimental_features.gd godot/tests/menu_destination_brief_qa.gd godot/tests/experimental_features_native_qa.gd godot/tools/test_experimental_features_web.py godot/tools/test_experimental_earned_career_web.py | sort) <(git diff --name-only "$SOURCE" "$QA_SOURCE" | sort)
+          for spec in "godot/scripts/mode_hub.gd:9411163c71aa6205f31356626ad6188ddc508d67" "godot/scripts/experimental_features.gd:d27b4e5f47f9903205cae4039acf1cb77a2f257c" "godot/tests/menu_destination_brief_qa.gd:67c4c4444ae2f07d53618af2732f24a397a25cd8" "godot/tests/experimental_features_native_qa.gd:26584c39796a135993dae7bcb88b8525fb601453" "godot/tools/test_experimental_features_web.py:90ae9e9da1df4479c4b9b63b69c77fdf967b8f1a" "godot/tools/test_experimental_earned_career_web.py:5b7c0b233c83f7e1b1e31b1a33e9573d312efe9e" "docs/DESKTOP-MODE-DESTINATION-BRIEF-REVIEW.md:970695d6e5ee548be088952d47a4b662bad8fa52" "docs/DESKTOP-MODE-DESTINATION-BRIEF-HEADER-CORRECTION.md:ed97b0cfe27a591ba0885bb192635df434be2f3b";do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git rev-parse "$QA_SOURCE:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          test "$(git rev-parse HEAD:godot/assets/impact_fx/contact_chips.png.import)" = e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+          git fetch --depth=1 origin tag v0.4.6-preview
+          test "$(git rev-parse 'v0.4.6-preview^{commit}')" = "$SOURCE"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          python3 - <<'PY'
+          import ast,pathlib
+          for name in ("test_experimental_features_web.py","test_experimental_earned_career_web.py"):
+              ast.parse(pathlib.Path("godot/tools",name).read_text())
+          print("ordinary Web existing validators source AST parses; no Web execution claim")
+          PY
+          cat > "$EVIDENCE/rehash-source.py" <<'PY'
+          import hashlib,json,pathlib,subprocess,sys
+          root=pathlib.Path('.').resolve(); dest=pathlib.Path(sys.argv[1])
+          rows=[];bad=[]
+          for record in subprocess.check_output(['git','ls-tree','-rz','--full-tree','HEAD']).split(b'\0'):
+              if not record:continue
+              meta,raw=record.split(b'\t',1);mode,kind,expected=meta.decode().split();name=raw.decode()
+              path=root/name
+              assert kind=='blob' and mode in ('100644','100755') and path.is_file() and not path.is_symlink(),name
+              size=path.stat().st_size
+              git_hash=hashlib.sha1(b'blob '+str(size).encode()+b'\0');sha=hashlib.sha256()
+              with path.open('rb') as f:
+                  for chunk in iter(lambda:f.read(1024*1024),b''):git_hash.update(chunk);sha.update(chunk)
+              actual=git_hash.hexdigest()
+              rows.append({'path':name,'mode':mode,'expected_git_blob':expected,'actual_git_blob':actual,'bytes':size,'sha256':sha.hexdigest()})
+              if actual!=expected:bad.append(name)
+          dest.write_text(json.dumps(rows,sort_keys=True,separators=(',',':'))+'\n')
+          print('actual tracked source files',len(rows),'bytes',sum(r['bytes'] for r in rows),'mismatches',bad)
+          assert not bad,bad
+          PY
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-pre.json"
+          sha256sum "$EVIDENCE/source-pre.json" | tee "$EVIDENCE/source-pre.sha256"
+      - name: Install exact Godot editor and independently identify unique CPU Vulkan ICD
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p "$GODOT_CI_BIN"
+          work="$RUNNER_TEMP/desktop-menu-brief-engine-download"
+          mkdir -p "$work"
+          cd "$work"
+          archive=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$archive" -o "$archive"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip' | sha256sum -c | tee "$EVIDENCE/editor-archive-sha256.log"
+          unzip -tq "$archive"
+          unzip -q "$archive"
+          install -m755 Godot_v4.8-stable_linux.x86_64 "$GODOT_CI_BIN/godot"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$EVIDENCE/engine-executable-sha256.log"
+          "$GODOT_CI_BIN/godot" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil | tee "$EVIDENCE/actual-native-dependencies.txt"
+          uname -a | tee "$EVIDENCE/kernel.txt"
+          lscpu | tee "$EVIDENCE/cpu.txt"
+          mkdir -m 700 "$RUNNER_TEMP/desktop-menu-brief-displayless-vulkan"
+          python3 - "$EVIDENCE" "$RUNNER_TEMP/desktop-menu-brief-displayless-vulkan" <<'PY'
+          import hashlib,json,os,pathlib,re,subprocess,sys
+          root,xdg=map(pathlib.Path,sys.argv[1:])
+          dirs=(pathlib.Path('/usr/share/vulkan/icd.d'),pathlib.Path('/etc/vulkan/icd.d'))
+          paths=sorted({p.resolve() for d in dirs if d.is_dir() for p in d.glob('*.json') if p.is_file()})
+          report=[];valid=[]
+          for i,p in enumerate(paths):
+              row={'manifest':str(p),'index':None,'name':None}
+              try:
+                  raw=p.read_bytes();data=json.loads(raw)
+                  lib=data['ICD']['library_path'];row.update(library=lib,sha256=hashlib.sha256(raw).hexdigest())
+                  if pathlib.Path(lib).name!='libvulkan_lvp.so':
+                      row['status']='not lavapipe library';report.append(row);continue
+                  env=os.environ.copy()
+                  for key in ('DISPLAY','WAYLAND_DISPLAY','XAUTHORITY'):env.pop(key,None)
+                  env.update(VK_DRIVER_FILES=str(p),VK_ICD_FILENAMES=str(p),XDG_RUNTIME_DIR=str(xdg))
+                  probe=subprocess.run(['vulkaninfo','--summary'],env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=20)
+                  log=root/f'displayless-vulkan-probe-{i:02}.log';log.write_bytes(probe.stdout)
+                  row.update(probe_log=log.name,returncode=probe.returncode)
+                  text=probe.stdout.decode(errors='replace')
+                  blocks=list(re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',text))
+                  if probe.returncode!=0 or len(blocks)!=1:raise ValueError('not exactly one successfully probed physical device')
+                  b=blocks[0].group(2)
+                  n=re.search(r'(?m)^\s*deviceName\s*=\s*(.+?)\s*$',b)
+                  if not n or not re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',b) or not re.search(r'(?mi)^\s*driver(?:ID|Name)\s*=\s*(?:DRIVER_ID_MESA_LLVMPIPE|llvmpipe|lavapipe)\b',b):raise ValueError('not actual Mesa CPU Vulkan driver')
+                  name=n.group(1).strip()
+                  if not re.search(r'^(?:llvmpipe|lavapipe)\b',name,re.I):raise ValueError('not actual software adapter')
+                  row.update(index=int(blocks[0].group(1)),name=name,status='valid actual CPU Vulkan')
+                  valid.append(row)
+              except Exception as e:row['status']='rejected: '+str(e)
+              report.append(row)
+          (root/'displayless-vulkan-candidates.json').write_text(json.dumps(report,indent=2)+'\n')
+          assert len(valid)==1, f'expected exactly one independently valid lavapipe ICD/device, found {len(valid)}'
+          item=valid[0]
+          (root/'selected-vulkan-device.json').write_text(json.dumps(item,indent=2)+'\n')
+          (root/'actual-vulkan-device.txt').write_bytes((root/item['probe_log']).read_bytes())
+          (root/'selected-cpu-icd.json').write_bytes(pathlib.Path(item['manifest']).read_bytes())
+          (root/'selected-cpu-icd-sha256.txt').write_text(item['sha256']+'\n')
+          with open(os.environ['GITHUB_ENV'],'a') as f:
+              f.write('VK_DRIVER_FILES='+item['manifest']+'\nVK_ICD_FILENAMES='+item['manifest']+'\nCPU_GPU_INDEX='+str(item['index'])+'\nLIBGL_ALWAYS_SOFTWARE=1\n')
+          print('exact single independently validated displayless CPU Vulkan device',item)
+          PY
+      - name: Clean exact import, actual parser and strict post-import source bytes
+        id: parser
+        shell: bash
+        timeout-minutes: 13
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/desktop-menu-brief-import-profile"
+          mkdir -p "$profile/config" "$profile/data" "$profile/cache"
+          mkdir -m 700 "$profile/runtime"
+          export XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime"
+          timeout --kill-after=10 660 "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee "$EVIDENCE/import.log"
+          git status --porcelain --untracked-files=all > "$EVIDENCE/post-import-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/post-import-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/post-import-staged.patch"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-post-import.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-post-import.json"
+          test ! -s "$EVIDENCE/post-import-tracked.patch"
+          test ! -s "$EVIDENCE/post-import-staged.patch"
+          if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log"; then exit 1;fi
+          for script in tests/menu_destination_brief_qa.gd;do
+            test -f "godot/$script"
+            timeout --kill-after=5 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://$script" 2>&1 | tee "$EVIDENCE/parse-$(basename "$script").log"
+            if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/parse-$(basename "$script").log";then exit 1;fi
+          done
+      - name: Independent actual logical routes, stock active negative
+        if: ${{ !cancelled() && steps.parser.outcome == 'success' }}
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+          for arm in stock positive negative;do
+            dir="$EVIDENCE/headless-$arm";mkdir -p "$dir"
+            profile="$RUNNER_TEMP/menu-brief-qa-headless-$arm"
+            mkdir -p "$profile"/{data,config,cache,runtime};chmod 700 "$profile/runtime"
+            opts=()
+            if [[ "$arm" == positive ]];then opts=(--menu-destination-brief --menu-destination-brief-qa-expect-on);fi
+            if [[ "$arm" == negative ]];then opts=(--menu-destination-brief --no-menu-destination-brief);fi
+            cmd=("$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 60 --script res://tests/menu_destination_brief_qa.gd -- --execute-menu-destination-brief-qa "${opts[@]}")
+            printf '%q ' "${cmd[@]}" > "$dir/command.txt"
+            set +e
+            XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" timeout --kill-after=5 110 "${cmd[@]}" > "$dir/engine.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" > "$dir/exit-code.txt";cat "$dir/engine.log"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$dir/engine.log";then fail=1;fi
+          done
+          exit "$fail"
+      - name: Actual saved preference restart sequence
+        if: ${{ !cancelled() && steps.parser.outcome == 'success' }}
+        timeout-minutes: 6
+        shell: bash
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/menu-brief-qa-saved"
+          mkdir -p "$profile"/{data,config,cache,runtime};chmod 700 "$profile/runtime"
+          export XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime"
+          for phase in fresh on negative disable off;do
+            dir="$EVIDENCE/prefs-$phase";mkdir -p "$dir"
+            opts=();if [[ "$phase" == negative ]];then opts=(--menu-destination-brief --no-menu-destination-brief);fi
+            cmd=("$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 60 --script res://tests/menu_destination_brief_qa.gd -- --execute-menu-destination-brief-qa "--menu-brief-qa-pref-phase=$phase" "${opts[@]}")
+            printf '%q ' "${cmd[@]}" > "$dir/command.txt"
+            set +e
+            timeout --kill-after=5 60 "${cmd[@]}" > "$dir/engine.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" > "$dir/exit-code.txt";cat "$dir/engine.log"
+            find "$XDG_DATA_HOME" -type f -name tirechaos-settings.cfg -exec sha256sum {} \; > "$dir/settings-hash.txt"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$dir/engine.log";then exit 1;fi
+          done
+      - name: Three genuine native image and route arms
+        if: ${{ !cancelled() && steps.parser.outcome == 'success' }}
+        timeout-minutes: 18
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+          test -f "$VK_DRIVER_FILES";test "$VK_DRIVER_FILES" = "$VK_ICD_FILENAMES"
+          [[ "$CPU_GPU_INDEX" =~ ^[0-9]+$ ]]
+          for arm in stock positive negative;do
+            profile="$RUNNER_TEMP/menu-brief-qa-native-$arm"
+            mkdir -p "$profile"/{data,config,cache,runtime};chmod 700 "$profile/runtime"
+            dir="$EVIDENCE/native-$arm";mkdir -p "$dir"
+            opts=()
+            if [[ "$arm" == positive ]];then opts=(--menu-destination-brief --menu-destination-brief-qa-expect-on);fi
+            if [[ "$arm" == negative ]];then opts=(--menu-destination-brief --no-menu-destination-brief);fi
+            cmd=(xvfb-run -a --server-args="-screen 0 1920x1080x24 -nolisten tcp" bash -c 'set -euo pipefail; live=$1; shift; test -n "$DISPLAY"; xdpyinfo > "$live"; grep -E "dimensions:[[:space:]]+1920x1080 pixels" "$live"; exec "$@"' bash "$dir/x11-live.txt" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$CPU_GPU_INDEX" --display-driver x11 --resolution 1600x900 --position 20,20 --audio-driver Dummy --no-vsync --script res://tests/menu_destination_brief_qa.gd -- --execute-menu-destination-brief-qa "--capture-dir=$dir/raw" "${opts[@]}")
+            printf '%q ' "${cmd[@]}" > "$dir/command.txt"
+            set +e
+            XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" timeout --signal=INT --kill-after=15 300 "${cmd[@]}" > "$dir/engine.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" > "$dir/exit-code.txt";tail -20 "$dir/engine.log"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$dir/engine.log";then fail=1;fi
+          done
+          exit "$fail"
+      - name: Independently decode and compare actual full native UI and route evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$EVIDENCE" <<'PY'
+          import hashlib,json,pathlib,re,sys
+          from PIL import Image,ImageDraw
+          root=pathlib.Path(sys.argv[1]);errors=[];reports={}
+          selected=json.loads((root/'selected-vulkan-device.json').read_text())
+          def require(v,n):
+              if not v:raise ValueError(n)
+          def unique(pairs):
+              result={}
+              for k,v in pairs:
+                  if k in result:raise ValueError("duplicate key "+k)
+                  result[k]=v
+              return result
+          def load(s):return json.loads(s,object_pairs_hook=unique)
+          for phase in ("fresh","on","negative","disable","off"):
+              try:
+                  d=root/("prefs-"+phase)
+                  require((d/'exit-code.txt').read_text().strip()=="0","actual saved phase rc")
+                  q=[load(s.removeprefix('MENU DESTINATION BRIEF ACTUAL ')) for s in (d/'engine.log').read_text().splitlines() if s.startswith('MENU DESTINATION BRIEF ACTUAL ')]
+                  require(len(q)==1 and q[0]['failures']==0 and q[0]['checks']>=2 and q[0]['headless_layout_only'],"actual persisted preference assertions")
+              except Exception as e:errors.append("prefs "+phase+": "+str(e))
+          for arm in ("stock","positive","negative"):
+              for kind in ("headless","native"):
+                  try:
+                      d=root/(kind+"-"+arm)
+                      require((d/'exit-code.txt').read_text().strip()=="0","actual process rc")
+                      log=(d/'engine.log').read_text()
+                      q=[load(s.removeprefix('MENU DESTINATION BRIEF ACTUAL ')) for s in log.splitlines() if s.startswith('MENU DESTINATION BRIEF ACTUAL ')]
+                      require(len(q)==1 and q[0]['failures']==0 and q[0]['checks']>=45 and q[0]['expected_on']==(arm=='positive'),"actual UI assertions")
+                      report=q[0]
+                      require(report['actual_native']==(kind=='native'),"actual render/headless boundary")
+                      actual=[r for r in report['rows'] if 'viewport' in r]
+                      require([r['viewport'] for r in actual]==[[1600,900],[1280,720],[960,540],[720,400]],"actual four viewport rows")
+                      require([r['effective'] for r in actual]==([True,True,True,False] if arm=='positive' else [False]*4),"actual optional layout policy")
+                      if kind=='native':
+                          native=load((d/'raw'/'actual.json').read_text())
+                          require(native==report,"actual native report and console exact")
+                          live=(d/'x11-live.txt').read_text()
+                          require(re.search(r'(?m)^\s*dimensions:\s+1920x1080 pixels',live) and re.search(r'(?m)^name of display:\s*:\d+',live),"actual X11")
+                          adapter=re.search(r'(?m)^Vulkan [^\n]*? - Forward\+ - Using Device #(\d+): [^\n]*? - (.+?)\s*$',log)
+                          require(adapter and int(adapter.group(1))==selected['index'] and adapter.group(2).strip()==selected['name'],"actual selected CPU Vulkan")
+                          images={r['name']:r for r in report['rows'] if 'sha256' in r}
+                          for name in ("hub-1600x900","hub-1280x720","hub-960x540","hub-720x400","hub-bowling-brief"):
+                              require(name in images,"missing actual native frame "+name)
+                          for name,r in images.items():
+                              f=d/'raw'/(name+'.png')
+                              require(hashlib.sha256(f.read_bytes()).hexdigest()==r['sha256'],"actual PNG SHA")
+                              require(r['renderer']=='forward_plus' and r['driver']=='vulkan' and r['adapter']==selected['name'],"actual native adapter")
+                              with Image.open(f) as im:
+                                  im.load();require(im.size==tuple(r['size']),"actual decoded dimensions")
+                      reports[(kind,arm)]=actual
+                  except Exception as e:errors.append(kind+" "+arm+": "+str(e))
+          for kind in ("headless","native"):
+              try:
+                  a=reports[(kind,"stock")];b=reports[(kind,"negative")];c=reports[(kind,"positive")]
+                  require(a==b,"stock and explicit negative exact actual GUI geometry/focus")
+                  require(a[-1]==c[-1],"narrow positive fallback exact original")
+                  for old,new in zip(a[:3],c[:3]):
+                      require(old['graph']==new['graph'] and old['back']==new['back'],"original focus graph and Return")
+                      require(new['hero']==old['hero'] and new['scroll']==old['scroll'] and new['back']==old['back'],"original hero/scroll/Return actual geometry unchanged")
+                      host=new['brief_host'];brief=new['brief']
+                      require(new['full_visible_labels'] is True and brief[3]>0 and brief[3]<=76 and host[0]<=brief[0] and host[1]<=brief[1] and brief[0]+brief[2]<=host[0]+host[2]+.01 and brief[1]+brief[3]<=host[1]+host[3]+.01,"actual full title/label and briefing contained in original header")
+              except Exception as e:errors.append(kind+" geometry parity: "+str(e))
+          if all((root/("native-"+arm)/"raw"/"hub-1280x720.png").exists() for arm in ("stock","positive","negative")):
+              # Honest actual readback board, not editorial acceptance.
+              board=Image.new("RGB",(960,3*560),"#101820");draw=ImageDraw.Draw(board)
+              for i,arm in enumerate(("stock","positive","negative")):
+                  draw.text((10,i*560+5),arm,fill="white")
+                  with Image.open(root/("native-"+arm)/"raw"/"hub-1280x720.png") as im:
+                      im=im.convert("RGB");im.thumbnail((960,540));board.paste(im,(0,i*560+20))
+              board.save(root/"comparison-1280.png")
+          result={"acceptance":not errors,"physical_gpu_qualified":False,"editorial_accepted":False,"ordinary_web_source_ast_only":True,"ordinary_web_actual_route":False,"errors":errors}
+          (root/'verified.json').write_text(json.dumps(result,indent=2)+"\n")
+          print(result);sys.exit(bool(errors))
+          PY
+      - name: Strict final source manifest and identity guard
+        if: always()
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$EVIDENCE/final-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-final.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-final.json"
+          test ! -s "$EVIDENCE/final-tracked.patch"
+          test ! -s "$EVIDENCE/final-staged.patch"
+          if [[ -s "$EVIDENCE/verified.json" ]] && python3 -c 'import json,sys;sys.exit(not json.load(open(sys.argv[1]))["acceptance"])' "$EVIDENCE/verified.json";then
+            printf 'Actual desktop Hub raster technical GREEN under CPU Vulkan; no physical GPU or editorial acceptance.\n' > "$EVIDENCE/final-result.txt"
+          else
+            printf 'RED or incomplete native raster; preserve raw, no visual acceptance.\n' > "$EVIDENCE/final-result.txt"
+          fi
+      - name: Preserve actual raw source, frame, parser and independent comparison evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v046-desktop-menu-destination-brief-header-native-raw
+          path: ${{ env.EVIDENCE }}/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
