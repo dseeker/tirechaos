@@ -1,0 +1,122 @@
+extends SceneTree
+# Actual moving Free Exploration route, real GUI input and legal Space launch.
+# No source camera/body/world/target/score/clock setters or simulation override.
+var checks:=0
+var failures:=0
+var launch_frame:=0
+var out:FileAccess
+var g:Node3D
+var envelope:=0.0
+func _initialize()->void:call_deferred("_run")
+func ck(label:String,ok:bool)->void:
+	checks+=1;failures+=int(not ok);print(("PASS " if ok else "FAIL ")+label)
+func row(kind:String,data:Dictionary)->void:
+	out.store_line(JSON.stringify({"kind":kind,"data":data}))
+func vec(v:Vector3)->Array:return [v.x,v.y,v.z]
+func tf(t:Transform3D)->Array:return [vec(t.origin),vec(t.basis.x),vec(t.basis.y),vec(t.basis.z)]
+func digest(path:String)->String:return FileAccess.get_sha256(path) if FileAccess.file_exists(path) else "missing"
+func press(k:Key)->void:
+	for down in [true,false]:
+		var e:=InputEventKey.new();e.keycode=k;e.physical_keycode=k;e.pressed=down;root.push_input(e,true)
+func visible_rect(c:Control)->Rect2:
+	var rect:=c.get_global_rect().intersection(root.get_visible_rect())
+	var p:=c.get_parent()
+	while p!=null:
+		if p is Control and p.clip_contents:rect=rect.intersection(p.get_global_rect())
+		p=p.get_parent()
+	return rect
+func click(c:Control,at:=Vector2(-1,-1))->bool:
+	if not is_instance_valid(c) or not c.is_visible_in_tree() or (c is BaseButton and c.disabled):return false
+	var rect:=visible_rect(c)
+	var point:=rect.get_center() if at.x<0.0 else at
+	if rect.size.x<12.0 or rect.size.y<12.0 or not rect.has_point(point):return false
+	for down in [true,false]:
+		var e:=InputEventMouseButton.new();e.button_index=MOUSE_BUTTON_LEFT;e.position=point;e.global_position=point;e.pressed=down
+		e.button_mask=MOUSE_BUTTON_MASK_LEFT if down else 0
+		root.push_input(e,true)
+	return true
+func body()->Dictionary:
+	return {"frame":Engine.get_physics_frames()-launch_frame,"tick":g.tick,"time":g.time,"time_scale":Engine.time_scale,"paused":g.paused,"tire":tf(g.tire.global_transform),"velocity":vec(g.tire.linear_velocity),"angular_velocity":vec(g.tire.angular_velocity),"distance":g.distance,"path":g.total_path,"world_life_clock":g.world.life_clock,"score":g.stage_score,"impact_count":g.impact_count,"fixed_hits":g.fixed_hit_count,"hits":g.career_hits.hits.duplicate(true),"state":g.state,"shots":g.shots,"run_id":g.run_id}
+func optics()->Dictionary:
+	var c:DescentCamera=g.camera
+	return {"frame":Engine.get_physics_frames()-launch_frame,"process_frame":Engine.get_process_frames(),"manual":c.manual,"shot":c.shot,"camera":tf(c.global_transform),"lens":c.lens.snapshot(),"adaptation":c.formation_lens_last.duplicate(true),"framing":FormationLensReview.actual_framing(c,g.tire.position,envelope)}
+func _run()->void:
+	var profile:=OS.get_environment("FORMATION_MOVING_QA_PROFILE")
+	var path:=OS.get_environment("FORMATION_MOVING_QA_OUTPUT")
+	if OS.get_environment("FORMATION_MOVING_QA_ISOLATED")!="1" or not OS.get_environment("XDG_DATA_HOME").contains("formation-moving-qa") or profile not in ["stock","positive","negative","comfort"] or path.is_empty():quit(2);return
+	out=FileAccess.open(path,FileAccess.WRITE)
+	if out==null:quit(2);return
+	var save_before:=digest(CareerProgress.SAVE_PATH)
+	var settings_path:="user://tirechaos-settings.cfg"
+	var settings_before:=digest(settings_path)
+	var settings:=root.get_node("PlayerSettings")
+	ck("actual profile flags, saved comfort, normal 120Hz source",FormationLensReview.enabled()==(profile in ["positive","comfort"]) and bool(settings.values.get("reduce_motion",false))==(profile=="comfort") and Engine.physics_ticks_per_second==120)
+	change_scene_to_file("res://scenes/tire_lab.tscn");await scene_changed
+	for i in 3:await process_frame
+	press(KEY_F8);await process_frame
+	var nav:=root.get_node("ModeNavigation")
+	ck("actual public F8 opens mode Hub",nav.hub.visible)
+	# Exact ordinary stage0 selected by ordinary default source metadata;
+	# scroll preparation only, no hidden activation.
+	var card:Button=nav.hub.cards[11]
+	var parent:=card.get_parent()
+	while parent!=null and not parent is ScrollContainer:parent=parent.get_parent()
+	if parent is ScrollContainer:parent.ensure_control_visible(card)
+	for i in 3:await process_frame
+	ck("actual visible original exploration card click",click(card))
+	for i in 500:
+		await process_frame
+		var candidate:=current_scene
+		if is_instance_valid(candidate) and candidate.has_method("explore_stage_index") and int(candidate.call("explore_stage_index"))==0 and candidate.get("state")=="READY" and is_instance_valid(candidate.get("exploration_panel")):
+			g=candidate;break
+	if g==null:ck("actual Irish default map READY",false);quit(3);return
+	for i in 3:await process_frame
+	var panel:FreeExplorePanel=g.exploration_panel
+	var site:Vector2=panel.map.selected
+	ck("actual source default legal map marker and selected child",panel.visible and not panel.confirm_button.disabled and g.career.exploring() and g.career.read_only and CareerProgress.TIRE_IDS[panel.tire_picker.selected]=="child_bike")
+	ck("actual visible original ground confirmation click",click(panel.confirm_button))
+	for i in 200:
+		await physics_frame
+		if not panel.busy:break
+	ck("actual placement accepted with frozen source tire",not panel.visible and g.state=="READY" and g.tire.freeze and g.career.selected_id=="child_bike" and is_equal_approx(g.tire.mass,.36) and Vector2(g.tire.position.x,g.tire.position.z).distance_to(site)<.01)
+	envelope=FormationLensReview.subject_envelope(g.tire_visual)
+	ck("actual conservative source mesh envelope",envelope>float(g.effective_spec().radius))
+	# Use actual visible slider, then real End input, never assign Range.value.
+	var slider:HSlider=g.power_slider
+	var slider_rect:=visible_rect(slider)
+	ck("actual visible original power slider clicked",click(slider,Vector2(slider_rect.end.x-2.0,slider_rect.get_center().y)))
+	press(KEY_END)
+	var focus:=root.gui_get_focus_owner()
+	if is_instance_valid(focus):focus.release_focus()
+	ck("actual legal source maximum power and original zero heading",slider.value==13.0 and g.speed==13.0 and absf(g.aim)<.00001)
+	press(KEY_C);press(KEY_C)
+	for i in 3:await process_frame
+	ck("actual two public camera inputs selected Formation",g.camera.manual==DescentCamera.Shot.FORMATION and g.camera.shot==DescentCamera.Shot.FORMATION)
+	row("before",{"profile":profile,"site":[site.x,site.y],"source_position":vec(g.tire.position),"power":slider.value,"aim":g.aim,"save_before":save_before,"settings_before":settings_before,"actual_engine":str(Engine.get_version_info().hash)})
+	if failures:out.close();quit(4);return
+	launch_frame=Engine.get_physics_frames();press(KEY_SPACE)
+	ck("actual public Space legal launch",g.state=="RUNNING" and not g.tire.freeze and g.tick==0 and is_equal_approx(g.tire.linear_velocity.length(),13.0))
+	row("body",body())
+	var last_frame:=0;var contiguous:=true;var one_x:=true;var manual:=true;var detail:=0;var bad_frame:=0;var process_seen:=-1;var optical_samples:=0
+	for i in 1200:
+		await physics_frame
+		var b:=body()
+		contiguous=contiguous and b.frame==last_frame+1
+		last_frame=b.frame
+		one_x=one_x and b.time_scale==1.0 and not b.paused
+		manual=manual and g.camera.manual==DescentCamera.Shot.FORMATION and not g.impact_cinematic.active and not g.wildlife_orbit.active
+		row("body",b)
+		if Engine.get_process_frames()!=process_seen:
+			process_seen=Engine.get_process_frames();var o:=optics();row("optics",o);optical_samples+=1
+			if profile=="positive" and o.adaptation.get("valid",false):
+				if not o.framing.all_corners:bad_frame+=1
+				if o.lens.focal_mm>=50.0 and not o.lens.deep and o.lens.aperture_f<7.0 and o.framing.all_corners:detail+=1
+			elif profile!="positive" and not o.adaptation.is_empty():bad_frame+=1
+		if g.state!="RUNNING":break
+	ck("actual contiguous declared moving horizon and source motion",contiguous and last_frame>0 and (last_frame==1200 or g.state=="RESULTS") and g.distance>4.0)
+	ck("actual Formation manual, live one-x, no automatic cinematic",one_x and manual)
+	ck("actual source contact and score observed, not staged",g.career_hits.hits.size()>0 and g.stage_score>0)
+	ck("actual observed optical fit and profile",optical_samples>0 and bad_frame==0 and (profile!="positive" or detail>0))
+	ck("actual user save and settings unchanged",save_before==digest(CareerProgress.SAVE_PATH) and settings_before==digest(settings_path))
+	row("end",{"profile":profile,"checks":checks,"failures":failures,"horizon":last_frame,"actual_natural_result":g.state=="RESULTS","natural_terminal_qualified":false,"raster_qualified":false,"optical_samples":optical_samples,"detail":detail,"bad_frame":bad_frame})
+	out.close();quit(0 if failures==0 else 1)
