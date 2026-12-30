@@ -484,6 +484,18 @@ class TouchDriver:
   record={"label":label,"actual_capture_method":SCREENCAST_METHOD if self.geographic_screencast else METHOD,"status":"RED_PENDING","original_timeout_seconds":120,"before_seq":before["q"]["seq"],"before_frame":state(before)["frame"]}
   self.screenshot_attempts.append(record);path=self.out/(label+".png")
   assert not path.exists()
+  phase_path=self.out/(label+"-capture-phases.json")
+  if self.geographic_screencast:
+   assert not phase_path.exists()
+   record["actual_capture_phase_trace"]=[]
+   def persist_phase(event):
+    record["actual_capture_phase_trace"].append(event)
+    record["actual_capture_last_phase"]=event["phase"]
+    # Keep independent partial raw immediately, even when later stop or
+    # post-readback fails. No GREEN until the original whole bracket passes.
+    tmp=phase_path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps({"label":label,"status":"UNQUALIFIED_PHASE_EVIDENCE","actual_native_screen_initial":self.native_display_initial,"source_before_seq":record["before_seq"],"source_before_frame":record["before_frame"],"phases":record["actual_capture_phase_trace"]},indent=2)+"\n")
+    tmp.replace(phase_path)
   try:
    with screenshot_deadline(120.):
     x=self.wait(lambda y:y["q"]["seq"]>before["q"]["seq"] and state(y)["frame"]>state(before)["frame"] and y["w"]["frame"]>before["w"]["frame"],"actual-fresh-render-for-screenshot-"+label,60)
@@ -495,7 +507,7 @@ class TouchDriver:
      assert x["viewport"]["inner"]==list(LAND) and x["canvas"]["backing"]==[n*DPR for n in LAND]
      native=self.actual_native_display()
      record["actual_native_screen"]=native
-     raw,capture=capture_screencast_surface(self.page,self.cdp,x["viewport"]["inner"],x["viewport"]["visual"],x["viewport"]["dpr"],self.screencast_session,raw_sink=path.write_bytes)
+     raw,capture=capture_screencast_surface(self.page,self.cdp,x["viewport"]["inner"],x["viewport"]["visual"],x["viewport"]["dpr"],self.screencast_session,raw_sink=path.write_bytes,phase_sink=persist_phase)
      self.screencast_session=capture["actual_screencast_session_id"]
      capture["actual_native_screen"]=native
     else:raw,capture=capture_page_surface(self.page,self.cdp,x["viewport"]["inner"],x["viewport"]["visual"],x["viewport"]["dpr"])
@@ -513,11 +525,17 @@ class TouchDriver:
      elif label.endswith("-launch-panel"):assert state(x)["state"]=="READY" and not state(x)["explore_visible"] and state(x)["body_frozen"]
      elif label.endswith("-actual-run"):assert state(x)["state"]=="RUNNING" and not state(x)["body_frozen"] and state(x)["launch_serial"]==1
      else:raise AssertionError(("unexpected geographic capture label",label))
+     persist_phase({"phase":"post_frame_verified","elapsed_seconds":time.monotonic()-start,"actual_after_seq":after["q"]["seq"],"actual_after_frame":state(after)["frame"],"target_id":capture["target_id"]})
+     record["actual_capture_phase_sidecar"]=phase_path.name
+     record["actual_capture_phase_sidecar_sha256"]=hash_file(phase_path)
     else:path.write_bytes(raw)
     size=capture["actual_pixel_size"];digest=hash_file(path)
     record.update(capture);record.update(status="GREEN",fresh_seq=x["q"]["seq"],fresh_frame=state(x)["frame"],after_seq=after["q"]["seq"],after_frame=state(after)["frame"],actual_capture_elapsed_seconds=time.monotonic()-start,image_sha256=digest)
     self.screens.append({"path":path.name,"sha256":digest,"pixel_size":size,"actual_readback":x,"actual_readback_after":after,"actual_surface_capture":dict(record)})
   except BaseException as exc:
+   if self.geographic_screencast:
+    record["actual_capture_failure_phase"]=record.get("actual_capture_last_phase","before_stream")
+    if phase_path.is_file():record["actual_capture_phase_sidecar"]=phase_path.name;record["actual_capture_phase_sidecar_sha256"]=hash_file(phase_path)
    record.update(status="RED",error=repr(exc),actual_capture_elapsed_seconds=time.monotonic()-start);raise
  def _responsive_owner(self,x,active=True):
   # Exact compound source: both positive independent policies only own a

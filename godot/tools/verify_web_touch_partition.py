@@ -28,6 +28,21 @@ def screen_manifest(rows,folder,geographic=False,native_screen=None):
         cap=r["actual_surface_capture"];before=r["actual_readback"];after=r["actual_readback_after"]
         assert cap["status"]=="GREEN" and cap["actual_capture_method"]==("CDP Page.startScreencast PNG" if geographic else "CDP Page.captureScreenshot fromSurface") and cap["target_id"] and cap["url"]
         if geographic:
+            # Partial phase evidence proves receipt only. Full GREEN requires
+            # actual stop acknowledgment and original same-target post-frame.
+            phase_path=pathlib.PurePosixPath(cap["actual_capture_phase_sidecar"])
+            assert len(phase_path.parts)==1 and phase_path.name==cap["label"]+"-capture-phases.json"
+            sidefile=folder/phase_path.name;assert sidefile.is_file() and sha_file(sidefile)==cap["actual_capture_phase_sidecar_sha256"]
+            side=json.loads(sidefile.read_text());phases=side["phases"]
+            assert side["status"]=="UNQUALIFIED_PHASE_EVIDENCE" and side["label"]==cap["label"] and side["actual_native_screen_initial"]==native_screen
+            assert side["source_before_seq"]==cap["before_seq"] and side["source_before_frame"]==cap["before_frame"]
+            assert phases==cap["actual_capture_phase_trace"] and cap["actual_capture_last_phase"]=="post_frame_verified" and "actual_capture_failure_phase" not in cap
+            assert [v["phase"] for v in phases]==["stream_start_requested","stream_start_acknowledged","native_frame_validated","frame_ack_requested","frame_acknowledged","stream_stop_requested","stream_stop_acknowledged","same_target_verified","post_frame_verified"]
+            times=[v["elapsed_seconds"] for v in phases];assert all(math.isfinite(v) and 0<=v<=120.5 for v in times) and times==sorted(times)
+            frame=phases[2];assert frame["raw_sha256"]==r["sha256"] and frame["raw_bytes"]==f.stat().st_size
+            assert all(frame["actual_capture"][k]==cap[k] for k in ("actual_capture_method","target_id","url","actual_device_dpr","expected_pixel_size","actual_pixel_size","actual_screencast_metadata","actual_screencast_session_id","actual_screencast_start_epoch"))
+            assert phases[3]["actual_screencast_session_id"]==phases[4]["actual_screencast_session_id"]==cap["actual_screencast_session_id"]
+            assert phases[7]["target_id"]==phases[8]["target_id"]==cap["target_id"] and phases[8]["actual_after_seq"]==cap["after_seq"] and phases[8]["actual_after_frame"]==cap["after_frame"]
             assert native_screen==cap["actual_native_screen"] and len(native_screen)==1 and native_screen[0]["devicePixelRatio"]==2 and [native_screen[0]["width"],native_screen[0]["height"]]==[1180,820]
             session=cap["actual_screencast_session_id"];assert type(session) is int and session>prior_session;prior_session=session
             meta=cap["actual_screencast_metadata"];assert abs(meta["deviceWidth"]-1180)<=1.5 and abs(meta["deviceHeight"]-820)<=1.5
