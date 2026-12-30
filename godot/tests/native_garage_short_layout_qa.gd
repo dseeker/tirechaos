@@ -126,6 +126,21 @@ func garage_geometry(garage:Variant)->Dictionary:
 	return row
 func garage_fixed_targets(garage:Variant)->bool:
 	return full(garage.stage_picker) and full(garage.mode_picker) and full(garage.short_load_button) and full(garage.short_back_button)
+
+func garage_saved_off_stock_targets(garage:Variant)->bool:
+	# Saved direct OFF has no binder minimum override. Exact original native
+	# 86ddb CareerGarage blob fa477886510163ad73343d4034e56d363a448869,
+	# button_skin line112 authored 42 logical height for all four controls.
+	# 10d37 saved-OFF prior actual RED was preserved: all four were fully
+	# exposed at 42, not 44. This validates original stock geometry only,
+	# never a touch-target qualification or a relaxed direct-touch gate.
+	if is_instance_valid(review) or ExperimentalFeatures.runtime_requested(&"touch_first_controls"):return false
+	for c in [garage.stage_picker,garage.mode_picker,garage.short_load_button,garage.short_back_button]:
+		if not is_instance_valid(c) or not c.is_visible_in_tree() or not is_equal_approx(c.custom_minimum_size.y,42.0):return false
+		var actual:Rect2=c.get_global_rect()
+		var clipped:=visible_rect(c)
+		if actual.size.x<42.0 or not is_equal_approx(actual.size.y,42.0) or not clipped.is_equal_approx(actual):return false
+	return true
 func garage_compact_target(garage:Variant)->bool:
 	if not garage.touch_short_layout_active or garage.footer_controls.vertical:return false
 	if not garage_fixed_targets(garage) or not root.get_visible_rect().encloses(garage.short_margin.get_global_rect()) or not root.get_visible_rect().encloses(garage.short_contents.get_global_rect()) or not root.get_visible_rect().encloses(garage.mode_note.get_global_rect()):return false
@@ -228,7 +243,9 @@ func run()->void:
 		check(not garage.touch_short_layout_requested and stock_restored(garage),"actual default/negative/direct OFF retains original layout")
 		if dims==Vector2i(720,400):
 			check(not garage_fixed_targets(garage) and garage.footer_controls.vertical,"actual original short geometry remains blocked; negative not misreported accessible")
-		elif dims==Vector2i(1280,720):check(garage_fixed_targets(garage),"actual original wide fixed actions available")
+		elif dims==Vector2i(1280,720):
+			if arm=="saved-off":check(garage_saved_off_stock_targets(garage),"actual original wide saved-OFF four fixed controls fully exposed at authored 42 logical; no binder")
+			else:check(garage_fixed_targets(garage),"actual original wide fixed actions available")
 		check(callbacks(garage)==[1,1,1,1] and game.career==runtime and saved_hash()==before,"no hidden click, no duplicate callback, no save mutation")
 		if arm=="saved-off":
 			var conf:=ConfigFile.new()
