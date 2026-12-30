@@ -134,6 +134,36 @@ func actual_ground_observation()->Dictionary:
 	var dt:=float(best.get("dt",0.))
 	var impulse:=float(best.impulse)
 	return {"current_surface":current,"actual_terrain_positive":true,"actual_source":{"position":v(p),"normal":v(n),"terrain_kind":g.world.surface_kind(p.x,p.z),"actual_impulse_ns":impulse,"actual_solver_dt":dt,"actual_load_ratio":impulse/maxf(.0001,g.tire.mass*9.82*dt),"actual_speed_mps":velocity.slide(n).length(),"actual_slip_mps":maxf(0.,float(best.slip)),"actual_mass_kg":g.tire.mass,"actual_width_m":float(g.effective_spec().width),"actual_radius_m":float(g.effective_spec().radius),"actual_wetness":0.0},"actual_ground_in_lake":g.world.in_lake(p.x,p.z),"actual_outside":g.world.outside_map(g.tire.global_position),"stats":stats}
+func actual_all_ground_support()->Dictionary:
+	# Separate read-only diagnostic: actual individual Jolt manifold source
+	# entries, not the formal deformation patch clustering. Keep strongest
+	# existing witness unchanged; sum only genuine same-world terrain,
+	# dry DIRT point and source ground-facing contact below the tire.
+	var samples:Array[Dictionary]=[]
+	var eligible:Array[int]=[]
+	var sum_j:=0.;var peak_j:=0.;var common_dt:=0.
+	var center:Vector3=g.tire.global_position
+	var actual_surface:Node=g.world.surface
+	for i in g.tire.surface_manifolds.size():
+		var m:Dictionary=g.tire.surface_manifolds[i]
+		var col:Node=m.get("collider") as Node
+		var point:Vector3=m.point;var velocity:Vector3=m.velocity
+		var impulse:=float(m.impulse);var dt:=float(m.get("dt",0.))
+		if not point.is_finite() or not velocity.is_finite() or not is_finite(impulse) or not is_finite(dt):continue
+		var same:=is_instance_valid(col) and col==actual_surface
+		var kind:String=g.world.surface_kind(point.x,point.z)
+		var n:Vector3=g.world.normal_at(point.x,point.z)
+		var below:float=(point-center).dot(n)
+		var lake:bool=g.world.in_lake(point.x,point.z)
+		var outside:bool=g.world.outside_map(center)
+		var qualifies:=same and impulse>0. and dt>0. and kind=="DIRT" and not lake and not outside and n.is_finite() and n.length_squared()>=.9 and below<0.
+		var sample:Dictionary={"source_index":i,"collider_id":str(col.get_instance_id()) if is_instance_valid(col) else "absent","actual_same_terrain":same,"point":v(point),"velocity":v(velocity),"normal":v(n),"point_below_center_m":below,"actual_impulse_ns":impulse,"actual_dt":dt,"actual_slip":float(m.slip),"actual_kind":kind,"actual_in_lake":lake,"actual_outside":outside,"eligible":qualifies}
+		samples.append(sample)
+		if qualifies:
+			eligible.append(i);sum_j+=impulse;peak_j=maxf(peak_j,impulse)
+			if common_dt==0.:common_dt=dt
+	var mass:float=g.tire.mass
+	return {"tick":int(g.tick),"actual_world_surface_id":str(actual_surface.get_instance_id()),"actual_tire_center":v(center),"actual_mass_kg":mass,"actual_surface_manifold_count":g.tire.surface_manifolds.size(),"actual_finite_samples":samples,"eligible_source_indices":eligible,"actual_dirt_support_sum_ns":sum_j,"actual_dirt_strongest_ns":peak_j,"actual_dt":common_dt,"actual_dirt_support_ratio":sum_j/maxf(.0001,mass*9.82*common_dt) if common_dt>0. else 0.}
 func stop(code:int)->void:
 	if is_instance_valid(g):g.trace.close()
 	if output!=null:output.close()
@@ -202,6 +232,7 @@ func run()->void:
 			var ground_row:=actual_ground_observation()
 			ground_row["tick"]=int(g.tick)
 			record("dry_contact",ground_row,g.tick%120==0)
+			record("all_manifold_support",actual_all_ground_support(),g.tick%120==0)
 			if g.tick in DRY_VIEW_TICKS:record("dry_view",{"tick":int(g.tick),"physical":row,"camera":visual_source(),"actual_ground":ground_row},true)
 			if g.tick>=56 and g.tick<=528 and g.tick%8==0:
 				prefix.append(g.tick);prefix_ok=prefix_ok and Engine.time_scale==1.0 and not paused and g.distance>=4.0
