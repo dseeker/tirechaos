@@ -142,7 +142,24 @@ def main():
   (out/"source-identity.json").write_text(json.dumps({"actual_pinned_b153_source":SOURCE_BASE,"source_blob_pins":PINS,"scope":"QA-only dedicated full-quality Compatibility staged import; no release or hardware claim"},indent=2)+"\n")
   run([x.godot,"--headless","--path",stage,"--editor","--import","--quit"],out/"import.log",420)
   run([x.godot,"--headless","--path",stage,"--script",G/"tests/web_exact_data_texture_qa.gd","--",*("--exact-data-texture=res://"+name for name in build_web.EXACT_DATA_TEXTURES)],out/"actual-web-exact-import.log",120)
-  assert "WEB EXACT DATA QA 7/7" in (out/"actual-web-exact-import.log").read_text().replace(" ","") or "WEBEXACTDATAQA7/7" in (out/"actual-web-exact-import.log").read_text().replace(" ","")
+  # Exact current builder has six data paths (contact-alpha has its own
+  # separate two-path source test; it is not a seventh data texture).
+  expected_data_paths=(
+   "assets/career_tires/livery/sidewall_livery_masks.png",
+   "assets/career_tires/career_tread.png",
+   "assets/career_tires/career_sidewall.png",
+   "assets/career_tires/source_art/rubber_photo_residual.png",
+   "assets/career_tires/source_art/rubber_class_photo_residual.png",
+   "assets/elevation/everest/everest_survey_relief.png",
+  )
+  assert tuple(build_web.EXACT_DATA_TEXTURES)==expected_data_paths
+  exact_log=(out/"actual-web-exact-import.log").read_text().splitlines()
+  prefix="PASS actual staged raw and imported shader data bytes res://"
+  actual_passes=[line for line in exact_log if line.startswith(prefix)]
+  assert len(actual_passes)==len(expected_data_paths)
+  assert tuple(line[len(prefix):].split(" source=",1)[0] for line in actual_passes)==expected_data_paths
+  assert all(line.endswith(" no_mips=true cpu_uncompressed=true") for line in actual_passes)
+  assert exact_log.count("WEB EXACT DATA QA 6/6")==1
   staged=out/"staged-arms";staged.mkdir()
   for name,flags in ARMS.items():
    run([x.godot,"--headless","--path",stage,"--script",FIXTURE,"--",*flags],staged/f"{name}.log",x.source_timeout,isolated_env(out,"staged-"+name))
