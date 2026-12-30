@@ -20,7 +20,7 @@ func run()->void:
 	var expected:="--fixture-expect-on" in args
 	var spec:=ExperimentalFeatures.find(&"resisted_impact_foley")
 	check(spec!=null and not spec.default_on and spec.support==ExperimentalFeatures.Support.ANY,"actual default-off typed registry definition")
-	check(ExperimentalFeatures.defaults().size()==20 and ExperimentalFeatures.defaults()["resisted_impact_foley"]==false,"actual twenty stable settings and absent preference false")
+	check(ExperimentalFeatures.defaults().size()==25 and ExperimentalFeatures.defaults()["resisted_impact_foley"]==false,"actual twenty-five stable settings and absent preference false")
 	check(ExperimentalFeatures.validate({"resisted_impact_foley":"true"})["resisted_impact_foley"]==false,"actual invalid saved type fallback false")
 	check(ExperimentalFeatures.requested(&"resisted_impact_foley",PackedStringArray(["--resisted-impact-foley-review"]),false),"actual explicit positive flag")
 	check(not ExperimentalFeatures.requested(&"resisted_impact_foley",PackedStringArray(["--resisted-impact-foley-review","--no-resisted-impact-foley-review"]),false),"actual explicit negative wins")
