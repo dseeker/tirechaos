@@ -1,0 +1,378 @@
+name: Isolated Swiss original source spruce width continuity
+# One separately approved workflow-only child; no main, dispatch, Pages or release.
+on:
+  push:
+    branches:
+      - godot/future-swiss-foliage-width-native-20261230
+permissions:
+  contents: read
+concurrency:
+  group: swiss-foliage-width-native-20261230
+  cancel-in-progress: false
+
+env:
+  EXACT_PARENT: '7b8bd66b011579030488920a21851b81077d472e'
+  EXACT_TREE: 'a14f6b7b8c1a526e291a4221012f9f7b4d90e18a'
+  WORKFLOW_PATH: .github/workflows/swiss-foliage-width-coherent-native-held.yml
+
+jobs:
+  exact-desktop-native-views:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-swiss-foliage-width-native-20261230' && github.repository == 'dseeker/tirechaos'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - name: Initialize isolated raw evidence
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-foliage-width-native-evidence";mkdir -p "$raw"
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$raw/run-identity.txt"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        timeout-minutes: 10
+        with:
+          fetch-depth: 9
+          persist-credentials: false
+
+      - name: Exact source chain and actual prior source/solver witnesses, full immutable tree
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-foliage-width-native-evidence"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-swiss-foliage-width-native-20261230
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $EXACT_PARENT"
+          test "$(git rev-parse HEAD^^{tree})" = "$EXACT_TREE"
+          test "$(git rev-parse HEAD~2)" = 7b4b44f79c149c3d5ce2fe71aa6479d2dca30a09
+          test "$(git rev-parse HEAD~2^{tree})" = 6ea4db7dff0ad906c7ab0289cf389854e33b81ef
+          test "$(git rev-parse HEAD~3)" = accc156924cc0f9c66edcf94319613ef32020677
+          test "$(git rev-parse HEAD~3^{tree})" = c878168d46fc835ceaeabb0cfd0849197fcd5568
+          test "$(git rev-parse HEAD~4)" = 63bb977baca0ab45cc0e1b1623e0d8b5b2ad4675
+          test "$(git rev-parse HEAD~4^{tree})" = 06d8c939a873b0abf917406b28b232cc305cc0f3
+          test "$(git rev-parse HEAD~5)" = 45b0a0f4e12e5b4fde4c4a047b74498712568793
+          test "$(git rev-parse HEAD~5^{tree})" = 7fd8581ff4b65e943128cff026ad6fc9cd21ac38
+          test "$(git rev-parse HEAD~6)" = bf568eeca56cd4c8d0ec2ebeee4b5c489590ba1d
+          test "$(git rev-parse HEAD~6^{tree})" = a61f9611a1f00a7f5773ea5f5bb93567609c6864
+          test "$(git rev-parse HEAD~7)" = 440c9b90f74aeed8bd1e540b7c3cb5632999c4ed
+          test "$(git rev-parse HEAD~7^{tree})" = c29caf6c41eddaafee537fb3eb3ff2480bffb953
+          test "$(git diff --name-status HEAD^ HEAD)" = "$(printf 'A\t%s' "$WORKFLOW_PATH")"
+          printf '%s\n' 'Prior actual local exact63bb raw ZIP SHA256 a13c9f4dcd110ce692f220a33bf2565a4a06c2d1bfe7142550fa889b986aef49 (3431463 bytes CRC65), actual 3x312 source assertions and all12 legal 600-tick public Explore routes, 7200 actual trace samples, stock-negative exact and 8977 immutable target identities. All observed RUNNING prefixes, no terminal or art claim. Prior official52829667023 actual whole-stage 2m native source geometry and 24 PNGs technical GREEN but art rejected: raw10402403B SHA3bc977f7fcbbd2deb09cfeae438e331e07ba17aee57f821b0afeeb84c09b0cdb. Prior actual width native QA parser RED at untyped placement declaration preserved; typed successor actual cached parser GREEN and 3870 original source restored. This native QA is parked visual only; original physical proof remains separate. Actual prior bounded three-arm source witness 3x37=111 identical reports SHA f725c25656f41d61c5d9468729300f0ce0a6d68b7f3319c6b15a6c73f037589f; no native raster claim. No geometry/collider equivalence claim.' > "$raw/prior-evidence.txt"
+          for entry in \
+            'godot/scripts/swiss/swiss_terrain.gd fc4b45a11165a4d95e80ba76d3c1c9afee20ee47' \
+            'godot/scripts/swiss/swiss_nextgen_stage.gd 557aacfc784a72b8f37f895825eaff4cb96d32aa' \
+            'godot/scripts/swiss/swiss_target_field.gd b565149484f4173ad9034e890a2125202944cd2c' \
+            'godot/scripts/swiss/swiss_visual_calibration.gd 6403ecd10c8747ae36843df325ca471f7d0eed91' \
+            'godot/scripts/free_explore_placement.gd 132090d552598ae1063d3632ce3a733b6084dec5' \
+            'godot/scripts/descent.gd 9a92af73ade86075c72f2dc5c386e30392e5372a' \
+            'godot/scripts/career_runtime.gd 4a0b311c77ba812e2ab946de1847e0f9106fb6cb' \
+            'godot/scripts/player_settings.gd fe514b00ec7df6b58cee1d7a94ea3c79db97e501' \
+            'godot/scripts/world_preview_profile.gd bd6af2403c2ec5095af41bef101e27dd502be19d' \
+            'godot/project.godot ea29b8f6ef9dd252b7752f0157e5d4985cf7238f' \
+            'godot/tools/install_godot_ci.sh cf1d9581ed76023307c967929f9d8d0c9dddc6ae' \
+            'godot/scenes/descent_explore.tscn 1f04fe7c81a569d14c92715a3b33a303ab277520' \
+            'godot/scenes/swiss_nextgen_stage.tscn b739e8071450b7ba7912bf91087cbea7c1329e3e' \
+            'godot/assets/elevation/swiss/detail_complete/manifest.json 9f635f37164c625f360dbf15b6b879d2d032842c' \
+            'godot/assets/elevation/swiss/detail_complete/acquisition.json 9bea2fa9d0a0ebf28f3137a46aa5041a0bd1a27c' \
+            'godot/assets/elevation/swiss/detail_complete/seams.json a26968199ac7803b057b569f1e0ce6d366e49389' \
+            'godot/tools/prepare_swiss_complete_detail.py 38ebe577f63e52bc833e7f290ac974d65d9805da' \
+            'godot/assets/elevation/swiss/detail_complete/NOTICE.md 798632ca61e0a70140f5f27cbccd1d0269bf0d38' \
+            'godot/scripts/swiss/swiss_survey_detail.gd 18548cd07ef550265ed303be4b14387961f5e288' \
+            'godot/export_presets.cfg 73a45c1dbd361741aa9f425528a78b953ba8065f' \
+            'godot/tests/swiss_complete_survey_source_qa.gd fe25e8f0210fc30444a88475b1efdac420000002' \
+            'godot/tests/swiss_complete_survey_route_qa.gd 4386d85d5751ba7a369eb06804ddc7dfbb0c4831' \
+            'godot/tools/verify_swiss_complete_survey_qa.py 5f9407ff99a74f1caabc582f50f6de1145f0e6c7' \
+            'godot/assets/elevation/swiss/swiss_manifest.json 6103648a850afb52a2a3a593115451c7fee9c72f' \
+            'godot/assets/elevation/swiss/swissalti3d_2023_sources.json 01f5558b38785b48c963ae4449cf84c7aca56104' \
+            'godot/assets/elevation/swiss/detail/manifest.json 26a4ac98e2a2d4acd1061b3b0a0b14cc7f16fa4c' \
+            'godot/scripts/swiss/swiss_mature_spruce.gd 1eefb2227cf84daf6d8afc21f88568990c4f8ec3' \
+            'godot/shaders/swiss_spruce_impostor.gdshader 4c4c0f61480cfc2851005fcb69a2d7fe71962629' \
+            'godot/scripts/swiss/swiss_landmarks.gd 281ae51ecfdeb5632f4dfe35699542f0cf33aa64' \
+            'godot/scripts/experimental_features.gd 6769ea3eb082c0f402923521a05b20383918a72e' \
+            'godot/scripts/swiss/swiss_foliage_width_coherent.gd 712889dd669acd1216bcd6dc0aca9e1cc5e4e710' \
+            'docs/SWISS-FOLIAGE-WIDTH-COHERENT-HELD.md d9905290d0616e054d18618c50ee0989913e1842' \
+            'godot/tests/swiss_foliage_width_coherent_source_qa.gd 15258ea8548e7b815c9c972a222535235706c260' \
+            'godot/tools/verify_swiss_foliage_width_coherent_native.py c29f4d7a38c53a1b9cb0a4366870e343398754a3' \
+            'docs/SWISS-FOLIAGE-WIDTH-NATIVE-QA-HELD.md b3693f4af73b904950d396443691de576cc11393' \
+            'godot/tests/swiss_foliage_width_coherent_native_views.gd d9cc17ce0d3611c591bdb00ab7fb09499669c1d3'; do
+            read -r path oid <<< "$entry";test "$(git hash-object "$path")" = "$oid";printf '%s %s\n' "$oid" "$path"
+          done > "$raw/source-pins.txt"
+          test "$(sha256sum godot/assets/models/mature_spruce/alpine_spruce_lod1.glb|cut -d' ' -f1)" = e548e870bd400ec4dd83d548293891b7695c296523d39388db54071d3b20218b
+          test "$(sha256sum godot/assets/models/mature_spruce/alpine_spruce_lod2.glb|cut -d' ' -f1)" = 8a26d403e38da133f835c466687a98adeafc7c8ef887e1640f92801c6b83335c
+          test "$(sha256sum godot/assets/models/mature_spruce/spruce_actual_impostor.png|cut -d' ' -f1)" = 2e86a27bd5488db87e2e494142e1f49135cfc26c362adedd3f5a20261ceb5de3
+          git status --short --untracked-files=all > "$raw/pre-status.txt";test ! -s "$raw/pre-status.txt"
+          git diff --exit-code HEAD --;git diff --cached --exit-code
+          cat > "$raw/verify-tracked.py" <<'PY'
+          import hashlib,pathlib,re,subprocess,sys
+          root=pathlib.Path.cwd();step=sys.argv[1]
+          expected={'godot/tests/swiss_complete_survey_source_qa.gd.uid','godot/tests/swiss_complete_survey_route_qa.gd.uid','godot/tests/swiss_foliage_width_coherent_source_qa.gd.uid','godot/tests/swiss_foliage_width_coherent_native_views.gd.uid','godot/scripts/swiss/swiss_foliage_width_coherent.gd.uid'}
+          rows=[];tracked_uids=set();tracked_paths=set()
+          for entry in subprocess.check_output(['git','ls-tree','-r','-z','HEAD']).split(b'\0'):
+              if not entry:continue
+              meta,path=entry.split(b'\t',1);mode,kind,oid=meta.decode().split();rel=path.decode();p=root/rel
+              assert kind=='blob' and mode in ('100644','100755','120000'),(rel,kind,mode)
+              raw=bytes(str(p.readlink()),'utf-8') if mode=='120000' else p.read_bytes()
+              actual=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+              assert actual==oid,(rel,actual,oid);rows.append(f'{rel}\t{oid}\t{len(raw)}');tracked_paths.add(rel)
+              if rel.endswith('.uid'):tracked_uids.add(raw.decode().strip())
+          assert len(rows)==3918,len(rows)
+          assert sum(p.startswith('godot/') for p in tracked_paths)==3874
+          names={x.decode() for x in subprocess.check_output(['git','ls-files','--others','--exclude-standard','-z']).split(b'\0') if x}
+          if step=='before':assert not names,names
+          else:
+              allowed={p+'.uid' for p in tracked_paths if p.startswith('godot/') and p.endswith(('.gd','.gdshader','.gdshaderinc')) and p+'.uid' not in tracked_paths}
+              assert expected<=names<=allowed,(names-allowed,expected-names)
+              values=[]
+              for rel in sorted(names):
+                  p=root/rel;uid=p.read_text().strip()
+                  assert re.fullmatch(r'uid://[a-z0-9]+',uid) and uid not in tracked_uids,(rel,uid)
+                  values.append(uid)
+              assert len(set(values))==len(values)
+              pathlib.Path(sys.argv[2]).with_name('generated-uids.tsv').write_text(''.join(f'{rel}\t{(root/rel).read_text().strip()}\n' for rel in sorted(names)))
+          pathlib.Path(sys.argv[2]).write_text('\n'.join(rows)+'\n')
+          print('exact full tracked source blobs',len(rows),'actual generated UID files',len(names))
+          PY
+          python3 "$raw/verify-tracked.py" before "$raw/tracked-before.tsv"
+          # Independent immutable binary source reconstruction from all actual archive bytes; no external source fetch.
+          python3 - "$raw" <<'PY'
+          import hashlib,json,pathlib,sys,zlib
+          p=pathlib.Path('godot/assets/elevation/swiss');out=pathlib.Path(sys.argv[1]);h=lambda b:hashlib.sha256(b).hexdigest()
+          manifest=p/'detail_complete/manifest.json';m=json.loads(manifest.read_text())
+          assert h(manifest.read_bytes())=='dbc03dd5e6387efba6578b5549443cd5d0597884458f20528f65a8616ad60c46'
+          assert h((p/'detail_complete/seams.json').read_bytes())=='3084264a79fef4777fa323a503c8af80af1e801710a68985f1c0d25e0930db14'
+          assert h((p/'detail_complete/acquisition.json').read_bytes())=='1a7b20fa4c3843c80a157b3ea87e60b178d51ecfccb3d2718ddebba971d4b331'
+          pilot=json.loads((p/'detail/manifest.json').read_text());old={tuple(q['key']):q for q in pilot['chunks']};data={};n={}
+          for q in m['chunks']:
+              key=tuple(q['key']);assert key not in data
+              loc=q['location'];d=(p/'detail' if loc=='original_pilot' else p/'detail_complete')/q['file'];b=d.read_bytes()
+              assert len(b)==q['packed_bytes'] and h(b)==q['packed_sha256']
+              raw=zlib.decompress(b);assert len(raw)==321*321*2 and h(raw)==q['raw_sha256'];data[key]=raw;n[loc]=n.get(loc,0)+1
+              if loc=='original_pilot':assert all(old[key][f]==q[f] for f in ('packed_sha256','raw_sha256','packed_bytes'))
+          assert n=={'optional_complete':214,'original_pilot':42} and len(data)==256
+          expected=json.loads((p/'detail_complete/seams.json').read_text());actual=[]
+          for z in range(16):
+              for x in range(16):
+                  b=data[x,z]
+                  if x<15:
+                      a=b''.join(b[i*642+640:i*642+642] for i in range(321));c=b''.join(data[x+1,z][i*642:i*642+2] for i in range(321));assert a==c
+                      actual.append({'a':[x,z],'b':[x+1,z],'edge':'east-west','samples':321,'raw_edge_sha256':h(a)})
+                  if z<15:
+                      a=b[-642:];assert a==data[x,z+1][:642]
+                      actual.append({'a':[x,z],'b':[x,z+1],'edge':'south-north','samples':321,'raw_edge_sha256':h(a)})
+          assert actual==expected and len(actual)==480
+          (out/'actual-archive-source-proof.json').write_text(json.dumps({'actual_new_source_chunks':214,'actual_unchanged_pilot':42,'actual_exact_shared_edges':480,'source_manifest_sha256':h(manifest.read_bytes()),'prior_actual_trace_samples':7200,'source_archive_only_not_raster':True},indent=2)+'\n')
+          PY
+          cat > "$raw/run-native-fail-fast.py" <<'PY'
+          #!/usr/bin/env python3
+          """Preserve original native gates, terminate individual failed script arm promptly."""
+          import argparse,os,re,signal,subprocess,time
+          from pathlib import Path
+          ERROR=re.compile(rb'SCRIPT ERROR:|PARSE ERROR:|Shader compilation failed|shader error|ERROR:.*(?:invalid shader|shader compilation|shader parser|compiling shader|shader_rd\.cpp)|QA native meter (?:exact source sky shader unavailable|actual typed sky shader default unavailable)',re.I)
+          P=argparse.ArgumentParser();P.add_argument('--log',required=True,type=Path);P.add_argument('command',nargs=argparse.REMAINDER);A=P.parse_args()
+          cmd=A.command[1:] if A.command and A.command[0]=='--' else A.command
+          if not cmd:raise SystemExit(2)
+          stop=0
+          def on_signal(sig,_):
+              global stop;stop=sig
+          for sig in (signal.SIGTERM,signal.SIGINT):signal.signal(sig,on_signal)
+          def terminate(p):
+              try:os.killpg(p.pid,signal.SIGTERM)
+              except ProcessLookupError:return
+              try:p.wait(timeout=8)
+              except subprocess.TimeoutExpired:
+                  try:os.killpg(p.pid,signal.SIGKILL)
+                  except ProcessLookupError:pass
+                  p.wait(timeout=5)
+          status=0
+          with A.log.open('wb',buffering=0) as writer,A.log.open('rb',buffering=0) as reader:
+              p=subprocess.Popen(cmd,stdout=writer,stderr=subprocess.STDOUT,start_new_session=True)
+              tail=b''
+              while True:
+                  b=reader.read();tail+=b
+                  if ERROR.search(tail):
+                      writer.write(b'\nQA_FAIL_FAST: actual original script/shader failure gate observed; process terminated, raw retained\n')
+                      terminate(p);status=125;break
+                  tail=tail[-8192:]
+                  if stop:
+                      terminate(p);status=128+stop;break
+                  code=p.poll()
+                  if code is not None:
+                      b=reader.read()
+                      if ERROR.search(tail+b):status=125
+                      else:status=code
+                      break
+                  time.sleep(.25)
+          raise SystemExit(status)
+          PY
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_PATH"
+
+      - name: Install checked Godot and genuine CPU Vulkan/private X11
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-foliage-width-native-evidence"
+          exec > >(tee "$raw/setup.log") 2>&1
+          timeout --signal=TERM --kill-after=10 540 bash godot/tools/install_godot_ci.sh
+          godot --version > "$raw/godot-version.txt"
+          grep -F '4.8.stable.official.6b1d9928d' "$raw/godot-version.txt"
+          sha256sum "$(command -v godot)" > "$raw/godot-executable-sha256.txt"
+          grep -F '282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a' "$raw/godot-executable-sha256.txt"
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil python3-numpy
+          mkdir -p "$RUNNER_TEMP/swiss-foliage-width-native-vulkan";chmod 700 "$RUNNER_TEMP/swiss-foliage-width-native-vulkan"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/swiss-foliage-width-native-vulkan"
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -type f -name '*.json' | sort)
+          test "${#icds[@]}" -gt 0
+          selected="";selected_gpu="";valid_cpu=0;: > "$raw/vulkan-candidates.tsv"
+          for icd in "${icds[@]}";do
+            log="$raw/vulkan-$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1;then
+              gpu=$(python3 - "$log" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text(errors='replace')
+          valid=[]
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',s):
+              block=m.group(2)
+              if re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',block) and re.search(r'deviceName\s*=.*(?:llvmpipe|lavapipe)',block,re.I):valid.append(m.group(1))
+          assert len(valid)<=1,'ambiguous actual CPU Vulkan index'
+          if valid:print(valid[0])
+          PY
+              )
+              printf '%s\t%s\n' "$icd" "${gpu:-not-cpu-llvmpipe}" >> "$raw/vulkan-candidates.tsv"
+              if [[ -n "$gpu" ]];then valid_cpu=$((valid_cpu+1));selected="$icd";selected_gpu="$gpu";fi
+            else printf '%s\tprobe-failed\n' "$icd" >> "$raw/vulkan-candidates.tsv";fi
+          done
+          test "$valid_cpu" = 1;test -n "$selected";test -n "$selected_gpu"
+          cp "$raw/vulkan-$(basename "$selected").log" "$raw/vulkan-selected-device.log"
+          printf 'ICD=%s\nGPU_INDEX=%s\n' "$selected" "$selected_gpu" > "$raw/vulkan-selected.txt"
+          echo "VK_DRIVER_FILES=$selected" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$selected" >> "$GITHUB_ENV"
+          echo "SWISS_CPU_GPU_INDEX=$selected_gpu" >> "$GITHUB_ENV"
+          xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' xdpyinfo > "$raw/x11-preflight.txt"
+
+      - name: Exact import and actual source/native QA parser preconditions
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-foliage-width-native-evidence"
+          status=0
+          timeout --signal=TERM --kill-after=10 420 godot --headless --editor --path godot --import --quit > "$raw/import.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/import.exit";test "$status" = 0
+          ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:|Shader compilation failed|shader error' "$raw/import.log"
+          git diff --exit-code HEAD --;git diff --cached --exit-code
+          python3 "$raw/verify-tracked.py" after "$raw/tracked-post-import.tsv"
+          cmp "$raw/tracked-before.tsv" "$raw/tracked-post-import.tsv"
+          cp "$raw/generated-uids.tsv" "$raw/generated-uids-post-import.tsv"
+          for f in scripts/swiss/swiss_survey_detail.gd scripts/swiss/swiss_landmarks.gd scripts/swiss/swiss_foliage_width_coherent.gd scripts/experimental_features.gd tests/swiss_foliage_width_coherent_source_qa.gd tests/swiss_foliage_width_coherent_native_views.gd;do
+            status=0
+            timeout --signal=TERM --kill-after=5 30 godot --headless --path godot --check-only --script "res://$f" > "$raw/$(basename "$f")-parse.log" 2>&1 || status=$?
+            test "$status" = 0; ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:' "$raw/$(basename "$f")-parse.log"
+          done
+          python3 -m py_compile godot/tools/verify_swiss_foliage_width_coherent_native.py
+          git diff --exit-code HEAD --;git diff --cached --exit-code
+
+      - name: Three actual headless licensed source spruce LOD and fallback witnesses
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-foliage-width-native-evidence";mkdir -p "$raw/source"
+          for arm in stock positive negative;do
+            iso="$RUNNER_TEMP/swiss-width-source-$arm";mkdir -p "$iso/data" "$iso/config" "$iso/cache"
+            flags=()
+            case "$arm" in stock);;positive)flags+=(--swiss-foliage-width-coherent-review);;negative)flags+=(--swiss-foliage-width-coherent-review --no-swiss-foliage-width-coherent-review);;esac
+            status=0
+            timeout --signal=TERM --kill-after=5 45 env XDG_DATA_HOME="$iso/data" XDG_CONFIG_HOME="$iso/config" XDG_CACHE_HOME="$iso/cache" godot --headless --path godot --script res://tests/swiss_foliage_width_coherent_source_qa.gd -- "${flags[@]}" > "$raw/source/$arm.log" 2>&1 || status=$?
+            printf '%s\n' "$status" > "$raw/source/$arm.exit";test "$status" = 0
+            ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:|^FAIL ' "$raw/source/$arm.log"
+          done
+          python3 - "$raw/source" <<'PY'
+          import json,pathlib,sys
+          p=pathlib.Path(sys.argv[1]);reports=[]
+          for arm in ('stock','positive','negative'):
+              rows=[x for x in (p/(arm+'.log')).read_text().splitlines() if x.startswith('SWISS_FOLIAGE_WIDTH_SOURCE ')]
+              assert len(rows)==1
+              q=json.loads(rows[0].split(' ',1)[1]);assert q['tests']==37 and q['failures']==0 and q['actual_headless_fallback'] and len(q['rows'])==8
+              reports.append(q)
+          assert reports[0]==reports[1]==reports[2]
+          PY
+
+      - name: Three actual native arms, real Ready and three fresh same-world source LOD views
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-foliage-width-native-evidence"
+          test -n "$VK_ICD_FILENAMES";test "$VK_ICD_FILENAMES" = "$VK_DRIVER_FILES";test -f "$VK_ICD_FILENAMES"
+          [[ "$SWISS_CPU_GPU_INDEX" =~ ^[0-9]+$ ]]
+          export LIBGL_ALWAYS_SOFTWARE=1
+          arm_failures=0
+          for arm in stock positive negative;do
+            out="$raw/$arm";iso="$RUNNER_TEMP/swiss-complete-survey-native-$arm";mkdir -p "$out" "$iso/data" "$iso/config" "$iso/cache" "$iso/runtime";chmod 700 "$iso/runtime"
+            flags=(--v04-world-preview --true-scale-swiss --swiss-survey-detail --no-swiss-terrain3d --no-swiss-survey-crags --no-swiss-photo-macro --no-swiss-surface-detail --no-surveyed-cinema-lighting --selected-cpu-index="$SWISS_CPU_GPU_INDEX" --swiss-survey-complete-detail-review --swiss-foliage-width-native-out="$out")
+            case "$arm" in stock);;positive)flags+=(--swiss-foliage-width-coherent-review);;negative)flags+=(--swiss-foliage-width-coherent-review --no-swiss-foliage-width-coherent-review);;*)exit 2;;esac
+            git diff --exit-code HEAD --;git diff --cached --exit-code
+            printf '%s\n' "${flags[@]}" > "$out/actual-args.txt"
+            status=0
+            timeout --signal=TERM --kill-after=10 600 python3 "$raw/run-native-fail-fast.py" --log "$out/godot.log" -- xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' env XDG_DATA_HOME="$iso/data" XDG_CONFIG_HOME="$iso/config" XDG_CACHE_HOME="$iso/cache" XDG_RUNTIME_DIR="$iso/runtime" \
+              bash -ec 'xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+960x540 pixels" "$1";shift;exec "$@"' _ "$out/x11-live.txt" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$SWISS_CPU_GPU_INDEX" --display-driver x11 --audio-driver Dummy --resolution 960x540 --fixed-fps 60 --script res://tests/swiss_foliage_width_coherent_native_views.gd -- "${flags[@]}" || status=$?
+            printf '%s\n' "$status" > "$out/exit-status.txt"
+            git diff --exit-code HEAD --;git diff --cached --exit-code
+            if [[ "$status" != 0 ]];then arm_failures=1;continue;fi
+            python3 - "$raw" "$out" "$SWISS_CPU_GPU_INDEX" <<'PYDEVICE' || arm_failures=1
+          import json,pathlib,re,sys
+          root,out,idx=pathlib.Path(sys.argv[1]),pathlib.Path(sys.argv[2]),sys.argv[3]
+          selected=(root/'vulkan-selected-device.log').read_text();gpu=None
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',selected):
+              if m.group(1)==idx:
+                  assert re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',m.group(2))
+                  n=re.search(r'(?m)^\s*deviceName\s*=\s*(.+?)\s*$',m.group(2));assert n;gpu=n.group(1).strip();break
+          assert gpu and any(k in gpu.lower() for k in ('llvmpipe','lavapipe'))
+          log=(out/'godot.log').read_text(errors='replace');d=re.search(r'(?m)^Vulkan [^\n]*? - Forward\+ - Using Device #(\d+): [^\n]*? - (.+?)\s*$',log)
+          q=json.load(open(out/'report.json'))
+          assert d and d.group(1)==idx and d.group(2).strip().lower()==gpu.lower() and q['actual_adapter'].strip().lower()==gpu.lower() and q['requested_cpu_index']==int(idx)
+          (out/'actual-selected-device-proof.json').write_text(json.dumps({'actual_index':int(d.group(1)),'actual_name':d.group(2).strip(),'actual_report_name':q['actual_adapter'],'selected_cpu_name':gpu,'requested_index':q['requested_cpu_index']},indent=2)+'\n')
+          PYDEVICE
+            if grep -Ei 'SCRIPT ERROR:|PARSE ERROR:|Shader compilation failed|shader error|ERROR:.*(invalid shader|shader compilation|shader parser|shader_rd\.cpp)' "$out/godot.log";then arm_failures=1;fi
+            test -s "$out/report.json" || arm_failures=1
+            test "$(find "$out" -maxdepth 1 -name '*.png' | wc -l)" = 4 || arm_failures=1
+          done
+          test "$arm_failures" = 0
+
+      - name: Independent final tracked source and complete generated UID guard
+        if: always()
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-foliage-width-native-evidence";mkdir -p "$raw"
+          git rev-parse HEAD > "$raw/final-head.txt"
+          git status --short --untracked-files=all > "$raw/final-status.txt"
+          git diff --binary HEAD -- > "$raw/final-tracked.patch"
+          git diff --cached --binary > "$raw/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD --;git diff --cached --exit-code
+          python3 "$raw/verify-tracked.py" after "$raw/tracked-final.tsv"
+          cmp "$raw/tracked-before.tsv" "$raw/tracked-final.tsv"
+          cmp "$raw/generated-uids-post-import.tsv" "$raw/generated-uids.tsv"
+          cp "$raw/generated-uids.tsv" "$raw/generated-uids-final.tsv"
+
+      - name: Independently verify all12 real native PNGs and same-world source tree width
+        if: always()
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/swiss-foliage-width-native-evidence"
+          status=0
+          timeout --signal=TERM --kill-after=5 120 /usr/bin/python3 godot/tools/verify_swiss_foliage_width_coherent_native.py "$raw" > "$raw/comparator.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/comparator.exit";test "$status" = 0
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        timeout-minutes: 4
+        with:
+          name: swiss-foliage-width-actual-native-raw-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/swiss-foliage-width-native-evidence
+          if-no-files-found: error
+          retention-days: 7
