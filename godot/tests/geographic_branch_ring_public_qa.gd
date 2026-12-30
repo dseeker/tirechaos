@@ -16,6 +16,7 @@ var layout:Dictionary={}
 var selected:Dictionary={}
 var actual_launch:Dictionary={}
 var saved_before:=""
+var actual_key_events:Array[String]=[]
 func _initialize()->void:call_deferred("run")
 func need(ok:bool,label:String)->bool:
 	checks+=1
@@ -28,7 +29,10 @@ func pose(n:Node3D)->Array:return [vec(n.global_position),vec(n.global_basis.x),
 func ticks(n:int)->void:
 	for i in n:await physics_frame
 func press(key:Key)->void:
-	var e:=InputEventKey.new();e.keycode=key;e.pressed=true;g._unhandled_input(e)
+	actual_key_events.append(OS.get_keycode_string(key))
+	for down:bool in [true,false]:
+		var e:=InputEventKey.new();e.keycode=key;e.pressed=down;root.push_input(e,true)
+		await process_frame
 func saved_hash()->String:return FileAccess.get_sha256(CareerProgress.SAVE_PATH) if FileAccess.file_exists(CareerProgress.SAVE_PATH) else "missing"
 func plan_json(p:Dictionary)->Dictionary:
 	var result:Dictionary={"ground":[],"air":[],"branches":[]}
@@ -99,14 +103,18 @@ func run()->void:
 	var branch:Dictionary=preview.branch_ground[0]
 	selected=layout.branches[0].duplicate(true)
 	var direction:=Vector2.from_angle(float(branch.heading))
-	var heading:=float(posmod(roundi(rad_to_deg(atan2(direction.x,-direction.y))),360))
+	var desired_heading:=fposmod(rad_to_deg(atan2(direction.x,-direction.y)),360.0)
+	var initial_heading:float=g.heading
+	var heading_steps:=roundi(wrapf(desired_heading-initial_heading,-180.0,180.0)/5.0)
+	var heading:=fposmod(initial_heading+float(heading_steps)*5.0,360.0)
 	var panel:FreeExplorePanel=g.exploration_panel
-	if panel.visible:press(KEY_F7)
-	var launch_panel:EverestLaunchPanel=g.get("exploration_launch_panel") if index==4 else g.get("launch_panel")
-	if not need(not panel.visible and is_instance_valid(launch_panel) and launch_panel.aim_slider.editable,"actual original public aim control after closing Atlas"):finish(4);return
-	launch_panel.aim_slider.value=heading
-	if not need(absf(wrapf(g.heading-heading,-180.0,180.0))<.01,"actual user aim Range authoritative source"):finish(4);return
-	panel.open();panel.tire_picker.select(CareerProgress.TIRE_IDS.find("adult_bike"));panel.map.selected=branch.approach;panel._picked(branch.approach)
+	if panel.visible:await press(KEY_F7)
+	if not need(not panel.visible,"actual original F7 closes Atlas in headless; native sliders intentionally absent"):finish(4);return
+	for i in absi(heading_steps):await press(KEY_D if heading_steps>0 else KEY_A)
+	if not need(absf(wrapf(g.heading-heading,-180.0,180.0))<.01 and absf(wrapf(heading-desired_heading,-180.0,180.0))<=2.501,"actual original 5-degree aim keys and measured legal heading"):finish(4);return
+	await press(KEY_F7)
+	if not need(panel.visible,"actual original F7 opens Atlas"):finish(4);return
+	panel.tire_picker.select(CareerProgress.TIRE_IDS.find("adult_bike"));panel.map.selected=branch.approach;panel._picked(branch.approach)
 	if not need(not panel.confirm_button.disabled,"actual safe public Atlas-selected measured branch approach"):finish(4);return
 	panel.confirm_button.pressed.emit()
 	for i in 100:
@@ -114,14 +122,18 @@ func run()->void:
 		if not panel.busy:break
 	if not need(not panel.visible and g.career.selected_id=="adult_bike" and g.tire.freeze and Vector2(g.tire.position.x,g.tire.position.z).distance_to(branch.approach)<.05,"actual public terrain seating/no body injection"):finish(4);return
 	actor=g.tire
-	launch_panel.aim_slider.value=heading
-	var speed:=minf(16.0,launch_panel.power_slider.max_value)
-	launch_panel.power_slider.value=speed
-	if not need(absf(g.power-speed)<.11 and absf(wrapf(g.heading-heading,-180.0,180.0))<.01 and not launch_panel.launch_button.disabled and g.stage_score==0 and g.hit_ids.is_empty(),"actual original READY controls and no progress manufactured"):finish(4);return
+	var limits:Vector2=CareerLaunchProfile.speed_range(g.spec)
+	var desired_speed:=clampf(16.0,limits.x,limits.y)
+	var power_steps:=roundi((desired_speed-float(g.power))/.5)
+	for i in absi(power_steps):await press(KEY_W if power_steps>0 else KEY_S)
+	if not need(absf(g.power-desired_speed)<=.251 and absf(wrapf(g.heading-heading,-180.0,180.0))<.01 and g.stage_score==0 and g.hit_ids.is_empty() and g.state=="READY" and actor.freeze,"actual original READY A/D W/S controls and no progress manufactured"):finish(4);return
 	var status_before:String=rings.status()
-	launch_panel.launch_button.pressed.emit()
+	var before_pose:=pose(actor)
+	actual_key_events.append(OS.get_keycode_string(KEY_SPACE))
+	for down:bool in [true,false]:
+		var release_event:=InputEventKey.new();release_event.keycode=KEY_SPACE;release_event.pressed=down;root.push_input(release_event,true)
 	if not need(g.state=="RUNNING" and not actor.freeze and g.launch_serial==1,"actual one genuine public release"):finish(4);return
-	actual_launch={"pose":pose(actor),"velocity":vec(actor.linear_velocity),"spin":vec(actor.angular_velocity),"power":g.power,"heading":g.heading,"actual_shots_left":g.shots_left,"tire":"adult_bike","recordless":g.career.read_only,"status_before":status_before}
+	actual_launch={"pose":pose(actor),"velocity":vec(actor.linear_velocity),"spin":vec(actor.angular_velocity),"power":g.power,"heading":g.heading,"actual_shots_left":g.shots_left,"tire":"adult_bike","recordless":g.career.read_only,"status_before":status_before,"actual_heading_requested":desired_heading,"actual_power_requested":desired_speed,"actual_key_events":actual_key_events.duplicate(),"actual_ready_pose_before_release":before_pose}
 	for i in 360:
 		await physics_frame
 		if not is_instance_valid(actor):break
