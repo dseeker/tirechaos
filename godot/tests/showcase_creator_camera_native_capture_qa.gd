@@ -1,0 +1,197 @@
+extends SceneTree
+## Actual native offline raster of the independently qualified legal
+## Creator camera-handoff control-v2. Candidate only, no release claim.
+## Genuine original source editor and camera, no body/camera QA writes.
+## Legal portable layout Import, original power/heading Range, original
+## tire selection and Launch button; no transform/velocity/score writes.
+const Fit=preload("res://scripts/impact_framing.gd")
+const Clock=preload("res://tests/showcase_capture_clock.gd")
+const LensObserver=preload("res://tests/showcase_lens_observer.gd")
+const CANDIDATE:="ec8c697cc825eb5e40aadc8ea9bfcb1b02340274"
+const N:=150
+const SOURCE:="440c9b90f74aeed8bd1e540b7c3cb5632999c4ed"
+const TAG:="v0.4.6-preview"
+const CONTROL:Array[Vector3]=[Vector3(0,2,.3),Vector3(0,3.6,-.7),Vector3(1,5.5,-1.2),Vector3(0,9,-1.5),Vector3(3,19,-2.6),Vector3(0,26,-3.1)]
+# Same first staggered cluster; steeper editable hill, clean run-up,
+# barrel, then the original ramp and a second disjoint prop cluster.
+const STEEP:Array[Vector3]=[Vector3(0,2,.3),Vector3(0,3.6,-.7),Vector3(1,7.8,-1.4),Vector3(3,13,-2.1),Vector3(0,20,-2.7),Vector3(1,23,-3.4),Vector3(0,29,-4.0)]
+var g:ChaosCreator
+var actor:RigidBody3D
+var out:=""
+var recipe:="control-v2"
+var expected_camera_review:=false
+var lifecycle:Dictionary={}
+var clock:=Clock.new()
+var original_render:=true
+var settings_values:Dictionary={}
+var flags:Array[String]=[]
+var camera_choice:=0
+var bad:Array[String]=[]
+var contacts:Array[Dictionary]=[]
+var initial:Dictionary={}
+var frames:Array[Dictionary]=[]
+var launch:Dictionary={}
+func _initialize()->void:call_deferred("run")
+func need(ok:bool,label:String)->bool:
+	if not ok:bad.append(label);printerr("FAIL "+label)
+	return ok
+func vec(v:Vector3)->Array:return [v.x,v.y,v.z]
+func pose(n:Node3D)->Array:return [vec(n.global_position),vec(n.global_basis.x),vec(n.global_basis.y),vec(n.global_basis.z)]
+func wait_physics(n:int)->void:
+	for i in n:await physics_frame
+func label_slider(title:String)->HSlider:
+	for node in g.find_children("*","HSlider",true,false):
+		var slider:=node as HSlider
+		var ix:=slider.get_index()
+		if ix>0 and slider.get_parent().get_child(ix-1) is Label and slider.get_parent().get_child(ix-1).text.begins_with(title):return slider
+	return null
+func button(label:String)->Button:
+	for n in g.find_children("*","Button",true,false):
+		if n.text==label:return n as Button
+	return null
+func contact(b:Node)->void:
+	if b is RigidBody3D and b.get_parent()==g.props:
+		contacts.append({"tick":Engine.get_physics_frames(),"prop":str(b.name),"actual_speed_mps":actor.linear_velocity.length(),"actual_source":"RigidBody3D.body_entered"})
+func body_prop(b:RigidBody3D)->Dictionary:
+	return {"pose":pose(b),"velocity":vec(b.linear_velocity),"spin":vec(b.angular_velocity),"mass":b.mass,"frozen":b.freeze,"kind":int(b.get_meta("prop_kind",-1))}
+func projected(cam:Camera3D,b:RigidBody3D)->Dictionary:
+	var lo:=Vector2(INF,INF);var hi:=Vector2(-INF,-INF);var count:=0;var front:=true
+	var size:=cam.get_viewport().get_visible_rect().size
+	for child in b.get_children():
+		if not child is CollisionShape3D or child.shape==null:continue
+		var mesh:Mesh=child.shape.get_debug_mesh()
+		if mesh==null:continue
+		for i in 8:
+			var p:Vector3=child.to_global(mesh.get_aabb().get_endpoint(i))
+			if cam.is_position_behind(p):front=false;continue
+			var uv:=cam.unproject_position(p)/size
+			if not uv.is_finite():front=false;continue
+			lo=lo.min(uv);hi=hi.max(uv);count+=1
+	var ray:=PhysicsRayQueryParameters3D.create(cam.global_position,b.global_position,1,[actor.get_rid()])
+	return {"whole":front and count>0 and lo.x>=.045 and lo.y>=.055 and hi.x<=.955 and hi.y<=.945,"height_ratio":hi.y-lo.y if front and count>0 else 0.,"terrain_clear":cam.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()}
+func record()->bool:
+	var cam:Camera3D=g.camera
+	var spec:=g.selected_spec()
+	var fit:=Fit.projected(cam,actor.global_position,actor.global_basis,float(spec.radius),float(spec.width))
+	var ps:Array[Dictionary]=[]
+	for p in g.props.get_children():
+		if not p is RigidBody3D:continue
+		var b:=p as RigidBody3D
+		var old:Array=initial[str(b.name)].pose[0]
+		ps.append({"id":str(b.name),"actual":body_prop(b),"projection":projected(cam,b),"displacement":b.position.distance_to(Vector3(old[0],old[1],old[2])),"speed":b.linear_velocity.length()})
+	var ray:=PhysicsRayQueryParameters3D.create(cam.global_position,actor.global_position,1,[actor.get_rid()])
+	var row:Dictionary={"index":frames.size(),"tick":Engine.get_physics_frames(),"process_frame":Engine.get_process_frames(),"actual_wall_usec":Time.get_ticks_usec(),"camera_choice":g.camera_choice,"actual_camera_acquisition":g.creator_camera_acquisition_snapshot(),"actual_skate":g.skate.active,"actual_formation":g.formation.active,"camera_pose":pose(cam),"camera_fov":cam.fov,"clearance":cam.global_position.y-g.height_at(cam.global_position.x,cam.global_position.z),"body_pose":pose(actor),"body_speed":actor.linear_velocity.length(),"body_velocity":vec(actor.linear_velocity),"body_spin":vec(actor.angular_velocity),"body_full":fit.full,"body_height_ratio":fit.bounds.size.y,"body_clear":cam.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(),"body_height_above_ground":actor.global_position.y-g.height_at(actor.global_position.x,actor.global_position.z)-float(spec.radius),"time_scale":Engine.time_scale,"running":g.running,"props":ps,"hits":g.last_hits}
+	var im:=root.get_texture().get_image()
+	var draws:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	var primitives:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+	if not need(im!=null and not im.is_empty() and im.get_size()==Vector2i(1280,720) and draws>0 and primitives>0,"actual native 720p source raster"):return false
+	var fn:="frame_%04d.png"%frames.size()
+	if not need(im.save_png(out.path_join(fn))==OK,"actual native raw frame save"):return false
+	row.merge({"path":fn,"sha256":FileAccess.get_sha256(out.path_join(fn)),"actual_framebuffer":[1280,720],"draw_calls":draws,"primitives":primitives,"lens_effects":LensObserver.read(cam,g.lens_fx,{})})
+	frames.append(row)
+	return true
+func finish(code:int)->void:
+	if is_instance_valid(g):g.trace.close()
+	var report:Dictionary={"base_public_source":SOURCE,"base_public_tag":TAG,"candidate_source":CANDIDATE,"availability":"unpublished_candidate","recipe":recipe,"camera_choice":camera_choice,"camera_type":["skate","formation-drone","close-follow"][camera_choice],"expected_camera_review":expected_camera_review,"camera_lifecycle":lifecycle,"capture_timing":"actual offline fixed-step 30fps with exact draw witnesses; not hardware real-time","actual_renderer":RenderingServer.get_current_rendering_method(),"actual_driver":RenderingServer.get_current_rendering_driver_name(),"actual_adapter":RenderingServer.get_video_adapter_name(),"engine":Engine.get_version_info().string,"settings":settings_values,"actual_render_scale":root.scaling_3d_scale,"actual_msaa":int(root.msaa_3d),"actual_taa":root.use_taa,"actual_physics_hz":Engine.physics_ticks_per_second,"flags":flags,"public_media_eligible":false,"editorial_accepted":false,"physical_gpu_qualified":false,"launch":launch,"initial_props":initial,"direct_contacts":contacts,"frames":frames,"capture_clock":clock.snapshot(),"lens_effects":LensObserver.aggregate(frames),"trace_sha256":FileAccess.get_sha256(out.path_join("runtime.jsonl")) if FileAccess.file_exists(out.path_join("runtime.jsonl")) else "","errors":bad,"native_raw_complete":code==0 and bad.is_empty() and clock.complete(N)}
+	if not out.is_empty() and DirAccess.dir_exists_absolute(out):
+		var f:=FileAccess.open(out.path_join("candidate-capture.json"),FileAccess.WRITE)
+		if f!=null:f.store_string(JSON.stringify(report,"\t")+"\n")
+	clock.restore();paused=false;RenderingServer.render_loop_enabled=original_render
+	print("CREATOR CAMERA NATIVE CAPTURE ",camera_choice," frames=",frames.size()," contacts=",contacts.size()," errors=",bad)
+	quit(code if bad.is_empty() else maxi(code,1))
+func run()->void:
+	original_render=RenderingServer.render_loop_enabled
+	var source:=""
+	var tag:=""
+	var candidate:=""
+	var trace:=""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--capture-source-sha="):source=a.trim_prefix("--capture-source-sha=")
+		if a.begins_with("--capture-candidate-sha="):candidate=a.trim_prefix("--capture-candidate-sha=")
+		if a.begins_with("--"):flags.append(a)
+		if a.begins_with("--capture-release-tag="):tag=a.trim_prefix("--capture-release-tag=")
+		if a.begins_with("--capture-dir="):out=a.trim_prefix("--capture-dir=")
+		if a.begins_with("--trace="):trace=a.trim_prefix("--trace=")
+		if a.begins_with("--creator-energy-recipe="):recipe=a.trim_prefix("--creator-energy-recipe=")
+		if a.begins_with("--creator-energy-camera="):camera_choice=int(a.trim_prefix("--creator-energy-camera="))
+		if a=="--creator-camera-handoff-expect-on":expected_camera_review=true
+	if source!=SOURCE or tag!=TAG or candidate!=CANDIDATE or not expected_camera_review or recipe!="control-v2" or camera_choice not in [0,1,2] or out.is_empty() or trace!=out.path_join("runtime.jsonl") or DirAccess.dir_exists_absolute(out) or not OS.has_feature("editor") or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus" or RenderingServer.get_current_rendering_driver_name()!="vulkan" or Engine.physics_ticks_per_second!=120 or "--dev-trial-tires" not in OS.get_cmdline_user_args():quit(2);return
+	if OS.get_environment("XDG_DATA_HOME").is_empty() or not OS.get_environment("XDG_DATA_HOME").contains("creator-camera-native-qa"):quit(2);return
+	if DirAccess.make_dir_recursive_absolute(out)!=OK:quit(2);return
+	RenderingServer.render_loop_enabled=false
+	var settings:=root.get_node("PlayerSettings")
+	settings.set_value("quality",2,false);settings.set_value("film_look",true,false);settings.set_value("contact_shadows",true,false);settings.set_value("lens_strength",1.0,false);settings.set_value("reduce_motion",false,false)
+	settings_values=settings.values.duplicate(true)
+	var career_hash:=FileAccess.get_sha256(CareerProgress.SAVE_PATH) if FileAccess.file_exists(CareerProgress.SAVE_PATH) else "missing"
+	var err:=change_scene_to_file("res://scenes/chaos_creator.tscn")
+	if err!=OK:need(false,"actual public Creator scene");finish(3);return
+	await scene_changed;await wait_physics(6)
+	g=current_scene as ChaosCreator
+	if not need(is_instance_valid(g) and not g.running and g.layout.is_empty(),"original ready Creator editor"):finish(3);return
+	if not need(g.creator_camera_review==expected_camera_review and ExperimentalFeatures.runtime_requested(&"creator_camera_handoff")==expected_camera_review,"actual registered startup feature"):finish(3);return
+	var selected:Array[Vector3]=STEEP if recipe=="steep-ramp-v3" else CONTROL
+	var authored:Array[Dictionary]=[]
+	for p in selected:authored.append({"kind":int(p.x),"x":p.y,"z":p.z})
+	var drop:=22.0 if recipe=="steep-ramp-v3" else 10.0
+	var roughness:=.4 if recipe=="steep-ramp-v3" else 1.0
+	# Original user portable layout import, no body placement setters.
+	var code:=Marshalls.utf8_to_base64(JSON.stringify({"version":1,"drop":drop,"roughness":roughness,"objects":authored}))
+	var import_button:=button("IMPORT")
+	if not need(is_instance_valid(import_button) and not import_button.disabled,"actual original Import control"):finish(4);return
+	g.code_field.text=code;import_button.pressed.emit()
+	await wait_physics(12)
+	if not need(g.layout.size()==authored.size() and is_equal_approx(g.drop,drop) and is_equal_approx(g.roughness,roughness),"actual legal imported hill and props"):finish(4);return
+	if not need(g.choose_tire("suv") and g.choice.recordless(),"actual original recordless tire choice"):finish(4);return
+	var power:=label_slider("POWER / M/S")
+	var heading:=label_slider("HEADING / DEG")
+	if not need(is_instance_valid(power) and is_instance_valid(heading),"actual original aim/power controls"):finish(4);return
+	var spec:=g.selected_spec()
+	power.value=minf(14. if recipe=="steep-ramp-v3" else 10.,float(spec.max_launch_speed))
+	heading.value=0.
+	if not need(is_equal_approx(g.power,power.value) and is_equal_approx(g.heading,heading.value) and g.launches==0,"actual authoritative public sliders; no auto release"):finish(4);return
+	for p in g.props.get_children():
+		if p is RigidBody3D:initial[str(p.name)]=body_prop(p)
+	for i in camera_choice:
+		var e:=InputEventKey.new();e.keycode=KEY_C;e.pressed=true;g._unhandled_input(e);await process_frame
+	if not need(g.camera_choice==camera_choice and not g.launch_button.disabled,"actual manual public camera and original launch"):finish(4);return
+	# Camera selection has now finished; record exact actual source prop
+	# state immediately before the paused warmup and genuine Launch.
+	initial.clear()
+	for p in g.props.get_children():
+		if p is RigidBody3D:initial[str(p.name)]=body_prop(p)
+	# Native warmup while source editor and props remain paused. No tire,
+	# body, or camera transform is written by QA.
+	for layer in root.find_children("*","CanvasLayer",true,false):
+		if not layer is CinematicLensFX:layer.visible=false
+	paused=true;RenderingServer.render_loop_enabled=true
+	if not need(clock.begin(),"actual native offline capture clock"):finish(4);return
+	for i in Clock.WARM_LIMIT:
+		await process_frame
+		var witness:=clock.sample_process(g)
+		await RenderingServer.frame_post_draw
+		clock.complete_frame(witness,true)
+		if clock.ready():break
+	var after_warm:Dictionary={}
+	for p in g.props.get_children():
+		if p is RigidBody3D:after_warm[str(p.name)]=body_prop(p)
+	if not need(clock.ready() and after_warm==initial and not g.running and g.launches==0,"actual paused warmup keeps source editor/props invariant"):finish(4);return
+	paused=false
+	g.launch_button.pressed.emit()
+	if not need(g.running and is_instance_valid(g.tire) and g.launches==1,"actual one original Launch source"):finish(4);return
+	actor=g.tire;actor.body_entered.connect(contact)
+	lifecycle["at_launch"]=g.creator_camera_acquisition_snapshot()
+	var expected_mount:=expected_camera_review and camera_choice!=0
+	need(bool(lifecycle.at_launch.seeded)==expected_mount and int(lifecycle.at_launch.mount_count)==int(expected_mount),"actual source-only selected non-Skate single launch mount or stock no-op")
+	launch={"layout":g.layout.duplicate(true),"drop":g.drop,"roughness":g.roughness,"tire":"suv","mass":actor.mass,"pose":pose(actor),"velocity":vec(actor.linear_velocity),"spin":vec(actor.angular_velocity),"power":g.power,"heading":g.heading,"actual_launches":g.launches,"recordless":g.choice.recordless(),"no_body_or_camera_write":true}
+	# Actual 150 consecutive engine/draw frames from real original Launch.
+	for i in N:
+		await process_frame
+		if not is_instance_valid(actor) or not g.running:break
+		var witness:=clock.sample_process(g)
+		await RenderingServer.frame_post_draw
+		if not need(clock.complete_frame(witness,false),"actual native process/physics/postdraw clock"):break
+		if not record():break
+	var after_hash:=FileAccess.get_sha256(CareerProgress.SAVE_PATH) if FileAccess.file_exists(CareerProgress.SAVE_PATH) else "missing"
+	need(career_hash==after_hash,"ordinary career save bytes unchanged")
+	need(not contacts.is_empty() and frames.size()==N and clock.complete(N),"actual complete 150-frame native contact route")
+	finish(0)
