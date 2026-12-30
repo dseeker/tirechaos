@@ -77,7 +77,7 @@ func measure(g:AdvancedTireTrials,label:String)->bool:
 		var r:=c.get_global_rect()
 		all_inside=all_inside and fits(c,v) and dock.get_global_rect().grow(1.).encloses(r)
 		rects[names[i]]=str(r)
-		if reflow:all_inside=all_inside and visible_rect(c).size.x>=floor_size and visible_rect(c).size.y>=floor_size
+		if expected:all_inside=all_inside and visible_rect(c).size.x>=floor_size and visible_rect(c).size.y>=floor_size
 		for j in i:no_overlap=no_overlap and not r.grow(-.5).intersects(controls[j].get_global_rect().grow(-.5))
 	var nav:Variant=root.get_node("ModeNavigation")
 	var menu_clear:bool=fits(nav.main_menu_button,v) and not nav.main_menu_button.get_global_rect().intersects(dock.get_global_rect())
@@ -88,13 +88,18 @@ func measure(g:AdvancedTireTrials,label:String)->bool:
 	var score_panel:=g.score_label.get_parent().get_parent() as Control
 	var shell:=h.get_child(0) as PanelContainer
 	print("RING ACTUAL RECT DETAIL ",JSON.stringify({"label":label,"viewport":str(v),"dock":str(dock.get_global_rect()),"stage_header":str(stage_panel.get_global_rect()),"score_header":str(score_panel.get_global_rect()),"stage_header_min":str(stage_panel.get_combined_minimum_size()),"score_header_min":str(score_panel.get_combined_minimum_size()),"timing_root":str(h.get_global_rect()),"timing_root_min":str(h.get_combined_minimum_size()),"timing_shell":str(shell.get_global_rect()),"timing_shell_min":str(shell.get_combined_minimum_size()),"target_floor":floor_size,"stage_title":str((g.top_label.get_parent().get_child(0) as Label).get_global_rect()),"stage_label":str(g.top_label.get_global_rect()),"hint":str(g.input_hint.get_global_rect()),"score_label":str(g.score_label.get_global_rect()),"record_label":str(g.record_label.get_global_rect())}))
+	if expected:
+		var required_height:=maxf(184.0 if reflow else 166.0,shell.get_combined_minimum_size().y)
+		check(is_equal_approx(h.custom_minimum_size.y,required_height) and h.get_global_rect().grow(1.0).encloses(shell.get_global_rect()),"actual direct Ring root advertises and contains original shell minimum "+label)
 	if reflow:
 		var header_clear:bool=not stage_panel.get_global_rect().intersects(dock.get_global_rect()) and not score_panel.get_global_rect().intersects(dock.get_global_rect())
-		check(header_clear and dock.size.y<=v.size.y*.64,"actual compact dock leaves header separate and bounds height "+label)
+		var header_gap:=dock.get_global_rect().position.y-maxf(stage_panel.get_global_rect().end.y,score_panel.get_global_rect().end.y)
+		check(header_clear and dock.size.y<=v.size.y*.64 and (v.size.y>420.0 or header_gap>=4.0),"actual compact dock leaves header separate with short-screen margin and bounds height "+label)
+		check(g.ring_short_header_applied==(v.size.y<=420.0),"actual short-only decorative header scope "+label)
 		check(h.offset_minus.size.x>=floor_size and h.offset_minus.size.y>=floor_size and h.offset_plus.size.x>=floor_size and h.offset_plus.size.y>=floor_size and h.loft_input.size.y>=floor_size and h.loft_minus.size.x>=floor_size and h.loft_minus.size.y>=floor_size and h.loft_plus.size.x>=floor_size and h.loft_plus.size.y>=floor_size and h.set_button.size.y>=floor_size and h.power_meter.size.y>=floor_size,"actual compact pointer minimum targets measured floor "+label)
 		check(not h.loft_caption.visible and h.loft_input.prefix=="LOFT","actual compact input retains visible loft identification without a second heading row "+label)
 	else:
-		check(h.loft_caption.visible and h.loft_input.prefix=="" and h.custom_minimum_size.y==166. and h.power_meter.custom_minimum_size.y>=62.,"actual original wide control layout restored "+label)
+		check(not g.ring_short_header_applied and h.loft_caption.visible and h.loft_input.prefix=="" and (h.custom_minimum_size.y>=166. if expected else h.custom_minimum_size.y==166.) and h.power_meter.custom_minimum_size.y>=62.,"actual original wide control layout restored "+label)
 	check(h.ring_compact_reflow==reflow and actual_parent==(h.power_column if reflow else h.control_row),"actual independent responsive policy and real existing loft parent "+label)
 	check(all_inside,"actual "+label+" all aim/power/offset/loft/charge/manual-launch targets inside viewport and dock")
 	check(no_overlap and menu_clear,"actual "+label+" pointer targets separate and universal navigation safe")
@@ -150,7 +155,7 @@ func run()->void:
 	check(g.state==AdvancedTireTrials.State.AIM and h.is_visible_in_tree() and not h.set_button.disabled and not g.launch_button.visible and g.power==g.power_slider.min_value and g.aim==0. and g.offset==0.,"actual minimum-power manual start")
 	if not measure(g,"initial"):
 		check(false,"no hidden control selection on inherited narrow RED");finish(g,before);return
-	check(h.ring_touch_reflow_visited==(expected and width<900),"no compact target normalization outside actual visited active reflow")
+	check(h.ring_touch_reflow_visited==(expected and width<900),"no compact target normalization outside actual visited active reflow (wide shell sizing is separate)")
 	var initial:=state_values(g)
 	if not await tap(h.loft_plus):finish(g,before);return
 	check(g.pitch==float(initial[3])+1. and g.shot==0,"actual raw loft plus, no launch")

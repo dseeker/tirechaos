@@ -60,6 +60,7 @@ var loft_caption:Label
 var loft_inline:HBoxContainer
 var ring_compact_reflow:=false
 var ring_touch_reflow_visited:=false
+var ring_timing_shell:PanelContainer
 var action_column:VBoxContainer
 var layout_signature:=""
 
@@ -233,6 +234,8 @@ func _button(words:String,accent:=false)->Button:
 func _ready()->void:
 	custom_minimum_size=Vector2(495,166);size_flags_horizontal=Control.SIZE_EXPAND_FILL;mouse_filter=Control.MOUSE_FILTER_PASS
 	var shell:=PanelContainer.new();shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);shell.add_theme_stylebox_override("panel",_style(Color("#101820ee"),LINE));add_child(shell)
+	ring_timing_shell=shell
+	shell.minimum_size_changed.connect(_sync_ring_touch_minimum)
 	var body:=VBoxContainer.new();body.add_theme_constant_override("separation",3);shell.add_child(body)
 	var header:=HBoxContainer.new();body.add_child(header)
 	var title:=_label(TouchCopyReview.label("SHOT CONTROL  /  MANUAL","SHOT CONTROL  /  TOUCH"),15,CYAN);header.add_child(title)
@@ -446,6 +449,17 @@ static func ring_touch_target_minima(minimum:float,compact:bool)->Dictionary:
 		"charge_y":maxf(58.0,floor_size)
 	}
 
+func _sync_ring_touch_minimum()->void:
+	# The original fixed Control minimum can lag the actual nested shell
+	# minimum after touch target sizing (observed wide offset bottom +4px).
+	# Advertise the real content height to the parent dock, never reduce a
+	# target or normalize an unrelated/desktop/negative presentation.
+	if not built or not is_instance_valid(ring_timing_shell) or not loft_box.visible:return
+	if not ExperimentalFeatures.runtime_requested(&"ring_compact_loft_hud") or not ExperimentalFeatures.runtime_requested(&"touch_first_controls"):return
+	if not is_instance_valid(TouchFirstProfile.adapter(self)):return
+	var required:=maxf(184.0 if ring_compact_reflow else 166.0,ring_timing_shell.get_combined_minimum_size().y)
+	if not is_equal_approx(custom_minimum_size.y,required):custom_minimum_size.y=required
+
 func _refresh()->void:
 	if not built:return
 	_layout_for_width()
@@ -491,3 +505,4 @@ func _refresh()->void:
 	charge_button.disabled=not launch_enabled;charge_button.text="RELEASE\nTO LAUNCH" if charging else "HOLD TO\nCHARGE"
 	set_button.disabled=not launch_enabled or charging
 	loft_input.editable=launch_enabled and not charging;loft_minus.disabled=not launch_enabled or charging;loft_plus.disabled=not launch_enabled or charging
+	_sync_ring_touch_minimum()
