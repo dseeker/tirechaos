@@ -42,6 +42,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"impact_material_only","Desktop • textured hard impacts","Native Forward+ irregular textured splinters and contact chips on hard impacts; normal rolling dust, ground vegetation and powers retain their selected backends.",false,Support.FORWARD_PLUS,["--impact-material-only"],["--no-impact-material-only","--legacy-decorative-contact-mesh"],[],["res://assets/impact_fx/contact_chips.png","res://assets/terrain/farm_wood_albedo.jpg","res://assets/models/barrel_barrel_03_diff_1k.jpg","res://assets/terrain/rock_ground_02_albedo.jpg","res://assets/tires/tire_scan_color.jpg"]),
 			Definition.new(&"impact_textured_dust","Desktop • textured hard-impact dust","Native Forward+ source-shaped dust and directional ground gust; requires Desktop textured hard impacts. Existing splinters and physical impacts are unchanged.",false,Support.FORWARD_PLUS,["--impact-textured-dust"],["--no-impact-textured-dust"],[],["res://assets/surface_fx/contact_atlas.png","res://shaders/impact_textured_dust.gdshader"]),
 			Definition.new(&"dry_soil_grit","Desktop • dry soil contact grit","Native Forward+ small source-textured soil clods and mineral grains from genuine dry dirt contacts. Original fine rolling dust is retained; not wet mud, and no collision or score changes.",false,Support.FORWARD_PLUS,["--dry-soil-grit"],["--no-dry-soil-grit"],[],["res://assets/terrain/grass_path_2_albedo.jpg","res://assets/terrain/rock_ground_02_albedo.jpg"]),
+			Definition.new(&"dry_tread_impression","Desktop • Irish dry tread impression","Native Forward+ real solver pressure treads from the selected tire source atlas on authored Irish dirt. Visual only, no terrain displacement, score or collision changes.",false,Support.FORWARD_PLUS,["--dry-tread-impression"],["--no-dry-tread-impression"],[],["res://assets/career_tires/career_tread.png","res://assets/terrain/grass_path_2_albedo.jpg","res://assets/terrain/grass_path_2_normal.jpg","res://assets/terrain/grass_path_2_roughness.jpg","res://shaders/dry_tread_impression.gdshader"]),
 			Definition.new(&"stable_regional_ground_stream","Stable regional vegetation stream","Prefetches nearby ground ecology and avoids visible grass-root replacement around the tire on supported regional terrain.",false,Support.ANY,["--stable-regional-ground-stream"],["--legacy-ground-stream","--no-stable-regional-ground-stream"]),
 			Definition.new(&"hud_motion_review","Cinematic HUD refinement","Optional compact and higher-contrast HUD, accurate speed readout and restrained motion. Comfort settings still apply.",false,Support.ANY,["--hud-motion-review"],["--no-hud-motion-review"]),
 			Definition.new(&"real_carton_material","Source-textured cardboard","Real sourced cardboard albedo, normal and roughness on existing lightweight carton panels; original physics remains unchanged.",false,Support.ANY,["--real-carton-material"],["--no-real-carton-material"],[],["res://assets/carton_source/Cardboard001_1K-JPG_Color.jpg","res://assets/carton_source/Cardboard001_1K-JPG_NormalGL.jpg","res://assets/carton_source/Cardboard001_1K-JPG_Roughness.jpg","res://assets/carton_source/original_produce_ink.svg"])
@@ -107,7 +108,7 @@ static func desktop_impact_backend_supported(web:bool,mobile:bool,renderer:Strin
 	return not web and not mobile and (renderer=="forward_plus" or headless) and physical
 
 static func _desktop_impact_available(id:StringName)->bool:
-	if id not in [&"impact_material_only",&"impact_textured_dust",&"dry_soil_grit"]:return true
+	if id not in [&"impact_material_only",&"impact_textured_dust",&"dry_soil_grit",&"dry_tread_impression"]:return true
 	return desktop_impact_backend_supported(OS.has_feature("web"),OS.has_feature("mobile"),RenderingServer.get_current_rendering_method(),DisplayServer.get_name()=="headless",bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))) and unavailable_reason(id).is_empty()
 
 static func unavailable_reason(id:StringName)->String:
@@ -116,7 +117,7 @@ static func unavailable_reason(id:StringName)->String:
 	var web:=OS.has_feature("web")
 	var renderer:=RenderingServer.get_current_rendering_method()
 	var forward:=renderer=="forward_plus" or DisplayServer.get_name()=="headless"
-	if id in [&"impact_material_only",&"impact_textured_dust",&"dry_soil_grit"] and not desktop_impact_backend_supported(web,OS.has_feature("mobile"),renderer,DisplayServer.get_name()=="headless",bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))):
+	if id in [&"impact_material_only",&"impact_textured_dust",&"dry_soil_grit",&"dry_tread_impression"] and not desktop_impact_backend_supported(web,OS.has_feature("mobile"),renderer,DisplayServer.get_name()=="headless",bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))):
 		return "Desktop Forward+ only • original contact effects retained"
 	if spec.support in [Support.DESKTOP,Support.FORWARD_PLUS,Support.TERRAIN3D,Support.VOXEL] and web:
 		return "Desktop only • browser keeps its existing fallback"

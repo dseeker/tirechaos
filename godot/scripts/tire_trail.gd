@@ -20,11 +20,15 @@ var batch_indices:=PackedInt32Array()
 var batches: Array[MeshInstance3D]=[]
 var material: ShaderMaterial
 var snow_fx:SnowContactFX
+var dry_pressure:DryTreadImpression
 func _ready() -> void:
 	material=ShaderMaterial.new()
 	material.shader=preload("res://shaders/tire_track.gdshader")
+	if DryTreadImpression.active():
+		dry_pressure=DryTreadImpression.new();add_child(dry_pressure);dry_pressure.configure(DisplayServer.get_name()!="headless")
 func reset_run() -> void:
 	if is_instance_valid(snow_fx):snow_fx.reset_contact()
+	if is_instance_valid(dry_pressure):dry_pressure.reset_run()
 	run_count=0
 	run_peak=0.0
 	previous=Vector3.INF
@@ -40,6 +44,8 @@ func step_contact(world: MountainWorld,tire: RigidBody3D,spec: Dictionary) -> Di
 	var kind:=world.surface_kind(p.x,p.z)
 	var soft:float={"GRASS":0.74,"DIRT":1.0,"POWDER":1.0,"ICE":0.12,"BASALT":0.08}.get(kind,0.0)
 	var contact:=tire.get_colliding_bodies().has(world.surface)
+	var replace_dirt_visual:=is_instance_valid(dry_pressure) and DryTreadImpression.eligible_world(world) and DryTreadImpression.eligible_tire(spec) and tire is TireDeformableBody
+	if replace_dirt_visual:dry_pressure.observe(world,tire,spec)
 	if world.biome>=4:
 		if not is_instance_valid(snow_fx):
 			snow_fx=SnowContactFX.new();add_child(snow_fx);snow_fx.configure(world)
@@ -62,7 +68,7 @@ func step_contact(world: MountainWorld,tire: RigidBody3D,spec: Dictionary) -> Di
 			previous=p-heading*(0.18+hard*0.42)
 		var span:=Vector2(p.x-previous.x,p.z-previous.z).length()
 		if (span>=0.26 or hard>0.18) and v.length()>0.6:
-			_stamp(world,previous,p,width,strength,kind)
+			_stamp(world,previous,p,width,strength,kind,replace_dirt_visual and kind=="DIRT")
 			previous=p
 			result={"strength":strength,"impact_impulse":impulse,"surface":kind,"count":run_count,"width":width}
 			if is_instance_valid(snow_fx):result["snow_contact_fx"]=snow_fx.snapshot()
@@ -71,7 +77,7 @@ func step_contact(world: MountainWorld,tire: RigidBody3D,spec: Dictionary) -> Di
 	previous_grounded=contact
 	previous_velocity=v
 	return result
-func _stamp(world: MountainWorld,a: Vector3,b: Vector3,width:float,strength:float,kind:String) -> void:
+func _stamp(world: MountainWorld,a: Vector3,b: Vector3,width:float,strength:float,kind:String,replace_dirt_visual:=false) -> void:
 	count+=1
 	run_count+=1
 	peak=maxf(peak,strength)
@@ -83,7 +89,7 @@ func _stamp(world: MountainWorld,a: Vector3,b: Vector3,width:float,strength:floa
 	var col:=Color("#423526") if kind=="DIRT" else Color("#4b5030")
 	if kind=="POWDER": col=Color("#778fa2")
 	elif kind in ["ICE","BASALT"]: col=Color("#666c72")
-	col.a=strength
+	col.a=0. if replace_dirt_visual else strength # existing mark/event counts retained, optional genuine DIRT visual owns appearance
 	var start:=batch_vertices.size()
 	var len:=Vector2(b.x-a.x,b.z-a.z).length()
 	# Multiple cross-section samples keep the strip aligned with uneven ground.
