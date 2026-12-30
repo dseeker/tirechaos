@@ -31,13 +31,30 @@ static var _reference: Array[Dictionary]=[]
 static var _height: Image
 static var _cache: Dictionary={}
 
-static func references() -> Array[Dictionary]:
+# Immutable CLI review, default OFF; negative wins, no preferences.
+static var _reference_copy_review_latched:int=-1
+static func _copy_review_for(args:PackedStringArray)->bool:
+	return "--tire-reference-copy-review" in args and "--no-tire-reference-copy-review" not in args
+static func _copy_review_requested()->bool:
+	if _reference_copy_review_latched<0:
+		_reference_copy_review_latched=int(_copy_review_for(OS.get_cmdline_user_args()))
+	return _reference_copy_review_latched==1
+static func _ensure_references()->void:
 	if _reference.is_empty():
 		var parsed:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(REFERENCE_PATH))
 		for spec in parsed.tires: _reference.append(spec)
+
+static func references() -> Array[Dictionary]:
+	_ensure_references()
 	return _reference.duplicate(true)
 
 static func lookup(id:String) -> Dictionary:
+	if _copy_review_requested():
+		# Preserve source order, first match and nested mutation isolation.
+		_ensure_references()
+		for spec in _reference:
+			if spec.id==id: return spec.duplicate(true)
+		return {}
 	for spec in references():
 		if spec.id==id: return spec
 	return {}
