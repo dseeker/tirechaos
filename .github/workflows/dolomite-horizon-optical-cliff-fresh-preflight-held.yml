@@ -1,0 +1,407 @@
+name: Isolated Dolomite real optical cliff native diagnostic
+# One separately approved workflow-only child; no main, dispatch, Pages or release.
+on:
+  push:
+    branches:
+      - godot/future-dolomite-optical-fresh-first-draw-native-20261230
+permissions:
+  contents: read
+concurrency:
+  group: dolomite-optical-fresh-first-draw-native-20261230
+  cancel-in-progress: false
+
+env:
+  EXACT_PARENT: '86c958eefa532a2645895e02788adb641ef2e952'
+  EXACT_TREE: 'e7d77379d9058e77edef8a796fc3c2aa29f0bd61'
+  WORKFLOW_PATH: .github/workflows/dolomite-horizon-optical-cliff-fresh-preflight-held.yml
+
+jobs:
+  exact-desktop-native-views:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-dolomite-optical-fresh-first-draw-native-20261230' && github.repository == 'dseeker/tirechaos'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - name: Initialize isolated raw evidence
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/dolomite-optical-native-evidence";mkdir -p "$raw"
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$raw/run-identity.txt"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        timeout-minutes: 10
+        with:
+          fetch-depth: 8
+          persist-credentials: false
+
+      - name: Exact source chain and actual prior source/solver witnesses, full immutable tree
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/dolomite-optical-native-evidence"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-dolomite-optical-fresh-first-draw-native-20261230
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA $EXACT_PARENT"
+          test "$(git rev-parse HEAD^^{tree})" = "$EXACT_TREE"
+          test "$(git rev-parse HEAD~2)" = 366060a7d424658421758e0da94a31c7da8bbbb3
+          test "$(git rev-parse HEAD~2^{tree})" = d15d733660542a9b21c195279cac6c57501b6735
+          test "$(git rev-parse HEAD~3)" = a8838bbc3db9cdc540c78304a8f847c0c1d6f377
+          test "$(git rev-parse HEAD~3^{tree})" = 8b85db192c28c22c3481f83d8e6d6208be1dc33b
+          test "$(git rev-parse HEAD~4)" = 458e661798dc09b20f38e0ba8c8e6a96d977ea5f
+          test "$(git rev-parse HEAD~4^{tree})" = dd191fa7006a0f7d91b832b7ddc1331bd836bc22
+          test "$(git rev-parse HEAD~5)" = 01780eadf2df3b95de4eac3197a501ac0ebd24c4
+          test "$(git rev-parse HEAD~5^{tree})" = 4392d24d903f085d3906635e6f817229ae1ce719
+          test "$(git rev-parse HEAD~6)" = 440c9b90f74aeed8bd1e540b7c3cb5632999c4ed
+          test "$(git rev-parse HEAD~6^{tree})" = c29caf6c41eddaafee537fb3eb3ff2480bffb953
+          test "$(git diff --name-status HEAD^ HEAD)" = "$(printf 'A\t%s' "$WORKFLOW_PATH")"
+          printf '%s\n' 'Prior actual CPU source overlay three 29/29 arms raw ZIP SHA256 50eaeb35df5209918cb94520287191973bff233131485fb63eb22cca93858907 (6517 bytes CRC10). Earlier Dolomite source-post native physical route timed out; preserved RED. Official52833770339 first-draw comparator RED dark/unknown432/537 changed silhouette pixels, original raw470316B CRC75 SHA f9a3ca36b6f396a9b7f55ade4e01ab3047620ebdaaa2e1fdde2b44f7cea1e551, all3 stock-negative exact and bright12002 changed; no actual stage invoked. This is native optical material only, parked legal view no launch or scoring, not mapped geology.' > "$raw/prior-evidence.txt"
+          for entry in \
+            'godot/assets/elevation/dolomite_horizon_optical_cliff/southeast_optical_cliff_mask_rgba.bin 04ab59eb35aa1b35fd65ab83b4ac0c34a50cb983' \
+            'godot/assets/elevation/dolomite_horizon_optical_cliff/manifest.json 4fbb9638faf2b50dc306902cbf22619e0d7a4384' \
+            'godot/tools/prepare_dolomite_horizon_optical_cliff_mask.py ce5a54e179048bb2aa684c4c046dfe3021191725' \
+            'docs/qa/dolomite-southeast-optical-source-provenance.json 7f389a28730477e5c86831391c3b4af5940410e9' \
+            'docs/qa/dolomite-southeast-optical-registration-qa.json a343f7479b07a0015f60fe8f6bf1059633d1cb71' \
+            'docs/qa/dolomite-southeast-geology-style-RED.json 417df2faee829b402e31e5ee2580d2e5015bb838' \
+            'docs/qa/dolomite-southeast-optical-agreement.json e2121079e8a39129e5fa4625d8fd274f0a0d5551' \
+            'docs/qa/dolomite-southeast-actual-source-registration.jpg 0617fd9eaa5a710579bb2391664b5a90e8eed60c' \
+            'docs/qa/dolomite-southeast-actual-optical-agreement.jpg 66c12aae73c39887250cd4cefaf21645fbb66df4' \
+            'godot/assets/elevation/dolomite_horizon_optical_cliff/NOTICE.md 6cd79ad9df7206589f6eb51c3a74b8fa5ea5b5a8' \
+            'godot/scripts/dolomite_horizon_optical_cliff_review.gd 7a837380144c7222c36bf84169ec76466c53e6e2' \
+            'godot/scripts/dolomite_geographic_horizon.gd f8b8d2cfd6c6d4b3cd46945c570a2932a86f0f16' \
+            'godot/shaders/dolomite_geographic_horizon_optical_cliff_review.gdshader 2e8b5ac0d2c02ef12691fb9168319440a59df184' \
+            'godot/export_presets.cfg 7bc969e6c956b709ee244f4588fd3892f9e7b90c' \
+            'docs/DOLOMITE-OPTICAL-CLIFF-MATERIAL-REVIEW-HELD.md 418c90f24e2560e3a4698544e6f2f0f871f0aec1' \
+            'godot/tools/aggregate_dolomite_optical_fresh_preflight.py 9818e3a2e2d5e01f26cbdb6d469aa590a15e1a41' \
+            'docs/DOLOMITE-OPTICAL-CLIFF-FRESH-PREFLIGHT-HELD.md afb3067b13870399b647b3d94fb972a9431da0b9' \
+            'godot/tests/dolomite_horizon_optical_cliff_native_preflight.gd b5766f0e5b8699f8f8a7d42bfa24e9263a378efb' \
+            'godot/tests/dolomite_horizon_optical_cliff_native_views.gd 74524c568b52f6c09f16b3f6653ab6f489cf5fc3' \
+            'godot/tools/verify_dolomite_horizon_optical_cliff_native.py 5cbf48e84a7eb39a2dff64ff8b4375ea9caf01f3' \
+            'godot/docs/qa/dolomite-optical-cliff-prior-actual-source-proof.json b8adfd78a5f2f94b94118b4c04ebe9bb98334b39' \
+            'docs/DOLOMITE-OPTICAL-CLIFF-NATIVE-QA-HELD.md d835999c902403e875619f51775c2ba888ded403' \
+            'godot/tests/dolomite_horizon_optical_cliff_source_qa.gd 0fbce56cfeee1d5ea47f1beb60d3614c7679eec1' \
+            'godot/shaders/dolomite_geographic_horizon.gdshader 8a14b99504c9d6691bf72bbd1afefd459bb213ec' \
+            'godot/tools/install_godot_ci.sh cf1d9581ed76023307c967929f9d8d0c9dddc6ae' \
+            'godot/project.godot ea29b8f6ef9dd252b7752f0157e5d4985cf7238f'; do
+            read -r path oid <<< "$entry";test "$(git hash-object "$path")" = "$oid";printf '%s %s\n' "$oid" "$path"
+          done > "$raw/source-pins.txt"
+          test "$(sha256sum godot/docs/qa/dolomite-optical-cliff-prior-actual-source-proof.json|cut -d' ' -f1)" = eea44d0e424653163463b89c6668a01109e66344037fbf3a3eced58b1f30d2e7
+          git status --short --untracked-files=all > "$raw/pre-status.txt";test ! -s "$raw/pre-status.txt"
+          git diff --exit-code HEAD --;git diff --cached --exit-code
+          cat > "$raw/verify-tracked.py" <<'PY'
+          import hashlib,pathlib,re,subprocess,sys
+          root=pathlib.Path.cwd();step=sys.argv[1]
+          expected={'godot/scripts/dolomite_horizon_optical_cliff_review.gd.uid','godot/shaders/dolomite_geographic_horizon_optical_cliff_review.gdshader.uid','godot/tests/dolomite_horizon_optical_cliff_source_qa.gd.uid','godot/tests/dolomite_horizon_optical_cliff_native_preflight.gd.uid','godot/tests/dolomite_horizon_optical_cliff_native_views.gd.uid'}
+          rows=[];tracked_uids=set();tracked_paths=set()
+          for entry in subprocess.check_output(['git','ls-tree','-r','-z','HEAD']).split(b'\0'):
+              if not entry:continue
+              meta,path=entry.split(b'\t',1);mode,kind,oid=meta.decode().split();rel=path.decode();p=root/rel
+              assert kind=='blob' and mode in ('100644','100755','120000'),(rel,kind,mode)
+              raw=bytes(str(p.readlink()),'utf-8') if mode=='120000' else p.read_bytes()
+              actual=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+              assert actual==oid,(rel,actual,oid);rows.append(f'{rel}\t{oid}\t{len(raw)}');tracked_paths.add(rel)
+              if rel.endswith('.uid'):tracked_uids.add(raw.decode().strip())
+          assert len(rows)==3710,len(rows)
+          assert sum(p.startswith('godot/') for p in tracked_paths)==3660
+          names={x.decode() for x in subprocess.check_output(['git','ls-files','--others','--exclude-standard','-z']).split(b'\0') if x}
+          if step=='before':assert not names,names
+          else:
+              allowed={p+'.uid' for p in tracked_paths if p.startswith('godot/') and p.endswith(('.gd','.gdshader','.gdshaderinc')) and p+'.uid' not in tracked_paths}
+              assert expected<=names<=allowed,(names-allowed,expected-names)
+              values=[]
+              for rel in sorted(names):
+                  p=root/rel;uid=p.read_text().strip()
+                  assert re.fullmatch(r'uid://[a-z0-9]+',uid) and uid not in tracked_uids,(rel,uid)
+                  values.append(uid)
+              assert len(set(values))==len(values)
+              pathlib.Path(sys.argv[2]).with_name('generated-uids.tsv').write_text(''.join(f'{rel}\t{(root/rel).read_text().strip()}\n' for rel in sorted(names)))
+          pathlib.Path(sys.argv[2]).write_text('\n'.join(rows)+'\n')
+          print('exact full tracked source blobs',len(rows),'actual generated UID files',len(names))
+          PY
+          python3 "$raw/verify-tracked.py" before "$raw/tracked-before.tsv"
+          # Exact immutable derived source mask and prior actual source witness.
+          python3 - "$raw" <<'PY'
+          import hashlib,json,pathlib,sys,zlib
+          p=pathlib.Path('godot/assets/elevation/dolomite_horizon_optical_cliff');out=pathlib.Path(sys.argv[1]);h=lambda b:hashlib.sha256(b).hexdigest()
+          manifest=p/'manifest.json'
+          assert h(manifest.read_bytes())=='ffc76c11479cc1ab2d195c3deca4d835ff1625f9a4483a42cb2a26ae54c28976'
+          packed=(p/'southeast_optical_cliff_mask_rgba.bin').read_bytes()
+          assert len(packed)==315368 and h(packed)=='c503dccbaf8d8bad2b068608dae3d0b740318f5aee82ba0cae5e93c2ef138909'
+          data=zlib.decompress(packed);assert len(data)==4194304 and h(data)=='6152ab3ef6b050bacaaebb832e2b7e9403055a058a93e8642bc312b68d8ad872'
+          r,g,b,a=(data[i::4] for i in range(4))
+          assert sum(x>0 for x in r)==87012 and sum(x!=128 for x in g)==78042 and sum(x>0 for x in b)==111562 and sum(x==255 for x in a)==585214
+          assert all((u==0 and v==128 and w==0) for u,v,w,t in zip(r,g,b,a) if t!=255)
+          prior=json.loads(pathlib.Path('godot/docs/qa/dolomite-optical-cliff-prior-actual-source-proof.json').read_text())
+          assert prior['actual_source_commit']=='a8838bbc3db9cdc540c78304a8f847c0c1d6f377' and prior['actual_all_three_identical'] and prior['actual_all_three_assertions']==87
+          (out/'actual-mask-source-proof.json').write_text(json.dumps({'actual_source_mask_sha256':h(data),'actual_paired_known':585214,'actual_nonzero_weight':87012,'actual_no_data_neutral':True,'geology_claim':False},indent=2)+'\n')
+          PY
+          cat > "$raw/run-native-fail-fast.py" <<'PY'
+          #!/usr/bin/env python3
+          """Preserve original native gates, terminate individual failed script arm promptly."""
+          import argparse,os,re,signal,subprocess,time
+          from pathlib import Path
+          ERROR=re.compile(rb'SCRIPT ERROR:|PARSE ERROR:|Shader compilation failed|shader error|ERROR:.*(?:invalid shader|shader compilation|shader parser|compiling shader|shader_rd\.cpp)|QA native meter (?:exact source sky shader unavailable|actual typed sky shader default unavailable)',re.I)
+          P=argparse.ArgumentParser();P.add_argument('--log',required=True,type=Path);P.add_argument('command',nargs=argparse.REMAINDER);A=P.parse_args()
+          cmd=A.command[1:] if A.command and A.command[0]=='--' else A.command
+          if not cmd:raise SystemExit(2)
+          stop=0
+          def on_signal(sig,_):
+              global stop;stop=sig
+          for sig in (signal.SIGTERM,signal.SIGINT):signal.signal(sig,on_signal)
+          def terminate(p):
+              try:os.killpg(p.pid,signal.SIGTERM)
+              except ProcessLookupError:return
+              try:p.wait(timeout=8)
+              except subprocess.TimeoutExpired:
+                  try:os.killpg(p.pid,signal.SIGKILL)
+                  except ProcessLookupError:pass
+                  p.wait(timeout=5)
+          status=0
+          with A.log.open('wb',buffering=0) as writer,A.log.open('rb',buffering=0) as reader:
+              p=subprocess.Popen(cmd,stdout=writer,stderr=subprocess.STDOUT,start_new_session=True)
+              tail=b''
+              while True:
+                  b=reader.read();tail+=b
+                  if ERROR.search(tail):
+                      writer.write(b'\nQA_FAIL_FAST: actual original script/shader failure gate observed; process terminated, raw retained\n')
+                      terminate(p);status=125;break
+                  tail=tail[-8192:]
+                  if stop:
+                      terminate(p);status=128+stop;break
+                  code=p.poll()
+                  if code is not None:
+                      b=reader.read()
+                      if ERROR.search(tail+b):status=125
+                      else:status=code
+                      break
+                  time.sleep(.25)
+          raise SystemExit(status)
+          PY
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_PATH"
+
+      - name: Install checked Godot and genuine CPU Vulkan/private X11
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/dolomite-optical-native-evidence"
+          exec > >(tee "$raw/setup.log") 2>&1
+          timeout --signal=TERM --kill-after=10 540 bash godot/tools/install_godot_ci.sh
+          godot --version > "$raw/godot-version.txt"
+          grep -F '4.8.stable.official.6b1d9928d' "$raw/godot-version.txt"
+          sha256sum "$(command -v godot)" > "$raw/godot-executable-sha256.txt"
+          grep -F '282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a' "$raw/godot-executable-sha256.txt"
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil python3-numpy
+          mkdir -p "$RUNNER_TEMP/dolomite-optical-vulkan";chmod 700 "$RUNNER_TEMP/dolomite-optical-vulkan"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/dolomite-optical-vulkan"
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -type f -name '*.json' | sort)
+          test "${#icds[@]}" -gt 0
+          selected="";selected_gpu="";valid_cpu=0;: > "$raw/vulkan-candidates.tsv"
+          for icd in "${icds[@]}";do
+            log="$raw/vulkan-$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1;then
+              gpu=$(python3 - "$log" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text(errors='replace')
+          valid=[]
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',s):
+              block=m.group(2)
+              if re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',block) and re.search(r'deviceName\s*=.*(?:llvmpipe|lavapipe)',block,re.I):valid.append(m.group(1))
+          assert len(valid)<=1,'ambiguous actual CPU Vulkan index'
+          if valid:print(valid[0])
+          PY
+              )
+              printf '%s\t%s\n' "$icd" "${gpu:-not-cpu-llvmpipe}" >> "$raw/vulkan-candidates.tsv"
+              if [[ -n "$gpu" ]];then valid_cpu=$((valid_cpu+1));selected="$icd";selected_gpu="$gpu";fi
+            else printf '%s\tprobe-failed\n' "$icd" >> "$raw/vulkan-candidates.tsv";fi
+          done
+          test "$valid_cpu" = 1;test -n "$selected";test -n "$selected_gpu"
+          cp "$raw/vulkan-$(basename "$selected").log" "$raw/vulkan-selected-device.log"
+          printf 'ICD=%s\nGPU_INDEX=%s\n' "$selected" "$selected_gpu" > "$raw/vulkan-selected.txt"
+          echo "VK_DRIVER_FILES=$selected" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$selected" >> "$GITHUB_ENV"
+          echo "DOLOMITE_CPU_GPU_INDEX=$selected_gpu" >> "$GITHUB_ENV"
+          xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' xdpyinfo > "$raw/x11-preflight.txt"
+
+      - name: Exact import and actual source/native QA parser preconditions
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/dolomite-optical-native-evidence"
+          status=0
+          timeout --signal=TERM --kill-after=10 420 godot --headless --editor --path godot --import --quit > "$raw/import.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/import.exit";test "$status" = 0
+          ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:|Shader compilation failed|shader error' "$raw/import.log"
+          git diff --exit-code HEAD --;git diff --cached --exit-code
+          python3 "$raw/verify-tracked.py" after "$raw/tracked-post-import.tsv"
+          cmp "$raw/tracked-before.tsv" "$raw/tracked-post-import.tsv"
+          cp "$raw/generated-uids.tsv" "$raw/generated-uids-post-import.tsv"
+          for f in scripts/dolomite_horizon_optical_cliff_review.gd scripts/dolomite_geographic_horizon.gd tests/dolomite_horizon_optical_cliff_source_qa.gd tests/dolomite_horizon_optical_cliff_native_preflight.gd tests/dolomite_horizon_optical_cliff_native_views.gd;do
+            status=0
+            timeout --signal=TERM --kill-after=5 30 godot --headless --path godot --check-only --script "res://$f" > "$raw/$(basename "$f")-parse.log" 2>&1 || status=$?
+            test "$status" = 0; ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:' "$raw/$(basename "$f")-parse.log"
+          done
+          python3 -m py_compile godot/tools/verify_dolomite_horizon_optical_cliff_native.py godot/tools/aggregate_dolomite_optical_fresh_preflight.py
+          git diff --exit-code HEAD --;git diff --cached --exit-code
+
+      - name: All three exact CPU source arms before native renderer
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/dolomite-optical-native-evidence";mkdir -p "$raw/source"
+          for arm in stock positive negative;do
+            iso="$RUNNER_TEMP/dolomite-optical-source-$arm";mkdir -p "$iso"
+            flags=(--dolomite-geographic-native)
+            case "$arm" in stock);;positive)flags+=(--dolomite-horizon-optical-cliff-review);;negative)flags+=(--dolomite-horizon-optical-cliff-review --no-dolomite-horizon-optical-cliff-review);;esac
+            status=0
+            timeout --signal=TERM --kill-after=5 60 env XDG_DATA_HOME="$iso/data" XDG_CONFIG_HOME="$iso/config" XDG_CACHE_HOME="$iso/cache" godot --headless --path godot --script res://tests/dolomite_horizon_optical_cliff_source_qa.gd -- "${flags[@]}" > "$raw/source/$arm.log" 2>&1 || status=$?
+            printf '%s\n' "$status" > "$raw/source/$arm.exit";test "$status" = 0
+            ! grep -Ei 'SCRIPT ERROR:|PARSE ERROR:|^FAIL ' "$raw/source/$arm.log"
+          done
+          python3 - "$raw/source" <<'PY'
+          import json,pathlib,sys
+          p=pathlib.Path(sys.argv[1]);rows=[]
+          for arm in ('stock','positive','negative'):
+              lines=[x for x in (p/(arm+'.log')).read_text().splitlines() if x.startswith('DOLOMITE_OPTICAL_CLIFF_SOURCE ')]
+              assert len(lines)==1;q=json.loads(lines[0].split(' ',1)[1]);assert q['tests']==29 and q['failures']==0 and q['actual_runtime_cpu_mask_readback_sha']=='6152ab3ef6b050bacaaebb832e2b7e9403055a058a93e8642bc312b68d8ad872' and q['actual_headless_fallback'];rows.append(q)
+          assert rows[0]==rows[1]==rows[2]
+          PY
+
+      - name: Actual first-draw mapped shader scratch gates, nine fresh native isolated contexts, one case per process
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/dolomite-optical-native-evidence"
+          test -n "$VK_ICD_FILENAMES";test "$VK_ICD_FILENAMES" = "$VK_DRIVER_FILES";test -f "$VK_ICD_FILENAMES"
+          [[ "$DOLOMITE_CPU_GPU_INDEX" =~ ^[0-9]+$ ]]
+          export LIBGL_ALWAYS_SOFTWARE=1
+          arm_failures=0
+          for arm in stock positive negative;do
+          for case_idx in 0 1 2;do
+            out="$raw/preflight-fresh/$arm/$case_idx";iso="$RUNNER_TEMP/dolomite-optical-preflight-$arm-$case_idx";mkdir -p "$out" "$iso/data" "$iso/config" "$iso/cache" "$iso/runtime";chmod 700 "$iso/runtime"
+            flags=(--v04-world-preview --dolomite-geographic-native --selected-cpu-index="$DOLOMITE_CPU_GPU_INDEX" --optical-preflight-out="$out" --optical-preflight-case="$case_idx")
+            case "$arm" in stock);;positive)flags+=(--dolomite-horizon-optical-cliff-review);;negative)flags+=(--dolomite-horizon-optical-cliff-review --no-dolomite-horizon-optical-cliff-review);;*)exit 2;;esac
+            git diff --exit-code HEAD --;git diff --cached --exit-code
+            printf '%s\n' "${flags[@]}" > "$out/actual-args.txt"
+            status=0
+            timeout --signal=TERM --kill-after=10 90 python3 "$raw/run-native-fail-fast.py" --log "$out/godot.log" -- xvfb-run -a -s '-screen 0 320x180x24 -nolisten tcp' env XDG_DATA_HOME="$iso/data" XDG_CONFIG_HOME="$iso/config" XDG_CACHE_HOME="$iso/cache" XDG_RUNTIME_DIR="$iso/runtime" \
+              bash -ec 'xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+320x180 pixels" "$1";shift;exec "$@"' _ "$out/x11-live.txt" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$DOLOMITE_CPU_GPU_INDEX" --display-driver x11 --audio-driver Dummy --resolution 320x180 --fixed-fps 60 --script res://tests/dolomite_horizon_optical_cliff_native_preflight.gd -- "${flags[@]}" || status=$?
+            printf '%s\n' "$status" > "$out/exit-status.txt"
+            git diff --exit-code HEAD --;git diff --cached --exit-code
+            if [[ "$status" != 0 ]];then arm_failures=1;continue;fi
+            python3 - "$raw" "$out" "$DOLOMITE_CPU_GPU_INDEX" <<'PYDEVICE' || arm_failures=1
+          import json,pathlib,re,sys
+          root,out,idx=pathlib.Path(sys.argv[1]),pathlib.Path(sys.argv[2]),sys.argv[3]
+          selected=(root/'vulkan-selected-device.log').read_text();gpu=None
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',selected):
+              if m.group(1)==idx:
+                  assert re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',m.group(2))
+                  n=re.search(r'(?m)^\s*deviceName\s*=\s*(.+?)\s*$',m.group(2));assert n;gpu=n.group(1).strip();break
+          assert gpu and any(k in gpu.lower() for k in ('llvmpipe','lavapipe'))
+          log=(out/'godot.log').read_text(errors='replace');d=re.search(r'(?m)^Vulkan [^\n]*? - Forward\+ - Using Device #(\d+): [^\n]*? - (.+?)\s*$',log)
+          q=json.load(open(out/'report.json'))
+          assert d and d.group(1)==idx and d.group(2).strip().lower()==gpu.lower() and q['actual_adapter'].strip().lower()==gpu.lower() and q['requested_cpu_index']==int(idx)
+          (out/'actual-selected-device-proof.json').write_text(json.dumps({'actual_index':int(d.group(1)),'actual_name':d.group(2).strip(),'actual_report_name':q['actual_adapter'],'selected_cpu_name':gpu,'requested_index':q['requested_cpu_index']},indent=2)+'\n')
+          PYDEVICE
+            if grep -Ei 'SCRIPT ERROR:|PARSE ERROR:|Shader compilation failed|shader error|ERROR:.*(invalid shader|shader compilation|shader parser|shader_rd\.cpp)' "$out/godot.log";then arm_failures=1;fi
+            test -s "$out/report.json" || arm_failures=1
+            test "$(find "$out" -maxdepth 1 -name '*.png' | wc -l)"  = 1 || arm_failures=1
+          done
+          done
+          test "$arm_failures" = 0
+          python3 godot/tools/aggregate_dolomite_optical_fresh_preflight.py "$raw" > "$raw/fresh-aggregate.log" 2>&1
+
+      - name: Independently verify native first-draw gate before actual stage
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/dolomite-optical-native-evidence"
+          /usr/bin/python3 - "$raw" godot/docs/qa/dolomite-optical-cliff-prior-actual-source-proof.json > "$raw/preflight-comparator.log" 2>&1 <<'PY'
+          import pathlib,sys
+          p=pathlib.Path('godot/tools/verify_dolomite_horizon_optical_cliff_native.py')
+          source=p.read_text();boundary='reports={};images={}'
+          assert source.count(boundary)==1
+          exec(compile(source.split(boundary,1)[0],str(p),'exec'))
+          print('exact original first-draw native comparator GREEN',pre_metrics)
+          PY
+
+      - name: Actual parked real native source views, three contexts after first-draw gate
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/dolomite-optical-native-evidence"
+          test -n "$VK_ICD_FILENAMES";test "$VK_ICD_FILENAMES" = "$VK_DRIVER_FILES";test -f "$VK_ICD_FILENAMES"
+          [[ "$DOLOMITE_CPU_GPU_INDEX" =~ ^[0-9]+$ ]]
+          export LIBGL_ALWAYS_SOFTWARE=1
+          arm_failures=0
+          for arm in stock positive negative;do
+            out="$raw/views/$arm";iso="$RUNNER_TEMP/dolomite-optical-views-$arm";mkdir -p "$out" "$iso/data" "$iso/config" "$iso/cache" "$iso/runtime";chmod 700 "$iso/runtime"
+            flags=(--v04-world-preview --dolomite-geographic-native --selected-cpu-index="$DOLOMITE_CPU_GPU_INDEX" --optical-view-out="$out")
+            case "$arm" in stock);;positive)flags+=(--dolomite-horizon-optical-cliff-review);;negative)flags+=(--dolomite-horizon-optical-cliff-review --no-dolomite-horizon-optical-cliff-review);;*)exit 2;;esac
+            git diff --exit-code HEAD --;git diff --cached --exit-code
+            printf '%s\n' "${flags[@]}" > "$out/actual-args.txt"
+            status=0
+            timeout --signal=TERM --kill-after=10 600 python3 "$raw/run-native-fail-fast.py" --log "$out/godot.log" -- xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' env XDG_DATA_HOME="$iso/data" XDG_CONFIG_HOME="$iso/config" XDG_CACHE_HOME="$iso/cache" XDG_RUNTIME_DIR="$iso/runtime" \
+              bash -ec 'xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+960x540 pixels" "$1";shift;exec "$@"' _ "$out/x11-live.txt" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$DOLOMITE_CPU_GPU_INDEX" --display-driver x11 --audio-driver Dummy --resolution 960x540 --fixed-fps 60 --script res://tests/dolomite_horizon_optical_cliff_native_views.gd -- "${flags[@]}" || status=$?
+            printf '%s\n' "$status" > "$out/exit-status.txt"
+            git diff --exit-code HEAD --;git diff --cached --exit-code
+            if [[ "$status" != 0 ]];then arm_failures=1;continue;fi
+            python3 - "$raw" "$out" "$DOLOMITE_CPU_GPU_INDEX" <<'PYDEVICE' || arm_failures=1
+          import json,pathlib,re,sys
+          root,out,idx=pathlib.Path(sys.argv[1]),pathlib.Path(sys.argv[2]),sys.argv[3]
+          selected=(root/'vulkan-selected-device.log').read_text();gpu=None
+          for m in re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',selected):
+              if m.group(1)==idx:
+                  assert re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',m.group(2))
+                  n=re.search(r'(?m)^\s*deviceName\s*=\s*(.+?)\s*$',m.group(2));assert n;gpu=n.group(1).strip();break
+          assert gpu and any(k in gpu.lower() for k in ('llvmpipe','lavapipe'))
+          log=(out/'godot.log').read_text(errors='replace');d=re.search(r'(?m)^Vulkan [^\n]*? - Forward\+ - Using Device #(\d+): [^\n]*? - (.+?)\s*$',log)
+          q=json.load(open(out/'report.json'))
+          assert d and d.group(1)==idx and d.group(2).strip().lower()==gpu.lower() and q['actual_adapter'].strip().lower()==gpu.lower() and q['requested_cpu_index']==int(idx)
+          (out/'actual-selected-device-proof.json').write_text(json.dumps({'actual_index':int(d.group(1)),'actual_name':d.group(2).strip(),'actual_report_name':q['actual_adapter'],'selected_cpu_name':gpu,'requested_index':q['requested_cpu_index']},indent=2)+'\n')
+          PYDEVICE
+            if grep -Ei 'SCRIPT ERROR:|PARSE ERROR:|Shader compilation failed|shader error|ERROR:.*(invalid shader|shader compilation|shader parser|shader_rd\.cpp)' "$out/godot.log";then arm_failures=1;fi
+            test -s "$out/report.json" || arm_failures=1
+            test "$(find "$out" -maxdepth 1 -name '*.png' | wc -l)" = 4 || arm_failures=1
+          done
+          test "$arm_failures" = 0
+
+      - name: Independent final tracked source and complete generated UID guard
+        if: always()
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/dolomite-optical-native-evidence";mkdir -p "$raw"
+          git rev-parse HEAD > "$raw/final-head.txt"
+          git status --short --untracked-files=all > "$raw/final-status.txt"
+          git diff --binary HEAD -- > "$raw/final-tracked.patch"
+          git diff --cached --binary > "$raw/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD --;git diff --cached --exit-code
+          python3 "$raw/verify-tracked.py" after "$raw/tracked-final.tsv"
+          cmp "$raw/tracked-before.tsv" "$raw/tracked-final.tsv"
+          cmp "$raw/generated-uids-post-import.tsv" "$raw/generated-uids.tsv"
+          cp "$raw/generated-uids.tsv" "$raw/generated-uids-final.tsv"
+
+      - name: Independently verify all21 actual first-draw and real native PNGs and source gates
+        if: always()
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/dolomite-optical-native-evidence"
+          status=0
+          timeout --signal=TERM --kill-after=5 120 /usr/bin/python3 godot/tools/verify_dolomite_horizon_optical_cliff_native.py "$raw" godot/docs/qa/dolomite-optical-cliff-prior-actual-source-proof.json > "$raw/comparator.log" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$raw/comparator.exit";test "$status" = 0
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        timeout-minutes: 4
+        with:
+          name: dolomite-optical-cliff-actual-native-raw-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dolomite-optical-native-evidence
+          if-no-files-found: error
+          retention-days: 7
