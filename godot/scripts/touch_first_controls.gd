@@ -560,13 +560,33 @@ func _open_actions()->void:
 	if is_instance_valid(scene) and scene.has_method("touch_review_actions") and scene.has_method("touch_review_action"):
 		items.merge(scene.touch_review_actions())
 	items.merge({"pause":"PAUSE / RESUME","settings":"SETTINGS","modes":"MAIN MENU","restart_mode":"RESTART MODE"})
+	# Only an actual scene-owned launch/run action may occupy the
+	# fixed footer. Do not infer a primary from a label or elevate
+	# generic retry/navigation, and never duplicate an action.
+	var primary:String=""
+	if ExperimentalFeatures.runtime_requested(&"touch_primary_action_footer"):
+		for action in ["launch","run"]:
+			if items.has(action):primary=action;break
 	for id in items:
+		if String(id)==primary:continue
 		var button:=_sheet_button(items[id])
 		button.pressed.connect(_action.bind(String(id)))
 		col.add_child(button)
 	var close:=_sheet_button("BACK TO GAME")
 	close.pressed.connect(_close_actions)
-	shell.add_child(close)
+	if not primary.is_empty():
+		var footer:=HBoxContainer.new()
+		footer.name="TouchActionsFixedFooter"
+		footer.add_theme_constant_override("separation",8)
+		shell.add_child(footer)
+		var primary_button:=_sheet_button(String(items[primary]))
+		primary_button.name="TouchPrimaryAction"
+		primary_button.add_theme_color_override("font_color",Color(1.0,.76,.35))
+		primary_button.pressed.connect(_action.bind(primary))
+		footer.add_child(primary_button)
+		footer.add_child(close)
+	else:
+		shell.add_child(close)
 	_scan(_actions)
 
 func _action(id:String)->void:
