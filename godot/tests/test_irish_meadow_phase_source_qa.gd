@@ -48,7 +48,8 @@ func texture_path(mat:ShaderMaterial,key:String)->String:
 	var tex:=mat.get_shader_parameter(key) as Texture2D
 	return tex.resource_path if is_instance_valid(tex) else ""
 func route_source(profile:RegionalTerrainScale,want_tevy:bool,want_phase:bool)->Dictionary:
-	var art:=RegionalLandcoverArt.new();art.configure(profile)
+	var art:RegionalLandcoverArt=IrishMappedLandcoverArt.new() if profile is IrishMappedTerrain else RegionalLandcoverArt.new()
+	art.configure(profile)
 	var before:=sha(art.image.get_data())
 	var actual_native:=art.material(false);var compat:=art.material(true)
 	var stage:=profile.stage
@@ -60,6 +61,9 @@ func route_source(profile:RegionalTerrainScale,want_tevy:bool,want_phase:bool)->
 	check(bool(actual_native.get_shader_parameter("use_meadow_phase_blend"))==(geometric_phase_possible and renderer=="forward_plus"),"actual native material binds only actual renderer and dependency")
 	check(compat.get_shader_parameter("use_meadow_phase_blend")==null,"actual Compatibility material has no variation shader parameter")
 	check(sha(art.image.get_data())==before,"same full source classifier image before/after actual material builds")
+	if profile is IrishMappedTerrain:
+		check(actual_native.shader.resource_path=="res://shaders/irish_mapped_landcover.gdshader" and compat.shader.resource_path=="res://shaders/irish_mapped_landcover_compat.gdshader","actual named mapped native and compatibility shader paths")
+		check(actual_native.get_shader_parameter("mapped_landcover_weights")==actual_native.get_shader_parameter("landcover_weights"),"actual exact mapped 2m class texture identity retained")
 	check(actual_native.get_shader_parameter("landcover_min")==art.lower and actual_native.get_shader_parameter("landcover_span")==art.span and actual_native.get_shader_parameter("landcover_size")==Vector2(art.image.get_size()),"unchanged full world field coordinates")
 	var paths:Dictionary={}
 	for k in 4:
@@ -75,7 +79,7 @@ func route_source(profile:RegionalTerrainScale,want_tevy:bool,want_phase:bool)->
 		var p:Vector2=profile.minimum+(profile.maximum-profile.minimum)*f
 		var h:=profile.height(p.x,p.y);var n:=profile.normal_at(p.x,p.y);var cover:=art.weights(p,h,n)
 		sample_points.append({"xz":[p.x,p.y],"height":h,"collision_height":profile.collision_height(p.x,p.y),"normal":[n.x,n.y,n.z],"weights":[cover.r,cover.g,cover.b,cover.a]})
-	return {"stage":stage,"weight_sha":before,"size":[art.image.get_width(),art.image.get_height()],"actual_renderer":renderer,"actual_native_phase_bound":bool(actual_native.get_shader_parameter("use_meadow_phase_blend")),"actual_compat_has_phase":compat.get_shader_parameter("use_meadow_phase_blend")!=null,"source_paths":paths,"sample_points":sample_points}
+	return {"stage":stage,"mapped":profile is IrishMappedTerrain,"weight_sha":before,"size":[art.image.get_width(),art.image.get_height()],"actual_renderer":renderer,"actual_native_phase_bound":bool(actual_native.get_shader_parameter("use_meadow_phase_blend")),"actual_compat_has_phase":compat.get_shader_parameter("use_meadow_phase_blend")!=null,"source_paths":paths,"sample_points":sample_points}
 func run()->void:
 	var args:=OS.get_cmdline_user_args()
 	var settings:=root.get_node("PlayerSettings")
@@ -102,6 +106,9 @@ func run()->void:
 	seam_contract()
 	var irish:=IrishRegionalTerrain.new();irish.configure(0)
 	var highland:=RegionalTerrainScale.new();highland.configure(1)
-	var rows:=[route_source(irish,want_tevy,want_phase),route_source(highland,want_tevy,want_phase)]
+	var mapped:=IrishMappedTerrain.new();mapped.configure(0)
+	check(mapped.loaded,"actual named Irish 2m categorical source loaded")
+	if not mapped.loaded:quit(1);return
+	var rows:=[route_source(irish,want_tevy,want_phase),route_source(highland,want_tevy,want_phase),route_source(mapped,want_tevy,want_phase)]
 	print("ACTUAL MEADOW PHASE SOURCE ",JSON.stringify({"scope":"actual material and pure seam only, no game/solver/native pixels","source_requested":want_tevy,"variation_requested":want_phase,"checks":checks,"failures":failures,"stages":rows}))
 	quit(1 if failures else 0)
