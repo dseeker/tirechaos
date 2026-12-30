@@ -1,0 +1,300 @@
+extends SceneTree
+# Separate real native Free Exploration map UI placement dry contact fixture; generated from exact source 72bf. Real public controls and Space only;
+# no direct target/physics/score/time/camera/state modification.
+const FLAGS:=["--irish-scale","--highland-scale","--regional-landcover-art","--regional-horizon-art","--highland-light-normal-field","--regional-ground-ecology","--regional-woodland-groves","--dolomite-strata","--caldera-eroded","--caldera-lithofacies","--caldera-expedition-targets","--caldera-lava-art","--caldera-lava-art-refined","--true-scale-swiss","--swiss-survey-detail","--swiss-village-realist","--swiss-surveyed-skyline","--swiss-exterior-dtm","--true-scale-everest"]
+var g:Node3D
+var output:FileAccess
+var checks:=0
+var bad:=0
+var launch_frame:=0
+var last_tick:=-1
+const REVISION="dd07b04f681842775796edee46d57fba90e19275"
+const STOP_TICK:=64
+const POINT:=Vector2(6.,0.)
+var arm:=""
+var out:=""
+var headless:=false
+var native_frames:Dictionary={}
+var native_capture_active:=false
+const DRY_VIEW_TICKS:=[16,24,32,40,48,56,64]
+const Fit=preload("res://scripts/impact_framing.gd")
+class PhaseProbe:
+	extends Node
+	var callback:Callable
+	func _physics_process(_delta:float)->void:
+		if callback.is_valid():callback.call()
+var phase_probes:Array[PhaseProbe]=[]
+var phase_active:=false
+var confirm_presses:=0
+func _initialize()->void:call_deferred("run")
+func check(ok:bool,label:String)->void:
+	checks+=1;bad+=int(not ok);print(("PASS " if ok else "FAIL ")+label)
+func vec(p:Vector3)->Array:return v(p)
+func v(p:Vector3)->Array:return [p.x,p.y,p.z]
+func tf(t:Transform3D)->Dictionary:return {"origin":v(t.origin),"basis":[v(t.basis.x),v(t.basis.y),v(t.basis.z)]}
+func record(kind:String,data:Dictionary,flush:=false)->void:
+	if output==null:return
+	output.store_line(JSON.stringify({"kind":kind,"data":data}))
+	if flush:output.flush()
+func key(down:bool)->InputEventKey:
+	var e:=InputEventKey.new();e.pressed=down;e.keycode=KEY_SPACE;e.physical_keycode=KEY_SPACE
+	return e
+func body_row()->Dictionary:
+	return {"tick":int(g.tick),"actual_physics_frame":Engine.get_physics_frames(),"launch_relative_physics_frame":Engine.get_physics_frames()-launch_frame,
+		"actual_process_frame":Engine.get_process_frames(),"time":g.time,"time_scale":Engine.time_scale,"paused":paused,
+		"distance":g.distance,"path":g.total_path,"tire":tf(g.tire.global_transform),"velocity":v(g.tire.linear_velocity),"angular_velocity":v(g.tire.angular_velocity),
+		"world_life_clock":g.world.life_clock,"score":g.stage_score,"impact_count":g.impact_count,"fixed_hits":g.fixed_hit_count,"hits":g.career_hits.hits.duplicate(true),
+		"audio_events":g.foley.audio_events,"state":g.state,"shots":g.shots,"run_id":g.run_id}
+func body_clear(b:RigidBody3D)->bool:
+	var cam:Camera3D=g.camera
+	var ray:=PhysicsRayQueryParameters3D.create(cam.global_position,b.global_position,1|2|4|8)
+	var hit:=cam.get_world_3d().direct_space_state.intersect_ray(ray)
+	return not hit.is_empty() and hit.get("collider")==b
+func saves()->Dictionary:
+	var ret:Dictionary={}
+	for p:String in ["user://descent_career_v2.cfg","user://descent_scores.cfg","user://tirechaos-settings.cfg"]:
+		ret[p]=FileAccess.get_sha256(p) if FileAccess.file_exists(p) else "absent"
+	return ret
+func actual_ground_observation()->Dictionary:
+	var best:Dictionary={}
+	for m in g.tire.surface_manifolds:
+		if not is_instance_valid(m.collider) or m.collider!=g.world.surface or float(m.impulse)<=0. or not m.point.is_finite() or not m.velocity.is_finite():continue
+		if best.is_empty() or float(m.impulse)>float(best.impulse):best=m
+	var current:String=g.world.surface_kind(g.tire.global_position.x,g.tire.global_position.z)
+	var stats:Dictionary=g.terrain_fx.dry_grit_snapshot()
+	if best.is_empty():return {"current_surface":current,"actual_terrain_positive":false,"actual_source":{},"stats":stats}
+	var p:Vector3=best.point;var n:Vector3=g.world.normal_at(p.x,p.z);var velocity:Vector3=best.velocity
+	var dt:=float(best.get("dt",0.))
+	var impulse:=float(best.impulse)
+	return {"current_surface":current,"actual_terrain_positive":true,"actual_source":{"position":v(p),"normal":v(n),"terrain_kind":g.world.surface_kind(p.x,p.z),"actual_impulse_ns":impulse,"actual_solver_dt":dt,"actual_load_ratio":impulse/maxf(.0001,g.tire.mass*9.82*dt),"actual_speed_mps":velocity.slide(n).length(),"actual_slip_mps":maxf(0.,float(best.slip)),"actual_mass_kg":g.tire.mass,"actual_width_m":float(g.effective_spec().width),"actual_radius_m":float(g.effective_spec().radius),"actual_wetness":0.0},"actual_ground_in_lake":g.world.in_lake(p.x,p.z),"actual_outside":g.world.outside_map(g.tire.global_position),"stats":stats}
+func actual_all_ground_support()->Dictionary:
+	# Separate read-only diagnostic: actual individual Jolt manifold source
+	# entries, not the formal deformation patch clustering. Keep strongest
+	# existing witness unchanged; sum only genuine same-world terrain,
+	# dry DIRT point and source ground-facing contact below the tire.
+	var samples:Array[Dictionary]=[]
+	var eligible:Array[int]=[]
+	var sum_j:=0.;var peak_j:=0.;var common_dt:=0.
+	var center:Vector3=g.tire.global_position
+	var actual_surface:Node=g.world.surface
+	for i in g.tire.surface_manifolds.size():
+		var m:Dictionary=g.tire.surface_manifolds[i]
+		var col:Node=m.get("collider") as Node
+		var point:Vector3=m.point;var velocity:Vector3=m.velocity
+		var impulse:=float(m.impulse);var dt:=float(m.get("dt",0.))
+		if not point.is_finite() or not velocity.is_finite() or not is_finite(impulse) or not is_finite(dt):continue
+		var same:=is_instance_valid(col) and col==actual_surface
+		var kind:String=g.world.surface_kind(point.x,point.z)
+		var n:Vector3=g.world.normal_at(point.x,point.z)
+		var below:float=(point-center).dot(n)
+		var lake:bool=g.world.in_lake(point.x,point.z)
+		var outside:bool=g.world.outside_map(center)
+		var qualifies:=same and impulse>0. and dt>0. and kind=="DIRT" and not lake and not outside and n.is_finite() and n.length_squared()>=.9 and below<0.
+		var sample:Dictionary={"source_index":i,"collider_id":str(col.get_instance_id()) if is_instance_valid(col) else "absent","actual_same_terrain":same,"point":v(point),"velocity":v(velocity),"normal":v(n),"point_below_center_m":below,"actual_impulse_ns":impulse,"actual_dt":dt,"actual_slip":float(m.slip),"actual_kind":kind,"actual_in_lake":lake,"actual_outside":outside,"eligible":qualifies}
+		samples.append(sample)
+		if qualifies:
+			eligible.append(i);sum_j+=impulse;peak_j=maxf(peak_j,impulse)
+			if common_dt==0.:common_dt=dt
+	var mass:float=g.tire.mass
+	return {"tick":int(g.tick),"actual_world_surface_id":str(actual_surface.get_instance_id()),"actual_tire_center":v(center),"actual_mass_kg":mass,"actual_surface_manifold_count":g.tire.surface_manifolds.size(),"actual_finite_samples":samples,"eligible_source_indices":eligible,"actual_dirt_support_sum_ns":sum_j,"actual_dirt_strongest_ns":peak_j,"actual_dt":common_dt,"actual_dirt_support_ratio":sum_j/maxf(.0001,mass*9.82*common_dt) if common_dt>0. else 0.}
+func observe_solver_phase(label:String,priority:int)->void:
+	# Two read-only probes bracket original source _physics_process. The
+	# real TireDeformableBody integration counter identifies which exact
+	# manifold generation was consumed; no time-shift assumption.
+	if not phase_active or output==null or not output.is_open() or not is_instance_valid(g) or g.state!="RUNNING" or g.tick>STOP_TICK:return
+	var ground:=actual_ground_observation()
+	ground["tick"]=int(g.tick)
+	record("dry_phase_"+label,{"game_tick":int(g.tick),"actual_engine_physics_frame":Engine.get_physics_frames(),"actual_manifold_generation":int(g.tire.fitting_contact_tick),"actual_tire_instance_id":str(g.tire.get_instance_id()),"actual_source_physics_priority":g.process_physics_priority,"observer_physics_priority":priority,"ground":ground,"support":actual_all_ground_support()},true)
+func install_phase_probes()->void:
+	phase_active=true
+	var pre:=PhaseProbe.new();pre.name="ReadOnlyDrySolverBeforeGame";pre.process_physics_priority=-100
+	pre.callback=observe_solver_phase.bind("before",pre.process_physics_priority)
+	root.add_child(pre);phase_probes.append(pre)
+	var post:=PhaseProbe.new();post.name="ReadOnlyDrySolverAfterGame";post.process_physics_priority=100
+	post.callback=observe_solver_phase.bind("after",post.process_physics_priority)
+	root.add_child(post);phase_probes.append(post)
+func stop(code:int)->void:
+	native_capture_active=false
+	if RenderingServer.frame_post_draw.is_connected(capture_real_draw):RenderingServer.frame_post_draw.disconnect(capture_real_draw)
+	# Final true bracket has already been recorded. Disable both callbacks
+	# synchronously before closing the file, even though quit is deferred.
+	phase_active=false
+	for probe in phase_probes:
+		if is_instance_valid(probe):
+			probe.set_physics_process(false);probe.callback=Callable();probe.queue_free()
+	phase_probes.clear()
+	if is_instance_valid(g):g.trace.close()
+	if output!=null:output.close();output=null
+	print("FREE LEGAL DRY SOIL EARLY SOURCE checks=",checks," errors=",bad)
+	quit(code if bad==0 else 1)
+func mouse_button(b:Button,down:bool)->InputEventMouseButton:
+	var e:=InputEventMouseButton.new()
+	e.button_index=MOUSE_BUTTON_LEFT;e.pressed=down
+	e.position=b.get_global_rect().get_center();e.global_position=e.position
+	e.button_mask=MOUSE_BUTTON_MASK_LEFT if down else 0
+	return e
+func actual_map_receipt(panel:FreeExplorePanel)->Dictionary:
+	var rect:=panel.confirm_button.get_global_rect()
+	var visible_rect:=root.get_visible_rect()
+	return {"panel_visible":panel.visible,"busy":panel.busy,"marker":[panel.map.selected.x,panel.map.selected.y],"spin":[panel.x_spin.value,panel.z_spin.value],"selected_tire":str(panel.tire_picker.get_item_metadata(panel.tire_picker.selected)),"actual_confirm_visible":panel.confirm_button.is_visible_in_tree(),"actual_confirm_disabled":panel.confirm_button.disabled,"confirm_rect":[rect.position.x,rect.position.y,rect.size.x,rect.size.y],"confirm_center":[rect.get_center().x,rect.get_center().y],"confirm_center_in_root":visible_rect.has_point(rect.get_center()),"actual_ui_status":panel.status.text}
+func free_camera_view()->Dictionary:
+	var spec:Dictionary=g.effective_spec()
+	var f:=Fit.projected(g.camera,g.tire.global_position,g.tire.global_basis,float(spec.radius),float(spec.width))
+	var bounds:Rect2=f.bounds
+	return {"camera_current":root.get_camera_3d()==g.camera,"camera":tf(g.camera.global_transform),"manual":g.camera.manual,"shot":g.camera.shot,"fov":g.camera.fov,"lens":g.camera.lens_snapshot(),"tire_bounds":[bounds.position.x,bounds.position.y,bounds.end.x,bounds.end.y],"tire_whole":f.full,"tire_line_clear":body_clear(g.tire)}
+func native_quality()->Dictionary:
+	var image_texture:Texture2D=root.get_texture()
+	return {"display":DisplayServer.get_name(),"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"vendor":RenderingServer.get_video_adapter_vendor(),"root_taa":root.use_taa,"root_msaa":int(root.msaa_3d),"root_scale":root.scaling_3d_scale,"root_ssaa":int(root.screen_space_aa),"root_render_size":[image_texture.get_width(),image_texture.get_height()],"root_window_size":[root.size.x,root.size.y],"logical_size":[root.get_visible_rect().size.x,root.get_visible_rect().size.y],"physical_light_units":ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units")}
+func native_quality_valid()->bool:
+	var q:=native_quality()
+	return q.renderer=="forward_plus" and q.driver=="vulkan" and q.root_taa and q.root_msaa==1 and is_equal_approx(q.root_scale,1.) and q.root_render_size==[960,540] and q.physical_light_units
+func actual_native_dust()->Dictionary:
+	var dust:CPUParticles3D=g.terrain_fx.dust
+	var m:ShaderMaterial=g.terrain_fx.dust_material
+	var quad:QuadMesh=dust.mesh as QuadMesh
+	var c:Color=m.get_shader_parameter("tint")
+	return {"actual_emitting":dust.emitting,"actual_amount":dust.amount,"lifetime":dust.lifetime,"actual_quad_m":[quad.size.x,quad.size.y],"actual_shader":m.shader.resource_path,"actual_tint":[c.r,c.g,c.b,c.a],"actual_material_bound":quad.material==m,"actual_shadow_off":dust.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"actual_contact_frames":g.terrain_fx.dust_contact_frames}
+func projected_piece(mesh:Mesh,world_xform:Transform3D)->Dictionary:
+	# Read actual bound MultiMesh instance geometry; projection is a
+	# geometric visibility witness, not a claim every texel survived depth.
+	var box:=mesh.get_aabb()
+	var cam:Camera3D=g.camera
+	var logical:=root.get_visible_rect().size
+	var scale:=Vector2(960.,540.)/logical
+	var lo:=Vector2(INF,INF);var hi:=Vector2(-INF,-INF);var front:=true
+	for i in 8:
+		var p:=world_xform*box.get_endpoint(i)
+		if cam.is_position_behind(p):front=false;continue
+		var xy:=cam.unproject_position(p)*scale
+		lo=lo.min(xy);hi=hi.max(xy)
+	var d:=hi-lo if front else Vector2.ZERO
+	var whole:=front and lo.x>=0. and lo.y>=0. and hi.x<=960. and hi.y<=540.
+	var extent:=maxf(maxf(box.size.x*world_xform.basis.x.length(),box.size.y*world_xform.basis.y.length()),box.size.z*world_xform.basis.z.length())
+	return {"world_transform":tf(world_xform),"actual_max_extent_m":extent,"projected_whole":whole,"projected_px":[d.x,d.y],"projected_bounds_px":[lo.x,lo.y,hi.x,hi.y] if front else [],"center_distance_from_tire_m":world_xform.origin.distance_to(g.tire.global_position)}
+func actual_native_grit()->Array:
+	var grit:DrySoilGrit=g.terrain_fx.dry_grit
+	var out_pools:Array=[]
+	if not is_instance_valid(grit):return out_pools
+	for i in grit.pools.size():
+		var node:MultiMeshInstance3D=grit.pools[i]
+		var mm:MultiMesh=node.multimesh
+		var mesh:ArrayMesh=mm.mesh as ArrayMesh
+		var mat:StandardMaterial3D=mesh.surface_get_material(0) as StandardMaterial3D
+		var arrays:Array=mesh.surface_get_arrays(0)
+		var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+		var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
+		var uvs:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV]
+		var pieces:Array=[]
+		for k in mm.visible_instance_count:
+			pieces.append(projected_piece(mesh,node.global_transform*mm.get_instance_transform(k)))
+		out_pools.append({"slot":i,"kind":DrySoilGrit.SOURCE_KINDS[i],"actual_capacity":mm.instance_count,"actual_visible":mm.visible_instance_count,"actual_shadow_off":node.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"actual_mesh_triangle_count":vertices.size()/3,"actual_vertex_count":vertices.size(),"actual_normal_count":normals.size(),"actual_uv_count":uvs.size(),"actual_texture":mat.albedo_texture.resource_path,"actual_texture_size":[mat.albedo_texture.get_width(),mat.albedo_texture.get_height()],"actual_texture_source_sha256":FileAccess.get_sha256(mat.albedo_texture.resource_path),"roughness":mat.roughness,"metallic":mat.metallic,"actual_opaque":mat.transparency==BaseMaterial3D.TRANSPARENCY_DISABLED,"actual_emission":mat.emission_enabled,"pieces":pieces})
+	return out_pools
+func capture_real_draw()->void:
+	if not native_capture_active or not is_instance_valid(g) or g.state!="RUNNING" or g.tick not in DRY_VIEW_TICKS or native_frames.has(g.tick):return
+	var tick:int=g.tick
+	var frame:Image=root.get_texture().get_image()
+	var file_name:="native-%03d.png"%tick
+	var q:=native_quality()
+	var draws:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	var tris:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+	var ok:=frame!=null and not frame.is_empty() and frame.get_size()==Vector2i(960,540) and native_quality_valid() and draws>0 and tris>0
+	if ok:ok=frame.save_png(out.path_join(file_name))==OK
+	check(ok,"actual rendered native root PNG tick "+str(tick))
+	if not ok:return
+	native_frames[tick]=true
+	record("native_draw",{"tick":tick,"actual_engine_drawn_frame":Engine.get_frames_drawn(),"actual_process_frame":Engine.get_process_frames(),"actual_engine_physics_frame":Engine.get_physics_frames(),"quality":q,"actual_draw_calls":draws,"actual_primitives":tris,"raw_png":file_name,"actual_png_sha256":FileAccess.get_sha256(out.path_join(file_name)),"actual_size":[frame.get_width(),frame.get_height()],"physical":body_row(),"camera":free_camera_view(),"actual_fine_dust":actual_native_dust(),"native_grit":actual_native_grit(),"actual_ground":actual_ground_observation()},true)
+func run()->void:
+	var revision:="";var trace_path:=""
+	var args:=OS.get_cmdline_user_args()
+	for a in args:
+		if a.begins_with("--review-revision="):revision=a.trim_prefix("--review-revision=")
+		if a.begins_with("--review-arm="):arm=a.trim_prefix("--review-arm=")
+		if a.begins_with("--capture-dir="):out=a.trim_prefix("--capture-dir=")
+		if a.begins_with("--trace="):trace_path=a.trim_prefix("--trace=")
+	headless=DisplayServer.get_name()=="headless"
+	var allowed:PackedStringArray=["--v04-world-preview","--review-native-stills"]
+	if arm!="stock":allowed.append("--dry-soil-grit")
+	if arm=="negative":allowed.append("--no-dry-soil-grit")
+	var bare:PackedStringArray=[]
+	for a in args:
+		if not a.contains("="):bare.append(a)
+	bare.sort();allowed.sort()
+	if revision!=REVISION or arm not in ["stock","grit","negative"] or out.is_empty() or trace_path!=out.path_join("runtime.jsonl") or DirAccess.dir_exists_absolute(out) or headless or RenderingServer.get_current_rendering_method()!="forward_plus" or RenderingServer.get_current_rendering_driver_name()!="vulkan" or Engine.physics_ticks_per_second!=120 or bare!=allowed or args.size()!=allowed.size()+5 or "--trace-stride=1" not in args:quit(2);return
+	if DirAccess.make_dir_recursive_absolute(out)!=OK:quit(2);return
+	output=FileAccess.open(out.path_join("observations.jsonl"),FileAccess.WRITE)
+	if output==null:quit(2);return
+	var expected:=arm=="grit"
+	var setup:Dictionary={"arm":arm,"runtime_revision":REVISION,"engine":Engine.get_version_info(),"headless":false,"actual_native_quality":native_quality(),"dry_grit":DrySoilGrit.active(),"scope":ImpactContactAtlas.scoped_impact_only_active(),"dust":ExperimentalFeatures.runtime_requested(&"impact_textured_dust"),"shared_surface":SurfaceParticleAtlas.enabled(),"shared_shards":MaterialShardFX.enabled(),"shared_atlas":ImpactContactAtlas.enabled(),"save_before":saves()}
+	record("setup",setup,true)
+	check(setup.dry_grit==expected and not setup.scope and not setup.dust and not setup.shared_surface and not setup.shared_shards and not setup.shared_atlas,"actual independent dry grit source arms")
+	if bad:stop(2);return
+	g=load("res://scenes/descent_explore.tscn").instantiate();root.add_child(g)
+	for i in 6:await physics_frame
+	var panel:FreeExplorePanel=g.exploration_panel
+	check(g.state=="READY" and g.exploration_mode and g.career.exploring() and g.career.read_only and g.career.selected_id=="child_bike" and is_equal_approx(g.tire.mass,.36),"actual recordless public Free Exploration fresh child tire")
+	check(g.world.regional_profile is IrishRegionalTerrain and not g.world.regional_profile is IrishMappedTerrain and Array(WorldPreviewProfile.selected())==FLAGS,"actual same authored Irish and official19 flags")
+	check(g.trace.file!=null and g.trace.path==trace_path and is_instance_valid(panel) and panel.visible and not panel.busy,"actual open public Atlas UI and source trace")
+	if bad:stop(4);return
+	# Existing public UI SpinBoxes update actual marker and validate normal
+	# source map status. Source button receives real GUI mouse press/release;
+	# never call explore_place directly or emit its signal to force placement.
+	panel.x_spin.value=POINT.x;panel.z_spin.value=POINT.y
+	panel.shell_scroll.ensure_control_visible(panel.confirm_button)
+	for i in 3:await process_frame
+	var receipt:=actual_map_receipt(panel)
+	receipt["initial_pose"]=tf(g.tire.global_transform)
+	receipt["source_selected_surface"]=g.world.surface_kind(POINT.x,POINT.y)
+	receipt["source_ground_height"]=FreeExplorePlacement.ground(g.world,POINT)
+	record("map_ui_before",receipt,true)
+	check(receipt.marker==[POINT.x,POINT.y] and receipt.spin==receipt.marker and receipt.selected_tire=="child_bike" and receipt.source_selected_surface=="DIRT" and receipt.actual_confirm_visible and not receipt.actual_confirm_disabled and receipt.confirm_center_in_root,"actual live map UI marker/coordinate/child choice/valid DIRT confirm")
+	if bad:stop(4);return
+	panel.confirm_button.pressed.connect(func():confirm_presses+=1)
+	root.push_input(mouse_button(panel.confirm_button,true),true)
+	root.push_input(mouse_button(panel.confirm_button,false),true)
+	check(confirm_presses==1 and panel.busy,"actual one source GUI confirmation press and asynchronous ground validation")
+	if bad:stop(4);return
+	for i in 120:
+		if not panel.busy:break
+		await physics_frame
+	check(not panel.visible and not panel.busy and g.state=="READY" and g.exploration_origin==POINT and g.career.selected_id=="child_bike" and is_equal_approx(g.tire.mass,.36),"actual legal UI source confirmed physical seat and closed map")
+	if bad:stop(4);return
+	var physical_point:Vector3=g.tire.global_position
+	check(Vector2(physical_point.x,physical_point.z)==POINT and g.tire.freeze and is_equal_approx(g.tire.linear_velocity.length(),0.) and g.world.surface_kind(physical_point.x,physical_point.z)=="DIRT","actual unlaunched legal placed tire readback on DIRT")
+	var ray:=PhysicsRayQueryParameters3D.create(Vector3(POINT.x,receipt.source_ground_height+80.,POINT.y),Vector3(POINT.x,receipt.source_ground_height-80.,POINT.y),1)
+	var hit:Dictionary=g.world.get_world_3d().direct_space_state.intersect_ray(ray)
+	check(not hit.is_empty() and hit.get("collider")==g.world.surface and hit.normal.y>=FreeExplorePlacement.MIN_NORMAL_Y,"actual resident source ground collider/normal at confirmed point")
+	record("placement",{"public_ui_confirm_count":confirm_presses,"actual_pose":tf(g.tire.global_transform),"actual_source_seat":v(g.exploration_seat),"actual_ground":v(hit.position) if not hit.is_empty() else [],"actual_ground_normal":v(hit.normal) if not hit.is_empty() else [],"actual_source_same_terrain":not hit.is_empty() and hit.get("collider")==g.world.surface,"actual_source_recordless":g.career.read_only},true)
+	if bad:stop(4);return
+	g.aim_slider.value=0.;g.power_slider.value=g.power_slider.max_value
+	var before_pose:=tf(g.tire.global_transform)
+	record("launch_ready",{"actual_pose":before_pose,"aim":g.aim_slider.value,"power":g.power_slider.value,"actual_origin":[g.exploration_origin.x,g.exploration_origin.y],"recordless":g.career.read_only},true)
+	check(not g._radial_launch() and g.power_slider.value==13. and g.aim_slider.value==0. and g.stage_score==0 and g.career_hits.hits.is_empty(),"actual legal ordinary launch UI after map placement")
+	if bad:stop(4);return
+	launch_frame=Engine.get_physics_frames()
+	root.push_input(key(true),true);root.push_input(key(false),true)
+	check(g.state=="RUNNING" and not g.tire.freeze and g.tick==0 and tf(g.tire.global_transform)==before_pose and is_equal_approx(g.tire.linear_velocity.length(),13.),"actual single Space ordinary launch at confirmed source pose, no staged speed")
+	record("launch",body_row(),true)
+	if bad:stop(4);return
+	install_phase_probes()
+	check(native_quality_valid(),"actual root native quality unchanged, 960x540 Forward+ TAA/MSAA2")
+	if bad:stop(4);return
+	native_capture_active=true
+	RenderingServer.frame_post_draw.connect(capture_real_draw)
+	last_tick=0
+	for i in STOP_TICK+4:
+		await physics_frame
+		if g.tick!=last_tick:
+			check(g.tick==last_tick+1,"actual consecutive source solver tick "+str(g.tick));last_tick=g.tick
+			var row:=body_row()
+			record("tick",row,true)
+			if g.tick in DRY_VIEW_TICKS:record("dry_view",{"tick":int(g.tick),"physical":row,"camera":free_camera_view(),"actual_ground":actual_ground_observation()},true)
+		if g.state!="RUNNING" or g.tick>=STOP_TICK:break
+	if not native_frames.has(STOP_TICK):await RenderingServer.frame_post_draw
+	check(native_frames.size()==DRY_VIEW_TICKS.size(),"actual seven real frame_post_draw windows")
+	check(g.tick==STOP_TICK and g.state=="RUNNING" and g.career.read_only and g.career_hits.hits.is_empty() and g.stage_score==0 and Engine.time_scale==1. and g.total_path>2. and saves()==setup.save_before,"actual bounded free dry rolling without target collision, save write or time change")
+	var final:Dictionary=g.terrain_fx.dry_grit_snapshot()
+	if expected:
+		check(not final.is_empty() and final.positive_solver_ticks>=20 and final.soil_births>=3 and final.mineral_births>=1 and final.pressure_pulses>0 and final.peak_live<=32 and final.wet_blocked_ticks==0,"actual genuine early DIRT gravity/pressure source grit, no unsupported births")
+	else:check(final.is_empty(),"actual unsupported default/explicit negative no grit")
+	record("result",{"checks":checks,"failures":bad,"last":body_row(),"save_after":saves(),"final_dry_grit":final,"art_accepted":false},true)
+	stop(int(bad>0))
