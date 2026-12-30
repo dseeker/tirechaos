@@ -1,0 +1,291 @@
+name: Desktop Dolomite measured horizon source-only geometry proof (held)
+on:
+  push:
+    branches:
+      - godot/future-dolomite-horizon-source-posts-headless-proof-20261230
+permissions:
+  contents: read
+concurrency:
+  group: dolomite-horizon-source-posts-headless-single-attempt
+  cancel-in-progress: false
+env:
+  SOURCE: 1d3adc89d25923784586cd67681f2ebd422f416c
+  SOURCE_TREE: 436f6d416b10aa3960fa01693a7dc8fccd4d75f5
+  BASE: 440c9b90f74aeed8bd1e540b7c3cb5632999c4ed
+  BASE_TREE: c29caf6c41eddaafee537fb3eb3ff2480bffb953
+  WORKFLOW_PATH: .github/workflows/dolomite-horizon-source-posts-headless-held.yml
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  exact-desktop-headless:
+    if: github.repository == 'dseeker/tirechaos' && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-dolomite-horizon-source-posts-headless-proof-20261230' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - name: Initialize isolated raw evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/tc-dolomite-horizon-source-posts-raw"
+          PROJECT="$RUNNER_TEMP/tc-dolomite-horizon-source-posts-project"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/tc-dolomite-horizon-source-posts-engine" >> "$GITHUB_ENV"
+          test "$GITHUB_REF" = refs/heads/godot/future-dolomite-horizon-source-posts-headless-proof-20261230
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          printf '{"candidate":"%s","tree":"%s","public_base":"%s","workflow":"%s","run_id":"%s","attempt":"%s","native_headless_only":true,"physical_gpu":false,"actual_web":false,"actual_mobile":false,"public_artifact":false,"status":"RED_PENDING"}\n' "$SOURCE" "$SOURCE_TREE" "$BASE" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$RAW/identity.json"
+      - name: Checkout exact held workflow child
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Verify exact ancestor, known source blobs and full immutable overlay
+        id: exact_source
+        shell: bash
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$BASE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$BASE^{tree}")" = "$BASE_TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$WORKFLOW_PATH"
+          test "$(git status --porcelain --untracked-files=all)" = ""
+          test "$(git rev-parse HEAD:godot/scripts/dolomite_geographic_horizon.gd)" = 960fc4c0d3e5944a8475ac5d635a504b6b70e86e
+          test "$(git rev-parse HEAD:godot/tests/dolomite_horizon_source_posts_review_qa.gd)" = d3db8afa7e4c529764f80a35d42d22bf7be06f5c
+          test "$(git rev-parse HEAD:qa/audit_dolomite_horizon_source_posts.py)" = cd8ad8549f9e46e5f884fd652976ae1886e65315
+          test "$(git rev-parse HEAD:docs/DOLOMITE-HORIZON-REGISTERED-SOURCE-ACTUAL.json)" = 27e1370de340834bc35e0d5b5b688143191c4955
+          test "$(git rev-parse HEAD:docs/DOLOMITE-HORIZON-TRUE-SOURCE-POSTS-HELD.md)" = 2d558d99d8974102517bab15f51d7039c20188f7
+          test "$(git rev-parse HEAD:godot/scripts/dolomite_survey_terrain.gd)" = 35a6f4306459c6049b51fb5f136b6e0e7b49167d
+          test "$(git rev-parse HEAD:godot/scripts/dolomite_survey_field.gd)" = 5fe49653157420f763cc02f6b77fbd4a496fe984
+          test "$(git rev-parse HEAD:godot/scripts/regional_terrain_stream.gd)" = e716702a5ead6d5ecb8511c76cf7d7def21e2a1a
+          test "$(git rev-parse HEAD:godot/scripts/world_preview_profile.gd)" = bd6af2403c2ec5095af41bef101e27dd502be19d
+          test "$(git rev-parse HEAD:godot/scripts/scenic_terrain_apron.gd)" = 924b9ba89aaa709ad8d7333bf5f2076e69e31f9f
+          test "$(git rev-parse HEAD:godot/scripts/dolomite_geographic_landcover.gd)" = d604e83be4f497bb42a1e0058c9be85a74d981ce
+          test "$(git rev-parse HEAD:godot/shaders/dolomite_geographic_horizon.gdshader)" = 8a14b99504c9d6691bf72bbd1afefd459bb213ec
+          test "$(git rev-parse HEAD:godot/assets/elevation/dolomite_geographic_horizon/schlern_far_80m.json)" = 9b880f1273d2c0f1a0e90299ec67007a502f5cd7
+          test "$(git rev-parse HEAD:godot/assets/elevation/dolomite_geographic_horizon/schlern_far_80m_u16.bin)" = dcfa35b5376d0df60a84bd5c6e58d69d3af4aa48
+          test "$(git rev-parse HEAD:godot/assets/elevation/dolomite_geographic_horizon/schlern_near_20m_u16.bin)" = bcf6886035e14155c6bd758021e5c8f870251a16
+          test "$(git rev-parse HEAD:godot/assets/elevation/dolomite_survey/manifest.json)" = d3bf6a6688f48fb3b72fdea5203e5d5cda3567ed
+          test "$(git rev-parse HEAD:godot/assets/elevation/dolomite_survey/schlern_lossless.bin)" = 973af22b41be788a40767094bd4a51cdc239630b
+          test "$(git rev-parse HEAD:godot/tests/dolomite_geographic_horizon_qa.gd)" = 6e8623b0a741947037fe46761df6395b7998edd6
+          test "$(git rev-parse HEAD:godot/tests/dolomite_geographic_profile_qa.gd)" = 0bb8e950a499ab2c63df30cec004ac93618d659f
+          test "$(git rev-parse HEAD:godot/project.godot)" = ea29b8f6ef9dd252b7752f0157e5d4985cf7238f
+          git show -s --format=%H%n%T%n%P HEAD | tee "$RAW/workflow-git.txt"
+          git diff --name-status HEAD~2 HEAD | tee "$RAW/public-to-workflow-diff.txt"
+          mkdir -p "$PROJECT"
+          git checkout-index --all --prefix="$PROJECT/"
+          cat > "$RAW/verify-tracked.py" <<'PY'
+          import hashlib,pathlib,subprocess,sys
+          root=pathlib.Path(sys.argv[1])
+          raw=subprocess.check_output(["git","ls-tree","-rlz","HEAD"])
+          rows=[];total=0
+          for line in raw.split(b"\0"):
+              if not line:continue
+              meta,path=line.split(b"\t",1)
+              mode,kind,want,size=meta.decode().split()
+              assert kind=="blob" and mode in ("100644","100755"),(path,mode,kind)
+              p=root/path.decode();n=int(size)
+              assert p.is_file() and not p.is_symlink() and p.stat().st_size==n,p
+              h=hashlib.sha1(f"blob {n}\0".encode())
+              with p.open("rb") as f:
+                  for chunk in iter(lambda:f.read(1024*1024),b""):h.update(chunk)
+              assert h.hexdigest()==want,(p,h.hexdigest(),want)
+              rows.append(f"{want}\t{n}\t{path.decode()}\n");total+=n
+          assert len(rows)==3693,(len(rows),total)
+          pathlib.Path(sys.argv[2]).write_text("".join(rows))
+          print("Actual exact tracked Git blob bytes",len(rows),total)
+          PY
+          python3 "$RAW/verify-tracked.py" "$GITHUB_WORKSPACE" "$RAW/checkout-before.tsv"
+          python3 "$RAW/verify-tracked.py" "$PROJECT" "$RAW/overlay-before.tsv"
+          cmp "$RAW/checkout-before.tsv" "$RAW/overlay-before.tsv"
+          cat > "$RAW/verify-generated-uids.py" <<'PY'
+          import hashlib,pathlib,re,subprocess,sys
+          root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2])
+          raw=subprocess.check_output(['git','ls-tree','-r','-z','HEAD'])
+          tracked={entry.split(b'\t',1)[1].decode() for entry in raw.split(b'\0') if entry}
+          allowed={p+'.uid' for p in tracked if p.startswith('godot/') and p.endswith(('.gd','.gdshader','.gdshaderinc')) and p+'.uid' not in tracked}
+          gd=subprocess.check_output(['git','rev-parse','--absolute-git-dir'],text=True).strip()
+          raw=subprocess.check_output(['git',f'--git-dir={gd}',f'--work-tree={root}','ls-files','--others','--exclude-standard','-z'])
+          names={s.decode() for s in raw.split(b'\0') if s}
+          assert {'godot/tests/dolomite_horizon_source_posts_review_qa.gd.uid'}<=names<=allowed,(names-allowed)
+          old={(root/p).read_text().strip() for p in tracked if p.endswith('.uid')}
+          rows=[];values=[]
+          for p in sorted(names):
+              uid=(root/p).read_text().strip()
+              assert re.fullmatch(r'uid://[a-z0-9]+',uid) and uid not in old,(p,uid)
+              values.append(uid);rows.append(f'{p}\t{uid}\n')
+          assert len(set(values))==len(values)
+          out.write_text(''.join(rows));print('Actual generated source UID identities',len(rows),'accepted exact source paths only')
+          PY
+          python3 - <<'PY'
+          import ast
+          from pathlib import Path
+          for name in ("qa/audit_dolomite_horizon_source_posts.py",):
+              p=Path(name);ast.parse(p.read_text(),filename=str(p));print("Actual exact Python source parsed",p)
+          PY
+      - name: Install exact official Godot 4.8 native editor
+        shell: bash
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          mkdir -p "$GODOT_CI_BIN"
+          work="$RUNNER_TEMP/tc-dolomite-horizon-source-posts-engine-download"
+          mkdir -p "$work";cd "$work"
+          editor=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$editor" -o "$editor"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip' | sha256sum -c | tee "$RAW/editor-archive-sha.txt"
+          unzip -tq "$editor";unzip -q "$editor"
+          install -m755 Godot_v4.8-stable_linux.x86_64 "$GODOT_CI_BIN/godot"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$RAW/editor-binary-sha.txt"
+          "$GODOT_CI_BIN/godot" --version | tee "$RAW/editor-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$RAW/editor-version.txt"
+      - name: Actual exact native import and parser checks
+        id: native_import
+        shell: bash
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/tc-dolomite-horizon-source-posts-import-user"
+          mkdir -p "$P"/{data,config,cache,runtime};chmod 700 "$P/runtime"
+          export XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" XDG_RUNTIME_DIR="$P/runtime"
+          timeout --signal=INT --kill-after=20s 600s "$GODOT_CI_BIN/godot" --headless --path "$PROJECT/godot" --editor --import --quit 2>&1 | tee "$RAW/import.log"
+          if grep -E 'SCRIPT ERROR:|PARSE ERROR:' "$RAW/import.log"; then exit 1;fi
+          python3 "$RAW/verify-generated-uids.py" "$PROJECT" "$RAW/generated-uids-post-import.tsv"
+          for path in scripts/dolomite_geographic_horizon.gd tests/dolomite_horizon_source_posts_review_qa.gd tests/dolomite_geographic_horizon_qa.gd tests/dolomite_geographic_profile_qa.gd; do
+            name="${path##*/}"
+            timeout --signal=INT --kill-after=10s 60s "$GODOT_CI_BIN/godot" --headless --path "$PROJECT/godot" --check-only --script "$PROJECT/godot/$path" 2>&1 | tee "$RAW/$name-parse.log"
+            if grep -E 'SCRIPT ERROR:|PARSE ERROR:' "$RAW/$name-parse.log"; then exit 1;fi
+          done
+      - name: Independent actual exact registered source audit (no game renderer)
+        if: ${{ always() && steps.exact_source.outcome == 'success' }}
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          if ! /usr/bin/python3 -c 'import numpy'; then
+            sudo apt-get update -q
+            sudo apt-get install -y python3-numpy
+          fi
+          /usr/bin/python3 -c 'import numpy;print(numpy.__version__)' > "$RAW/numpy-version.txt"
+          /usr/bin/python3 "$PROJECT/qa/audit_dolomite_horizon_source_posts.py" "$PROJECT/godot/assets/elevation/dolomite_geographic_horizon" --out "$RAW/actual-independent-source-audit.json" | tee "$RAW/actual-independent-source-audit.log"
+          /usr/bin/python3 - "$RAW" "$PROJECT" <<'PY'
+          import json,pathlib,sys,math
+          out,project=map(pathlib.Path,sys.argv[1:])
+          actual=json.loads((out/'actual-independent-source-audit.json').read_text())
+          old=json.loads((project/'docs/DOLOMITE-HORIZON-REGISTERED-SOURCE-ACTUAL.json').read_text())
+          # All exact data, membership, extrema, float32 threshold intervals;
+          # only numerical JSON float last bits may differ by independent
+          # NumPy build (fixed <1e-10m/deg, no metric or threshold relaxation).
+          def assert_values(a,b,path=''):
+              assert type(a)==type(b),(path,type(a),type(b))
+              if isinstance(a,dict):
+                  assert a.keys()==b.keys(),path
+                  for k,v in a.items():assert_values(v,b[k],path+'/'+k)
+              elif isinstance(a,list):
+                  assert len(a)==len(b),path
+                  for i,(v,w) in enumerate(zip(a,b)):assert_values(v,w,path+'/'+str(i))
+              elif type(a) is float:assert math.isfinite(a) and abs(a-b)<1e-10,(path,a,b)
+              else:assert a==b,(path,a,b)
+          assert_values(actual,old)
+          print("PASS exact independently read registered source and all predeclared source metric/classification/representation intervals")
+          PY
+      - name: Actual original named geographic profile and stock exterior full source geometry
+        if: ${{ always() && steps.native_import.outcome == 'success' }}
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          failed=0
+          for script in dolomite_geographic_profile_qa.gd dolomite_geographic_horizon_qa.gd; do
+            P="$RUNNER_TEMP/tc-dolomite-horizon-source-posts-old-${script%%.*}"
+            mkdir -p "$P"/{data,config,cache,runtime};chmod 700 "$P/runtime"
+            export XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" XDG_RUNTIME_DIR="$P/runtime"
+            status=0
+            timeout --signal=INT --kill-after=10s 240s "$GODOT_CI_BIN/godot" --headless --path "$PROJECT/godot" --script "$PROJECT/godot/tests/$script" -- --v04-world-preview --dolomite-geographic-native > "$RAW/original-$script.log" 2>&1 || status=$?
+            printf '%s\n' "$status" > "$RAW/original-$script.exit"
+            if [[ "$status" != 0 ]] || grep -E '^FAIL |SCRIPT ERROR:|PARSE ERROR:' "$RAW/original-$script.log";then failed=1;fi
+          done
+          test "$failed" = 0
+          python3 - "$RAW" <<'PY'
+          import pathlib,re,json,sys
+          p=pathlib.Path(sys.argv[1])
+          log=(p/'original-dolomite_geographic_profile_qa.gd.log').read_text()
+          assert log.count('DOLOMITE GEOGRAPHIC PROFILE QA 38 assertions, 0 failures')==1
+          log=(p/'original-dolomite_geographic_horizon_qa.gd.log').read_text()
+          m=re.findall(r'^GEOGRAPHIC_HORIZON_QA (\d+)/(\d+) (.+)$',log,re.M)
+          assert len(m)==1 and m[0][0]==m[0][1] and int(m[0][0])>0
+          a=json.loads(m[0][2]);assert a['mesh']['mesh_count']==32 and a['mesh']['triangles']==502280,a
+          print("Actual unchanged original named profile38/38 and full source stock exterior",m[0][0],a['mesh']['triangles'])
+          PY
+      - name: Actual three independent headless source-array positive policy and negative fallback
+        if: ${{ always() && steps.native_import.outcome == 'success' }}
+        shell: bash
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          OUT="$RAW/source-arms";mkdir -p "$OUT"
+          failed=0
+          for arm in stock positive negative;do
+            P="$RUNNER_TEMP/tc-dolomite-horizon-source-posts-$arm"
+            mkdir -p "$P"/{data,config,cache,runtime};chmod 700 "$P/runtime"
+            export XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" XDG_RUNTIME_DIR="$P/runtime"
+            flags=(--v04-world-preview --dolomite-geographic-native)
+            case "$arm" in stock);;positive)flags+=(--dolomite-horizon-source-posts-review);;negative)flags+=(--dolomite-horizon-source-posts-review --no-dolomite-horizon-source-posts-review);;esac
+            printf '%s\n' "${flags[@]}" > "$OUT/$arm.args"
+            status=0
+            timeout --signal=INT --kill-after=10s 180s "$GODOT_CI_BIN/godot" --headless --path "$PROJECT/godot" --script "$PROJECT/godot/tests/dolomite_horizon_source_posts_review_qa.gd" -- "${flags[@]}" > "$OUT/$arm.log" 2>&1 || status=$?
+            printf '%s\n' "$status" > "$OUT/$arm.exit"
+            if [[ "$status" != 0 ]] || grep -E '^FAIL |SCRIPT ERROR:|PARSE ERROR:' "$OUT/$arm.log";then failed=1;fi
+          done
+          test "$failed" = 0
+          python3 - "$RAW" <<'PY'
+          import pathlib,json,hashlib,sys
+          out=pathlib.Path(sys.argv[1]);p=out/'source-arms'
+          rows={}
+          prefix='DOLOMITE ACTUAL SOURCE POST GEOMETRY '
+          for arm in ('stock','positive','negative'):
+              log=(p/f'{arm}.log').read_text()
+              assert (p/f'{arm}.exit').read_text().strip()=='0'
+              a=[json.loads(s.removeprefix(prefix)) for s in log.splitlines() if s.startswith(prefix)]
+              assert len(a)==1;rows[arm]=a[0]
+              q=a[0]
+              assert q['checks']==11 and q['failures']==0 and q['actual_native_renderer_claim'] is False and q['actual_physical_gameplay_claim'] is False
+              assert log.splitlines().count('PASS actual headless cannot enable runtime render-only review')==1
+              assert q['stock_ring_triangles']==116600 and q['dense_ring_triangles']==466400 and q['dense_first_two_bridges_triangles']==6808
+              assert q['predicted_full_exterior_stock_triangles']==502280 and q['predicted_full_exterior_dense_triangles']==854200
+              assert q['actual_new_posts_outside_datum_seam']==146832 and q['actual_max_error_xz']==[4100,5500] and abs(q['actual_max_error_m']-68.25)<.002
+              assert abs(q['stock_world_y']-1738.25)<.002 and abs(q['actual_source_world_y']-1670.)<.002
+              assert abs(q['actual_rms_m']-2.150059555946496)<.001 and 4368<=q['actual_ge5']<=4440 and 1141<=q['actual_ge10']<=1152 and 210<=q['actual_ge20']<=211
+              assert q['old_apron_perimeter_samples']==1924 and q['outer_seam_samples']>=2560
+          assert rows['stock']==rows['positive']==rows['negative']
+          canonical=json.dumps(rows,sort_keys=True,allow_nan=False).encode()
+          (out/'actual-three-source-geometry-reports.json').write_bytes(canonical+b'\n')
+          print(json.dumps({'actual_three_headless_arms':3,'checks_each':11,'actual_source_geometry_report_sha256':hashlib.sha256(canonical).hexdigest(),'actual_renderer_claim':False,'actual_gameplay_claim':False,'actual_visual_acceptance':False},sort_keys=True))
+          PY
+      - name: Actual immutable checkout and native overlay post-check
+        if: always()
+        shell: bash
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          test -f "$RAW/verify-tracked.py"
+          python3 "$RAW/verify-tracked.py" "$GITHUB_WORKSPACE" "$RAW/checkout-after.tsv"
+          python3 "$RAW/verify-tracked.py" "$PROJECT" "$RAW/overlay-after.tsv"
+          cmp "$RAW/checkout-before.tsv" "$RAW/checkout-after.tsv"
+          cmp "$RAW/overlay-before.tsv" "$RAW/overlay-after.tsv"
+          python3 "$RAW/verify-generated-uids.py" "$PROJECT" "$RAW/generated-uids-final.tsv"
+          cmp "$RAW/generated-uids-post-import.tsv" "$RAW/generated-uids-final.tsv"
+          git status --porcelain --untracked-files=all | tee "$RAW/final-git-status.txt"
+          test ! -s "$RAW/final-git-status.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Retain native raw evidence including RED, no public artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dolomite-horizon-source-posts-native-headless-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tc-dolomite-horizon-source-posts-raw/
+          if-no-files-found: warn
+          retention-days: 7
