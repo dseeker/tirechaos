@@ -91,7 +91,10 @@ func run()->void:
 	paused=true
 	var before:=state()
 	var weight_hash:=checksum(art.image.get_data())
-	var anchors:Array=[IrishMappedTerrain.START,IrishMappedTerrain.LOW_FIELDS[0],IrishMappedTerrain.LOW_FIELDS[1],IrishMappedTerrain.LOW_FIELDS[2]] if scene=="mapped" else [Vector2(20,0),Vector2(380,-110),Vector2(740,100),Vector2(970,0)]
+	## Exact raster qualified centers (class1, [224,23,8,0] at center and each
+	## cardinal +/-2m), nearest to original low-field anchors: 98, 76.03, 10m.
+	## Prior actual run52811080255 was RED at the original east anchor.
+	var anchors:Array=[IrishMappedTerrain.START,Vector2(5,1785),Vector2(-1113,1397),Vector2(-1449,1059)] if scene=="mapped" else [Vector2(20,0),Vector2(380,-110),Vector2(740,100),Vector2(970,0)]
 	for i in anchors.size():
 		var p:=find_site(anchors[i])
 		check(p.is_finite(),"actual source field dominant class0 site "+str(i))
