@@ -8,6 +8,23 @@ func ck(label:String,ok:bool)->void:
 	checks+=1;print(("PASS " if ok else "FAIL ")+label)
 	if not ok:failures+=1
 func v(x:Vector3)->Array[float]:return [x.x,x.y,x.z]
+func check_actual_stock_carton(label_text:String,recipe_meta:String)->void:
+	# Actual existing DescentTarget._ready and genuine CareerLightCarton
+	# shape/mass/park state, not just registry predicate. No staged run here.
+	var game:=Node3D.new();root.add_child(game)
+	var world:=Node3D.new();game.add_child(world)
+	var targets:=Node3D.new();world.add_child(targets)
+	var target:=DescentTarget.new();target.target_id="ISOLATED-CARTON-FALLBACK";target.kind=0;target.career_light_mass=.18
+	if not recipe_meta.is_empty():target.set_meta("irish_yielding_recipe",recipe_meta)
+	targets.add_child(target)
+	var body:CareerLightCarton=target.light_body
+	var shape_count:=0;var actual_box:=false
+	if is_instance_valid(body):
+		shape_count=PhysicsServer3D.body_get_shape_count(body.get_rid())
+		for child in body.get_children():
+			if child is CollisionShape3D and child.shape is BoxShape3D:actual_box=child.shape.size.is_equal_approx(CareerLightCarton.SIZE)
+	ck(label_text,is_instance_valid(body) and not is_instance_valid(target.moving_body) and shape_count==1 and actual_box and absf(body.mass-CareerLightCarton.MASS)<.00001 and body.parked and body.freeze and target.collision_layer==0 and target.collision_mask==0 and target.display_name()=="LIGHT PRODUCE CARTON")
+	game.free()
 func _run()->void:
 	if OS.get_environment("IRISH_YIELDING_PROP_ISOLATED")!="1" or not OS.get_environment("XDG_DATA_HOME").contains("irish-yielding-prop-qa"):
 		printerr("isolated disposable user data required");quit(2);return
@@ -20,9 +37,11 @@ func _run()->void:
 	var expected_enabled:bool=IrishYieldingProp.REVIEW_FLAG in args and IrishYieldingProp.REVIEW_NEGATIVE not in args
 	ck("actual native dependent feature default/explicit negative",IrishYieldingProp.enabled()==expected_enabled)
 	if not expected_enabled:
-		# This is a direct actual predicate proof only. No unrequested
-		# source recipe instantiated while ordinary/negative profile active.
+		# Actual registered state plus exact production target fallback.
+		check_actual_stock_carton("actual disabled metadata retains original finite carton",recipe)
 		print("IRISH_YIELDING_DEFAULT_NEGATIVE %d/%d"%[checks-failures,checks]);quit(0 if failures==0 else 1);return
+	check_actual_stock_carton("actual enabled missing metadata keeps original finite carton","")
+	check_actual_stock_carton("actual enabled unknown metadata keeps original finite carton","unrecognized_recipe")
 	ck("actual exact project Jolt 120 solver Hz",str(ProjectSettings.get_setting("physics/3d/physics_engine"))=="Jolt Physics" and Engine.physics_ticks_per_second==120)
 	var world:=Node3D.new();world.name="IsolatedEarlyProps";root.add_child(world)
 	var debris:=Node3D.new();world.add_child(debris)
