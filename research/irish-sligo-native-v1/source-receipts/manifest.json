@@ -1,0 +1,344 @@
+{
+  "official_endpoint": "https://services-eu1.arcgis.com/FH5XCsx8rYXqnjF5/arcgis/rest/services/MapGenieNationalLandCover2018ITM/FeatureServer/0/query",
+  "source_item": "3f3cec799db545a684f1361ab433ab5e",
+  "source_item_sha256": "3f32eb1c7b2169862ce109a0750bb947d3e8317432cd3db070e866dd20c5d781",
+  "query_itm_bounds": [
+    579680,
+    813359,
+    581921,
+    818000
+  ],
+  "source_features": 1635,
+  "batch": [
+    {
+      "name": "batch-000.json",
+      "bytes": 275639,
+      "sha256": "cde92ff08aba268d7d2c87de6db850cbc5fe0c90af9a7749f36d0653b5332ed4",
+      "count": 30
+    },
+    {
+      "name": "batch-001.json",
+      "bytes": 565591,
+      "sha256": "89d021ee8febc846e9baa9cf1ef6c7df14e93325b5e848eb85b9d12be1d040c9",
+      "count": 30
+    },
+    {
+      "name": "batch-002.json",
+      "bytes": 319253,
+      "sha256": "e079b60b7b347a1f55fe2e5c62baa62b1f4c31b1cce80948d3754ac9ef6f83ee",
+      "count": 30
+    },
+    {
+      "name": "batch-003.json",
+      "bytes": 396653,
+      "sha256": "0198ac759f93918f450ddf73be4b28a4ea651150ffce60a3137a31f482c7e353",
+      "count": 30
+    },
+    {
+      "name": "batch-004.json",
+      "bytes": 801986,
+      "sha256": "65252855291673fc6244c5827b4c02072ba582281766c89ba5811070df0f77fe",
+      "count": 30
+    },
+    {
+      "name": "batch-005.json",
+      "bytes": 684112,
+      "sha256": "69c6d34d1e1e1c94e9b5dc4ee94b4a6eca75ec4418f8d19c70b01f93e8f14688",
+      "count": 30
+    },
+    {
+      "name": "batch-006.json",
+      "bytes": 371438,
+      "sha256": "9547f593a944759db041924f068d5236913672c3a6d68d3bf71e54c3c2f1072a",
+      "count": 30
+    },
+    {
+      "name": "batch-007.json",
+      "bytes": 300846,
+      "sha256": "50249b065051dc125d7a71bf117977b67187bf8b46d3448506da99462e42f4e6",
+      "count": 30
+    },
+    {
+      "name": "batch-008.json",
+      "bytes": 484840,
+      "sha256": "672f3dce213f8a74f8e1b1ef2d69c797e7070071b713a47c0357751597db66fa",
+      "count": 30
+    },
+    {
+      "name": "batch-009.json",
+      "bytes": 700532,
+      "sha256": "065dc75a90736fe9fd15b560a9d41e62ac9488304c0cefdc14edeeed8b27b692",
+      "count": 30
+    },
+    {
+      "name": "batch-010.json",
+      "bytes": 268019,
+      "sha256": "42af31db4a0ff3cb90f8c9bd9b53f9844ce1d5699a4021a0a39a4815d15063cc",
+      "count": 30
+    },
+    {
+      "name": "batch-011.json",
+      "bytes": 229004,
+      "sha256": "3dae21b7d38131300be6f2947739c98f150ff77836b5d46e4cb5f3be27fb9dfa",
+      "count": 30
+    },
+    {
+      "name": "batch-012.json",
+      "bytes": 694110,
+      "sha256": "ce07056805ee8ecc49323c40d0ce6ed926ad732b92b1852b9da787eab1248d03",
+      "count": 30
+    },
+    {
+      "name": "batch-013.json",
+      "bytes": 334629,
+      "sha256": "2e214292f25cdb06011b95a2be96c214d8769aaf219bda5835025d02259b7f45",
+      "count": 30
+    },
+    {
+      "name": "batch-014.json",
+      "bytes": 499984,
+      "sha256": "d83a1710ed5d1141bc8373c5a16d55a54c03e35b66a702f3ca3c52652a079ba8",
+      "count": 30
+    },
+    {
+      "name": "batch-015.json",
+      "bytes": 388920,
+      "sha256": "b87d1a5a24cbb4b5faf8770aa4f73d26bb309b03023acb71dae94c948962ff01",
+      "count": 30
+    },
+    {
+      "name": "batch-016.json",
+      "bytes": 341023,
+      "sha256": "9e699ac8e0c577f2434c7e9b67d91abd13634f17c9c4de5b53346a41c9453bdd",
+      "count": 30
+    },
+    {
+      "name": "batch-017.json",
+      "bytes": 202813,
+      "sha256": "e9a0f74a91f2899d702b8e99e16bf86bed11e7b5a17fdad068bff998ca212f19",
+      "count": 30
+    },
+    {
+      "name": "batch-018.json",
+      "bytes": 458786,
+      "sha256": "d15d073f7577974ff9aa81552718c9323ae659a859e341d79f903c4e1dc3efba",
+      "count": 30
+    },
+    {
+      "name": "batch-019.json",
+      "bytes": 262407,
+      "sha256": "2cf0855a764929c87386b3afe2b957abeeb8ac64bdc393b9edb256a0fcd82979",
+      "count": 30
+    },
+    {
+      "name": "batch-020.json",
+      "bytes": 386113,
+      "sha256": "fa45011eb48bac0c0ba6412b75771eb645b2fc1e0feb25b8832e6f3c77c3c2d4",
+      "count": 30
+    },
+    {
+      "name": "batch-021.json",
+      "bytes": 385829,
+      "sha256": "9cd90b9b0e9e182fa6560ff01916a2913453a7f79b5e5de51bfccb3c9a75df47",
+      "count": 30
+    },
+    {
+      "name": "batch-022.json",
+      "bytes": 217610,
+      "sha256": "b7c3a11c1fcee4386c1a43bc7e55bdcd10752aa6022f835ea214bdd871eef699",
+      "count": 30
+    },
+    {
+      "name": "batch-023.json",
+      "bytes": 228751,
+      "sha256": "13cb97f49c029a45dc815082a5be780b235cedf7929387beaf53c9210317e316",
+      "count": 30
+    },
+    {
+      "name": "batch-024.json",
+      "bytes": 286847,
+      "sha256": "ee6968382ee6537fe6165dab8dcff22aa87f9b168833d40ba817af0d483b1e37",
+      "count": 30
+    },
+    {
+      "name": "batch-025.json",
+      "bytes": 206951,
+      "sha256": "ddc503e74c61a43f8c24c376dc7f414345d5588183a93bc597f68b5eeab0452d",
+      "count": 30
+    },
+    {
+      "name": "batch-026.json",
+      "bytes": 328961,
+      "sha256": "e536a1525323940e9a1ae42eece812f669b2bcda2a1ed301334f99f2a4338131",
+      "count": 30
+    },
+    {
+      "name": "batch-027.json",
+      "bytes": 163435,
+      "sha256": "a12ead87d639e02d0b3553583442cffb8ffc85a723e9b69e347d26e465d66241",
+      "count": 30
+    },
+    {
+      "name": "batch-028.json",
+      "bytes": 305525,
+      "sha256": "e88f29fad0016290a1b07feb2c47b82afe8e58f33caac5bf4cf676d8f7ebce7d",
+      "count": 30
+    },
+    {
+      "name": "batch-029.json",
+      "bytes": 306552,
+      "sha256": "c5a777ec93fde032c9079b87681f7d5ce02e8b05524fa4c69f450ae98c7fc48b",
+      "count": 30
+    },
+    {
+      "name": "batch-030.json",
+      "bytes": 435866,
+      "sha256": "01c5b667630779a7bf6ab8b6a9cff37552250bdb460e195b4860ff6065fdcc17",
+      "count": 30
+    },
+    {
+      "name": "batch-031.json",
+      "bytes": 167472,
+      "sha256": "bdbf1a0913b9f50c0b15338d3a4a1fbc6fba370ab520531d530972abce14d35b",
+      "count": 30
+    },
+    {
+      "name": "batch-032.json",
+      "bytes": 231131,
+      "sha256": "f991f63ce5179e21b0b6face4e89e094d677a9ea61ff8bcedac1ee8fcb10a358",
+      "count": 30
+    },
+    {
+      "name": "batch-033.json",
+      "bytes": 147576,
+      "sha256": "35aa184e3cfd7d07d7ab52d2926495dba3a3fac003810df5af18894bc43f7e8d",
+      "count": 30
+    },
+    {
+      "name": "batch-034.json",
+      "bytes": 121452,
+      "sha256": "002718e5fb5f5c9912524d90aeee7456e8341b006d147d255dd34ae38eeb5993",
+      "count": 30
+    },
+    {
+      "name": "batch-035.json",
+      "bytes": 203898,
+      "sha256": "4a47a0e4f3743e91cc50ab35f46154a5ec90fb5dd1db0b6fe49a68cf279e8af2",
+      "count": 30
+    },
+    {
+      "name": "batch-036.json",
+      "bytes": 136643,
+      "sha256": "c9749f5a2850402c2e9d952ad875b7a8c09b8df8595257f30bbd6a5a0dce8406",
+      "count": 30
+    },
+    {
+      "name": "batch-037.json",
+      "bytes": 413486,
+      "sha256": "7f830d9ee0d8d6ac6f594586bc4bf073268232c31dc0e108840f0c43d3df5daf",
+      "count": 30
+    },
+    {
+      "name": "batch-038.json",
+      "bytes": 184550,
+      "sha256": "2917484a420d70f18a7742d0b71a85a50be4caf61de790671832743970898053",
+      "count": 30
+    },
+    {
+      "name": "batch-039.json",
+      "bytes": 147958,
+      "sha256": "4f7e79a2787352414453e435781a08631e3ba9a6fea42dad81b42827e3168490",
+      "count": 30
+    },
+    {
+      "name": "batch-040.json",
+      "bytes": 127345,
+      "sha256": "f27de2dc2839712f80c92e3da847a0ad2ec5dd5942ac1252b67cc453223a5dfd",
+      "count": 30
+    },
+    {
+      "name": "batch-041.json",
+      "bytes": 188544,
+      "sha256": "acc9b64467e8347153962f8196a0fd77a475a90328f1cbc4da3ad786021583cf",
+      "count": 30
+    },
+    {
+      "name": "batch-042.json",
+      "bytes": 136557,
+      "sha256": "01d3ce09f12afdf418498f2368c7f4046deb217dc82e0f836c0229bd2776738e",
+      "count": 30
+    },
+    {
+      "name": "batch-043.json",
+      "bytes": 151327,
+      "sha256": "8f7fce1b1ea7359569cfceff81bc81d0f1f5ce2eba5f63a4dddb3f6d1ccc722c",
+      "count": 30
+    },
+    {
+      "name": "batch-044.json",
+      "bytes": 33510,
+      "sha256": "35ed10263bb1ecb98bf972f918154c422556e508813680cd90183f0c0b30afad",
+      "count": 30
+    },
+    {
+      "name": "batch-045.json",
+      "bytes": 58600,
+      "sha256": "2ea3cae301223e6fd906763bd5533a3323eb512e7aa2d63dfe5ef92e5bd00f46",
+      "count": 30
+    },
+    {
+      "name": "batch-046.json",
+      "bytes": 40835,
+      "sha256": "efdc5ac1b44169aa20b2f403a7a8716c27ed321d15c5051f0d04051553fe931a",
+      "count": 30
+    },
+    {
+      "name": "batch-047.json",
+      "bytes": 104130,
+      "sha256": "10cc7c9c2986f9891b18e1b7602458152a49b8d4495bf77661d3f1e43da43be5",
+      "count": 30
+    },
+    {
+      "name": "batch-048.json",
+      "bytes": 161064,
+      "sha256": "5d70fce8ce9a6a2d94aeced54a1bf9f1f6da822d2b73dbd2f2de93818f850ab7",
+      "count": 30
+    },
+    {
+      "name": "batch-049.json",
+      "bytes": 194523,
+      "sha256": "c36899a6e76ea58edbec3482e4163b30d6a71d71e6f37a2540052d884616be9b",
+      "count": 30
+    },
+    {
+      "name": "batch-050.json",
+      "bytes": 72571,
+      "sha256": "b39b3b8b9a79b7cf98efb3446642a65e7855099b805510f6c895aac515553796",
+      "count": 30
+    },
+    {
+      "name": "batch-051.json",
+      "bytes": 11532,
+      "sha256": "1e46e9a87187a95f328f357443d6c33b0b93fb7819010b0cc426e93f08d6d417",
+      "count": 30
+    },
+    {
+      "name": "batch-052.json",
+      "bytes": 17138,
+      "sha256": "95c63f809eb169f702ca6532439c42de7ee2b855b99f76834b511c8d50fb48aa",
+      "count": 30
+    },
+    {
+      "name": "batch-053.json",
+      "bytes": 11323,
+      "sha256": "0b0f41cf8a060af897b0a72883a8413ae4512605f0ac5a8d4ee186c28aac8606",
+      "count": 30
+    },
+    {
+      "name": "batch-054.json",
+      "bytes": 7422,
+      "sha256": "bdd4d18652af3411415e9d4e10f0747708d1464c09a753e5b153570e9ddb7e90",
+      "count": 15
+    }
+  ]
+}

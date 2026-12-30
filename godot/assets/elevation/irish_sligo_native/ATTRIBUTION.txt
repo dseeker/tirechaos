@@ -1,0 +1,4 @@
+Contains Irish Public Sector Data (Geological Survey) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence
+© Tailte Éireann and the Environmental Protection Agency, National Land Cover 2018, CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+lossless native post crop/chunk compression and centre-point categorical rasterization; no extrapolation, invented height, resampling, or source colour photograph claim

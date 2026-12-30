@@ -1,0 +1,342 @@
+[
+  {
+    "a": "P_576812",
+    "a_only_valid": 2508,
+    "b": "P_576814",
+    "b_only_valid": 2507,
+    "both_nodata": 3001,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      7796,
+      16827,
+      9800,
+      16831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 8016
+  },
+  {
+    "a": "P_576812",
+    "a_only_valid": 760,
+    "b": "P_578812",
+    "b_only_valid": 760,
+    "both_nodata": 6496,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      9796,
+      16827,
+      9800,
+      18831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 8016
+  },
+  {
+    "a": "P_576812",
+    "a_only_valid": 0,
+    "b": "P_578814",
+    "b_only_valid": 0,
+    "both_nodata": 16,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      9796,
+      16827,
+      9800,
+      16831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 16
+  },
+  {
+    "a": "P_576814",
+    "a_only_valid": 3835,
+    "b": "P_576816",
+    "b_only_valid": 4000,
+    "both_nodata": 181,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      7796,
+      14827,
+      9800,
+      14831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 8016
+  },
+  {
+    "a": "P_576814",
+    "a_only_valid": 0,
+    "b": "P_578812",
+    "b_only_valid": 0,
+    "both_nodata": 16,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      9796,
+      16827,
+      9800,
+      16831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 16
+  },
+  {
+    "a": "P_576814",
+    "a_only_valid": 2469,
+    "b": "P_578814",
+    "b_only_valid": 2475,
+    "both_nodata": 3072,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      9796,
+      14827,
+      9800,
+      16831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 8016
+  },
+  {
+    "a": "P_576814",
+    "a_only_valid": 4,
+    "b": "P_578816",
+    "b_only_valid": 4,
+    "both_nodata": 8,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      9796,
+      14827,
+      9800,
+      14831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 16
+  },
+  {
+    "a": "P_576816",
+    "a_only_valid": 4,
+    "b": "P_578814",
+    "b_only_valid": 4,
+    "both_nodata": 8,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      9796,
+      14827,
+      9800,
+      14831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 16
+  },
+  {
+    "a": "P_576816",
+    "a_only_valid": 4000,
+    "b": "P_578816",
+    "b_only_valid": 4000,
+    "both_nodata": 16,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      9796,
+      12827,
+      9800,
+      14831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 8016
+  },
+  {
+    "a": "P_578812",
+    "a_only_valid": 1456,
+    "b": "P_578814",
+    "b_only_valid": 1454,
+    "both_nodata": 5106,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      9796,
+      16827,
+      11800,
+      16831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 8016
+  },
+  {
+    "a": "P_578812",
+    "a_only_valid": 2634,
+    "b": "P_580812",
+    "b_only_valid": 2636,
+    "both_nodata": 2746,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      11796,
+      16827,
+      11800,
+      18831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 8016
+  },
+  {
+    "a": "P_578812",
+    "a_only_valid": 4,
+    "b": "P_580814",
+    "b_only_valid": 4,
+    "both_nodata": 8,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      11796,
+      16827,
+      11800,
+      16831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 16
+  },
+  {
+    "a": "P_578814",
+    "a_only_valid": 4000,
+    "b": "P_578816",
+    "b_only_valid": 4000,
+    "both_nodata": 16,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      9796,
+      14827,
+      11800,
+      14831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 8016
+  },
+  {
+    "a": "P_578814",
+    "a_only_valid": 4,
+    "b": "P_580812",
+    "b_only_valid": 4,
+    "both_nodata": 8,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      11796,
+      16827,
+      11800,
+      16831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 16
+  },
+  {
+    "a": "P_578814",
+    "a_only_valid": 4000,
+    "b": "P_580814",
+    "b_only_valid": 4000,
+    "both_nodata": 16,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      11796,
+      14827,
+      11800,
+      16831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 8016
+  },
+  {
+    "a": "P_578814",
+    "a_only_valid": 4,
+    "b": "P_580816",
+    "b_only_valid": 4,
+    "both_nodata": 8,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      11796,
+      14827,
+      11800,
+      14831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 16
+  },
+  {
+    "a": "P_578816",
+    "a_only_valid": 4,
+    "b": "P_580814",
+    "b_only_valid": 4,
+    "both_nodata": 8,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      11796,
+      14827,
+      11800,
+      14831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 16
+  },
+  {
+    "a": "P_578816",
+    "a_only_valid": 4000,
+    "b": "P_580816",
+    "b_only_valid": 4000,
+    "both_nodata": 16,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      11796,
+      12827,
+      11800,
+      14831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 8016
+  },
+  {
+    "a": "P_580812",
+    "a_only_valid": 4000,
+    "b": "P_580814",
+    "b_only_valid": 4000,
+    "both_nodata": 16,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      11796,
+      16827,
+      13800,
+      16831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 8016
+  },
+  {
+    "a": "P_580814",
+    "a_only_valid": 4000,
+    "b": "P_580816",
+    "b_only_valid": 4000,
+    "both_nodata": 16,
+    "both_valid": 0,
+    "both_valid_bitwise_mismatch": 0,
+    "global_window": [
+      11796,
+      14827,
+      13800,
+      14831
+    ],
+    "max_abs_difference_m": null,
+    "posts": 8016
+  }
+]\n

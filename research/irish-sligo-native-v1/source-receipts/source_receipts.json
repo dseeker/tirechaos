@@ -1,0 +1,1207 @@
+{
+  "all_source_height_pixels_lossless_crop": true,
+  "gameplay_or_terrain_acceptance": false,
+  "preserved_original_zip": true,
+  "projection": "EPSG:2157",
+  "source_credit": "Contains Irish Public Sector Data (Geological Survey Ireland) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.",
+  "source_product": "official GSI archive explicit DTM member",
+  "source_receipts": [
+    {
+      "actual_tiff": {
+        "epsg": 2157,
+        "geotransform": [
+          568201.9239329593,
+          0.9999891098139183,
+          0.0,
+          830829.475584358,
+          0.0,
+          -1.0000114147635402
+        ],
+        "header_sha256": "e27da98ff38591e8f379be98a9c4bebc2d43b9773ab1953f404043190c34e247",
+        "height": 23382,
+        "nodata": -9999.0,
+        "pixel_is_area": true,
+        "row_bytes": 65784,
+        "strip_start": 187496,
+        "width": 16446
+      },
+      "archive_sha256": "4e13d6ff5bd3ffe97373826169914f87f431fee87cf1cff92643925e8b2c8e77",
+      "core_stats": {
+        "max_m": 176.75999450683594,
+        "min_m": 53.56999969482422,
+        "nodata": 951445,
+        "posts": 4000000,
+        "valid": 3048555
+      },
+      "crop_geotransform": [
+        575997.8390330686,
+        0.9999891098139183,
+        0.0,
+        814002.2835081319,
+        0.0,
+        -1.0000114147635402
+      ],
+      "crop_stats": {
+        "max_m": 176.75999450683594,
+        "min_m": 53.56999969482422,
+        "nodata": 967461,
+        "posts": 4016016,
+        "valid": 3048555
+      },
+      "derived_source_crop_tiff": {
+        "actual_source_pixel_subset_sha256": "00ee505357fd1ebd8afe4c7c1029401543fb0fa63ad74fd62e98ec8ce593c8d7",
+        "bytes": 5537747,
+        "file": "P_576812-source-crop.tif",
+        "no_resampling": true,
+        "sha256": "e8322526da1f7e46284932754cbcd3fffa88a5d8c89bd0d32f089e846183cde8"
+      },
+      "licenses": [
+        {
+          "bytes": 321,
+          "file": "P_576812-Copyright_and_Licence.txt",
+          "member": "P_576812/Copyright_and_Licence.txt",
+          "sha256": "1949494c4eaef5ee6c5d2b570c1cdc437bc12afaa668c3e875917c0f613ec6cb"
+        },
+        {
+          "bytes": 530,
+          "file": "P_576812-GSI_Licence_CC_BY_40.txt",
+          "member": "GSI_Licence_CC_BY_40.txt",
+          "sha256": "992bcb42e0fda45aff9e5c6933ce7574fdaac2e8530feafed96ba3848e576e39"
+        }
+      ],
+      "official": {
+        "capture_date": "Oct 2017",
+        "entries": [
+          {
+            "compressed_bytes": 216,
+            "crc32": "f94e53c6",
+            "flag": 0,
+            "local_header_offset": 67,
+            "member": "P_576812/Copyright_and_Licence.txt",
+            "method": 8,
+            "uncompressed_bytes": 321
+          },
+          {
+            "compressed_bytes": 8945988,
+            "crc32": "e4596116",
+            "flag": 0,
+            "local_header_offset": 10328419,
+            "member": "P_576812/DTM/P_576812.tif",
+            "method": 8,
+            "uncompressed_bytes": 1538348984
+          },
+          {
+            "compressed_bytes": 311,
+            "crc32": "7f2f79c1",
+            "flag": 0,
+            "local_header_offset": 19274490,
+            "member": "GSI_Licence_CC_BY_40.txt",
+            "method": 8,
+            "uncompressed_bytes": 530
+          }
+        ],
+        "etag": "\"1261ede-5731317e0c8ee\"",
+        "last_modified": "Fri, 10 Aug 2018 11:32:05 GMT",
+        "length": 19275486,
+        "licence": "Please use this specific attribution statement: Contains Irish Public Sector Data (Geological Survey Ireland) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.",
+        "name": "P_576812",
+        "official_object_id": 1609,
+        "owner": "Geological Survey Ireland",
+        "resolution_m": 1,
+        "source_bounds_itm": [
+          576000,
+          812000,
+          578000,
+          814000
+        ],
+        "tail_sha256": "9069ecdf4bafe978316f9e82d4660c5320017a8331941de208c9398f9f22e2aa",
+        "url": "https://gsi.geodata.gov.ie/downloads/LIDAR/P_576812.zip"
+      },
+      "source_actual_crop_bytes": 16064064,
+      "source_actual_crop_sha256": "00ee505357fd1ebd8afe4c7c1029401543fb0fa63ad74fd62e98ec8ce593c8d7",
+      "source_core_global_indices": [
+        7798,
+        16829,
+        9798,
+        18829
+      ],
+      "source_crop_global_indices": [
+        7796,
+        16827,
+        9800,
+        18831
+      ],
+      "source_crop_size": [
+        2004,
+        2004
+      ],
+      "source_original_tiff_crc32": "e4596116",
+      "source_original_tiff_full_bytes": 1538348984,
+      "source_original_tiff_full_sha256": "fa4865e45909158cc34a4e7b8509a010b91a3cbc8f3bd297565310e8c74672a1"
+    },
+    {
+      "actual_tiff": {
+        "epsg": 2157,
+        "geotransform": [
+          568201.9239329593,
+          0.9999891098139183,
+          0.0,
+          830829.475584358,
+          0.0,
+          -1.0000114147635402
+        ],
+        "header_sha256": "e27da98ff38591e8f379be98a9c4bebc2d43b9773ab1953f404043190c34e247",
+        "height": 23382,
+        "nodata": -9999.0,
+        "pixel_is_area": true,
+        "row_bytes": 65784,
+        "strip_start": 187496,
+        "width": 16446
+      },
+      "archive_sha256": "33d6ec187d83b3f0e2f398e240db63cd05105ae7fbb0ee5b6f45c87b43660d22",
+      "core_stats": {
+        "max_m": 87.6259994506836,
+        "min_m": 53.43000030517578,
+        "nodata": 1699544,
+        "posts": 4000000,
+        "valid": 2300456
+      },
+      "crop_geotransform": [
+        575997.8390330686,
+        0.9999891098139183,
+        0.0,
+        816002.306337659,
+        0.0,
+        -1.0000114147635402
+      ],
+      "crop_stats": {
+        "max_m": 87.6259994506836,
+        "min_m": 53.43000030517578,
+        "nodata": 1715560,
+        "posts": 4016016,
+        "valid": 2300456
+      },
+      "derived_source_crop_tiff": {
+        "actual_source_pixel_subset_sha256": "ac816a7812ceff8c498b6cdd229db72b4b27f944e5c542a07adc59ee127761e1",
+        "bytes": 4148471,
+        "file": "P_576814-source-crop.tif",
+        "no_resampling": true,
+        "sha256": "df8c96c7776902575db36f82d9a8964ab87c87f9cbc487212b2eba9ea67bf395"
+      },
+      "licenses": [
+        {
+          "bytes": 321,
+          "file": "P_576814-Copyright_and_Licence.txt",
+          "member": "P_576814/Copyright_and_Licence.txt",
+          "sha256": "1949494c4eaef5ee6c5d2b570c1cdc437bc12afaa668c3e875917c0f613ec6cb"
+        },
+        {
+          "bytes": 530,
+          "file": "P_576814-GSI_Licence_CC_BY_40.txt",
+          "member": "GSI_Licence_CC_BY_40.txt",
+          "sha256": "992bcb42e0fda45aff9e5c6933ce7574fdaac2e8530feafed96ba3848e576e39"
+        }
+      ],
+      "official": {
+        "capture_date": "Oct 2017",
+        "entries": [
+          {
+            "compressed_bytes": 216,
+            "crc32": "f94e53c6",
+            "flag": 0,
+            "local_header_offset": 67,
+            "member": "P_576814/Copyright_and_Licence.txt",
+            "method": 8,
+            "uncompressed_bytes": 321
+          },
+          {
+            "compressed_bytes": 6893078,
+            "crc32": "9aa18ccc",
+            "flag": 0,
+            "local_header_offset": 7794597,
+            "member": "P_576814/DTM/P_576814.tif",
+            "method": 8,
+            "uncompressed_bytes": 1538348984
+          },
+          {
+            "compressed_bytes": 311,
+            "crc32": "7f2f79c1",
+            "flag": 0,
+            "local_header_offset": 14687758,
+            "member": "GSI_Licence_CC_BY_40.txt",
+            "method": 8,
+            "uncompressed_bytes": 530
+          }
+        ],
+        "etag": "\"e021f2-57313180e4e5e\"",
+        "last_modified": "Fri, 10 Aug 2018 11:32:08 GMT",
+        "length": 14688754,
+        "licence": "Please use this specific attribution statement: Contains Irish Public Sector Data (Geological Survey Ireland) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.",
+        "name": "P_576814",
+        "official_object_id": 1815,
+        "owner": "Geological Survey Ireland",
+        "resolution_m": 1,
+        "source_bounds_itm": [
+          576000,
+          814000,
+          578000,
+          816000
+        ],
+        "tail_sha256": "97eba280a555f89696e194b718a848f949d076010c1075bbe842350ac94daf6b",
+        "url": "https://gsi.geodata.gov.ie/downloads/LIDAR/P_576814.zip"
+      },
+      "source_actual_crop_bytes": 16064064,
+      "source_actual_crop_sha256": "ac816a7812ceff8c498b6cdd229db72b4b27f944e5c542a07adc59ee127761e1",
+      "source_core_global_indices": [
+        7798,
+        14829,
+        9798,
+        16829
+      ],
+      "source_crop_global_indices": [
+        7796,
+        14827,
+        9800,
+        16831
+      ],
+      "source_crop_size": [
+        2004,
+        2004
+      ],
+      "source_original_tiff_crc32": "9aa18ccc",
+      "source_original_tiff_full_bytes": 1538348984,
+      "source_original_tiff_full_sha256": "d051789f7771e7029a95d73ccfedb9fa6a0837bbc45930b9222fcdc8c0d236f4"
+    },
+    {
+      "actual_tiff": {
+        "epsg": 2157,
+        "geotransform": [
+          568201.9239329593,
+          0.9999891098139183,
+          0.0,
+          830829.475584358,
+          0.0,
+          -1.0000114147635402
+        ],
+        "header_sha256": "e27da98ff38591e8f379be98a9c4bebc2d43b9773ab1953f404043190c34e247",
+        "height": 23382,
+        "nodata": -9999.0,
+        "pixel_is_area": true,
+        "row_bytes": 65784,
+        "strip_start": 187496,
+        "width": 16446
+      },
+      "archive_sha256": "72cb407ecffa4f0e96d88fa212f53c621c7fe6e04ef2118f859c094b208c14fd",
+      "core_stats": {
+        "max_m": 121.39900207519531,
+        "min_m": 52.68000030517578,
+        "nodata": 0,
+        "posts": 4000000,
+        "valid": 4000000
+      },
+      "crop_geotransform": [
+        575997.8390330686,
+        0.9999891098139183,
+        0.0,
+        818002.329167186,
+        0.0,
+        -1.0000114147635402
+      ],
+      "crop_stats": {
+        "max_m": 121.39900207519531,
+        "min_m": 52.68000030517578,
+        "nodata": 16016,
+        "posts": 4016016,
+        "valid": 4000000
+      },
+      "derived_source_crop_tiff": {
+        "actual_source_pixel_subset_sha256": "6e11037ca8f05a4bdfb35628e9eb205ea923e38e83c7a6f24024f9960c47f287",
+        "bytes": 6993082,
+        "file": "P_576816-source-crop.tif",
+        "no_resampling": true,
+        "sha256": "1e34594fad4aa6238a4e43ad6b1c66c918c9a0d482dff755b0722e9fb5572bb3"
+      },
+      "licenses": [
+        {
+          "bytes": 321,
+          "file": "P_576816-Copyright_and_Licence.txt",
+          "member": "P_576816/Copyright_and_Licence.txt",
+          "sha256": "1949494c4eaef5ee6c5d2b570c1cdc437bc12afaa668c3e875917c0f613ec6cb"
+        },
+        {
+          "bytes": 530,
+          "file": "P_576816-GSI_Licence_CC_BY_40.txt",
+          "member": "GSI_Licence_CC_BY_40.txt",
+          "sha256": "992bcb42e0fda45aff9e5c6933ce7574fdaac2e8530feafed96ba3848e576e39"
+        }
+      ],
+      "official": {
+        "capture_date": "Oct 2017",
+        "entries": [
+          {
+            "compressed_bytes": 216,
+            "crc32": "f94e53c6",
+            "flag": 0,
+            "local_header_offset": 67,
+            "member": "P_576816/Copyright_and_Licence.txt",
+            "method": 8,
+            "uncompressed_bytes": 321
+          },
+          {
+            "compressed_bytes": 10675179,
+            "crc32": "b6e8b95f",
+            "flag": 0,
+            "local_header_offset": 12477869,
+            "member": "P_576816/DTM/P_576816.tif",
+            "method": 8,
+            "uncompressed_bytes": 1538348984
+          },
+          {
+            "compressed_bytes": 311,
+            "crc32": "7f2f79c1",
+            "flag": 0,
+            "local_header_offset": 23153131,
+            "member": "GSI_Licence_CC_BY_40.txt",
+            "method": 8,
+            "uncompressed_bytes": 530
+          }
+        ],
+        "etag": "\"1614dcf-573131838b779\"",
+        "last_modified": "Fri, 10 Aug 2018 11:32:11 GMT",
+        "length": 23154127,
+        "licence": "Please use this specific attribution statement: Contains Irish Public Sector Data (Geological Survey Ireland) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.",
+        "name": "P_576816",
+        "official_object_id": 1610,
+        "owner": "Geological Survey Ireland",
+        "resolution_m": 1,
+        "source_bounds_itm": [
+          576000,
+          816000,
+          578000,
+          818000
+        ],
+        "tail_sha256": "5567b5b1c30c3c6c757537c83a44d0ca5a719693b36a5257c1ce696c654b92db",
+        "url": "https://gsi.geodata.gov.ie/downloads/LIDAR/P_576816.zip"
+      },
+      "source_actual_crop_bytes": 16064064,
+      "source_actual_crop_sha256": "6e11037ca8f05a4bdfb35628e9eb205ea923e38e83c7a6f24024f9960c47f287",
+      "source_core_global_indices": [
+        7798,
+        12829,
+        9798,
+        14829
+      ],
+      "source_crop_global_indices": [
+        7796,
+        12827,
+        9800,
+        14831
+      ],
+      "source_crop_size": [
+        2004,
+        2004
+      ],
+      "source_original_tiff_crc32": "b6e8b95f",
+      "source_original_tiff_full_bytes": 1538348984,
+      "source_original_tiff_full_sha256": "b7609b0a38bbf2e6c617d7f599ca9a56134e652ccde3ffd9f3b008fa0fa15ea7"
+    },
+    {
+      "actual_tiff": {
+        "epsg": 2157,
+        "geotransform": [
+          568201.9239329593,
+          0.9999891098139183,
+          0.0,
+          830829.475584358,
+          0.0,
+          -1.0000114147635402
+        ],
+        "header_sha256": "e27da98ff38591e8f379be98a9c4bebc2d43b9773ab1953f404043190c34e247",
+        "height": 23382,
+        "nodata": -9999.0,
+        "pixel_is_area": true,
+        "row_bytes": 65784,
+        "strip_start": 187496,
+        "width": 16446
+      },
+      "archive_sha256": "ed35fc1b1e9ed021048a2042b048444a1f89713f4ed6c2cc6bde01bfa759c72d",
+      "core_stats": {
+        "max_m": 159.39999389648438,
+        "min_m": 53.56999969482422,
+        "nodata": 2772805,
+        "posts": 4000000,
+        "valid": 1227195
+      },
+      "crop_geotransform": [
+        577997.8172526965,
+        0.9999891098139183,
+        0.0,
+        814002.2835081319,
+        0.0,
+        -1.0000114147635402
+      ],
+      "crop_stats": {
+        "max_m": 159.39999389648438,
+        "min_m": 53.56999969482422,
+        "nodata": 2788821,
+        "posts": 4016016,
+        "valid": 1227195
+      },
+      "derived_source_crop_tiff": {
+        "actual_source_pixel_subset_sha256": "0b2b441141dc29f835a13dcd03904666a58408d8c78f16a4698792613d1cc725",
+        "bytes": 2315709,
+        "file": "P_578812-source-crop.tif",
+        "no_resampling": true,
+        "sha256": "63cde0e46ca8dba992b940907e5ca7b20effe5f7b5f661bb1fc3118672d79db7"
+      },
+      "licenses": [
+        {
+          "bytes": 321,
+          "file": "P_578812-Copyright_and_Licence.txt",
+          "member": "P_578812/Copyright_and_Licence.txt",
+          "sha256": "1949494c4eaef5ee6c5d2b570c1cdc437bc12afaa668c3e875917c0f613ec6cb"
+        },
+        {
+          "bytes": 530,
+          "file": "P_578812-GSI_Licence_CC_BY_40.txt",
+          "member": "GSI_Licence_CC_BY_40.txt",
+          "sha256": "992bcb42e0fda45aff9e5c6933ce7574fdaac2e8530feafed96ba3848e576e39"
+        }
+      ],
+      "official": {
+        "capture_date": "Oct 2017",
+        "entries": [
+          {
+            "compressed_bytes": 216,
+            "crc32": "f94e53c6",
+            "flag": 0,
+            "local_header_offset": 67,
+            "member": "P_578812/Copyright_and_Licence.txt",
+            "method": 8,
+            "uncompressed_bytes": 321
+          },
+          {
+            "compressed_bytes": 4709997,
+            "crc32": "c8863bf0",
+            "flag": 0,
+            "local_header_offset": 5328752,
+            "member": "P_578812/DTM/P_578812.tif",
+            "method": 8,
+            "uncompressed_bytes": 1538348984
+          },
+          {
+            "compressed_bytes": 311,
+            "crc32": "7f2f79c1",
+            "flag": 0,
+            "local_header_offset": 10038832,
+            "member": "GSI_Licence_CC_BY_40.txt",
+            "method": 8,
+            "uncompressed_bytes": 530
+          }
+        ],
+        "etag": "\"993214-573131a3bd514\"",
+        "last_modified": "Fri, 10 Aug 2018 11:32:45 GMT",
+        "length": 10039828,
+        "licence": "Please use this specific attribution statement: Contains Irish Public Sector Data (Geological Survey Ireland) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.",
+        "name": "P_578812",
+        "official_object_id": 1562,
+        "owner": "Geological Survey Ireland",
+        "resolution_m": 1,
+        "source_bounds_itm": [
+          578000,
+          812000,
+          580000,
+          814000
+        ],
+        "tail_sha256": "45819670f11641c4203a211861f5bd1c92b72d03f4e4b1ea7c372984b5eb4067",
+        "url": "https://gsi.geodata.gov.ie/downloads/LIDAR/P_578812.zip"
+      },
+      "source_actual_crop_bytes": 16064064,
+      "source_actual_crop_sha256": "0b2b441141dc29f835a13dcd03904666a58408d8c78f16a4698792613d1cc725",
+      "source_core_global_indices": [
+        9798,
+        16829,
+        11798,
+        18829
+      ],
+      "source_crop_global_indices": [
+        9796,
+        16827,
+        11800,
+        18831
+      ],
+      "source_crop_size": [
+        2004,
+        2004
+      ],
+      "source_original_tiff_crc32": "c8863bf0",
+      "source_original_tiff_full_bytes": 1538348984,
+      "source_original_tiff_full_sha256": "db55e046d0268eb0454876d47d9a6b43fb630b01d8d4b709b92cdaf4ed1b026a"
+    },
+    {
+      "actual_tiff": {
+        "epsg": 2157,
+        "geotransform": [
+          568201.9239329593,
+          0.9999891098139183,
+          0.0,
+          830829.475584358,
+          0.0,
+          -1.0000114147635402
+        ],
+        "header_sha256": "e27da98ff38591e8f379be98a9c4bebc2d43b9773ab1953f404043190c34e247",
+        "height": 23382,
+        "nodata": -9999.0,
+        "pixel_is_area": true,
+        "row_bytes": 65784,
+        "strip_start": 187496,
+        "width": 16446
+      },
+      "archive_sha256": "902299bb2e3c9a35401adf60bc95f217dc0f3dbb39cc296f665a1f5d904a7b02",
+      "core_stats": {
+        "max_m": 180.4499969482422,
+        "min_m": 53.56999969482422,
+        "nodata": 761758,
+        "posts": 4000000,
+        "valid": 3238242
+      },
+      "crop_geotransform": [
+        577997.8172526965,
+        0.9999891098139183,
+        0.0,
+        816002.306337659,
+        0.0,
+        -1.0000114147635402
+      ],
+      "crop_stats": {
+        "max_m": 180.4499969482422,
+        "min_m": 53.56999969482422,
+        "nodata": 777774,
+        "posts": 4016016,
+        "valid": 3238242
+      },
+      "derived_source_crop_tiff": {
+        "actual_source_pixel_subset_sha256": "69f4bb64358a798d4c9de2f16f526c512ca0c35c535f7bc5b76723a271bd0d6c",
+        "bytes": 5962293,
+        "file": "P_578814-source-crop.tif",
+        "no_resampling": true,
+        "sha256": "e46827de910f24d73affbf14e18fcc2bbd1fe26b3c6a3ecdbc0584dce0583f25"
+      },
+      "licenses": [
+        {
+          "bytes": 321,
+          "file": "P_578814-Copyright_and_Licence.txt",
+          "member": "P_578814/Copyright_and_Licence.txt",
+          "sha256": "1949494c4eaef5ee6c5d2b570c1cdc437bc12afaa668c3e875917c0f613ec6cb"
+        },
+        {
+          "bytes": 530,
+          "file": "P_578814-GSI_Licence_CC_BY_40.txt",
+          "member": "GSI_Licence_CC_BY_40.txt",
+          "sha256": "992bcb42e0fda45aff9e5c6933ce7574fdaac2e8530feafed96ba3848e576e39"
+        }
+      ],
+      "official": {
+        "capture_date": "Oct 2017",
+        "entries": [
+          {
+            "compressed_bytes": 216,
+            "crc32": "f94e53c6",
+            "flag": 0,
+            "local_header_offset": 67,
+            "member": "P_578814/Copyright_and_Licence.txt",
+            "method": 8,
+            "uncompressed_bytes": 321
+          },
+          {
+            "compressed_bytes": 10116708,
+            "crc32": "11ba3584",
+            "flag": 0,
+            "local_header_offset": 11051226,
+            "member": "P_578814/DTM/P_578814.tif",
+            "method": 8,
+            "uncompressed_bytes": 1538348984
+          },
+          {
+            "compressed_bytes": 311,
+            "crc32": "7f2f79c1",
+            "flag": 0,
+            "local_header_offset": 21168017,
+            "member": "GSI_Licence_CC_BY_40.txt",
+            "method": 8,
+            "uncompressed_bytes": 530
+          }
+        ],
+        "etag": "\"1430375-573131a673cb0\"",
+        "last_modified": "Fri, 10 Aug 2018 11:32:48 GMT",
+        "length": 21169013,
+        "licence": "Please use this specific attribution statement: Contains Irish Public Sector Data (Geological Survey Ireland) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.",
+        "name": "P_578814",
+        "official_object_id": 1563,
+        "owner": "Geological Survey Ireland",
+        "resolution_m": 1,
+        "source_bounds_itm": [
+          578000,
+          814000,
+          580000,
+          816000
+        ],
+        "tail_sha256": "32debaf32a1c766352c4ba92d4528fdc7645948c6e98dd06b834b69ea0ce1aa7",
+        "url": "https://gsi.geodata.gov.ie/downloads/LIDAR/P_578814.zip"
+      },
+      "source_actual_crop_bytes": 16064064,
+      "source_actual_crop_sha256": "69f4bb64358a798d4c9de2f16f526c512ca0c35c535f7bc5b76723a271bd0d6c",
+      "source_core_global_indices": [
+        9798,
+        14829,
+        11798,
+        16829
+      ],
+      "source_crop_global_indices": [
+        9796,
+        14827,
+        11800,
+        16831
+      ],
+      "source_crop_size": [
+        2004,
+        2004
+      ],
+      "source_original_tiff_crc32": "11ba3584",
+      "source_original_tiff_full_bytes": 1538348984,
+      "source_original_tiff_full_sha256": "8ef8140d38789cb8fb85ffc36cb727e479df1f5e7d43709209046e47167e3a1f"
+    },
+    {
+      "actual_tiff": {
+        "epsg": 2157,
+        "geotransform": [
+          568201.9239329593,
+          0.9999891098139183,
+          0.0,
+          830829.475584358,
+          0.0,
+          -1.0000114147635402
+        ],
+        "header_sha256": "e27da98ff38591e8f379be98a9c4bebc2d43b9773ab1953f404043190c34e247",
+        "height": 23382,
+        "nodata": -9999.0,
+        "pixel_is_area": true,
+        "row_bytes": 65784,
+        "strip_start": 187496,
+        "width": 16446
+      },
+      "archive_sha256": "c3d45f36e8fe157e9283ad827d38a8db3ce69cae9789c489fafc537d6dedeaaf",
+      "core_stats": {
+        "max_m": 177.91000366210938,
+        "min_m": 66.86100006103516,
+        "nodata": 118044,
+        "posts": 4000000,
+        "valid": 3881956
+      },
+      "crop_geotransform": [
+        577997.8172526965,
+        0.9999891098139183,
+        0.0,
+        818002.329167186,
+        0.0,
+        -1.0000114147635402
+      ],
+      "crop_stats": {
+        "max_m": 177.91000366210938,
+        "min_m": 66.86100006103516,
+        "nodata": 134060,
+        "posts": 4016016,
+        "valid": 3881956
+      },
+      "derived_source_crop_tiff": {
+        "actual_source_pixel_subset_sha256": "7d336e4e23d37d78681833c39b6ef9744f1dd7877d09e0b40469100425e5c2de",
+        "bytes": 6985964,
+        "file": "P_578816-source-crop.tif",
+        "no_resampling": true,
+        "sha256": "3d7ec04b48578c7811b4263b4cd465e612f59d617ade04242494491d910e7630"
+      },
+      "licenses": [
+        {
+          "bytes": 321,
+          "file": "P_578816-Copyright_and_Licence.txt",
+          "member": "P_578816/Copyright_and_Licence.txt",
+          "sha256": "1949494c4eaef5ee6c5d2b570c1cdc437bc12afaa668c3e875917c0f613ec6cb"
+        },
+        {
+          "bytes": 530,
+          "file": "P_578816-GSI_Licence_CC_BY_40.txt",
+          "member": "GSI_Licence_CC_BY_40.txt",
+          "sha256": "992bcb42e0fda45aff9e5c6933ce7574fdaac2e8530feafed96ba3848e576e39"
+        }
+      ],
+      "official": {
+        "capture_date": "Oct 2017",
+        "entries": [
+          {
+            "compressed_bytes": 216,
+            "crc32": "f94e53c6",
+            "flag": 0,
+            "local_header_offset": 67,
+            "member": "P_578816/Copyright_and_Licence.txt",
+            "method": 8,
+            "uncompressed_bytes": 321
+          },
+          {
+            "compressed_bytes": 11263694,
+            "crc32": "b730362a",
+            "flag": 0,
+            "local_header_offset": 12980214,
+            "member": "P_578816/DTM/P_578816.tif",
+            "method": 8,
+            "uncompressed_bytes": 1538348984
+          },
+          {
+            "compressed_bytes": 311,
+            "crc32": "7f2f79c1",
+            "flag": 0,
+            "local_header_offset": 24243991,
+            "member": "GSI_Licence_CC_BY_40.txt",
+            "method": 8,
+            "uncompressed_bytes": 530
+          }
+        ],
+        "etag": "\"171f2fb-573131a97c995\"",
+        "last_modified": "Fri, 10 Aug 2018 11:32:51 GMT",
+        "length": 24244987,
+        "licence": "Please use this specific attribution statement: Contains Irish Public Sector Data (Geological Survey Ireland) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.",
+        "name": "P_578816",
+        "official_object_id": 1763,
+        "owner": "Geological Survey Ireland",
+        "resolution_m": 1,
+        "source_bounds_itm": [
+          578000,
+          816000,
+          580000,
+          818000
+        ],
+        "tail_sha256": "8953449d102858c82eb675f8eaf613f31a677946774f758db4f686fedfbc2408",
+        "url": "https://gsi.geodata.gov.ie/downloads/LIDAR/P_578816.zip"
+      },
+      "source_actual_crop_bytes": 16064064,
+      "source_actual_crop_sha256": "7d336e4e23d37d78681833c39b6ef9744f1dd7877d09e0b40469100425e5c2de",
+      "source_core_global_indices": [
+        9798,
+        12829,
+        11798,
+        14829
+      ],
+      "source_crop_global_indices": [
+        9796,
+        12827,
+        11800,
+        14831
+      ],
+      "source_crop_size": [
+        2004,
+        2004
+      ],
+      "source_original_tiff_crc32": "b730362a",
+      "source_original_tiff_full_bytes": 1538348984,
+      "source_original_tiff_full_sha256": "7ee32ec764cc270c25f59169628d6baa2b99ef8da2c4ec45ee4dbb6b098f6ac8"
+    },
+    {
+      "actual_tiff": {
+        "epsg": 2157,
+        "geotransform": [
+          568201.9239329593,
+          0.9999891098139183,
+          0.0,
+          830829.475584358,
+          0.0,
+          -1.0000114147635402
+        ],
+        "header_sha256": "e27da98ff38591e8f379be98a9c4bebc2d43b9773ab1953f404043190c34e247",
+        "height": 23382,
+        "nodata": -9999.0,
+        "pixel_is_area": true,
+        "row_bytes": 65784,
+        "strip_start": 187496,
+        "width": 16446
+      },
+      "archive_sha256": "594caf389feaad0a3a9ebdab279c3ea956800ebc1267f913940b4f8f0d141782",
+      "core_stats": {
+        "max_m": 166.92999267578125,
+        "min_m": 53.56999969482422,
+        "nodata": 234438,
+        "posts": 4000000,
+        "valid": 3765562
+      },
+      "crop_geotransform": [
+        579997.7954723244,
+        0.9999891098139183,
+        0.0,
+        814002.2835081319,
+        0.0,
+        -1.0000114147635402
+      ],
+      "crop_stats": {
+        "max_m": 166.92999267578125,
+        "min_m": 53.56999969482422,
+        "nodata": 250454,
+        "posts": 4016016,
+        "valid": 3765562
+      },
+      "derived_source_crop_tiff": {
+        "actual_source_pixel_subset_sha256": "f3acfedd1ef54c6a1710fe7bf3bf22962f3c6945afa13042c6b8f8f45ef5a44b",
+        "bytes": 7096121,
+        "file": "P_580812-source-crop.tif",
+        "no_resampling": true,
+        "sha256": "afb49c7fe151fc7e1a9ae27b93829fee122c1575549693487f8671bd714880d4"
+      },
+      "licenses": [
+        {
+          "bytes": 321,
+          "file": "P_580812-Copyright_and_Licence.txt",
+          "member": "P_580812/Copyright_and_Licence.txt",
+          "sha256": "1949494c4eaef5ee6c5d2b570c1cdc437bc12afaa668c3e875917c0f613ec6cb"
+        },
+        {
+          "bytes": 530,
+          "file": "P_580812-GSI_Licence_CC_BY_40.txt",
+          "member": "GSI_Licence_CC_BY_40.txt",
+          "sha256": "992bcb42e0fda45aff9e5c6933ce7574fdaac2e8530feafed96ba3848e576e39"
+        }
+      ],
+      "official": {
+        "capture_date": "Oct 2017",
+        "entries": [
+          {
+            "compressed_bytes": 216,
+            "crc32": "f94e53c6",
+            "flag": 0,
+            "local_header_offset": 67,
+            "member": "P_580812/Copyright_and_Licence.txt",
+            "method": 8,
+            "uncompressed_bytes": 321
+          },
+          {
+            "compressed_bytes": 10937734,
+            "crc32": "6f7ca739",
+            "flag": 0,
+            "local_header_offset": 12102742,
+            "member": "P_580812/DTM/P_580812.tif",
+            "method": 8,
+            "uncompressed_bytes": 1538348984
+          },
+          {
+            "compressed_bytes": 311,
+            "crc32": "7f2f79c1",
+            "flag": 0,
+            "local_header_offset": 23040559,
+            "member": "GSI_Licence_CC_BY_40.txt",
+            "method": 8,
+            "uncompressed_bytes": 530
+          }
+        ],
+        "etag": "\"15f9613-573131c7d429b\"",
+        "last_modified": "Fri, 10 Aug 2018 11:33:23 GMT",
+        "length": 23041555,
+        "licence": "Please use this specific attribution statement: Contains Irish Public Sector Data (Geological Survey Ireland) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.",
+        "name": "P_580812",
+        "official_object_id": 1765,
+        "owner": "Geological Survey Ireland",
+        "resolution_m": 1,
+        "source_bounds_itm": [
+          580000,
+          812000,
+          582000,
+          814000
+        ],
+        "tail_sha256": "a61f33e31237796e170d3d79865d74877ca7149256858e9bbfa31ae0370d35ec",
+        "url": "https://gsi.geodata.gov.ie/downloads/LIDAR/P_580812.zip"
+      },
+      "source_actual_crop_bytes": 16064064,
+      "source_actual_crop_sha256": "f3acfedd1ef54c6a1710fe7bf3bf22962f3c6945afa13042c6b8f8f45ef5a44b",
+      "source_core_global_indices": [
+        11798,
+        16829,
+        13798,
+        18829
+      ],
+      "source_crop_global_indices": [
+        11796,
+        16827,
+        13800,
+        18831
+      ],
+      "source_crop_size": [
+        2004,
+        2004
+      ],
+      "source_original_tiff_crc32": "6f7ca739",
+      "source_original_tiff_full_bytes": 1538348984,
+      "source_original_tiff_full_sha256": "f79776084b034fccd76b571df0e250d32613f6d53254984f1edc2901feb945fe"
+    },
+    {
+      "actual_tiff": {
+        "epsg": 2157,
+        "geotransform": [
+          568201.9239329593,
+          0.9999891098139183,
+          0.0,
+          830829.475584358,
+          0.0,
+          -1.0000114147635402
+        ],
+        "header_sha256": "e27da98ff38591e8f379be98a9c4bebc2d43b9773ab1953f404043190c34e247",
+        "height": 23382,
+        "nodata": -9999.0,
+        "pixel_is_area": true,
+        "row_bytes": 65784,
+        "strip_start": 187496,
+        "width": 16446
+      },
+      "archive_sha256": "58d8073385283f5d4537996d216f80c0105e486845a35c8653ece54f47c860bf",
+      "core_stats": {
+        "max_m": 224.53799438476562,
+        "min_m": 97.66999816894531,
+        "nodata": 0,
+        "posts": 4000000,
+        "valid": 4000000
+      },
+      "crop_geotransform": [
+        579997.7954723244,
+        0.9999891098139183,
+        0.0,
+        816002.306337659,
+        0.0,
+        -1.0000114147635402
+      ],
+      "crop_stats": {
+        "max_m": 224.53799438476562,
+        "min_m": 97.66999816894531,
+        "nodata": 16016,
+        "posts": 4016016,
+        "valid": 4000000
+      },
+      "derived_source_crop_tiff": {
+        "actual_source_pixel_subset_sha256": "bb4380d3c71c8170cc62dbebad1b22f31c7dacfcda9c509dc660c7774d8c0522",
+        "bytes": 7246058,
+        "file": "P_580814-source-crop.tif",
+        "no_resampling": true,
+        "sha256": "001bef094b9b131ee6b4d31e7f42379aa66630c8198170144d53420dfc82859e"
+      },
+      "licenses": [
+        {
+          "bytes": 321,
+          "file": "P_580814-Copyright_and_Licence.txt",
+          "member": "P_580814/Copyright_and_Licence.txt",
+          "sha256": "1949494c4eaef5ee6c5d2b570c1cdc437bc12afaa668c3e875917c0f613ec6cb"
+        },
+        {
+          "bytes": 530,
+          "file": "P_580814-GSI_Licence_CC_BY_40.txt",
+          "member": "GSI_Licence_CC_BY_40.txt",
+          "sha256": "992bcb42e0fda45aff9e5c6933ce7574fdaac2e8530feafed96ba3848e576e39"
+        }
+      ],
+      "official": {
+        "capture_date": "Oct 2017",
+        "entries": [
+          {
+            "compressed_bytes": 216,
+            "crc32": "f94e53c6",
+            "flag": 0,
+            "local_header_offset": 67,
+            "member": "P_580814/Copyright_and_Licence.txt",
+            "method": 8,
+            "uncompressed_bytes": 321
+          },
+          {
+            "compressed_bytes": 11401583,
+            "crc32": "f72acf73",
+            "flag": 0,
+            "local_header_offset": 12223395,
+            "member": "P_580814/DTM/P_580814.tif",
+            "method": 8,
+            "uncompressed_bytes": 1538348984
+          },
+          {
+            "compressed_bytes": 311,
+            "crc32": "7f2f79c1",
+            "flag": 0,
+            "local_header_offset": 23625061,
+            "member": "GSI_Licence_CC_BY_40.txt",
+            "method": 8,
+            "uncompressed_bytes": 530
+          }
+        ],
+        "etag": "\"1688149-573131ca74253\"",
+        "last_modified": "Fri, 10 Aug 2018 11:33:25 GMT",
+        "length": 23626057,
+        "licence": "Please use this specific attribution statement: Contains Irish Public Sector Data (Geological Survey Ireland) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.",
+        "name": "P_580814",
+        "official_object_id": 1571,
+        "owner": "Geological Survey Ireland",
+        "resolution_m": 1,
+        "source_bounds_itm": [
+          580000,
+          814000,
+          582000,
+          816000
+        ],
+        "tail_sha256": "a0fd0e75a957b2f1053a8d00dd00e9aa8e2315cfdd5dc167058fff47f3f4d13c",
+        "url": "https://gsi.geodata.gov.ie/downloads/LIDAR/P_580814.zip"
+      },
+      "source_actual_crop_bytes": 16064064,
+      "source_actual_crop_sha256": "bb4380d3c71c8170cc62dbebad1b22f31c7dacfcda9c509dc660c7774d8c0522",
+      "source_core_global_indices": [
+        11798,
+        14829,
+        13798,
+        16829
+      ],
+      "source_crop_global_indices": [
+        11796,
+        14827,
+        13800,
+        16831
+      ],
+      "source_crop_size": [
+        2004,
+        2004
+      ],
+      "source_original_tiff_crc32": "f72acf73",
+      "source_original_tiff_full_bytes": 1538348984,
+      "source_original_tiff_full_sha256": "966cfc67815ea9e9114fa784913e2989c675d9cc96f7ded852f06cd84c5f3b83"
+    },
+    {
+      "actual_tiff": {
+        "epsg": 2157,
+        "geotransform": [
+          568201.9239329593,
+          0.9999891098139183,
+          0.0,
+          830829.475584358,
+          0.0,
+          -1.0000114147635402
+        ],
+        "header_sha256": "e27da98ff38591e8f379be98a9c4bebc2d43b9773ab1953f404043190c34e247",
+        "height": 23382,
+        "nodata": -9999.0,
+        "pixel_is_area": true,
+        "row_bytes": 65784,
+        "strip_start": 187496,
+        "width": 16446
+      },
+      "archive_sha256": "1ee9f52a7bb4bae7f0668b6d672b766d3ad28d70abf5e486e02ee062bf8438b1",
+      "core_stats": {
+        "max_m": 169.85000610351562,
+        "min_m": 68.86000061035156,
+        "nodata": 0,
+        "posts": 4000000,
+        "valid": 4000000
+      },
+      "crop_geotransform": [
+        579997.7954723244,
+        0.9999891098139183,
+        0.0,
+        818002.329167186,
+        0.0,
+        -1.0000114147635402
+      ],
+      "crop_stats": {
+        "max_m": 169.85000610351562,
+        "min_m": 68.86000061035156,
+        "nodata": 16016,
+        "posts": 4016016,
+        "valid": 4000000
+      },
+      "derived_source_crop_tiff": {
+        "actual_source_pixel_subset_sha256": "6243df099dbb363e08fa2fa8a0fffc51f6968228955fe744b7a135384007eefd",
+        "bytes": 7296644,
+        "file": "P_580816-source-crop.tif",
+        "no_resampling": true,
+        "sha256": "fa7b25ca94a7fb4da19ef6686abfb8f3c66e69f1eb77bd46456c805e13a53e43"
+      },
+      "licenses": [
+        {
+          "bytes": 321,
+          "file": "P_580816-Copyright_and_Licence.txt",
+          "member": "P_580816/Copyright_and_Licence.txt",
+          "sha256": "1949494c4eaef5ee6c5d2b570c1cdc437bc12afaa668c3e875917c0f613ec6cb"
+        },
+        {
+          "bytes": 530,
+          "file": "P_580816-GSI_Licence_CC_BY_40.txt",
+          "member": "GSI_Licence_CC_BY_40.txt",
+          "sha256": "992bcb42e0fda45aff9e5c6933ce7574fdaac2e8530feafed96ba3848e576e39"
+        }
+      ],
+      "official": {
+        "capture_date": "Oct 2017",
+        "entries": [
+          {
+            "compressed_bytes": 216,
+            "crc32": "f94e53c6",
+            "flag": 0,
+            "local_header_offset": 67,
+            "member": "P_580816/Copyright_and_Licence.txt",
+            "method": 8,
+            "uncompressed_bytes": 321
+          },
+          {
+            "compressed_bytes": 11032790,
+            "crc32": "be064e6f",
+            "flag": 0,
+            "local_header_offset": 12640043,
+            "member": "P_580816/DTM/P_580816.tif",
+            "method": 8,
+            "uncompressed_bytes": 1538348984
+          },
+          {
+            "compressed_bytes": 311,
+            "crc32": "7f2f79c1",
+            "flag": 0,
+            "local_header_offset": 23672916,
+            "member": "GSI_Licence_CC_BY_40.txt",
+            "method": 8,
+            "uncompressed_bytes": 530
+          }
+        ],
+        "etag": "\"1693c38-573131ce2dbce\"",
+        "last_modified": "Fri, 10 Aug 2018 11:33:29 GMT",
+        "length": 23673912,
+        "licence": "Please use this specific attribution statement: Contains Irish Public Sector Data (Geological Survey Ireland) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.",
+        "name": "P_580816",
+        "official_object_id": 1572,
+        "owner": "Geological Survey Ireland",
+        "resolution_m": 1,
+        "source_bounds_itm": [
+          580000,
+          816000,
+          582000,
+          818000
+        ],
+        "tail_sha256": "7df51b768d086cc19860d0d9697fae2010c6a050657d4533b641f5cce81bc61f",
+        "url": "https://gsi.geodata.gov.ie/downloads/LIDAR/P_580816.zip"
+      },
+      "source_actual_crop_bytes": 16064064,
+      "source_actual_crop_sha256": "6243df099dbb363e08fa2fa8a0fffc51f6968228955fe744b7a135384007eefd",
+      "source_core_global_indices": [
+        11798,
+        12829,
+        13798,
+        14829
+      ],
+      "source_crop_global_indices": [
+        11796,
+        12827,
+        13800,
+        14831
+      ],
+      "source_crop_size": [
+        2004,
+        2004
+      ],
+      "source_original_tiff_crc32": "be064e6f",
+      "source_original_tiff_full_bytes": 1538348984,
+      "source_original_tiff_full_sha256": "4e2edb20bb3a3c3e112d139513acd64eca448c6171683e4d81f0049c405b7fd1"
+    }
+  ]
+}
