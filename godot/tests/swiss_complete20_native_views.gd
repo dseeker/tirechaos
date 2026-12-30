@@ -107,7 +107,7 @@ func actual_all_coarse(positive:bool)->Dictionary:
 			rows.append({"tile":[x,z],"actual_stride":w.visual_coarse_stride_for_chunk(k),"actual_vertices":vs.size(),"actual_normals":ns.size(),"actual_indices":ix.size(),"actual_mesh_sha256":digest(a)})
 			var origin:=w._chunk_origin(k)
 			for local in [Vector2(7.3,13.2),Vector2(319.1,330.7),Vector2(637.7,633.1)]:
-				var actual:=mesh_y(a,local);var q:=Vector2(origin.x,origin.z)+local
+				var actual:=mesh_y(a,local);var q:Vector2=Vector2(origin.x,origin.z)+local
 				var seat:=l._coarse_render_height(q,k)
 				check(is_finite(actual) and absf(actual-seat)<.015,"actual original visual root seat samples exact emitted fan "+str(k))
 				samples.append({"tile":[x,z],"local":[local.x,local.y],"actual_mesh_y":actual,"actual_root_seat_y":seat})
