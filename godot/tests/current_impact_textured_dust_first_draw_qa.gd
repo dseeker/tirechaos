@@ -6,6 +6,9 @@ const DUST_MASK:=1<<19
 const DRAW_TICKS:=[5,8,12,24,36]
 var fails:=0
 var checks:=0
+var readback_log:FileAccess
+var diagnostic_dir:=""
+var layout:Dictionary={}
 func _initialize()->void:call_deferred("run")
 func check(ok:bool,label:String)->void:
 	checks+=1
@@ -19,12 +22,68 @@ func alpha_stats(im:Image)->Dictionary:
 		if a>0:nonzero+=1
 		if a>127:opaque+=1
 	return {"min":lo,"max":hi,"nonzero":nonzero,"opaque":opaque,"weighted":total}
+func quality_witness(viewport:Viewport)->Dictionary:
+	return {"scale_3d":viewport.scaling_3d_scale,"scale_3d_mode":viewport.scaling_3d_mode,"taa":viewport.use_taa,"msaa_3d":viewport.msaa_3d,"screen_space_aa":viewport.screen_space_aa,"anisotropic":viewport.anisotropic_filtering_level}
+func image_witness(viewport:Viewport,im:Image,label:String)->Dictionary:
+	var tex:=viewport.get_texture()
+	var empty:=im==null or im.is_empty()
+	var size_value:Vector2=tex.get_size() if tex!=null else Vector2.ZERO
+	var visible:=viewport.get_visible_rect()
+	var q:Dictionary={"label":label,"actual_texture_size":[size_value.x,size_value.y],"actual_visible_rect":[visible.position.x,visible.position.y,visible.size.x,visible.size.y],"image_empty":empty,"actual_image_size":[0,0] if empty else [im.get_width(),im.get_height()],"actual_image_format":-1 if empty else im.get_format(),"quality":quality_witness(viewport),"objects":viewport.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_OBJECTS_IN_FRAME),"primitives":viewport.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),"draw_calls":viewport.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)}
+	if viewport is Window:
+		var win:=viewport as Window
+		q["window_size"]=[win.size.x,win.size.y]
+		q["content_scale_size"]=[win.content_scale_size.x,win.content_scale_size.y]
+		q["content_scale_mode"]=win.content_scale_mode
+		q["content_scale_aspect"]=win.content_scale_aspect
+		q["content_scale_factor"]=win.content_scale_factor
+	return q
+func record_readback(q:Dictionary)->void:
+	if readback_log!=null:
+		readback_log.store_line(JSON.stringify(q));readback_log.flush()
+func preflight_root_layout()->bool:
+	# The released project uses a 1600x900 canvas layout; this independent
+	# diagnostic requested a 320x240 window. Observe ACTUAL pixels before
+	# considering any layout adjustment. Never resize/crop an image or
+	# modify render quality. This is not a full-game render.
+	await process_frame;await RenderingServer.frame_post_draw
+	await process_frame;await RenderingServer.frame_post_draw
+	var actual_before:=root.get_texture().get_image()
+	var before:=image_witness(root,actual_before,"root-layout-before")
+	if actual_before!=null and not actual_before.is_empty():
+		before["diagnostic_png_save_status"]=actual_before.save_png(diagnostic_dir.path_join("root-layout-before.png"))
+	record_readback(before)
+	layout={"before":before,"changed_content_scale_size":false,"after":before}
+	if actual_before==null or actual_before.is_empty():return false
+	if actual_before.get_size()!=SIZE:
+		# Only fix an observed actual mismatch caused by the known released
+		# canvas layout. Unsupported or unexplained configurations stay RED.
+		if root.size!=SIZE or root.content_scale_mode!=Window.CONTENT_SCALE_MODE_CANVAS_ITEMS or root.content_scale_size!=Vector2i(1600,900) or not is_equal_approx(root.content_scale_factor,1.):return false
+		root.content_scale_size=SIZE
+		layout.changed_content_scale_size=true
+		await process_frame;await RenderingServer.frame_post_draw
+		await process_frame;await RenderingServer.frame_post_draw
+		var actual_after:=root.get_texture().get_image()
+		var after:=image_witness(root,actual_after,"root-layout-after")
+		if actual_after!=null and not actual_after.is_empty():
+			after["diagnostic_png_save_status"]=actual_after.save_png(diagnostic_dir.path_join("root-layout-after.png"))
+		record_readback(after);layout.after=after
+		if actual_after==null or actual_after.is_empty() or actual_after.get_size()!=SIZE:return false
+	return root.size==SIZE and layout.before.quality==layout.after.quality and layout.before.content_scale_mode==layout.after.content_scale_mode and layout.before.content_scale_aspect==layout.after.content_scale_aspect and layout.before.content_scale_factor==layout.after.content_scale_factor
 func render_frame(path:String,viewport:Viewport,transparent:bool)->Dictionary:
 	var image:=viewport.get_texture().get_image()
-	if image==null or image.is_empty() or image.get_size()!=SIZE:return {}
+	var witness:=image_witness(viewport,image,path.get_file())
+	if image==null or image.is_empty():
+		witness["reason"]="actual framebuffer empty";record_readback(witness);return {}
+	if image.get_size()!=SIZE:
+		witness["reason"]="actual framebuffer wrong size"
+		witness["diagnostic_png_save_status"]=image.save_png(diagnostic_dir.path_join("mismatched-"+path.get_file()))
+		record_readback(witness);return {}
 	var stats:=alpha_stats(image) if transparent else {}
-	if image.save_png(path)!=OK:return {}
-	return {"path":path.get_file(),"sha256":sha_file(path),"width":image.get_width(),"height":image.get_height(),"alpha":stats,"objects":viewport.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_OBJECTS_IN_FRAME),"primitives":viewport.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),"draw_calls":viewport.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)}
+	var status:=image.save_png(path)
+	witness["png_save_status"]=status;record_readback(witness)
+	if status!=OK:return {}
+	return {"path":path.get_file(),"sha256":sha_file(path),"width":image.get_width(),"height":image.get_height(),"alpha":stats,"objects":witness.objects,"primitives":witness.primitives,"draw_calls":witness.draw_calls}
 func run()->void:
 	var args:=OS.get_cmdline_user_args();var arm:="";var path:="";var revision:=""
 	for a in args:
@@ -34,10 +93,20 @@ func run()->void:
 	var positive:=arm in ["textured","legacy-air"]
 	if arm not in ["scoped","textured","negative","legacy-air"] or revision.length()!=40 or path.is_empty() or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus" or RenderingServer.get_current_rendering_driver_name()!="vulkan":quit(2);return
 	if DirAccess.make_dir_recursive_absolute(path)!=OK:quit(3);return
+	diagnostic_dir=path.path_join("readback-diagnostic")
+	if DirAccess.make_dir_recursive_absolute(diagnostic_dir)!=OK:quit(3);return
+	readback_log=FileAccess.open(diagnostic_dir.path_join("readback.jsonl"),FileAccess.WRITE)
+	if readback_log==null:quit(3);return
 	check(ImpactContactAtlas.scoped_impact_only_active(),"actual scoped hard material active for all arms")
 	check(ExperimentalFeatures.runtime_requested(&"impact_textured_dust")==positive,"actual startup dust flag and negative")
 	check(not SurfaceParticleAtlas.enabled() and not MaterialShardFX.enabled(),"shared old rolling adapters remain OFF")
 	check(root.size==SIZE,"actual root requested 320x240")
+	var layout_ok:bool=await preflight_root_layout()
+	var layout_file:=FileAccess.open(diagnostic_dir.path_join("root-layout.json"),FileAccess.WRITE)
+	if layout_file==null:quit(3);return
+	layout_file.store_string(JSON.stringify(layout));layout_file.close()
+	check(layout_ok,"actual root native diagnostic layout and framebuffer size, render quality unchanged")
+	if not layout_ok:quit(8);return
 	var world:=MountainWorld.new();root.add_child(world)
 	var xz:=Vector2(7.25,-2.5);var ground_y:float=world.surface_fx_height(xz.x,xz.y);var origin:=Vector3(xz.x,ground_y+.40,xz.y)
 	var env_node:=WorldEnvironment.new();var env:=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color(.19,.22,.24);env.background_intensity=14500.;env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color(.82,.86,.92);env.ambient_light_energy=.55;env.tonemap_mode=Environment.TONE_MAPPER_AGX;env.tonemap_exposure=1.;env_node.environment=env
@@ -86,7 +155,7 @@ func run()->void:
 		rows.append({"draw_tick":tick,"actual_process_frames":Engine.get_process_frames(),"fx_age":fx.age,"dust_active_aabb":str(aabb),"dust_emitting":dust.emitting,"actual_source_still_bound":dmat.shader.resource_path==expected_shader,"full":main,"neutral":neutral})
 	check(valid_alpha>=3,"at least three actual nonempty mixed-alpha emitted dust frames, not a fully opaque/empty mask")
 	dust.layers=old_layers;check(dust.layers==old_layers and root.use_taa==root_taa,"actual diagnostic layer restored and root TAA unchanged")
-	var result:Dictionary={"revision":revision,"arm":arm,"scope":"tiny first-draw isolated decorative source, not gameplay or physical contact","engine":Engine.get_version_info(),"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"gpu":RenderingServer.get_video_adapter_name(),"camera_transform":str(cam.global_transform),"camera_fov":cam.fov,"source_origin":LabTrace.vec(origin),"actual_parent_ground_y":ground_y,"root_taa":root_taa,"neutral_taa":vp.use_taa,"dust_shader":expected_shader,"dust_amount":dust.amount,"dust_lifetime":dust.lifetime,"dust_base_size":str((dust.mesh as QuadMesh).size),"air_shader":fx.ring_material.shader.resource_path,"bound_chip_presentation":bound,"fixture_only_seeds":seeds,"valid_alpha_frames":valid_alpha,"rows":rows,"checks":checks,"fails":fails}
+	var result:Dictionary={"revision":revision,"arm":arm,"scope":"tiny first-draw isolated decorative source, not gameplay or physical contact","engine":Engine.get_version_info(),"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"gpu":RenderingServer.get_video_adapter_name(),"camera_transform":str(cam.global_transform),"camera_fov":cam.fov,"source_origin":LabTrace.vec(origin),"actual_parent_ground_y":ground_y,"root_taa":root_taa,"neutral_taa":vp.use_taa,"actual_root_layout":layout,"dust_shader":expected_shader,"dust_amount":dust.amount,"dust_lifetime":dust.lifetime,"dust_base_size":str((dust.mesh as QuadMesh).size),"air_shader":fx.ring_material.shader.resource_path,"bound_chip_presentation":bound,"fixture_only_seeds":seeds,"valid_alpha_frames":valid_alpha,"rows":rows,"checks":checks,"fails":fails}
 	var file:=FileAccess.open(path.path_join("actual-first-draw.json"),FileAccess.WRITE)
 	if file==null:quit(7);return
 	file.store_string(JSON.stringify(result));file.close();vp.render_target_update_mode=SubViewport.UPDATE_DISABLED;vp.queue_free()

@@ -20,6 +20,24 @@ def main():
   check(data['renderer']=='forward_plus' and data['driver']=='vulkan' and '6b1d9928' in data['engine']['hash'] and data['engine']['major']==4 and data['engine']['minor']==8 and data['engine']['status']=='stable',arm+' actual pinned native engine and Vulkan')
   check(data['dust_shader']==('res://shaders/impact_textured_dust.gdshader' if arm in ('textured','legacy-air') else 'res://shaders/impact_dust.gdshader'),arm+' actual dust shader path')
   check(data['neutral_taa']==False and data['valid_alpha_frames']>=3,arm+' actual mixed neutral alpha and diagnostics TAA disabled only')
+  # Isolated fixture root adjustment can occur only after a real observed
+  # framebuffer mismatch; verify the raw receipt, not a resampled image.
+  layout=data['actual_root_layout']
+  diag=folder/'readback-diagnostic'
+  check(json.loads((diag/'root-layout.json').read_text())==layout,arm+' raw root layout receipt exact')
+  before,after=layout['before'],layout['after']
+  check(not before['image_empty'] and not after['image_empty'] and after['actual_image_size']==[320,240] and after['window_size']==[320,240],arm+' actual original and final root readback dimensions')
+  check(before['quality']==after['quality'] and before['content_scale_mode']==after['content_scale_mode'] and before['content_scale_aspect']==after['content_scale_aspect'] and before['content_scale_factor']==after['content_scale_factor'],arm+' actual root render quality/settings unchanged')
+  if layout['changed_content_scale_size']:
+   check(before['actual_image_size']!=[320,240] and before['window_size']==[320,240] and before['content_scale_size']==[1600,900] and after['content_scale_size']==[320,240] and before['content_scale_factor']==1.,arm+' observed mismatch only, tiny diagnostic logical layout adjustment')
+  else:
+   check(before==after and before['actual_image_size']==[320,240],arm+' correct original actual root layout retained')
+  diagnostics=[json.loads(line) for line in (diag/'readback.jsonl').read_text().splitlines() if line]
+  check(diagnostics[0]==before and (not layout['changed_content_scale_size'] or diagnostics[1]==after),arm+' actual preflight readback rows')
+  rendered=[d for d in diagnostics if d['label'].startswith(('full-','neutral-'))]
+  check([d['label'] for d in rendered]==[f'{k}-{tick:02d}.png' for tick in TICKS for k in ('full','neutral')],arm+' ten actual draw readback rows')
+  check(all(not d['image_empty'] and d['actual_image_size']==[320,240] and d['actual_texture_size']==[320,240] and d['actual_image_format']>=0 and d['png_save_status']==0 for d in rendered),arm+' actual unresized framebuffer sizes/formats and save results')
+  check(all(d['quality']==after['quality'] for d in rendered if d['label'].startswith('full-')),arm+' actual root quality unchanged at every draw')
   expected_air='res://shaders/impact_air_ring_legacy.gdshader' if arm=='legacy-air' else ('res://shaders/impact_textured_dust.gdshader' if arm=='textured' else 'res://shaders/impact_air_ring.gdshader')
   check(data['air_shader']==expected_air,arm+' actual ring/gust shader path')
   check(tuple(x['draw_tick'] for x in data['rows'])==TICKS,arm+' exact actual draw ticks')
