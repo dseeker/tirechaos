@@ -1,0 +1,202 @@
+name: Desktop Ring and Trials actual native logical qualification (held)
+on:
+  push:
+    branches:
+      - godot/future-v046-desktop-ring-trials-actual-qa
+permissions:
+  contents: read
+concurrency:
+  group: desktop-ring-trials-exact-actual-single
+  cancel-in-progress: false
+env:
+  SOURCE: 36fa9d729babc73c3cf54f7189171503cbae5fbc
+  TREE: 71fa1ca6f30e0692602c13989cc2afbb84bf8159
+jobs:
+  native:
+    if: github.ref == 'refs/heads/godot/future-v046-desktop-ring-trials-actual-qa' && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - id: narrow
+            sizes: '720x400 800x450'
+          - id: normal
+            sizes: '960x540 1280x720'
+          - id: wide
+            sizes: '1600x900 1920x810'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    env:
+      SIZES: ${{ matrix.sizes }}
+    steps:
+      - name: Initialize raw and immutable one-attempt identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/tc-native-ring-trials-raw"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-desktop-ring-trials-actual-qa
+          printf '{"source":"%s","tree":"%s","workflow":"%s","run_id":"%s","sizes":"%s","actual_native_logical":true,"native_raster_proven":false,"public_release":false}\n' "$SOURCE" "$TREE" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$SIZES" > "$RAW/identity.json"
+      - name: Checkout exact held workflow child, no credentials retained
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify source ancestry and exact relevant tracked fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/desktop-ring-trials-actual-qa.yml
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git show -s --format=%H%n%T%n%P HEAD | tee "$RAW/git.txt"
+          for spec in             godot/scripts/advanced_trials.gd:09ff9c48a65a4d2ae7768491c35f3ba2b3d3543d             godot/scripts/experimental_features.gd:48492cc7151b951bd1975fda1a7ffec1fba4abac             godot/scripts/golf_timing_hud.gd:776c65972a9b85c05aee4ce8bd1dcefb5b284b3a             godot/scripts/trial_run_hud.gd:3fb0f1b61c39f29a08529561557ecd5d74b5ffcb             godot/tests/ring_compact_loft_review_qa.gd:ed8c6c0382fc325b760b0302e669dd9eea098d25             godot/tests/trial_run_hud_review_qa.gd:ce1b2422bfa8fa81dbb7f699bfc7200939da97fe             godot/tests/experimental_features_native_qa.gd:514a96088ad6ab218997ea3262a49184f3a89c68; do
+            p="${spec%:*}"; want="${spec##*:}"
+            test "$(git rev-parse "$SOURCE:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+            printf '%s %s\n' "$p" "$want"
+          done | tee "$RAW/source-pins.txt"
+      - name: Install actual official pinned Godot 4.8
+        shell: bash
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/tc-ring-engine"; mkdir -p "$work"; cd "$work"
+          zip=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 300 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$zip" -o "$zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $zip" | sha256sum -c | tee "$RAW/editor-archive-sha.txt"
+          unzip -tq "$zip"; unzip -q "$zip"
+          godot="$work/Godot_v4.8-stable_linux.x86_64"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $godot" | sha256sum -c | tee "$RAW/editor-binary-sha.txt"
+          "$godot" --version | tee "$RAW/editor-version.txt"
+          grep -Fx 4.8.stable.official.6b1d9928d "$RAW/editor-version.txt"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+      - name: Actual full source import and both exact route fixture parsers
+        timeout-minutes: 22
+        shell: bash
+        run: |
+          set -euo pipefail
+          for key in XDG_DATA_HOME XDG_CONFIG_HOME XDG_CACHE_HOME XDG_RUNTIME_DIR; do
+            d="$RUNNER_TEMP/tc-ring-import/$key"; mkdir -p "$d"; chmod 700 "$d"; export "$key=$d"
+          done
+          "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee "$RAW/import.log"
+          if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$RAW/import.log"; then exit 1; fi
+          for p in trial_run_hud_review_qa ring_compact_loft_review_qa experimental_features_native_qa; do
+            "$GODOT" --headless --path godot --script "res://tests/$p.gd" --check-only 2>&1 | tee "$RAW/$p-parser.log"
+            if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$RAW/$p-parser.log"; then exit 1; fi
+          done
+          git diff --binary > "$RAW/after-import.patch"
+          test ! -s "$RAW/after-import.patch"
+      - name: Genuine native GUI nodes and actual physics routes, independent arms
+        timeout-minutes: 55
+        shell: bash
+        run: |
+          set -euo pipefail
+          failures=0
+          run_arm() {
+            local dest="$1" test="$2"; shift 2
+            mkdir -p "$dest"
+            local key d
+            for key in XDG_DATA_HOME XDG_CONFIG_HOME XDG_CACHE_HOME XDG_RUNTIME_DIR; do
+              d="$dest/$key"; mkdir -p "$d"; chmod 700 "$d"; export "$key=$d"
+            done
+            local args=("$GODOT" --headless --path godot --fixed-fps 120 --script "res://tests/$test.gd" -- "$@" "--trace=$dest/actual.jsonl")
+            printf '%q ' "${args[@]}" > "$dest/command.txt"; printf '\n' >> "$dest/command.txt"
+            local rc=0
+            timeout --signal=INT --kill-after=20s 240s "${args[@]}" > "$dest/console.log" 2>&1 || rc=$?
+            printf '%s\n' "$rc" > "$dest/exit.txt"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script|^FAIL ' "$dest/console.log"; then failures=$((failures+1)); fi
+          }
+          for size in $SIZES; do
+            w="${size%x*}"; h="${size#*x}"
+            # All seven original modes, Ring reflow ON and rail independently toggled.
+            for arm in stock positive negative; do
+              flags=(--ring-compact-loft-hud)
+              expect=off
+              if [[ "$arm" != stock ]]; then flags+=(--trial-run-hud-review); fi
+              if [[ "$arm" == negative ]]; then flags+=(--no-trial-run-hud-review); fi
+              if [[ "$arm" == positive ]]; then expect=on; fi
+              run_arm "$RAW/$size/rail-$arm" trial_run_hud_review_qa --execute-trial-live-hud-qa --capture-mode "--trial-live-hud-width=$w" "--trial-live-hud-height=$h" "--trial-live-hud-expect=$expect" "${flags[@]}"
+            done
+            # Actual complete 100-point Ring Toss, same Ring controls with each rail arm.
+            for arm in stock positive negative; do
+              flags=(--ring-compact-loft-hud)
+              if [[ "$arm" != stock ]]; then flags+=(--trial-run-hud-review); fi
+              if [[ "$arm" == negative ]]; then flags+=(--no-trial-run-hud-review); fi
+              run_arm "$RAW/$size/ring-$arm" ring_compact_loft_review_qa --execute-ring-compact-loft-qa --capture-mode --ring-compact-loft-qa-expect=on "--ring-compact-loft-qa-width=$w" "--ring-compact-loft-qa-height=$h" "${flags[@]}"
+            done
+          done
+          printf '%s\n' "$failures" > "$RAW/actual-arm-failures.txt"
+          test "$failures" = 0
+      - name: Independent strict original physical/UI comparisons
+        if: always()
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' 2>&1 | tee "$RAW/independent-comparator.log"
+          import json,os,pathlib
+          p=pathlib.Path(os.environ["RAW"]);modes=["bowling","curling","derby","ring","golf","artist","speed"]
+          result={"source":os.environ["SOURCE"],"native_raster_proven":False,"sizes":{},"status":"RED_PENDING"}
+          def read(size,arm,prefix):
+              d=p/size/arm
+              assert (d/"exit.txt").read_text().strip()=="0",(size,arm)
+              rows=[json.loads(l[len(prefix):]) for l in (d/"console.log").read_text().splitlines() if l.startswith(prefix)]
+              assert len(rows)==1 and rows[0]["failures"]==0 and rows[0]["checks"]>0,(size,arm)
+              return rows[0]
+          for size in os.environ["SIZES"].split():
+              r={};t={}
+              for arm in ("stock","positive","negative"):
+                  r[arm]=read(size,"rail-"+arm,"TRIAL HUD ACTUAL ")
+                  t[arm]=read(size,"ring-"+arm,"RING COMPACT ACTUAL ")
+                  x=r[arm]
+                  assert [m["mode"] for m in x["modes"]]==modes and all(m["same_scene_resume"] and len(m["rows"])==3 for m in x["modes"]),(size,arm)
+                  assert x["expected"]==(arm=="positive") and t[arm]["expected"] is True
+                  assert t[arm]["actual_result"]["points"]==100 and t[arm]["actual_result"]["landed"] is True
+              def phys(x):return [(m["mode"],[z["physical"] for z in m["rows"]]) for m in x["modes"]]
+              assert phys(r["stock"])==phys(r["positive"])==phys(r["negative"]),(size,"original exact actual rail physical sampled parity")
+              assert t["stock"]["actual_result"]==t["positive"]["actual_result"]==t["negative"]["actual_result"],(size,"actual Ring score/result parity")
+              result["sizes"][size]={"rail_checks":{k:x["checks"] for k,x in r.items()},"ring_checks":{k:x["checks"] for k,x in t.items()},"actual_physical_sample_parity":True,"actual_ring_result_parity":True}
+          result["status"]="GREEN"
+          (p/"independent-result.json").write_text(json.dumps(result,indent=2)+"\n")
+          print(json.dumps(result))
+          PY
+      - name: Final exact source guard, logs even after failure
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --binary > "$RAW/final-tracked.patch"
+          git status --porcelain --untracked-files=all | tee "$RAW/final-status.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$TREE"
+          test -z "$(git diff --name-only HEAD)"
+          test ! -s "$RAW/final-tracked.patch"
+          # Godot may create UID files for original held new GDScript/test files.
+          # Record, never commit, and reject any unrelated nontracked mutation.
+          python3 - <<'PY'
+          import os,pathlib,re,subprocess
+          p=pathlib.Path(os.environ["RAW"])
+          allowed={"godot/scripts/trial_run_hud.gd.uid","godot/tests/trial_run_hud_review_qa.gd.uid","godot/tests/ring_compact_loft_review_qa.gd.uid"}
+          rows=[x for x in subprocess.check_output(["git","ls-files","--others","--exclude-standard"],text=True).splitlines() if x]
+          assert set(rows)<=allowed,rows
+          for name in rows:assert re.fullmatch(r"uid://[a-z0-9]+\n?",pathlib.Path(name).read_text()),name
+          print("Recorded generated UID-only paths",rows)
+          PY
+      - name: Preserve all exact raw actual route logs and partial diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-ring-trials-actual-${{ matrix.id }}-raw
+          path: ${{ runner.temp }}/tc-native-ring-trials-raw/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
