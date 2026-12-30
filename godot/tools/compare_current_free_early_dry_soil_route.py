@@ -97,7 +97,7 @@ def verify(folder,arm):
     assert launch["tire"]==launch_ready["actual_pose"] and launch["tick"]==0 and close(mag(launch["velocity"]),13,.001) and launch["state"]=="RUNNING" and launch["score"]==0
     pe=[e for e in trace if e["event"]=="exploration_placement"];assert len(pe)==1
     e=pe[0]["data"];assert e["career_recorded"] is False and e["tire_id"]=="child_bike" and e["stage"]==0 and e["position"]==place["actual_pose"]["origin"] and close(e["ground_y"],place["actual_ground"][1]) and close(e["normal_y"],place["actual_ground_normal"][1])
-    le=[e for e in trace if e["event"]=="launch"];assert len(le)==1 and le[0]["physics_tick"]>pe[0]["physics_tick"] and close(le[0]["data"]["speed"],13,.001)
+    le=[e for e in trace if e["event"]=="launch"];assert len(le)==1 and le[0]["seq"]>pe[0]["seq"] and le[0]["monotonic_usec"]>pe[0]["monotonic_usec"] and le[0]["physics_tick"]>=pe[0]["physics_tick"] and le[0]["trial"]>pe[0]["trial"] and close(le[0]["data"]["speed"],13,.001)
     rows=grp("tick"); views=grp("dry_view")
     assert [r["tick"] for r in rows]==list(range(1,N+1)) and tuple(v["tick"] for v in views)==DRY_VIEWS and result["last"]==rows[-1]
     assert all(r["state"]=="RUNNING" and not r["hits"] and r["score"]==0 and r["time_scale"]==1 for r in rows)
