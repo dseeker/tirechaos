@@ -1,0 +1,171 @@
+# HELD workflow-only. Two actual native Free Exploration root readback diagnostics; never publish.
+name: HELD desktop actual native root readback diagnostic
+'on':
+  push:
+    branches: ['godot/desktop-free-native-root-readback-run']
+permissions:
+  contents: read
+concurrency:
+  group: held-desktop-free-native-root-readback
+  cancel-in-progress: false
+jobs:
+  native-free-root-readback:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/desktop-free-native-root-readback-run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 27
+    env:
+      QA_SOURCE: '7c03841f3aa7bf206e93ee705259010ef45f8384'
+      QA_TREE: 'b0ebe1655ccd93836e4da6c4511d8188bccea09d'
+      QA_RUNTIME: 'dd07b04f681842775796edee46d57fba90e19275'
+      QA_WORKFLOW: '.github/workflows/held-desktop-free-native-root-readback.yml'
+      GODOT_ZIP_SHA: 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893'
+      GODOT_BIN_SHA: '282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: false
+      - name: Exact source parent, source art and immutable local qualification
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = 'refs/heads/godot/desktop-free-native-root-readback-run'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object 'godot/scripts/dry_soil_grit.gd')" = 'ce5595520c6d58e735097af4614a023553cdd254'
+          test "$(git hash-object 'godot/scripts/tire_terrain_fx.gd')" = 'ffe77e0ed8ff322fcaa202cbe1547d71bf27e213'
+          test "$(git hash-object 'godot/scripts/material_shard_fx.gd')" = '1916950ef5e1da8811d77a2d677de6c927bf157b'
+          test "$(git hash-object 'godot/scripts/experimental_features.gd')" = '5c55426ae4eaab6d446044e1488c46f54984a23a'
+          test "$(git hash-object 'godot/scripts/descent.gd')" = 'c93d1b180df27e025340efc77b55611ae9fd08c7'
+          test "$(git hash-object 'godot/scripts/player_settings.gd')" = 'fe514b00ec7df6b58cee1d7a94ea3c79db97e501'
+          test "$(git hash-object 'godot/scripts/impact_framing.gd')" = '3c02cf172e07234cb819b8550cec3ad4d9999c6b'
+          test "$(git hash-object 'godot/scripts/free_explore_placement.gd')" = '132090d552598ae1063d3632ce3a733b6084dec5'
+          test "$(git hash-object 'godot/scripts/free_explore_panel.gd')" = '83ec9087a200e24c1337934d100482d7a1e82493'
+          test "$(git hash-object 'godot/scripts/free_explore_map.gd')" = '0ae20d4f024aedada325185c5387bdd4a1f17076'
+          test "$(git hash-object 'godot/scripts/descent_camera.gd')" = '30cfa2c8c1761d2ad2c1e2cdb37a1d07d118d966'
+          test "$(git hash-object 'godot/scripts/world_preview_profile.gd')" = 'bd6af2403c2ec5095af41bef101e27dd502be19d'
+          test "$(git hash-object 'godot/scripts/irish_regional_terrain.gd')" = '2b5974484c674aa6be7163f221ab9649b53a6918'
+          test "$(git hash-object 'godot/scenes/descent_explore.tscn')" = '1f04fe7c81a569d14c92715a3b33a303ab277520'
+          test "$(git hash-object 'godot/shaders/impact_dust.gdshader')" = '10a04b3e91df7c9ad60b764e690dbdc66614d386'
+          test "$(git hash-object 'godot/project.godot')" = 'ea29b8f6ef9dd252b7752f0157e5d4985cf7238f'
+          test "$(git hash-object 'godot/tests/current_free_early_dry_soil_route_qa.gd')" = 'd6b5602405100955759d38263fa862046f95f759'
+          test "$(git hash-object 'godot/tools/compare_current_free_early_dry_soil_route.py')" = '250563db14fc91fad152ab5c8359af3b19f931c0'
+          test "$(git hash-object 'godot/tests/current_free_early_dry_soil_native_qa.gd')" = 'bb0e54daa5fc55553e73c42578a7e7453e8bcd32'
+          test "$(git hash-object 'godot/tools/compare_current_free_early_dry_soil_native.py')" = '72993f851651e3d6349795abb9b3a7311abe2874'
+          test "$(git hash-object 'godot/docs/DESKTOP-DRY-GRIT-NATIVE-FREE-REVIEW.md')" = '5923229f3a8d27ae31f7491eaaf407025241b7c4'
+          test "$(git hash-object 'godot/tests/current_free_native_root_readback_qa.gd')" = 'aec273a2ae426d391acf095f6ac395a657d7a351'
+          test "$(git hash-object 'godot/tools/compare_current_free_native_root_readback.py')" = 'ed0c0c1311fb20095bb5b17760b719cb19765528'
+          test "$(git hash-object 'godot/docs/DESKTOP-FREE-NATIVE-ROOT-READBACK-RED.md')" = 'ef0dc50c86249b6f6d161301acbc987968cfb977'
+          cat > review/expected-source-assets.sha256 <<'EOF'
+          e6b353085d0fc0062832e70cfdf1b77f8b886a1fbb303541479e4f99a3b3ee79  godot/assets/terrain/grass_path_2_albedo.jpg
+          c8d35e03a2d2b2dfb39d686e44e45b9ceff3bdc5e9ed9e82393997b1d2a48880  godot/assets/terrain/rock_ground_02_albedo.jpg
+          EOF
+          sha256sum -c review/expected-source-assets.sha256 | tee review/source-assets.log
+          cat > review/previous-actual-native-layout-red.txt <<'EOF'
+          Actual official run52830033474 RED all3 native preflight, prior headless historical exact GREEN.
+          Artifact18274805747 SHA a2b13886375a80c8acde7c52894657fef0b9e86bab5c6f1340745791fd63fbe0, 335666 bytes, 72 entries CRC clean, zero PNG.
+          Actual root window960x540, logical1600x900, reported ViewportTexture576x324; actual raw Image readback was never called.
+          Prior physical/art acceptance remains RED. This is separate readback-only diagnostic, not native dry art retry.
+          EOF
+          test -z "$(git status --porcelain --untracked-files=no)"
+          git rev-parse HEAD HEAD^ HEAD^{tree} > review/source-runner.txt
+          git ls-tree -r -l "$QA_SOURCE" -- godot > review/exact-source-tree.txt
+          test "$(wc -l < review/exact-source-tree.txt)" = 3682
+          git status --porcelain --untracked-files=all -- godot > review/pre-import-total-source-status.txt
+          cat /etc/os-release >> review/source-runner.txt
+          uname -a >> review/source-runner.txt
+          free -m >> review/source-runner.txt
+          grep -Eq '^VERSION_ID="?26\.04"?$' /etc/os-release
+      - name: Exact official engine and actual CPU Vulkan adapter
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools time unzip python3-pil
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools time unzip python3-pil | tee review/packages.txt
+          /usr/bin/python3 -c 'from PIL import Image,ImageStat'
+          curl -fL --retry 2 --max-time 120 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          echo "$GODOT_ZIP_SHA  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          G="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64"
+          echo "$GODOT_BIN_SHA  $G" | sha256sum -c -
+          test "$("$G" --version)" = '4.8.stable.official.6b1d9928d'
+          "$G" --version | tee review/godot-version.txt
+          echo "GODOT=$G" >> "$GITHUB_ENV"
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -maxdepth 1 -type f -name 'lvp_icd*.json' | sort)
+          printf '%s\n' "${icds[@]}" > review/vulkan-candidate-list.txt
+          valid=()
+          for icd in "${icds[@]}"; do
+            name="$(basename "$icd")"
+            if env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "review/$name.log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "review/$name.log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "review/$name.log"; then valid+=("$icd"); fi
+          done
+          test "${#valid[@]}" = 1
+          icd="${valid[0]}"
+          sha256sum "$icd" > review/actual-selected-icd.sha256
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+      - name: Fresh actual import and exact source fixture parsers
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          trap 'git status --porcelain --untracked-files=all -- godot > review/import-final-total-source-status.txt; git diff --binary HEAD -- > review/import-final-tracked.patch' EXIT
+          profile="$RUNNER_TEMP/import-profile"
+          mkdir -p "$profile"/{config,data,cache}
+          timeout --signal=TERM --kill-after=5 300 /usr/bin/time -v -o review/import-time.txt env XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee review/import.log
+          ! grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' review/import.log
+          for script in current_free_native_root_readback_qa; do
+            timeout 40s env XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" "$GODOT" --headless --path godot --check-only --script "res://tests/$script.gd" 2>&1 | tee "review/$script-parser.log"
+            ! grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' "review/$script-parser.log"
+          done
+          /usr/bin/python3 -B -c 'import ast,pathlib; ast.parse(pathlib.Path("godot/tools/compare_current_free_native_root_readback.py").read_text())'
+          test -z "$(git status --porcelain --untracked-files=no)"
+          sha256sum -c review/expected-source-assets.sha256 | tee review/post-import-source-assets.log
+      - name: Actual project-default versus requested960 native root readbacks
+        timeout-minutes: 9
+        run: |
+          set -euo pipefail
+          mkdir -p review/native
+          failures=0
+          for layout in default 960; do
+            profile="$RUNNER_TEMP/native-root-readback-$layout"
+            dir="$PWD/review/native/$layout"
+            test ! -e "$profile" && test ! -e "$dir"
+            mkdir -p "$profile"/{config,data,cache}
+            resolution=()
+            if [[ "$layout" = 960 ]]; then resolution+=(--resolution 960x540); fi
+            cmd=("$GODOT" --path godot --fixed-fps 120 "${resolution[@]}" --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --script res://tests/current_free_native_root_readback_qa.gd -- --v04-world-preview --review-native-root-layout --review-arm=stock "--review-layout=$layout" "--review-revision=$QA_RUNTIME" "--capture-dir=$dir" "--trace=$dir/runtime.jsonl" --trace-stride=1)
+            printf '%q ' "${cmd[@]}" > "review/native/$layout-command.txt"
+            status=0
+            timeout --signal=TERM --kill-after=5 215 /usr/bin/time -v -o "review/native/$layout-time.txt" env XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" xvfb-run -a -s '-screen 0 1920x1080x24' bash -c 'set -euo pipefail; xdpyinfo > "$1"; grep -Eq "dimensions:[[:space:]]+1920x1080 pixels" "$1"; shift; exec "$@"' bash "$PWD/review/native/$layout-xdpyinfo.log" "${cmd[@]}" > "review/native/$layout.log" 2>&1 || status=$?
+            printf '%s\n' "$status" > "review/native/$layout-exit.txt"
+            if [[ "$status" != 0 ]] || grep -Eq '(^|[[:space:]])(ERROR:|SCRIPT ERROR:|SHADER ERROR:|FAIL )' "review/native/$layout.log" || ! grep -Eiq 'Vulkan.*(llvmpipe|lavapipe)' "review/native/$layout.log"; then failures=$((failures+1)); fi
+          done
+          printf '%s\n' "$failures" > review/native/actual-arm-failures.txt
+          cmp_status=0
+          /usr/bin/python3 -B godot/tools/compare_current_free_native_root_readback.py --root review/native > review/native/strict-native-readback-diagnostic.json 2>&1 || cmp_status=$?
+          printf '%s\n' "$cmp_status" > review/native/strict-native-readback-diagnostic.exit
+          cat review/native/strict-native-readback-diagnostic.json
+          test "$failures" = 0 && test "$cmp_status" = 0
+          test "$(find review/native -type f -name 'native-root-*.png' | wc -l)" = 4
+      - name: Exact final tracked source and raw status
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          git status --porcelain --untracked-files=no > review/final-source.txt
+          git diff --binary HEAD -- > review/final-tracked.patch
+          git status --porcelain --untracked-files=all -- godot > review/final-total-source-status.txt
+          test ! -s review/final-source.txt && test ! -s review/final-tracked.patch
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-desktop-free-native-root-readback-${{ github.run_id }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: review/
