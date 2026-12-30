@@ -154,12 +154,12 @@ func _run()->void:
 			# Source direct-state pose and scene publication can differ by one
 			# publication callback. Require same exact actual velocity and a
 			# uniquely associated physical pose; publish residual, not hide it.
-			var n:=int(row.frame)
-			if n not in [first_solver,first_solver+1]:continue
-			var p:=_untransform(row.piano_pose)
-			var dr:=p.origin.distance_to(actual_pose.origin)
-			var db:=maxf(maxf(p.basis.x.distance_to(actual_pose.basis.x),p.basis.y.distance_to(actual_pose.basis.y)),p.basis.z.distance_to(actual_pose.basis.z))
-			if row.piano_v==c.body_after and dr<=.0001 and db<=.0001:matches.append({"frame":n,"position_error_m":dr,"basis_error":db})
+			var publication_frame:int=int(row.frame)
+			if publication_frame not in [first_solver,first_solver+1]:continue
+			var published_pose:Transform3D=_untransform(row.piano_pose)
+			var dr:float=published_pose.origin.distance_to(actual_pose.origin)
+			var db:float=maxf(maxf(published_pose.basis.x.distance_to(actual_pose.basis.x),published_pose.basis.y.distance_to(actual_pose.basis.y)),published_pose.basis.z.distance_to(actual_pose.basis.z))
+			if row.piano_v==c.body_after and dr<=.0001 and db<=.0001:matches.append({"frame":publication_frame,"position_error_m":dr,"basis_error":db})
 		if matches.size()==1:
 			anchor=matches[0]
 			for row in rows:
