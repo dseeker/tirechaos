@@ -41,6 +41,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"material_shard_tier","Material-specific impact fragments","Irregular textured solid fragments tumble among fine contact particles. Requires textured surface effects.",false,Support.ANY,["--material-shard-tier"],["--legacy-decorative-contact-mesh","--no-material-shard-tier"],[],["res://assets/impact_fx/contact_chips.png"]),
 			Definition.new(&"impact_material_only","Desktop • textured hard impacts","Native Forward+ irregular textured splinters and contact chips on hard impacts; normal rolling dust, ground vegetation and powers retain their selected backends.",false,Support.FORWARD_PLUS,["--impact-material-only"],["--no-impact-material-only","--legacy-decorative-contact-mesh"],[],["res://assets/impact_fx/contact_chips.png","res://assets/terrain/farm_wood_albedo.jpg","res://assets/models/barrel_barrel_03_diff_1k.jpg","res://assets/terrain/rock_ground_02_albedo.jpg","res://assets/tires/tire_scan_color.jpg"]),
 			Definition.new(&"impact_textured_dust","Desktop • textured hard-impact dust","Native Forward+ source-shaped dust and directional ground gust; requires Desktop textured hard impacts. Existing splinters and physical impacts are unchanged.",false,Support.FORWARD_PLUS,["--impact-textured-dust"],["--no-impact-textured-dust"],[],["res://assets/surface_fx/contact_atlas.png","res://shaders/impact_textured_dust.gdshader"]),
+			Definition.new(&"dry_soil_grit","Desktop • dry soil contact grit","Native Forward+ small source-textured soil clods and mineral grains from genuine dry dirt contacts. Original fine rolling dust is retained; not wet mud, and no collision or score changes.",false,Support.FORWARD_PLUS,["--dry-soil-grit"],["--no-dry-soil-grit"],[],["res://assets/terrain/grass_path_2_albedo.jpg","res://assets/terrain/rock_ground_02_albedo.jpg"]),
 			Definition.new(&"stable_regional_ground_stream","Stable regional vegetation stream","Prefetches nearby ground ecology and avoids visible grass-root replacement around the tire on supported regional terrain.",false,Support.ANY,["--stable-regional-ground-stream"],["--legacy-ground-stream","--no-stable-regional-ground-stream"]),
 			Definition.new(&"hud_motion_review","Cinematic HUD refinement","Optional compact and higher-contrast HUD, accurate speed readout and restrained motion. Comfort settings still apply.",false,Support.ANY,["--hud-motion-review"],["--no-hud-motion-review"]),
 			Definition.new(&"real_carton_material","Source-textured cardboard","Real sourced cardboard albedo, normal and roughness on existing lightweight carton panels; original physics remains unchanged.",false,Support.ANY,["--real-carton-material"],["--no-real-carton-material"],[],["res://assets/carton_source/Cardboard001_1K-JPG_Color.jpg","res://assets/carton_source/Cardboard001_1K-JPG_NormalGL.jpg","res://assets/carton_source/Cardboard001_1K-JPG_Roughness.jpg","res://assets/carton_source/original_produce_ink.svg"])
@@ -71,7 +72,7 @@ static func begin_session(values:Dictionary)->void:
 	_session=validate(values)
 	for spec in definitions():_active[spec.id]=requested(spec.id)
 	for spec in definitions():
-		_effective[spec.id]=bool(_active[spec.id]) and (spec.id!=&"material_shard_tier" or bool(_active[&"surface_fx_textured"])) and _desktop_impact_available(spec.id) and (spec.id!=&"impact_textured_dust" or (bool(_active[&"impact_material_only"]) and _desktop_impact_available(&"impact_material_only")))
+		_effective[spec.id]=bool(_active[spec.id]) and (spec.id!=&"material_shard_tier" or bool(_active[&"surface_fx_textured"])) and _desktop_impact_available(spec.id) and (spec.id!=&"dry_soil_grit" or not bool(_active[&"surface_fx_textured"])) and (spec.id!=&"impact_textured_dust" or (bool(_active[&"impact_material_only"]) and _desktop_impact_available(&"impact_material_only")))
 	_latched=true
 
 static func _flag_matches(flag:String,args:PackedStringArray)->bool:
@@ -100,13 +101,13 @@ static func _qa_baseline(args:PackedStringArray)->bool:
 	return "--capture-mode" in args or "--baseline-world-preview" in args
 
 # Explicit CLI normally requests unsupported old backends for fallback QA.
-# These two new desktop visuals must never switch on under Web/mobile/GL.
+# These optional desktop material effects must never switch on under Web/mobile/GL.
 # Headless is source-material qualification only, never a renderer claim.
 static func desktop_impact_backend_supported(web:bool,mobile:bool,renderer:String,headless:bool,physical:bool)->bool:
 	return not web and not mobile and (renderer=="forward_plus" or headless) and physical
 
 static func _desktop_impact_available(id:StringName)->bool:
-	if id not in [&"impact_material_only",&"impact_textured_dust"]:return true
+	if id not in [&"impact_material_only",&"impact_textured_dust",&"dry_soil_grit"]:return true
 	return desktop_impact_backend_supported(OS.has_feature("web"),OS.has_feature("mobile"),RenderingServer.get_current_rendering_method(),DisplayServer.get_name()=="headless",bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))) and unavailable_reason(id).is_empty()
 
 static func unavailable_reason(id:StringName)->String:
@@ -115,7 +116,7 @@ static func unavailable_reason(id:StringName)->String:
 	var web:=OS.has_feature("web")
 	var renderer:=RenderingServer.get_current_rendering_method()
 	var forward:=renderer=="forward_plus" or DisplayServer.get_name()=="headless"
-	if id in [&"impact_material_only",&"impact_textured_dust"] and not desktop_impact_backend_supported(web,OS.has_feature("mobile"),renderer,DisplayServer.get_name()=="headless",bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))):
+	if id in [&"impact_material_only",&"impact_textured_dust",&"dry_soil_grit"] and not desktop_impact_backend_supported(web,OS.has_feature("mobile"),renderer,DisplayServer.get_name()=="headless",bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false))):
 		return "Desktop Forward+ only • original contact effects retained"
 	if spec.support in [Support.DESKTOP,Support.FORWARD_PLUS,Support.TERRAIN3D,Support.VOXEL] and web:
 		return "Desktop only • browser keeps its existing fallback"
@@ -161,7 +162,7 @@ static func requested(id:StringName,args:PackedStringArray=OS.get_cmdline_user_a
 	return _requested_from(id,args,preferences,_session)
 
 static func effective_requested(id:StringName,args:PackedStringArray=OS.get_cmdline_user_args(),preferences:=true)->bool:
-	return requested(id,args,preferences) and (id!=&"material_shard_tier" or requested(&"surface_fx_textured",args,preferences)) and _desktop_impact_available(id) and (id!=&"impact_textured_dust" or (requested(&"impact_material_only",args,preferences) and _desktop_impact_available(&"impact_material_only")))
+	return requested(id,args,preferences) and (id!=&"material_shard_tier" or requested(&"surface_fx_textured",args,preferences)) and _desktop_impact_available(id) and (id!=&"dry_soil_grit" or not requested(&"surface_fx_textured",args,preferences)) and (id!=&"impact_textured_dust" or (requested(&"impact_material_only",args,preferences) and _desktop_impact_available(&"impact_material_only")))
 
 # Constant-time read during a hot terrain or particle path. The current
 # launch's CLI and saved choices are resolved once, before the game loads.
@@ -180,11 +181,14 @@ static func status(id:StringName,saved:Dictionary)->Dictionary:
 	var active:bool=bool(_active.get(id,false)) if _latched else requested(id)
 	var effective:=runtime_requested(id)
 	var next_requested:=_requested_from(id,args,true,saved)
-	var dependency_blocked:bool=(id==&"material_shard_tier" and not _requested_from(&"surface_fx_textured",args,true,saved)) or (id==&"impact_textured_dust" and (not _requested_from(&"impact_material_only",args,true,saved) or not _desktop_impact_available(&"impact_material_only")))
+	var dependency_blocked:bool=(id==&"material_shard_tier" and not _requested_from(&"surface_fx_textured",args,true,saved)) or (id==&"dry_soil_grit" and _requested_from(&"surface_fx_textured",args,true,saved)) or (id==&"impact_textured_dust" and (not _requested_from(&"impact_material_only",args,true,saved) or not _desktop_impact_available(&"impact_material_only")))
 	var next_effective:bool=next_requested and not dependency_blocked and _desktop_impact_available(id) and (id!=&"impact_textured_dust" or _desktop_impact_available(&"impact_material_only"))
 	var locked:bool=override is bool or _qa_baseline(args)
 	var base_available:=reason.is_empty()
-	if dependency_blocked and base_available:reason="Enable Desktop textured hard impacts first • saved dust choice is retained" if id==&"impact_textured_dust" else "Enable Textured surface and contact effects first • saved fragment choice is retained"
+	if dependency_blocked and base_available:
+		if id==&"dry_soil_grit":reason="Disable overlapping Textured surface and contact effects first • saved dry grit choice is retained"
+		elif id==&"impact_textured_dust":reason="Enable Desktop textured hard impacts first • saved dust choice is retained"
+		else:reason="Enable Textured surface and contact effects first • saved fragment choice is retained"
 	return {"id":String(id),"available":reason.is_empty(),"reason":reason,"default_on":spec.default_on,"persistent":persistent,"saved":stored,"session_requested":active,"runtime_effective":effective,"next_effective":next_effective,"dependency_blocked":dependency_blocked,"cli_locked":locked,"pending_restart":base_available and not locked and (stored!=active or effective!=next_effective),"apply":"next application startup"}
 
 static func snapshot(saved:Dictionary)->Dictionary:

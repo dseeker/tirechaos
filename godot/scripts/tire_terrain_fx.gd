@@ -27,6 +27,8 @@ var smoothed_visual_alpha:=0.0
 const SURFACE_ATLAS=preload("res://scripts/surface_particle_atlas.gd")
 const ROLLING_ATLAS=preload("res://scripts/rolling_surface_particles.gd")
 var surface_sprites:Node3D
+const DRY_GRIT=preload("res://scripts/dry_soil_grit.gd")
+var dry_grit:DrySoilGrit
 
 static func profile(kind:String,speed:float,slip:float,load_ratio:float,low:bool)->Dictionary:
 	if kind not in ["DIRT","GRASS"] or speed<.8 or load_ratio<=0:return {}
@@ -54,6 +56,8 @@ func initialize(low:bool)->void:
 	physical_rolling_style=SURFACE_ATLAS.enabled()
 	if SURFACE_ATLAS.enabled():
 		surface_sprites=ROLLING_ATLAS.new();add_child(surface_sprites);surface_sprites.configure(low,DisplayServer.get_name()!="headless")
+	if DrySoilGrit.active():
+		dry_grit=DRY_GRIT.new();add_child(dry_grit);dry_grit.configure(DisplayServer.get_name()!="headless")
 	if DisplayServer.get_name()=="headless":return
 	build_rolling_dust()
 
@@ -95,6 +99,7 @@ func reset_run()->void:
 	dust_contact_frames=0
 	presentation.clear();smoothed_visual_alpha=0.
 	if is_instance_valid(surface_sprites):surface_sprites.reset()
+	if is_instance_valid(dry_grit):dry_grit.reset()
 	if is_instance_valid(dust):dust.restart();dust.emitting=false
 
 func stop()->void:
@@ -105,6 +110,7 @@ func stop()->void:
 	if is_instance_valid(dust):dust.emitting=false
 
 func step(world:MountainWorld,tire:TireDeformableBody,spec:Dictionary,dt:float)->Dictionary:
+	if is_instance_valid(dry_grit):dry_grit.observe_actual(world,tire,spec,dt)
 	if not SURFACE_ATLAS.enabled():return _formal_rolling_step(world,tire,spec,dt)
 	if is_instance_valid(surface_sprites):_observe_actual_surface_sprites(world,tire,spec,dt)
 	var p:=tire.global_position
@@ -187,7 +193,11 @@ func step(world:MountainWorld,tire:TireDeformableBody,spec:Dictionary,dt:float)-
 	return {}
 
 func note_water_contact(actual_wet:bool,dt:float)->void:
+	if is_instance_valid(dry_grit):dry_grit.note_water_contact(actual_wet,dt)
 	if is_instance_valid(surface_sprites):surface_sprites.note_water_contact(actual_wet,dt)
+
+func dry_grit_snapshot()->Dictionary:
+	return dry_grit.snapshot() if is_instance_valid(dry_grit) else {}
 
 func textured_snapshot()->Dictionary:
 	return surface_sprites.snapshot() if is_instance_valid(surface_sprites) else {}

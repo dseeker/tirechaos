@@ -36,10 +36,10 @@ with tempfile.TemporaryDirectory() as tmp:
    click(s['settings_experimental_button_center']);return wait('()=>window.__tireChaosStatus?.experimental_page_visible && !!window.__tireChaosStatus?.experimental_feature_centers',label+'-experiments')
   try:
    d=boot('default');assert d['actual_meadow_backend']['baked'],d
-   a=menu(d,'fresh');assert set(a['experimental_features'])==set(["proton_scatter_bake","avalanche_summit","terrain3d_swiss","terrain3d_caldera","voxel_native","photogrammetry_detail","everest_survey_relief","surveyed_cinema_lighting","standalone_daylight","outdoor_contact_grade","surface_fx_textured","material_shard_tier","stable_regional_ground_stream","hud_motion_review","real_carton_material","impact_material_only","impact_textured_dust"])
-   for key in ('terrain3d_swiss','terrain3d_caldera','voxel_native','photogrammetry_detail','everest_survey_relief','surveyed_cinema_lighting','standalone_daylight','outdoor_contact_grade','impact_material_only','impact_textured_dust'):
+   a=menu(d,'fresh');assert set(a['experimental_features'])==set(["proton_scatter_bake","avalanche_summit","terrain3d_swiss","terrain3d_caldera","voxel_native","photogrammetry_detail","everest_survey_relief","surveyed_cinema_lighting","standalone_daylight","outdoor_contact_grade","surface_fx_textured","material_shard_tier","stable_regional_ground_stream","hud_motion_review","real_carton_material","impact_material_only","impact_textured_dust","dry_soil_grit"])
+   for key in ('terrain3d_swiss','terrain3d_caldera','voxel_native','photogrammetry_detail','everest_survey_relief','surveyed_cinema_lighting','standalone_daylight','outdoor_contact_grade','impact_material_only','impact_textured_dust','dry_soil_grit'):
     x=a['experimental_features'][key];assert not x['available'] and x['reason'] and a['experimental_control_disabled'][key],(key,x)
-   assert all(not a['experimental_features'][k]['runtime_effective'] and not a['experimental_features'][k]['saved'] for k in ('impact_material_only','impact_textured_dust'))
+   assert all(not a['experimental_features'][k]['runtime_effective'] and not a['experimental_features'][k]['saved'] for k in ('impact_material_only','impact_textured_dust','dry_soil_grit'))
    assert a['experimental_features']['proton_scatter_bake']['available'] and a['experimental_features']['avalanche_summit']['available']
    snap('01-web-experiments-default')
    if 'terrain3d_swiss' in a['experimental_feature_centers']:
