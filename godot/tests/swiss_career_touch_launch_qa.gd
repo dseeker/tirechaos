@@ -12,6 +12,7 @@ var nav:Variant
 var review:Variant
 var raw_actions:=0
 var raw_swipes:=0
+var garage_resize_checked:=false
 func _initialize()->void:call_deferred("run")
 func check(ok:bool,label:String)->void:
 	checks+=1;failures+=int(not ok);print(("PASS " if ok else "FAIL ")+label)
@@ -115,11 +116,62 @@ func fixture_profile()->CareerRuntime:
 		runtime.progress.clean_scores[i]=ceili(float(CareerProgress.STAGE_GOALS[i])*1.15)
 	runtime.progress.selected_tire="suv";runtime.selected_id="suv"
 	return runtime
+func garage_geometry(garage:Variant)->Dictionary:
+	var stage_picker:Control=garage.stage_picker
+	var mode_picker:Control=garage.mode_picker
+	var load:Control=garage.short_load_button
+	var back:Control=garage.short_back_button
+	var row:Dictionary={"viewport":str(root.get_visible_rect()),"garage":str(garage.get_global_rect()),"margin":str(garage.short_margin.get_global_rect()),"margin_min":str(garage.short_margin.get_combined_minimum_size()),"contents":str(garage.short_contents.get_global_rect()),"contents_min":str(garage.short_contents.get_combined_minimum_size()),"footer":str(garage.footer_controls.get_global_rect()),"footer_vertical":garage.footer_controls.vertical,"stage":str(stage_picker.get_global_rect()),"stage_clip":str(visible_rect(stage_picker)),"mode":str(mode_picker.get_global_rect()),"mode_clip":str(visible_rect(mode_picker)),"load":str(load.get_global_rect()),"load_clip":str(visible_rect(load)),"return_clip":str(visible_rect(back)),"catalog":str(visible_rect(garage.catalog_scroll)),"hero":str(visible_rect(garage.hero_scroll)),"note":str(visible_rect(garage.mode_note)),"active":garage.touch_short_layout_active}
+	print("GARAGE SHORT ACTUAL GEOMETRY ",JSON.stringify(row))
+	return row
+func garage_fixed_targets(garage:Variant)->bool:
+	return full(garage.stage_picker) and full(garage.mode_picker) and full(garage.short_load_button) and full(garage.short_back_button)
+func garage_compact_target(garage:Variant)->bool:
+	if not garage.touch_short_layout_active or garage.footer_controls.vertical:return false
+	if not garage_fixed_targets(garage) or not root.get_visible_rect().encloses(garage.short_margin.get_global_rect()) or not root.get_visible_rect().encloses(garage.short_contents.get_global_rect()) or not root.get_visible_rect().encloses(garage.mode_note.get_global_rect()):return false
+	if not safe(garage.catalog_scroll) or not safe(garage.hero_scroll):return false
+	for tab in garage.preview_tabs:
+		if not full(tab):return false
+	for view in [garage.true_scale_button,garage.detail_view_button]:
+		if is_instance_valid(view) and view.is_visible_in_tree() and not full(view):return false
+	return true
+func garage_layout_witness(garage:Variant)->bool:
+	garage_geometry(garage)
+	var viewport:=root.get_visible_rect().size
+	var expected:=ExperimentalFeatures.runtime_requested(&"touch_first_controls") and "--no-garage-touch-short-layout" not in OS.get_cmdline_user_args() and viewport.x<1000.0 and viewport.y<560.0
+	check(garage.touch_short_layout_active==expected,"actual short Garage owner matches effective touch and explicit negative")
+	if expected:
+		var fit:=garage_compact_target(garage)
+		check(fit,"actual compact modal, original fixed picker/load/return and both body scroll targets are safely visible")
+		if not fit:return false
+	elif not garage_fixed_targets(garage):
+		check(false,"actual original Garage footer target outside visible viewport; no hidden click")
+		return false
+	if not expected or garage_resize_checked:return true
+	garage_resize_checked=true
+	var ids:=[garage.stage_picker.get_instance_id(),garage.mode_picker.get_instance_id(),garage.short_load_button.get_instance_id(),garage.short_back_button.get_instance_id()]
+	var picks:=[garage.mode_picker.selected,garage.stage_picker.selected]
+	var settings:Variant=root.get_node("PlayerSettings")
+	var quality:int=settings.values.quality
+	var scale:=root.scaling_3d_scale
+	var before:=saved_hash()
+	var callbacks:=[garage.stage_picker.get_signal_connection_list("item_selected").size(),garage.mode_picker.get_signal_connection_list("item_selected").size(),garage.short_load_button.get_signal_connection_list("pressed").size(),garage.short_back_button.get_signal_connection_list("pressed").size()]
+	check(callbacks==[1,1,1,1],"actual original route picker/load/return callbacks exactly once")
+	root.content_scale_size=Vector2i(1280,720);root.size=Vector2i(1280,720);await frames(12)
+	garage_geometry(garage)
+	check(not garage.touch_short_layout_active and garage.short_margin.get_theme_constant("margin_left")==30 and garage.short_breadcrumb.visible and garage.short_collection_hint.visible and garage.short_footer_caption.visible and garage.mode_picker.size_flags_horizontal==garage.short_mode_flags and garage.mode_picker.text_overrun_behavior==garage.short_mode_overrun and garage.stage_picker.text_overrun_behavior==garage.short_stage_overrun and garage_fixed_targets(garage),"actual wide resize restores original layout, typography/flags and visible actions")
+	root.content_scale_size=dims;root.size=dims;await frames(12)
+	garage_geometry(garage)
+	check(root.get_visible_rect().size==Vector2(dims) and garage_compact_target(garage),"actual return to short viewport restores compact fixed targets")
+	check(ids==[garage.stage_picker.get_instance_id(),garage.mode_picker.get_instance_id(),garage.short_load_button.get_instance_id(),garage.short_back_button.get_instance_id()] and picks==[garage.mode_picker.selected,garage.stage_picker.selected] and callbacks==[garage.stage_picker.get_signal_connection_list("item_selected").size(),garage.mode_picker.get_signal_connection_list("item_selected").size(),garage.short_load_button.get_signal_connection_list("pressed").size(),garage.short_back_button.get_signal_connection_list("pressed").size()],"actual resize preserves original controls, selections and callbacks")
+	check(settings.values.quality==quality and is_equal_approx(root.scaling_3d_scale,scale) and saved_hash()==before,"actual layout never modifies renderer quality or disk progression")
+	return failures==0
 func enter_from_garage(runtime:CareerRuntime)->bool:
 	var game:Variant=current_scene
 	check(game.scene_file_path==CAREER and game.career==runtime and game.career_panel.visible,"actual existing Career garage same read-only prior-history runtime")
 	if game.scene_file_path!=CAREER or not game.career_panel.visible:return false
 	var garage:Variant=game.career_panel
+	if not await garage_layout_witness(garage):return false
 	var picker:OptionButton=garage.stage_picker
 	check(not picker.is_item_disabled(4) and picker.selected==4,"actual earned-profile geographic recommendation")
 	if picker.is_item_disabled(4):return false

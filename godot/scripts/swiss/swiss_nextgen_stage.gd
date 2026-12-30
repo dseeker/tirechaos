@@ -148,7 +148,10 @@ func _locked_preview()->void:
 		var p:=world.summit_position()
 		director.position=p+Vector3(-12,10,0)
 		var east:=world.local_from_lv95(SwissTerrain.VALLEYS[0].lv95);director.look_at(Vector3(east.x,world.height(east.x,east.y)+20,east.y))
-		if controls!=null:controls.text=("SWISS ALPS | EQUIP UNAVAILABLE\nG returns to the garage. Select NO EQUIP for this terrain preview." if state=="EQUIP UNAVAILABLE" else "SWISS ALPS | LOCKED\nClear the first four career stages to earn access. G returns to career. This preview grants no tires or scores.")
+		if controls!=null:
+			var desktop_text:="SWISS ALPS | EQUIP UNAVAILABLE\nG returns to the garage. Select NO EQUIP for this terrain preview." if state=="EQUIP UNAVAILABLE" else "SWISS ALPS | LOCKED\nClear the first four career stages to earn access. G returns to career. This preview grants no tires or scores."
+			var touch_text:="SWISS ALPS | EQUIP UNAVAILABLE\nTOUCH ACTIONS: RETURN TO CAREER. Select NO EQUIP for this terrain preview." if state=="EQUIP UNAVAILABLE" else "SWISS ALPS | LOCKED\nClear the first four career stages to earn access. TOUCH ACTIONS: RETURN TO CAREER. This preview grants no tires or scores."
+			controls.text=TouchCopyReview.label(desktop_text,touch_text)
 func choose_tire(id:String)->bool:
 	if career.exploring():
 		if is_instance_valid(exploration_panel):exploration_panel.open()
@@ -391,16 +394,25 @@ func _process(delta:float)->void:
 		hud.refresh(d)
 		hud.title.text="SWISS ALPS  /  "+str(director.telemetry().get("camera","SUMMIT"))
 		hud.status.text="%s   ·   %s   ·   PONDS %d   ·   © swisstopo / Copernicus DEM"%["FREE LAUNCH" if career.exploring() and exploration_origin.is_finite() else RELEASE_NAMES[release_index],["N","NE","E","SE","S","SW","W","NW"][posmod(roundi(heading/45.),8)] if state=="READY" else "%d°"%roundi(world.actual_bearing(tire.position)),tarns.visited.size()]
-	if controls!=null and not career.exploring():controls.text="%s  •  %s  •  %.1f m/s  •  %.0f°  •  Score %d / %d  •  Hits %d / %d  •  Throws %d\nQ/E ridge seat  A/D aim  W/S power  SPACE release  R clean reset  C camera  G career  |  Career selection honors earned profile"%[state,selected_tire_id,power,heading,stage_score,CareerProgress.target_for(STAGE),hit_ids.size(),CareerHitLedger.hit_goal_for(STAGE),shots_left]
+	if controls!=null and not career.exploring():
+		var desktop_hint:="Q/E ridge seat  A/D aim  W/S power  SPACE release  R clean reset  C camera  G career  |  Career selection honors earned profile"
+		var touch_hint:="TOUCH ACTIONS: CAMERA / PAUSE" if state=="RUNNING" else "TOUCH ACTIONS: CAMERA / RETRY / RETURN TO CAREER"
+		if state=="READY" and is_instance_valid(career_touch_launch_panel) and career_touch_launch_panel.visible and not career_touch_launch_panel.launch_button.disabled:touch_hint="CHOOSE RIDGE · SET AIM/POWER · TAP LAUNCH · TOUCH ACTIONS: CAMERA / RETRY"
+		controls.text="%s  •  %s  •  %.1f m/s  •  %.0f°  •  Score %d / %d  •  Hits %d / %d  •  Throws %d\n%s"%[state,selected_tire_id,power,heading,stage_score,CareerProgress.target_for(STAGE),hit_ids.size(),CareerHitLedger.hit_goal_for(STAGE),shots_left,TouchCopyReview.label(desktop_hint,touch_hint)]
 	if controls!=null and not career.exploring() and is_instance_valid(route_rings):controls.text+="  |  "+route_rings.status()
 	if career.exploring() and controls!=null:
-		controls.text="FREE EXPLORATION  •  SWISS ALPS  •  "+state+"\nF7 MAP  •  NO CAREER RECORD"
+		controls.text="FREE EXPLORATION  •  SWISS ALPS  •  "+state+"\n"+TouchCopyReview.label("F7 MAP  •  NO CAREER RECORD","TOUCH ACTIONS: CAMERA / PAUSE  •  NO CAREER RECORD" if state=="RUNNING" else "TOUCH ACTIONS: FREE EXPLORE MAP  •  NO CAREER RECORD")
 		if is_instance_valid(exploration_launch_panel):
 			hud.reserve_bottom(exploration_launch_panel.size.y+12.0 if exploration_launch_panel.visible else 0.0)
 			exploration_launch_panel.reflect(state,heading,power,CareerLaunchProfile.speed_range(spec),true,stage_score,hit_ids.size(),shots_left,false)
 			exploration_launch_panel.summary.text="SESSION POINTS %d  •  HITS %d"%[stage_score,hit_ids.size()]
-			exploration_launch_panel.tip.text="F7 map placement  ·  A/D aim  ·  W/S power  ·  SPACE release  ·  no career records"
-			exploration_launch_panel.garage_button.text="MAP [F7]"
+			var touch_explore_tip:="TOUCH ACTIONS: CAMERA / PAUSE  ·  NO CAREER RECORDS" if state=="RUNNING" else "MAP  ·  NO LAUNCH AVAILABLE  ·  NO CAREER RECORDS"
+			if state=="READY" and not exploration_launch_panel.launch_button.disabled:
+				touch_explore_tip="CLOSE MAP TO SET AIM/POWER  ·  NO CAREER RECORDS" if is_instance_valid(exploration_panel) and exploration_panel.visible else "MAP  ·  SET AIM/POWER  ·  TAP LAUNCH  ·  NO CAREER RECORDS"
+			elif state not in ["READY","RUNNING","LOCKED","EQUIP UNAVAILABLE"] and not exploration_launch_panel.launch_button.disabled:touch_explore_tip="TAP CONTINUE TO RETURN READY  ·  MAP  ·  NO CAREER RECORDS"
+			exploration_launch_panel.tip.text=TouchCopyReview.label("F7 map placement  ·  A/D aim  ·  W/S power  ·  SPACE release  ·  no career records",touch_explore_tip)
+			exploration_launch_panel.garage_button.text=TouchCopyReview.label("MAP [F7]","MAP")
+			if TouchCopyReview.active():exploration_launch_panel.reset_button.text="RETURN TO READY"
 func _build_touch_career_controls()->void:
 	if is_instance_valid(career_touch_launch_panel):return
 	# Keep the original desktop controls/callbacks. Only the opted-in
