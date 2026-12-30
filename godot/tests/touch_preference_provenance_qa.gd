@@ -31,6 +31,13 @@ func _initialize()->void:
 	check(explicit_true.values[Touch.KEY]==true and explicit_true[Touch.META]=="explicit","true stored not resolved ordinary false")
 	check(explicit_false.values.existing_feature and not explicit_false.values.other_feature and explicit_true.values.existing_feature and not explicit_true.values.other_feature,"explicit touch choice does not change others")
 	check(Touch.decode(explicit_false.values,true,explicit_false[Touch.META])==legacy_false and Touch.decode(explicit_true.values,true,explicit_true[Touch.META])==legacy_true,"explicit serialized roundtrip")
+	var copy_flags:Dictionary={Touch.KEY:true,"touch_copy_review":false,"existing_feature":true}
+	var copy_payload:=Touch.serializable(copy_flags,legacy_false)
+	check(copy_payload.values=={Touch.KEY:false,"touch_copy_review":false,"existing_feature":true},"touch explicit OFF and copy explicit OFF remain exact alongside old keys")
+	copy_flags["touch_copy_review"]=true
+	var blocked_copy:=Touch.serializable(copy_flags,legacy_false)
+	check(blocked_copy.values=={Touch.KEY:false,"touch_copy_review":true,"existing_feature":true},"dependent saved ON retained while touch explicitly OFF")
+	check(Touch.serializable(copy_flags,ordinary).values=={"touch_copy_review":true,"existing_feature":true},"derived touch absent remains sparse without removing copy preference")
 	var reset:=Touch.inherited()
 	var reset_payload:=Touch.serializable(tablet,reset)
 	check(not reset_payload.values.has(Touch.KEY) and reset_payload[Touch.META]=="inherit","deliberate reset sparse marker")
