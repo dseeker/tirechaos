@@ -13,7 +13,7 @@ class Main:
 class Parent:
     def __init__(self,fail=None):
         self.fail=fail;self.listeners={};self.calls=[];self.inner=[];self.attached=False
-        f=io.BytesIO();Image.new("RGB",(8,6),(17,34,51)).save(f);self.raw=f.getvalue()
+        f=io.BytesIO();Image.new("RGB",(8,6),(17,34,51)).save(f,format="PNG");self.raw=f.getvalue()
     def on(self,name,fn):self.listeners[name]=fn
     def remove_listener(self,name,fn):assert self.listeners.pop(name)==fn
     def event(self,name,row):self.listeners[name](row)
