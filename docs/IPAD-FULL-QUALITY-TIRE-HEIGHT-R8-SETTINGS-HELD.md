@@ -1,0 +1,17 @@
+# Tread-height CPU cache — optional Settings review (held)
+
+The exact b153 source already passes actual native and staged/Web compatibility three-arm source and 15 full-detail mesh parity. Official browser proof run [52792269418](https://github.com/dseeker/tirechaos/actions/runs/52792269418) used Chromium 151, actual Web Compatibility/full-quality profile and the original strict comparator with 45 actual full 640-ring rows. It measured **17,694,720 bytes (16.875 MiB)** less retained CPU Image payload; this is not browser process/heap/GPU memory, FPS or an M1 iPad measurement.
+
+This held successor registers **Compact tire mesh source memory** in Settings → Experimental Features → Surfaces, Impacts & HUD. Only the existing immutable startup request now consults the existing registry; default is OFF on all platforms, including the dedicated iPad profile. The existing negative argument wins; explicit CLI positives are manual review overrides, not a default and never write the saved preference. Existing saved OFF remains OFF without an explicit user launch override. No new query/default, no live application, no cache invalidation, no texture, mesh, physics, quality setting, or gameplay changes. The UI uses existing status and persistence (including existing browser journal) and says restart / reload to apply. Missing or unsupported source image retains the original CPU readback through existing fail-closed eligibility. No promise of a memory improvement if source does not qualify.
+
+Exact source-only verification plan (one dedicated fresh imported project, no public deployment):
+1. Re-run original 15-mesh strict native stock/positive/negative fixture and original comparator, using independent fresh user data/config/cache/runtime for each arm.
+2. Run `godot --headless --path godot --script godot/tests/tire_height_r8_settings_qa.gd -- --r8-settings-qa-phase=<phase> [flags]` using **the same isolated fresh XDG_DATA_HOME/XDG_CONFIG_HOME/XDG_CACHE_HOME/XDG_RUNTIME_DIR** across this ordered six-process journey. Use a distinct log for each phase, bounded 120s/process, no recovery or retry in the same profile.
+   - fresh-write-on: no flags. Actual existing CheckButton writes ON, old RGBA CPU cache/mesh remains until restart.
+   - saved-on-cli-negative: `--no-tire-height-r8-review`. Actual saved ON retained; active OFF and locked control; no write.
+   - saved-on-write-off: no flags. Actual startup ON, R8 cache; actual CheckButton writes OFF, same R8 resource remains until restart.
+   - saved-off: no flags. Actual stored OFF and original CPU RGBA readback.
+   - saved-off-cli-positive: `--tire-height-r8-review`. Explicit review only, locked ON, saved OFF unchanged.
+   - saved-off-cli-both: `--tire-height-r8-review --no-tire-height-r8-review`. Negative wins, saved OFF unchanged.
+3. `python3 qa/verify_tire_height_r8_settings.py <six-logs-dir>`. Require actual same-host representative full640 mesh/source format/bytes equality, exact source and red digest, startup and persisted toggles, unchanged live cache, ordinary settings, all other experimental preferences and career bytes; no fixture override or static reset. Existing all-feature QA expected list adds only the new default-OFF known identifier.
+4. Future native and actual dedicated Web Settings route/reload must independently validate the UI control, browser journal and full real game with saved OFF/no quality changes. Physical M1/iPad Safari or measured memory/FPS qualification remains separate. No auto-enable or release promotion until independently reviewed.

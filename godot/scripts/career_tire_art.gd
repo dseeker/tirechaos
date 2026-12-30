@@ -137,13 +137,13 @@ static func profile(spec:Dictionary) -> Dictionary:
 		flags.append(flags[i])
 	return {"points":points,"outer_flags":flags,"positive_outer":outer,"positive_inner":inner}
 
-# Review-only CPU image representation; no settings, renderer or texture change.
+# Optional startup-latched CPU image representation; no renderer or texture change.
 static var _height_r8_review_latched:int=-1
 static func _height_r8_review_for(args:PackedStringArray)->bool:
 	return "--tire-height-r8-review" in args and "--no-tire-height-r8-review" not in args
 static func _height_r8_review_requested()->bool:
 	if _height_r8_review_latched<0:
-		_height_r8_review_latched=int(_height_r8_review_for(OS.get_cmdline_user_args()))
+		_height_r8_review_latched=int(ExperimentalFeatures.runtime_requested(&"tire_height_r8_review"))
 	return _height_r8_review_latched==1
 static func _height_r8_eligible(image:Image)->bool:
 	return image!=null and not image.is_empty() and not image.is_compressed() and not image.has_mipmaps() and image.get_format() in [Image.FORMAT_RGB8,Image.FORMAT_RGBA8]
