@@ -108,7 +108,7 @@ func run()->void:
 		for branch in branches:
 			var site:Vector2=branch.site;var centers:Array=branch.points
 			var dir:=Vector2.from_angle(branch.heading)
-			var profile:Dictionary=Planner.branch_ground_corridor(rings.ring_ground_height,rings.ring_site_safe,site,dir)
+			var profile:Dictionary=Planner.branch_ground_corridor(rings.branch_ground_height,rings.branch_site_safe,site,dir)
 			print("GROUND CORRIDOR PROFILE ",JSON.stringify({"stage":index,"sequence":branch.sequence,"actual_planned":branch.ground_corridor,"actual_uncached_replay":profile,"exact_profile_equality":profile==branch.ground_corridor}))
 			check(not profile.is_empty() and profile.samples==20 and profile.max_downhill_grade<=.50 and profile.max_adjacent_grade_change<=.18 and profile.max_crossfall<=.32,"stage %d actual source uncached whole-corridor grade/continuity limits"%index)
 			check(profile==branch.ground_corridor,"stage %d actual exact planning/uncached profile equality"%index)

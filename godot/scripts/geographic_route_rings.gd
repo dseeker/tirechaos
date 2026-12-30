@@ -18,6 +18,7 @@ var occupied:Array[Dictionary]=[]
 var planning:=false
 var branch_routes:=false
 var height_cache:Dictionary={}
+var branch_height_cache:Dictionary={}
 func configure(owner:Node3D,index:int)->void:
 	stage=owner;world=owner.world;biome=index
 	foley=Sound.new();add_child(foley)
@@ -31,9 +32,9 @@ func configure(owner:Node3D,index:int)->void:
 				if record.position.distance_to(Vector2(summit.x,summit.z))<580.0:occupied.append(record)
 	branch_routes=ExperimentalFeatures.runtime_requested(&"geographic_branch_ring_routes") and ExperimentalFeatures.unavailable_reason(&"geographic_branch_ring_routes").is_empty()
 	planning=true
-	plan=Planner.layout(ring_ground_height,ring_site_safe,Vector2(summit.x,summit.z),branch_routes)
+	plan=Planner.layout(ring_ground_height,ring_site_safe,Vector2(summit.x,summit.z),branch_routes,branch_ground_height,branch_site_safe)
 	challenges.build_geographic(self,plan)
-	planning=false;height_cache.clear();occupied.clear()
+	planning=false;height_cache.clear();branch_height_cache.clear();occupied.clear()
 func ring_ground_height(x:float,z:float)->float:
 	# Swiss stable eventual detail seating is exact to the shared collision
 	# post source; active terrain queries remain authoritative in step().
@@ -42,6 +43,23 @@ func ring_ground_height(x:float,z:float)->float:
 	var y:float=world.survey_height_at(x,z) if world.has_method("survey_height_at") else world.height(x,z)
 	if planning:height_cache[key]=y
 	return y
+# New optional branch corridor measures the exact same canonical
+# Vector2 coordinates that key its own cache, regardless of earlier
+# primary/air planner requests at slightly different double coordinates.
+# Do not change the original primary/air height cache or its behavior.
+func branch_ground_height(x:float,z:float)->float:
+	var key:=Vector2(x,z)
+	if planning and branch_height_cache.has(key):return branch_height_cache[key]
+	var y:float=world.survey_height_at(key.x,key.y) if world.has_method("survey_height_at") else world.height(key.x,key.y)
+	if planning:branch_height_cache[key]=y
+	return y
+func branch_site_safe(p:Vector2)->bool:
+	var y:=branch_ground_height(p.x,p.y)
+	if not is_finite(y) or world.outside_map(Vector3(p.x,y,p.y)):return false
+	if world.has_method("water_site_at") and world.water_site_at(p.x,p.y)>=0:return false
+	for record in occupied:
+		if p.distance_squared_to(record.position)<pow(float(record.radius)+2.0,2.0):return false
+	return true
 func ring_contact_height(x:float,z:float)->float:return float(world.height(x,z))
 func ring_site_safe(p:Vector2)->bool:
 	var y:=ring_ground_height(p.x,p.y)

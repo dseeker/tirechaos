@@ -56,7 +56,7 @@ func read_preview()->Dictionary:
 		for record in records:
 			if record.position.distance_to(Vector2(summit.x,summit.z))<580.0:scout.occupied.append(record)
 	scout.planning=true
-	var p:=Planner.layout(scout.ring_ground_height,scout.ring_site_safe,Vector2(summit.x,summit.z),true)
+	var p:=Planner.layout(scout.ring_ground_height,scout.ring_site_safe,Vector2(summit.x,summit.z),true,scout.branch_ground_height,scout.branch_site_safe)
 	scout.free()
 	return p
 func finish(code:int)->void:

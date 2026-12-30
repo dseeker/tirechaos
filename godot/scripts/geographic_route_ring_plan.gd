@@ -28,7 +28,7 @@ static func air_plan(height:Callable,safe:Callable,site:Vector2,dir:Vector2)->Ar
 		if centers.size()==5:return centers
 	return []
 
-static func layout(height:Callable,safe:Callable,origin:Vector2,branch_routes:=false)->Dictionary:
+static func layout(height:Callable,safe:Callable,origin:Vector2,branch_routes:=false,branch_height:Callable=Callable(),branch_safe:Callable=Callable())->Dictionary:
 	var ground_candidates:Array[Dictionary]=[]
 	var air_candidates:Array[Dictionary]=[]
 	# All 16 bearings, broad distance bands, no selected aim input.
@@ -83,7 +83,9 @@ static func layout(height:Callable,safe:Callable,origin:Vector2,branch_routes:=f
 		result.merge({"air":a.points,"air_heading":a.heading,"ramp_site":a.site},true)
 		break
 	if branch_routes and result.has("ground_site"):
-		var branches:=branch_ground_routes(height,safe,origin,ground_candidates,result)
+		var measured_height:=branch_height if branch_height.is_valid() else height
+		var measured_safe:=branch_safe if branch_safe.is_valid() else safe
+		var branches:=branch_ground_routes(measured_height,measured_safe,origin,ground_candidates,result)
 		if not branches.is_empty():result["branch_ground"]=branches
 	return result
 
