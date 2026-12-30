@@ -68,7 +68,7 @@ class AimDial extends Control:
 	func _ready()->void:
 		custom_minimum_size=Vector2(228,76);focus_mode=Control.FOCUS_ALL
 		mouse_filter=Control.MOUSE_FILTER_STOP;mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
-		tooltip_text="Aim: click/drag the arc, or focus and use left/right arrows."
+		tooltip_text=TouchCopyReview.label("Aim: click/drag the arc, or focus and use left/right arrows.","Tap or drag the aim dial to set your direction.")
 		focus_entered.connect(queue_redraw);focus_exited.connect(queue_redraw);resized.connect(queue_redraw)
 	func _geometry()->Vector3:
 		if full_circle:return Vector3(size.x*.5,size.y*.5,maxf(10.,minf(size.x*.43,size.y*.5-7.)))
@@ -147,7 +147,7 @@ class PowerMeter extends Control:
 	func _ready()->void:
 		custom_minimum_size=Vector2(240,62);focus_mode=Control.FOCUS_ALL
 		mouse_filter=Control.MOUSE_FILTER_STOP;mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
-		tooltip_text="Click/drag to set exact manual power, or hold the release button to time the moving meter. Focus and use arrows for precision."
+		tooltip_text=TouchCopyReview.label("Click/drag to set exact manual power, or hold the release button to time the moving meter. Focus and use arrows for precision.","Tap or drag to set power, or hold the charge button and release when the moving meter reaches your desired power.")
 		focus_entered.connect(queue_redraw);focus_exited.connect(queue_redraw);resized.connect(queue_redraw)
 	func _draw()->void:
 		var bar:=Rect2(Vector2(5.,14.),Vector2(maxf(2.,size.x-10.),28.))
@@ -229,9 +229,9 @@ func _ready()->void:
 	var shell:=PanelContainer.new();shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);shell.add_theme_stylebox_override("panel",_style(Color("#101820ee"),LINE));add_child(shell)
 	var body:=VBoxContainer.new();body.add_theme_constant_override("separation",3);shell.add_child(body)
 	var header:=HBoxContainer.new();body.add_child(header)
-	var title:=_label("SHOT CONTROL  /  MANUAL",15,CYAN);header.add_child(title)
+	var title:=_label(TouchCopyReview.label("SHOT CONTROL  /  MANUAL","SHOT CONTROL  /  TOUCH"),15,CYAN);header.add_child(title)
 	var spacer:=Control.new();spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL;header.add_child(spacer)
-	phase_label=_label("SET YOUR LINE",14,ORANGE);header.add_child(phase_label)
+	phase_label=_label(TouchCopyReview.label("SET YOUR LINE","SET AIM + POWER"),14,ORANGE);header.add_child(phase_label)
 	var row:=HBoxContainer.new();control_row=row;row.add_theme_constant_override("separation",14);body.add_child(row)
 	var aim_box:=VBoxContainer.new();aim_column=aim_box;aim_box.custom_minimum_size.x=238;aim_box.size_flags_horizontal=Control.SIZE_SHRINK_CENTER;aim_box.add_theme_constant_override("separation",1);row.add_child(aim_box)
 	angle_readout=_label("AIM   0.0°",20);angle_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;aim_box.add_child(angle_readout)
@@ -253,10 +253,16 @@ func _ready()->void:
 	loft_plus=_button("+ 1°");loft_plus.custom_minimum_size=Vector2(80,34);loft_steps.add_child(loft_plus);loft_plus.pressed.connect(func():loft_input.value+=loft_input.step)
 	loft_box.hide()
 	var action_box:=VBoxContainer.new();action_column=action_box;action_box.custom_minimum_size.x=180;action_box.add_theme_constant_override("separation",4);row.add_child(action_box)
-	charge_button=_button("HOLD TO\nCHARGE",true);charge_button.custom_minimum_size=Vector2(180,58);charge_button.tooltip_text="Hold, watch the moving meter, release to launch. Max does not auto-fire.";action_box.add_child(charge_button)
+	charge_button=_button("HOLD TO\nCHARGE",true);charge_button.custom_minimum_size=Vector2(180,58);charge_button.tooltip_text=TouchCopyReview.label("Hold, watch the moving meter, release to launch. Max does not auto-fire.","Touch and hold; release to launch at the displayed power. Max does not auto-fire.");action_box.add_child(charge_button)
 	charge_button.button_down.connect(_begin_charge);charge_button.button_up.connect(_release_charge)
 	charge_button.focus_exited.connect(func():if charging and charge_focus_guard:_cancel_charge())
-	set_button=_button("LAUNCH SET POWER");set_button.custom_minimum_size=Vector2(180,40);set_button.tooltip_text="Accessible manual launch using the exact displayed settings. No timing required.";action_box.add_child(set_button);set_button.pressed.connect(_manual_launch)
+	set_button=_button(TouchCopyReview.label("LAUNCH SET POWER","TAP TO LAUNCH ▶"));set_button.custom_minimum_size=Vector2(180,40);set_button.tooltip_text=TouchCopyReview.label("Accessible manual launch using the exact displayed settings. No timing required.","Tap to launch with the displayed settings. No charge timing required.");action_box.add_child(set_button);set_button.pressed.connect(_manual_launch)
+	# Presentation only: keep the original action, size, margins, focus and
+	# charge hierarchy; distinguish the exact direct touch launch by contrast.
+	if TouchCopyReview.active():
+		set_button.add_theme_stylebox_override("normal",_style(Color("#254958"),CYAN))
+		set_button.add_theme_stylebox_override("hover",_style(Color("#355767"),CYAN))
+		set_button.add_theme_stylebox_override("pressed",_style(Color("#1b3c49"),ORANGE))
 	# Input help stays in tooltips and the mode's compact footer;
 	# the shot dock does not duplicate its own numerical readouts.
 	built=true;resized.connect(_layout_for_width);_refresh();set_process(false)
@@ -369,7 +375,7 @@ func _refresh()->void:
 	power_readout.text="POWER   %.2f m/s"%power_value
 	power_min_label.text="MIN %.1f"%power_min;power_max_label.text="MAX %.1f"%power_max
 	offset_readout.text="START   %+.2f m"%offset_value
-	phase_label.text="RELEASE TO LAUNCH" if charging else ("SET YOUR LINE" if launch_enabled else "SHOT IN PROGRESS")
+	phase_label.text="RELEASE TO LAUNCH" if charging else (TouchCopyReview.label("SET YOUR LINE","SET AIM + POWER") if launch_enabled else "SHOT IN PROGRESS")
 	aim_dial.full_circle=angle_max-angle_min>=359.0
 	aim_dial.custom_minimum_size.y=94.0 if aim_dial.full_circle else 76.0
 	if ExperimentalFeatures.runtime_requested(&"touch_first_controls"):
