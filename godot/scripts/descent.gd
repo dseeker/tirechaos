@@ -1538,6 +1538,10 @@ func _physics_process(delta: float) -> void:
 	var motion:=clampf(tire.linear_velocity.length()/8.0,0.0,1.0) if state=="RUNNING" else 0.0
 	if is_instance_valid(world.caldera_lava_geometry):
 		var lava_spec:=effective_spec();world.caldera_lava_geometry.set_subject(tire.position,float(lava_spec.radius),float(lava_spec.width))
+	if is_instance_valid(world.regional_upland_landscape):
+		var eco:RegionalGroundEcology=world.regional_upland_landscape.ground_ecology
+		if is_instance_valid(eco) and is_instance_valid(eco.plush_sward) and tire is TireDeformableBody:
+			eco.plush_sward.observe(tire,effective_spec(),state=="RUNNING")
 	world.step_life(delta,tire.position,motion)
 	var wildlife_cue:=foley.wildlife_ambient(world,camera.global_position)
 	if not wildlife_cue.is_empty(): event("wildlife_audio",{"target":wildlife_cue.id,"cue":wildlife_cue.cue,"position":LabTrace.vec(wildlife_cue.position),"distance":wildlife_cue.distance})
