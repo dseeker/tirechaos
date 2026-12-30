@@ -71,6 +71,7 @@ var status_label: Label
 var score_label: Label
 var round_label: Label
 var hint_label: Label
+var input_hint:Label
 var side_label: Label
 var display_font: Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
 var rubber: ShaderMaterial
@@ -792,7 +793,7 @@ func _build_ui() -> void:
 	box.add_child(_label(("BOWLING" if mode==Mode.BOWLING else "CURLING"),35,CREAM,true))
 	round_label=_label("",23,CYAN,true)
 	box.add_child(round_label)
-	box.add_child(_label("A/D aim · W/S power · Q/E line · ESC pause",14,ORANGE,true))
+	input_hint=_label("A/D aim · W/S power · Q/E line · ESC pause",14,ORANGE,true);box.add_child(input_hint)
 	var spacer:=Control.new()
 	spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
@@ -825,9 +826,9 @@ func _build_ui() -> void:
 	var row:=HBoxContainer.new()
 	row.add_theme_constant_override("separation",18)
 	all.add_child(row)
-	power_slider=_slider(row,"LAUNCH POWER   [W / S]",3,14 if mode==Mode.BOWLING else 11,power,0.25,func(v:float):power=v)
-	angle_slider=_slider(row,"AIM   [A / D]",-12,12,0,0.25,func(v:float):aim=v)
-	offset_slider=_slider(row,"START POSITION   [Q / E]",-2.1,2.1,0,0.05,func(v:float):offset=v)
+	power_slider=_slider(row,TouchCopyReview.label("LAUNCH POWER   [W / S]","LAUNCH POWER"),3,14 if mode==Mode.BOWLING else 11,power,0.25,func(v:float):power=v)
+	angle_slider=_slider(row,TouchCopyReview.label("AIM   [A / D]","AIM"),-12,12,0,0.25,func(v:float):aim=v)
+	offset_slider=_slider(row,TouchCopyReview.label("START POSITION   [Q / E]","START POSITION"),-2.1,2.1,0,0.05,func(v:float):offset=v)
 	shot_button=Button.new()
 	shot_button.custom_minimum_size=Vector2(180,48)
 	shot_button.add_theme_font_override("font",display_font)
@@ -919,6 +920,8 @@ func _refresh_ui() -> void:
 			status_label.text="TRIAL COMPLETE" if mode==Mode.BOWLING else ("PLAYER A WINS" if curling_score[0]>curling_score[1] else ("PLAYER B WINS" if curling_score[1]>curling_score[0] else "TIED GAME"))
 			hint_label.text="Final score %d points"%bowling_score if mode==Mode.BOWLING else "Player A %d points   ·   Player B %d points"%curling_score
 			shot_button.text="PLAY AGAIN"
+	if TouchCopyReview.active() and is_instance_valid(input_hint):
+		input_hint.text=TouchCopyReview.trial_hint(state==State.AIM,state==State.ROLLING,true,false,is_instance_valid(timing_hud),available,shot_button.text)
 
 func touch_review_actions()->Dictionary:
 	return {"camera":"CHANGE CAMERA","retry":"RETRY CURRENT TRIAL"}

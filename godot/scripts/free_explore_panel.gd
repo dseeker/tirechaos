@@ -38,7 +38,7 @@ const MINT=Color("#a6dac2")
 static func attach(owner:Node3D)->FreeExplorePanel:
 	var layer:=CanvasLayer.new();layer.layer=88;owner.add_child(layer)
 	var panel:=FreeExplorePanel.new();panel.game=owner;layer.add_child(panel);panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	panel.toolbar=panel.button("EXPLORE MAP  [F7]",true);layer.add_child(panel.toolbar)
+	panel.toolbar=panel.button(TouchCopyReview.label("EXPLORE MAP  [F7]","EXPLORE MAP"),true);layer.add_child(panel.toolbar)
 	panel.toolbar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	panel.toolbar.offset_left=-105;panel.toolbar.offset_right=105;panel.toolbar.offset_top=166;panel.toolbar.offset_bottom=208
 	panel.toolbar.pressed.connect(panel.open)
@@ -65,7 +65,7 @@ func _ready()->void:
 	var outer:=VBoxContainer.new();shell_margin.add_child(outer);outer.add_theme_constant_override("separation",8)
 	var header:=HBoxContainer.new();outer.add_child(header)
 	title_label=label("FREE EXPLORATION  /  THE MOUNTAIN ATLAS",32,COPPER);title_label.add_theme_font_override("font",heading_font);title_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;title_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;header.add_child(title_label)
-	cancel_button=button("RETURN WITHOUT MOVING  [ESC]");header.add_child(cancel_button);cancel_button.pressed.connect(close)
+	cancel_button=button(TouchCopyReview.label("RETURN WITHOUT MOVING  [ESC]","RETURN WITHOUT MOVING"));header.add_child(cancel_button);cancel_button.pressed.connect(close)
 	var intro:=label("Every mountain and tire is available here. No career score, medal, unlock or ability is earned. Set a launch point before releasing.",16,MINT);intro.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;outer.add_child(intro)
 	outer.add_child(HSeparator.new())
 	body=BoxContainer.new();body.size_flags_vertical=Control.SIZE_EXPAND_FILL;body.add_theme_constant_override("separation",18);outer.add_child(body)
@@ -107,7 +107,7 @@ func _ready()->void:
 			row.add_child(plus)
 		if x_spin==null:x_spin=spin
 		else:z_spin=spin
-	hint_label=label("After confirming, adjust the heading and launch power in the normal controls. Arrow keys/D-pad nudge the marker. Green ring: current tire. Copper cross: proposed position.",15,MINT);hint_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;fields.add_child(hint_label)
+	hint_label=label(TouchCopyReview.label("After confirming, adjust the heading and launch power in the normal controls. Arrow keys/D-pad nudge the marker. Green ring: current tire. Copper cross: proposed position.","Tap the map to choose a point. "+("Drag to pan; pinch to zoom. " if TouchFirstProfile.map_gestures_requested() else "")+"After confirming, adjust heading and power. Green ring: current tire. Copper cross: proposed position."),15,MINT);hint_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;fields.add_child(hint_label)
 	right.add_child(HSeparator.new())
 	status=label("",17,WHITE);status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;status.custom_minimum_size.y=72;right.add_child(status)
 	confirm_button=button("CONFIRM GROUND PLACEMENT  →",true);confirm_button.pressed.connect(_confirm);right.add_child(confirm_button)
@@ -122,7 +122,7 @@ func _layout()->void:
 	right.size_flags_horizontal=Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
 	map.custom_minimum_size=Vector2(180,110) if compact else Vector2(200,150)
 	title_label.add_theme_font_size_override("font_size",26 if compact else 32)
-	cancel_button.text="RETURN  [ESC]" if compact else "RETURN WITHOUT MOVING  [ESC]"
+	cancel_button.text=TouchCopyReview.label("RETURN  [ESC]","RETURN") if compact else TouchCopyReview.label("RETURN WITHOUT MOVING  [ESC]","RETURN WITHOUT MOVING")
 	# Allow scrolling rather than letting minimum sizes extend beyond the
 	# root canvas. This respects logical viewports and stretch scaling.
 	shell_margin.custom_minimum_size.y=maxf(size.y,0.0)
@@ -134,7 +134,7 @@ func _show_choices(choice:FreeExploreChoice,caption:String)->void:
 	for edge in ["top","bottom","left","right"]:margin.add_theme_constant_override("margin_"+edge,24)
 	var box:=VBoxContainer.new();margin.add_child(box);box.add_theme_constant_override("separation",8)
 	var row:=HBoxContainer.new();box.add_child(row);var title:=label(caption,30,COPPER);title.add_theme_font_override("font",heading_font);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(title)
-	var back:=button("BACK  [ESC]");row.add_child(back);back.pressed.connect(_close_choices)
+	var back:=button(TouchCopyReview.label("BACK  [ESC]","BACK"));row.add_child(back);back.pressed.connect(_close_choices)
 	box.add_child(label("Select an option, or scroll to reveal more. Scrolling alone never changes your choice.",16,MINT))
 	choice_scroll=ScrollContainer.new();choice_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;choice_scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_AUTO;choice_scroll.scroll_deadzone=12;choice_scroll.follow_focus=true;choice_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;box.add_child(choice_scroll)
 	var items:=VBoxContainer.new();items.size_flags_horizontal=Control.SIZE_EXPAND_FILL;items.add_theme_constant_override("separation",5);choice_scroll.add_child(items)

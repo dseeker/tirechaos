@@ -18,18 +18,18 @@ OLD_PRESETS_PREFIX_SHA256 = "28d424eaad35afa7cf7e7c3a22ca25db74139506b61d74c358e
 BASE_PROJECT_SHA256 = "ee3536e20431934c61ba4b422f9cf80914db169d077e174d70a3eafb2fa3f9e5"
 # Exact reviewed runtime source pins, not proof this composition ran on device.
 TOUCH_RUNTIME_PINS = {
-    "scripts/advanced_trials.gd": "575a7cfb5792f2d81156480914a14f92f55502b5",
-    "scripts/avalanche.gd": "2295391e9471742ecd2b1aa3c17688c15ee5abdb",
-    "scripts/chaos_creator.gd": "5ce71a5f368f1dc6ea6815f1560a4a589e0b1333",
+    "scripts/advanced_trials.gd": "62569c95ddefa569aee6d20dca6e00878efb22fa",
+    "scripts/avalanche.gd": "3b39a4a879451c239c1adba3b2b79e6dd3f48b6d",
+    "scripts/chaos_creator.gd": "81c1072c2db49f424b807925b23d4c90bd1773f7",
     "scripts/descent.gd": "a7ec10742a98cc2fc6f6f79fe92c41c4c810feb5",
     "scripts/everest/everest_nextgen_stage.gd": "bca7a16cf8fa079802505b60c64d59dd58f96ad5",
-    "scripts/experimental_features.gd": "76cc3f982d410012689d2fa9b88027a24a4ff649",
-    "scripts/golf_timing_hud.gd": "be27963f9b2374c57303d6ec204a03424088c450",
+    "scripts/experimental_features.gd": "dac9d1bc5e744363b9c1de271f8d313300243552",
+    "scripts/golf_timing_hud.gd": "5edd510d275391db169cf653fb1a0092557aaff1",
     "scripts/mode_hub.gd": "7f4e27291cdc014dd1fc979b7350236d5b868b5a",
     "scripts/mode_navigation.gd": "dcf625484aa35f6f016f19f34876ce891c49edb7",
     "scripts/swiss/swiss_nextgen_stage.gd": "eb8fbb25bb8487cd57e8a86b6092e04404dded84",
-    "scripts/tire_lab.gd": "6a20e3275fc7977aee35dbb703d4cc453d8a2ce6",
-    "scripts/tire_trials.gd": "95de3830a453cc8bbe3ddc8b59837489fa054010",
+    "scripts/tire_lab.gd": "2fa2aeb9896f1785a9f63112aea569b92efcf28c",
+    "scripts/tire_trials.gd": "10bb26f398ea4f00633dfb0026f789c89e45a572",
     "scripts/touch_first_controls.gd": "8f4a21f0778ee200d4f38c81b4ebb91694b6ccb2",
     "scripts/touch_first_profile.gd": "76bb0ed47c401ba67867a70d2cbf024b0e0194b6",
     "scripts/native_touch_safe_area_policy.gd": "c14ab50fadeca57250fc88f2eaced27dc782c19b",
@@ -37,8 +37,10 @@ TOUCH_RUNTIME_PINS = {
     "scripts/player_settings.gd": "b4b14f8d558152cffeb309394cc18e30d4ddd5cd",
     "scripts/touch_preference_provenance.gd": "2b93da9cd560dda102c73b54be7cd06a0a1edb87",
     "scripts/free_explore_map.gd": "b33aa82845483e7ea07fb01c6ebebc73f0ee5806",
-    "scripts/free_explore_panel.gd": "e0a869d344d806a9d9355b4e39f0154badcf2d14",
+    "scripts/free_explore_panel.gd": "8183e4140caba583243cdd54e0db082c14f1e249",
     "scripts/career_garage.gd": "fa477886510163ad73343d4034e56d363a448869",
+    "scripts/touch_copy_review.gd": "43d1065301333bd6d027571ac190528ffad7a22b",
+    "scripts/everest/everest_launch_panel.gd": "4c37af3e80d0f48ef8f4245c4a1ba93f1404f408",
 }
 # Exact held previous/native paths; no full-quality Web or terrain policy
 # receives the 360c Web-only modifications in this independent composition.
@@ -185,8 +187,10 @@ def verify_reviewed_runtime(project):
             blob=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\x00"+raw).hexdigest()
             if blob!=expected:
                 raise ValueError(f"{group} source drift: {relative}")
-    if (project/"scripts/web_touch_cancel_bridge.gd").exists():
-        raise ValueError("unapproved Web-only cancel sidecar in native composition")
+    for relative in ("scripts/web_touch_cancel_bridge.gd", "scripts/ipad_web_portrait_viewport_review.gd",
+                     "scripts/legacy_tablet_settings_layout.gd"):
+        if (project/relative).exists():
+            raise ValueError(f"unapproved Web-only helper in native composition: {relative}")
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)

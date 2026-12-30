@@ -95,11 +95,11 @@ func _ready()->void:
 	col.add_child(actions)
 	garage_button=_button("GARAGE  ▦",Vector2(118,44))
 	garage_button.name="EverestGarageButton";garage_button.pressed.connect(func():garage_pressed.emit());actions.add_child(garage_button)
-	camera_button=_button("CAMERA [C]",Vector2(118,44))
+	camera_button=_button(TouchCopyReview.label("CAMERA [C]","CAMERA"),Vector2(118,44))
 	camera_button.pressed.connect(func():camera_pressed.emit());actions.add_child(camera_button)
-	reset_button=_button("RESET STAGE [R]",Vector2(156,44))
+	reset_button=_button(TouchCopyReview.label("RESET STAGE [R]","RESET STAGE"),Vector2(156,44))
 	reset_button.pressed.connect(func():reset_pressed.emit());actions.add_child(reset_button)
-	tip=_label("A/D aim  ·  W/S power  ·  SPACE launch  ·  Choose a heading; terrain decides the route.",14,MUTED)
+	tip=_label(TouchCopyReview.label("A/D aim  ·  W/S power  ·  SPACE launch  ·  Choose a heading; terrain decides the route.","SET AIM / POWER  ·  TAP LAUNCH  ·  Terrain decides the route."),14,MUTED)
 	tip.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	tip.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	tip.custom_minimum_size.x=300
@@ -171,5 +171,6 @@ func reflect(state:String,heading:float,power:float,range_mps:Vector2,tire_locke
 	launch_button.disabled=locked or (ready and shots<=0)
 	launch_button.text="LAUNCH  ▶" if ready else "LOCKED" if locked else "CONTINUE  ▶"
 	summary.text="SCORE %d / 4000   ·   HITS %d / 8   ·   THROWS %d"%[score,hits,shots]
-	tip.text="A/D aim  ·  W/S power  ·  SPACE launch  ·  Tire locked for this stage." if ready and tire_locked else "A/D aim  ·  W/S power  ·  SPACE launch  ·  Heading is not a predicted route." if ready else "Earn access in the career garage. No launch or score is available." if locked else ("Stage cleared. Continue to career, or wait for READY." if passed else "Continue to the next throw; score and unique hits are retained.")
+	tip.text=TouchCopyReview.label("A/D aim  ·  W/S power  ·  SPACE launch  ·  Tire locked for this stage.","SET AIM / POWER  ·  TAP LAUNCH  ·  Tire selection locked for this stage.") if ready and tire_locked else TouchCopyReview.label("A/D aim  ·  W/S power  ·  SPACE launch  ·  Heading is not a predicted route.","SET AIM / POWER  ·  TAP LAUNCH  ·  Heading is not a predicted route.") if ready else "Earn access in the career garage. No launch or score is available." if locked else ("Stage cleared. Continue to career, or wait for READY." if passed else "Continue to the next throw; score and unique hits are retained.")
+	if TouchCopyReview.active() and ready and shots<=0:tip.text="NO THROWS AVAILABLE"
 	reset_button.disabled=locked

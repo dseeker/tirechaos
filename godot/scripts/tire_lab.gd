@@ -500,7 +500,7 @@ func _update_hud() -> void:
 		return
 	var views := ["DIRECTOR","CHASE","OVERHEAD","FORMATION DRONE","SKATE CAM"]
 	status_label.text = "%s  /  %s  /  %s%s  /  %s" % ["SOFT BODY (EXPERIMENTAL)" if use_soft else "HYBRID CONTACT PATCH","ULTRA" if quality else "LOW",("SKATE CAM" if camera.skate.active else views[camera.view]),"  /  SLOW MOTION" if slow else "",outcome]
-	launch_button.text = "RELAUNCH [SPACE]" if active else "LAUNCH [SPACE]"
+	launch_button.text = TouchCopyReview.label("RELAUNCH [SPACE]","RELAUNCH") if active else TouchCopyReview.label("LAUNCH [SPACE]","LAUNCH")
 
 func _build_hud() -> void:
 	var canvas := CanvasLayer.new()
@@ -602,12 +602,12 @@ func _build_hud() -> void:
 	controls.add_child(launch_button)
 	var reset := Button.new()
 	reset_button = reset
-	reset.text = "RESET TEST [R]"
+	reset.text = TouchCopyReview.label("RESET TEST [R]","RESET TEST")
 	reset.focus_mode = Control.FOCUS_NONE
 	reset.pressed.connect(func(): _event("button",{"action":"reset"}); reset_trial())
 	controls.add_child(reset)
 	var hints := Label.new()
-	hints.text = "Release, then let gravity roll the tire.\nEsc Pause · F8 Main Menu · C Camera\nT Soft experiment · P Slow-mo · Q Quality · D Debug"
+	hints.text = TouchCopyReview.label("Release, then let gravity roll the tire.\nEsc Pause · F8 Main Menu · C Camera\nT Soft experiment · P Slow-mo · Q Quality · D Debug","Release, then let gravity roll the tire.\nTap Launch or Reset Test.\nTouch Actions: Camera · Slow motion · Tire deformation")
 	hints.add_theme_font_size_override("font_size",14)
 	hints.add_theme_color_override("font_color",Color("#a8b8c5"))
 	controls.add_child(hints)

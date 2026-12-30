@@ -71,6 +71,15 @@ for entry in \
   'res://assets/career_tires/reference_profiles.json' \
   'res://assets/voxel/basalt_state_0.res' \
   'res://scripts/touch_first_controls.gdc' \
+  'res://scripts/touch_copy_review.gdc' \
+  'res://scripts/experimental_features.gdc' \
+  'res://scripts/advanced_trials.gdc' \
+  'res://scripts/tire_trials.gdc' \
+  'res://scripts/avalanche.gdc' \
+  'res://scripts/chaos_creator.gdc' \
+  'res://scripts/tire_lab.gdc' \
+  'res://scripts/golf_timing_hud.gdc' \
+  'res://scripts/everest/everest_launch_panel.gdc' \
   'res://scripts/touch_first_profile.gdc' \
   'res://scripts/touch_preference_provenance.gdc' \
   'res://scripts/player_settings.gdc' \
@@ -85,8 +94,8 @@ for entry in \
   'res://project.binary'; do
   grep -F "Storing File: $entry" "$output/export.log" >/dev/null
 done
-if grep -F 'Storing File: res://scripts/web_touch_cancel_bridge.' "$output/export.log"; then
-  echo "unexpected Web-only cancel helper in native project export"; exit 1
+if grep -E 'Storing File: res://scripts/(web_touch_cancel_bridge|ipad_web_portrait_viewport_review|legacy_tablet_settings_layout)\.' "$output/export.log"; then
+  echo "unexpected Web-only helper in native project export"; exit 1
 fi
 # This is a generic ARM64 DEVICE compile, not Simulator or a signed archive.
 xcodebuild -list -json -project "$work/export/$name.xcodeproj" > "$output/xcode-project-list.json"

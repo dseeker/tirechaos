@@ -71,6 +71,7 @@ var top_label:Label
 var status_label:Label
 var score_label:Label
 var info_label:Label
+var input_hint:Label
 var record_label:Label
 var power_slider:HSlider
 var angle_slider:HSlider
@@ -1242,7 +1243,7 @@ func _build_ui() -> void:
 	var left:=PanelContainer.new();left.add_theme_stylebox_override("panel",_style(Color("#102030d9"),ORANGE));left.custom_minimum_size.x=350;bar.add_child(left)
 	var a:=VBoxContainer.new();left.add_child(a)
 	a.add_child(_label(TITLES[mode],35));top_label=_label("",23,CYAN);a.add_child(top_label)
-	a.add_child(_label("A/D aim · W/S power · Q/E line · ESC pause",14,ORANGE))
+	input_hint=_label("A/D aim · W/S power · Q/E line · ESC pause",14,ORANGE);a.add_child(input_hint)
 	var spacer:=Control.new();spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL;bar.add_child(spacer)
 	var right:=PanelContainer.new();right.custom_minimum_size.x=315;right.add_theme_stylebox_override("panel",_style(Color("#102030d9"),CYAN));bar.add_child(right)
 	var b:=VBoxContainer.new();right.add_child(b);score_label=_label("",38);b.add_child(score_label);record_label=_label("",17,CYAN);b.add_child(record_label)
@@ -1254,14 +1255,14 @@ func _build_ui() -> void:
 	choice.build_picker(tire_row,choose_tire,_fit_tire,"Calibrated dummy tire" if mode==Mode.DERBY else ("Calibrated open ring" if mode==Mode.RING else "Calibrated challenge tire"))
 	tire_choice_label=_label("",16,WHITE,false);tire_choice_label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;tire_choice_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tire_row.add_child(tire_choice_label)
 	var row:=HBoxContainer.new();row.add_theme_constant_override("separation",18);column.add_child(row)
-	power_slider=_slider(row,"LAUNCH POWER [W/S]",2,14,9,0.25,func(v:float):power=v)
+	power_slider=_slider(row,TouchCopyReview.label("LAUNCH POWER [W/S]","LAUNCH POWER"),2,14,9,0.25,func(v:float):power=v)
 	# Golf continues from the physical lie: a missed shot can be beside
 	# or beyond the green. Keep all other precision modes' forward aim,
 	# but permit actual 360-degree recovery shots in golf.
 	var aim_limit:=180.0 if mode==Mode.GOLF else 35.0
-	angle_slider=_slider(row,"AIM [A/D]",-aim_limit,aim_limit,0,0.25,func(v:float):aim=v)
+	angle_slider=_slider(row,TouchCopyReview.label("AIM [A/D]","AIM"),-aim_limit,aim_limit,0,0.25,func(v:float):aim=v)
 	extra_slider=_slider(row,"ELEVATION",20,64,45,1,func(v:float):pitch=v)
-	offset_slider=_slider(row,"START OFFSET [Q/E]",-1.6,1.6,0,0.05,func(v:float):offset=v)
+	offset_slider=_slider(row,TouchCopyReview.label("START OFFSET [Q/E]","START OFFSET"),-1.6,1.6,0,0.05,func(v:float):offset=v)
 	extra_slider.get_parent().visible=mode==Mode.RING
 	offset_slider.get_parent().visible=mode!=Mode.GOLF
 	launch_button=Button.new();launch_button.custom_minimum_size=Vector2(180,48);launch_button.add_theme_font_override("font",font);launch_button.add_theme_font_size_override("font_size",28);launch_button.add_theme_stylebox_override("normal",_style(ORANGE,ORANGE));launch_button.add_theme_color_override("font_color",Color("#152333"));launch_button.pressed.connect(advance);row.add_child(info);row.add_child(launch_button)
@@ -1345,6 +1346,8 @@ func _update_ui() -> void:
 			status_label.text="TRIAL COMPLETE"
 			info_label.text="FINAL SCORE %d"%score
 			launch_button.text="PLAY AGAIN"
+	if TouchCopyReview.active() and is_instance_valid(input_hint):
+		input_hint.text=TouchCopyReview.trial_hint(state==State.AIM,state==State.RUNNING,mode!=Mode.GOLF,mode==Mode.RING,is_instance_valid(timing_hud),playable and fit_ok,launch_button.text)
 
 func touch_review_actions()->Dictionary:
 	return {"camera":"CHANGE CAMERA","retry":"RETRY CURRENT TRIAL"}

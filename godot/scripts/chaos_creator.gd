@@ -590,7 +590,7 @@ func _build_ui() -> void:
 	for kind in KINDS: objects.add_item(kind)
 	objects.item_selected.connect(func(i):current_kind=i)
 	column.add_child(objects)
-	column.add_child(_label("CLICK THE HILL TO PLACE",18,CYAN))
+	column.add_child(_label(TouchCopyReview.label("CLICK THE HILL TO PLACE","TAP THE HILL TO PLACE"),18,CYAN))
 	var row:=HBoxContainer.new()
 	column.add_child(row)
 	_button(row,"RESET PROPS",func():if not running: _rebuild_props())
@@ -635,6 +635,6 @@ func _update() -> void:
 	if is_instance_valid(editor_panel):
 		editor_panel.anchor_bottom=0.0 if running else 1.0
 		editor_panel.offset_bottom=0.0 if running else -20.0
-	status.text=("ROLLING / NO MID-FLIGHT STEER  ·  "+("FORMATION" if drone_enabled else ("SKATE CAM" if camera_choice==0 else "CHASE"))+" [C]") if running else "EDITOR  /  CLICK TO PLACE"
+	status.text=("ROLLING / NO MID-FLIGHT STEER  ·  "+("FORMATION" if drone_enabled else ("SKATE CAM" if camera_choice==0 else "CHASE"))+TouchCopyReview.label(" [C]","")) if running else TouchCopyReview.label("EDITOR  /  CLICK TO PLACE","EDITOR  /  TAP TO PLACE")
 	stats.text="%d OBJECTS  •  %d LAUNCHES  •  %d HITS"%[layout.size(),launches,hits]
 	launch_button.text="STOP / RETURN TO EDITOR" if running else "LAUNCH / UNLIMITED"
