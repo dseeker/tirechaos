@@ -9,7 +9,7 @@ class FakePage:
 class FakeCDP:
     def __init__(self,fail=None):
         self.fail=fail;self.listeners={};self.calls=[];self.target_count=0
-        data=io.BytesIO();Image.new("RGB",(8,6),(17,34,51)).save(data);self.raw=data.getvalue()
+        data=io.BytesIO();Image.new("RGB",(8,6),(17,34,51)).save(data,format="PNG");self.raw=data.getvalue()
     def on(self,name,fn):self.listeners[name]=fn
     def remove_listener(self,name,fn):assert self.listeners.pop(name)==fn
     def send(self,name,args=None):
