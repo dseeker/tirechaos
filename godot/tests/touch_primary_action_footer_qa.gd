@@ -176,12 +176,13 @@ func run()->void:
 	if not await ready_scene("res://scenes/tire_lab.tscn"):finish();return
 	var lab:Variant=current_scene
 	var attempt:int=lab.attempt
-	check(not lab.active,"actual Tire Lab ready")
+	var old_tire_id:int=lab.tire.get_instance_id() if is_instance_valid(lab.tire) else -1
+	check(not lab.active and lab.outcome=="READY" and old_tire_id>0,"actual Tire Lab ready")
 	sheet=await open_actions(40)
 	launch=await primary_target(sheet,"LAUNCH")
 	if not is_instance_valid(launch):finish();return
 	check(await tap(launch,41),"actual existing Lab launch")
-	check(lab.active and lab.attempt==attempt+1,"one actual Tire Lab launch")
+	check(lab.active and lab.outcome=="RUNNING" and lab.attempt==attempt and is_instance_valid(lab.tire) and lab.tire.get_instance_id()!=old_tire_id,"one actual Tire Lab launch replaces body within same ready trial")
 	sheet=await open_actions(42)
 	# Reset is generic secondary, not primary, and remains in scroll.
 	var reset:=button(sheet,"RESET TRIAL")
@@ -192,5 +193,5 @@ func run()->void:
 		var reset_tapped:bool=false
 		if reset_visible:reset_tapped=await tap(reset,43)
 		check(reset_visible and reset_tapped,"actual existing Lab reset")
-		check(not lab.active,"actual Lab reset returns ready")
+		check(not lab.active and lab.outcome=="READY" and lab.attempt==attempt+1,"actual Lab reset returns ready and advances trial identity")
 	finish()
