@@ -126,7 +126,7 @@ func stop(code:int)->void:
 	if is_instance_valid(g):g.trace.close()
 	if output!=null:output.close();output=null
 	print("FREE LEGAL DRY SOIL EARLY SOURCE checks=",checks," errors=",bad)
-	quit(code if bad==0 else 1)
+	call_deferred("quit",code if bad==0 else 1)
 func mouse_button(b:Button,down:bool)->InputEventMouseButton:
 	var e:=InputEventMouseButton.new()
 	e.button_index=MOUSE_BUTTON_LEFT;e.pressed=down
@@ -144,10 +144,10 @@ func free_camera_view()->Dictionary:
 	return {"camera_current":root.get_camera_3d()==g.camera,"camera":tf(g.camera.global_transform),"manual":g.camera.manual,"shot":g.camera.shot,"fov":g.camera.fov,"lens":g.camera.lens_snapshot(),"tire_bounds":[bounds.position.x,bounds.position.y,bounds.end.x,bounds.end.y],"tire_whole":f.full,"tire_line_clear":body_clear(g.tire)}
 func native_quality()->Dictionary:
 	var image_texture:Texture2D=root.get_texture()
-	return {"display":DisplayServer.get_name(),"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"vendor":RenderingServer.get_video_adapter_vendor(),"root_taa":root.use_taa,"root_msaa":int(root.msaa_3d),"root_scale":root.scaling_3d_scale,"root_ssaa":int(root.screen_space_aa),"root_render_size":[image_texture.get_width(),image_texture.get_height()],"root_window_size":[root.size.x,root.size.y],"logical_size":[root.get_visible_rect().size.x,root.get_visible_rect().size.y],"physical_light_units":ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units")}
+	return {"display":DisplayServer.get_name(),"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),"vendor":RenderingServer.get_video_adapter_vendor(),"root_taa":root.use_taa,"root_msaa":int(root.msaa_3d),"root_scale":root.scaling_3d_scale,"root_ssaa":int(root.screen_space_aa),"root_texture_metadata_size":[image_texture.get_width(),image_texture.get_height()],"root_window_size":[root.size.x,root.size.y],"logical_size":[root.get_visible_rect().size.x,root.get_visible_rect().size.y],"content_scale_size":[root.content_scale_size.x,root.content_scale_size.y],"content_scale_mode":int(root.content_scale_mode),"content_scale_aspect":int(root.content_scale_aspect),"content_scale_factor":root.content_scale_factor,"physical_light_units":ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units")}
 func native_quality_valid()->bool:
 	var q:=native_quality()
-	return q.renderer=="forward_plus" and q.driver=="vulkan" and q.root_taa and q.root_msaa==1 and is_equal_approx(q.root_scale,1.) and q.root_render_size==[960,540] and q.physical_light_units
+	return q.renderer=="forward_plus" and q.driver=="vulkan" and q.root_taa and q.root_msaa==1 and is_equal_approx(q.root_scale,1.) and root.size==Vector2i(960,540) and root.get_visible_rect().size.is_equal_approx(Vector2(1600,900)) and root.content_scale_size==Vector2i(1600,900) and root.content_scale_mode==Window.CONTENT_SCALE_MODE_CANVAS_ITEMS and is_equal_approx(root.content_scale_factor,1.) and q.physical_light_units
 func actual_native_dust()->Dictionary:
 	var dust:CPUParticles3D=g.terrain_fx.dust
 	var m:ShaderMaterial=g.terrain_fx.dust_material
@@ -193,16 +193,19 @@ func capture_real_draw()->void:
 	if not native_capture_active or not is_instance_valid(g) or g.state!="RUNNING" or g.tick not in DRY_VIEW_TICKS or native_frames.has(g.tick):return
 	var tick:int=g.tick
 	var frame:Image=root.get_texture().get_image()
+	var rs_tex:RID=RenderingServer.viewport_get_texture(root.get_viewport_rid())
+	var rs_image:Image=RenderingServer.texture_2d_get(rs_tex) if rs_tex.is_valid() else null
+	var same_readback:=rs_image!=null and frame!=null and rs_image.get_size()==frame.get_size() and rs_image.get_format()==frame.get_format() and rs_image.get_data()==frame.get_data()
 	var file_name:="native-%03d.png"%tick
 	var q:=native_quality()
 	var draws:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 	var tris:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
-	var ok:=frame!=null and not frame.is_empty() and frame.get_size()==Vector2i(960,540) and native_quality_valid() and draws>0 and tris>0
+	var ok:=frame!=null and not frame.is_empty() and frame.get_size()==Vector2i(960,540) and same_readback and native_quality_valid() and draws>0 and tris>0
 	if ok:ok=frame.save_png(out.path_join(file_name))==OK
 	check(ok,"actual rendered native root PNG tick "+str(tick))
 	if not ok:return
 	native_frames[tick]=true
-	record("native_draw",{"tick":tick,"actual_engine_drawn_frame":Engine.get_frames_drawn(),"actual_process_frame":Engine.get_process_frames(),"actual_engine_physics_frame":Engine.get_physics_frames(),"quality":q,"actual_draw_calls":draws,"actual_primitives":tris,"raw_png":file_name,"actual_png_sha256":FileAccess.get_sha256(out.path_join(file_name)),"actual_size":[frame.get_width(),frame.get_height()],"physical":body_row(),"camera":free_camera_view(),"actual_fine_dust":actual_native_dust(),"native_grit":actual_native_grit(),"actual_ground":actual_ground_observation()},true)
+	record("native_draw",{"tick":tick,"actual_engine_drawn_frame":Engine.get_frames_drawn(),"actual_process_frame":Engine.get_process_frames(),"actual_engine_physics_frame":Engine.get_physics_frames(),"quality":q,"actual_draw_calls":draws,"actual_primitives":tris,"raw_png":file_name,"actual_png_sha256":FileAccess.get_sha256(out.path_join(file_name)),"actual_size":[frame.get_width(),frame.get_height()],"actual_image_format":int(frame.get_format()),"actual_rs_texture_valid":rs_tex.is_valid(),"actual_rs_image_size":[rs_image.get_width(),rs_image.get_height()],"actual_rs_image_format":int(rs_image.get_format()),"actual_rs_readback_equals_root":same_readback,"physical":body_row(),"camera":free_camera_view(),"actual_fine_dust":actual_native_dust(),"native_grit":actual_native_grit(),"actual_ground":actual_ground_observation()},true)
 func run()->void:
 	var revision:="";var trace_path:=""
 	var args:=OS.get_cmdline_user_args()
@@ -276,7 +279,8 @@ func run()->void:
 	record("launch",body_row(),true)
 	if bad:stop(4);return
 	install_phase_probes()
-	check(native_quality_valid(),"actual root native quality unchanged, 960x540 Forward+ TAA/MSAA2")
+	record("native_quality_after_launch",native_quality(),true)
+	check(native_quality_valid(),"actual root window and authored logical native quality unchanged, 960x540 Forward+ TAA/MSAA2; actual raster verified separately at draw")
 	if bad:stop(4);return
 	native_capture_active=true
 	RenderingServer.frame_post_draw.connect(capture_real_draw)

@@ -170,6 +170,8 @@ def native_visual(folder,arm,physical):
     from PIL import Image,ImageStat
     obs=read(folder/"observations.jsonl")
     frames=[r["data"] for r in obs if r["kind"]=="native_draw"]
+    launch_quality,=[r["data"] for r in obs if r["kind"]=="native_quality_after_launch"]
+    assert launch_quality["root_window_size"]==[960,540] and launch_quality["logical_size"]==launch_quality["content_scale_size"]==[1600,900] and launch_quality["root_texture_metadata_size"]==[576,324] and launch_quality["root_taa"] and launch_quality["root_msaa"]==1 and launch_quality["root_scale"]==1
     assert tuple(x["tick"] for x in frames)==DRY_VIEWS
     assert len({x["actual_engine_drawn_frame"] for x in frames})==7 and all(b["actual_engine_drawn_frame"]>a["actual_engine_drawn_frame"] for a,b in zip(frames,frames[1:]))
     actual_visible_frames=0;rendered_dust_frames=0;projected_draws=[];receipt=[]
@@ -177,9 +179,10 @@ def native_visual(folder,arm,physical):
     for f in frames:
         tick=f["tick"];q=f["quality"]
         assert q["renderer"]=="forward_plus" and q["driver"]=="vulkan" and q["display"]!="headless" and q["adapter"]
-        assert q["root_taa"] and q["root_msaa"]==1 and q["root_scale"]==1 and q["physical_light_units"] and q["root_render_size"]==[960,540]
-        assert q["root_window_size"]==[960,540] and f["actual_draw_calls"]>0 and f["actual_primitives"]>0
+        assert q["root_taa"] and q["root_msaa"]==1 and q["root_scale"]==1 and q["physical_light_units"] and q["root_texture_metadata_size"]==[576,324]
+        assert q["root_window_size"]==[960,540] and q["logical_size"]==q["content_scale_size"]==[1600,900] and q["content_scale_mode"]==1 and q["content_scale_factor"]==1 and f["actual_draw_calls"]>0 and f["actual_primitives"]>0
         assert f["actual_size"]==[960,540] and f["raw_png"]==f"native-{tick:03d}.png"
+        assert f["actual_rs_texture_valid"] and f["actual_rs_readback_equals_root"] and f["actual_rs_image_size"]==f["actual_size"] and f["actual_rs_image_format"]==f["actual_image_format"]
         path=folder/f["raw_png"];assert sha(path)==f["actual_png_sha256"]
         with Image.open(path) as im:
             assert im.format=="PNG" and im.size==(960,540)
