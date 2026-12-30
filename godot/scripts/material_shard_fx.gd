@@ -33,6 +33,10 @@ var metrics:Dictionary={}
 static func enabled()->bool:
 	return ExperimentalFeatures.runtime_requested(&"material_shard_tier")
 
+# Only confirmed hard-contact callsites may use the new scoped tier.
+# Existing rolling/shared enabled() remains unchanged.
+static func hard_impact_enabled()->bool:
+	return enabled() or ImpactContactAtlas.scoped_impact_only_active()
 static func _outline(variant:int)->PackedVector2Array:
 	# Jagged, tapered and distinctly asymmetric silhouettes, no cuboids.
 	match variant:
@@ -87,7 +91,13 @@ static func solid_mesh(kind:int,variant:int,length:float)->ArrayMesh:
 	return st.commit()
 
 static func spawn(parent:Node3D,point:Vector3,incoming:Vector3,kind:int,radius:float,energy:float,impulse:float,web:bool,budget:int,rolling_contact:=false)->Dictionary:
-	if not enabled() or impulse<=0. or not point.is_finite() or DisplayServer.get_name()=="headless" or budget<=0:return {}
+	if not enabled():return {}
+	return _spawn_checked(parent,point,incoming,kind,radius,energy,impulse,web,budget,rolling_contact)
+static func spawn_hard_impact(parent:Node3D,point:Vector3,incoming:Vector3,kind:int,radius:float,energy:float,impulse:float,web:bool,budget:int)->Dictionary:
+	if not hard_impact_enabled():return {}
+	return _spawn_checked(parent,point,incoming,kind,radius,energy,impulse,web,budget,false)
+static func _spawn_checked(parent:Node3D,point:Vector3,incoming:Vector3,kind:int,radius:float,energy:float,impulse:float,web:bool,budget:int,rolling_contact:bool)->Dictionary:
+	if impulse<=0. or not point.is_finite() or DisplayServer.get_name()=="headless" or budget<=0:return {}
 	var f:=MaterialShardFX.new();parent.add_child(f);f.global_position=point
 	# Cap whole game live batches; separate stage resets remove children.
 	var live:Array[Node]=[]

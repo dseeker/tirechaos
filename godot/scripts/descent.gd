@@ -1241,7 +1241,7 @@ func _emit_impact_spectacle(point:Vector3,direction:Vector3,material_kind:int,en
 	fx.impulse_ns=impulse
 	fx.material_kind=material_kind
 	fx.position=LabTrace.vec(point)
-	if ImpactContactAtlas.enabled() or "--legacy-impact-flecks" in OS.get_cmdline_user_args():
+	if ImpactContactAtlas.hard_impact_enabled() or "--legacy-impact-flecks" in OS.get_cmdline_user_args():
 		var actual:=ImpactSpectacle.create(world,point,direction,material_kind,fx)
 		if not actual.is_empty():fx.actual_bound_chip_mesh=actual
 		event("impact_spectacle",fx)
@@ -1295,7 +1295,7 @@ func _particles(p: Vector3,c: Color) -> void:
 	fx.initial_velocity_max=5.0
 	fx.scale_amount_min=0.4
 	fx.scale_amount_max=1.4
-	if ImpactContactAtlas.enabled():
+	if ImpactContactAtlas.hard_impact_enabled():
 		fx.mesh=ImpactContactAtlas.quad(ImpactContactAtlas.MINERAL,.035,.026,c.lightened(.12),.9)
 		fx.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	else:

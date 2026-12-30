@@ -11,6 +11,9 @@ var ring:MeshInstance3D
 var ring_material:ShaderMaterial
 var scale_peak:=1.0
 var legacy_air:=false
+var textured_ground_gust:=false
+var gust_direction:=Vector3.RIGHT
+var gust_height_local:=.12
 var actual_chip_sprite:Dictionary={}
 
 # Decorative dust/chips are not the physical broken target fragments. Keep
@@ -21,7 +24,7 @@ static func chip_presentation(kind:int,radius:float,intensity:float,legacy:bool)
 	if not legacy:
 		var length:=clampf(radius*(.085 if kind==0 else .060),.009,.095 if kind==0 else .075)
 		dims=Vector3(length,length*(.13 if kind==0 else (.12 if kind==1 else .43)),length*(.38 if kind==0 else (.50 if kind==1 else .67)))
-	var textured:=ImpactContactAtlas.enabled() and not legacy
+	var textured:=ImpactContactAtlas.hard_impact_enabled() and not legacy
 	if textured:
 		var length:=clampf(radius*(.075 if kind==0 else .058),.007,.068 if kind==0 else .052)
 		dims=Vector3(length,0.,length*(.70 if kind==0 else .85))
@@ -46,9 +49,9 @@ static func profile(energy:float,impulse:float,low_cost:bool,radius_m:float=.4,m
 	var optical_depth:=clampf(.55+.16*log(1.0+e)+.04*log(1.0+j),.65,1.35)
 	var dust_alpha:=1.0-exp(-optical_depth/sqrt(float(dust))*.78)
 	var dust_quad_m:=clampf(radius*.92*lerpf(1.,1.30,smoothstep(1.5,3.8,intensity)),.14,.60)
-	var legacy:bool=not ImpactContactAtlas.enabled() or "--legacy-impact-rubber-flecks" in OS.get_cmdline_user_args() or "--legacy-impact-flecks" in OS.get_cmdline_user_args()
+	var legacy:bool=not ImpactContactAtlas.hard_impact_enabled() or "--legacy-impact-rubber-flecks" in OS.get_cmdline_user_args() or "--legacy-impact-flecks" in OS.get_cmdline_user_args()
 	var result:Dictionary={"dust_alpha":dust_alpha,"dust_quad_m":dust_quad_m,"intensity":intensity,"dust":dust,"chips":chips,"streaks":streaks,"ring_radius_m":.65+intensity*.36,"visual_only":true,"low_cost":low_cost}
-	if ImpactContactAtlas.enabled() or "--legacy-impact-flecks" in OS.get_cmdline_user_args():
+	if ImpactContactAtlas.hard_impact_enabled() or "--legacy-impact-flecks" in OS.get_cmdline_user_args():
 		result.actual_tire_radius_m=radius;result.chip_visual_presentation=chip_presentation(material_kind,radius,intensity,legacy)
 	return result
 
@@ -83,12 +86,15 @@ func emitter(count:int,direction:Vector3,life:float,spread:float,velocity:Vector
 	return fx
 
 func configure(incoming:Vector3,kind:int,s:Dictionary)->Dictionary:
-	legacy_air=not ImpactContactAtlas.enabled() or "--legacy-impact-air-ring" in OS.get_cmdline_user_args()
+	legacy_air=not ImpactContactAtlas.hard_impact_enabled() or "--legacy-impact-air-ring" in OS.get_cmdline_user_args()
+	var textured_dust:=ExperimentalFeatures.runtime_requested(&"impact_textured_dust") and ImpactContactAtlas.scoped_impact_only_active()
+	textured_ground_gust=textured_dust and not legacy_air
 	var dir:=Vector3(incoming.x,0,incoming.z).normalized()
 	if dir.length_squared()<.1:dir=Vector3.RIGHT
+	gust_direction=dir
 	var strength:float=s.intensity
 	var tint:=Color(.67,.52,.33,.72) if kind==0 else (Color(.50,.54,.56,.63) if kind==1 else Color(.59,.55,.49,.67))
-	tint.a=s.dust_alpha*(.70 if MaterialShardFX.enabled() and kind==0 else (.86 if MaterialShardFX.enabled() else 1.))
+	tint.a=s.dust_alpha*(.70 if MaterialShardFX.hard_impact_enabled() and kind==0 else (.86 if MaterialShardFX.hard_impact_enabled() else 1.))
 	var dust:=emitter(s.dust,(dir*.6+Vector3.UP).normalized(),1.1,75,Vector2(.6,2.6+strength*2.0),Vector3(0,.35,0))
 	dust.scale_amount_min=.65
 	dust.scale_amount_max=1.5+strength*.35
@@ -97,12 +103,22 @@ func configure(incoming:Vector3,kind:int,s:Dictionary)->Dictionary:
 	dust.color_ramp=fade
 	var quad:=QuadMesh.new();quad.size=Vector2.ONE*float(s.dust_quad_m)
 	var cloud:=ShaderMaterial.new();cloud.shader=preload("res://shaders/impact_dust.gdshader");cloud.set_shader_parameter("tint",tint)
+	if textured_dust:
+		# Retain the genuine source contact and original amount/lifetime/extent.
+		# Low, forward-directed initial plume lifts and grows organically.
+		dust.direction=(dir*.80+Vector3.UP*.58).normalized();dust.spread=52.;dust.gravity=Vector3(0,-.25,0)
+		dust.angle_min=-180.;dust.angle_max=180.;dust.anim_offset_min=0.;dust.anim_offset_max=.999
+		cloud.shader=load("res://shaders/impact_textured_dust.gdshader") as Shader
+		cloud.set_shader_parameter("particle_atlas",preload("res://assets/surface_fx/contact_atlas.png"))
+		var color_kind:=Color(.67,.62,.54,tint.a) if kind==0 else (Color(.56,.57,.60,tint.a) if kind==1 else Color(.60,.57,.52,tint.a))
+		cloud.set_shader_parameter("tint",color_kind)
+		dust.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	quad.material=cloud;dust.mesh=quad;dust.emitting=true
 	var medium_shards:Dictionary={}
-	if MaterialShardFX.enabled() and ImpactContactAtlas.enabled() and float(s.get("impulse_ns",0.))>0.:
-		medium_shards=MaterialShardFX.spawn(self,global_position,incoming,clampi(kind,0,2),float(s.get("actual_tire_radius_m",.4)),float(s.get("energy_j",0.)),float(s.get("impulse_ns",0.)),bool(s.low_cost),floori(float(s.chips)*.48))
+	if MaterialShardFX.hard_impact_enabled() and ImpactContactAtlas.hard_impact_enabled() and float(s.get("impulse_ns",0.))>0.:
+		medium_shards=MaterialShardFX.spawn_hard_impact(self,global_position,incoming,clampi(kind,0,2),float(s.get("actual_tire_radius_m",.4)),float(s.get("energy_j",0.)),float(s.get("impulse_ns",0.)),bool(s.low_cost),floori(float(s.chips)*.48))
 	var chips:=emitter(maxi(1,int(s.chips)-int(medium_shards.get("count",0))),(dir+Vector3.UP*.8).normalized(),.83,65,Vector2(2.5,4.0+3.0*strength),Vector3(0,-9.82,0))
-	var legacy:bool=not ImpactContactAtlas.enabled() or "--legacy-impact-rubber-flecks" in OS.get_cmdline_user_args() or "--legacy-impact-flecks" in OS.get_cmdline_user_args()
+	var legacy:bool=not ImpactContactAtlas.hard_impact_enabled() or "--legacy-impact-rubber-flecks" in OS.get_cmdline_user_args() or "--legacy-impact-flecks" in OS.get_cmdline_user_args()
 	var pres:Dictionary=s.get("chip_visual_presentation",chip_presentation(kind,float(s.get("actual_tire_radius_m",.4)),strength,legacy))
 	chips.scale_amount_min=float(pres.scale_min);chips.scale_amount_max=float(pres.scale_max)
 	chips.angular_velocity_min=-190;chips.angular_velocity_max=190
@@ -142,13 +158,28 @@ func configure(incoming:Vector3,kind:int,s:Dictionary)->Dictionary:
 	if not legacy_air:
 		ring_material.set_shader_parameter("tint",Color(tint.r,tint.g,tint.b,1.0))
 		ring_material.set_shader_parameter("opacity",.24)
+	if textured_ground_gust:
+		ring_material.shader=load("res://shaders/impact_textured_dust.gdshader") as Shader
+		ring_material.set_shader_parameter("particle_atlas",preload("res://assets/surface_fx/contact_atlas.png"))
+		ring_material.set_shader_parameter("ground_gust",true)
+		ring_material.set_shader_parameter("tint",Color(tint.r*.91,tint.g*.96,tint.b*1.04,.24))
+		ring_material.set_shader_parameter("opacity",.24)
+		ring.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ring.material_override=ring_material
 	add_child(ring)
 	ring.rotation.x=-PI/2
-	ring.position.y=.12
+	if textured_ground_gust:
+		var side:=dir.cross(Vector3.UP).normalized();ring.basis=Basis(side,dir,Vector3.UP)
+		# Ground-only visual read; this never changes contact or rigid bodies.
+		if get_parent().has_method("surface_fx_height"):
+			var ground_y:float=float(get_parent().call("surface_fx_height",global_position.x,global_position.z))
+			if is_finite(ground_y):gust_height_local=ground_y-global_position.y+.06
+	ring.position.y=gust_height_local if textured_ground_gust else .12
 	ring.scale=Vector3.ONE*.15
 	scale_peak=s.ring_radius_m
 	actual["air_presentation"]={"legacy":legacy_air,"ring_peak_opacity":.60 if legacy_air else .24,"streak_opacity":.62 if legacy_air else .42}
+	if textured_dust:
+		actual["textured_dust_presentation"]={"source_atlas":SurfaceParticleAtlas.SOURCE,"shader":cloud.shader.resource_path,"authored_procedural_source":true,"amount":dust.amount,"lifetime":dust.lifetime,"direction":LabTrace.vec(dust.direction),"base_quad_m":quad.size.x,"ground_gust":textured_ground_gust,"ground_gust_shader":ring_material.shader.resource_path,"gust_local_height_m":gust_height_local,"independent_chips":true}
 	return actual
 
 func _process(delta:float)->void:
@@ -158,7 +189,13 @@ func _process(delta:float)->void:
 		return
 	if is_instance_valid(ring):
 		var t:=clampf(age/.42,0,1)
-		ring.scale=Vector3.ONE*lerpf(.18,scale_peak,1.0-pow(1.0-t,2.0))
+		var radius:=lerpf(.18,scale_peak,1.0-pow(1.0-t,2.0))
+		ring.scale=Vector3.ONE*radius
+		if textured_ground_gust:
+			# Existing timed gesture is retained, but is a directional sheet of
+			# irregular dust instead of an expanding uniform circular band.
+			ring.scale=Vector3(radius*.55,radius*.92,1.)
+			ring.position=gust_direction*radius*.42+Vector3.UP*gust_height_local
 		if not legacy_air:ring_material.set_shader_parameter("phase",t)
 		ring_material.set_shader_parameter("opacity",(.60 if legacy_air else .24)*(1.0-t)*(1.0-t))
 		ring.visible=t<1.0

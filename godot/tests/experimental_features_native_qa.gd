@@ -62,7 +62,9 @@ func run()->void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--experimental-test-phase="):phase=arg.trim_prefix("--experimental-test-phase=")
 	var p:=root.get_node("PlayerSettings")
-	check(p.experimental_values.size()==15 and p.values.master==.65,"existing settings format migrates all fifteen real features without changing audio preference")
+	var actual_keys:Array=p.experimental_values.keys();actual_keys.sort()
+	var expected_keys:Array=["proton_scatter_bake","avalanche_summit","terrain3d_swiss","terrain3d_caldera","voxel_native","photogrammetry_detail","everest_survey_relief","surveyed_cinema_lighting","standalone_daylight","outdoor_contact_grade","surface_fx_textured","material_shard_tier","stable_regional_ground_stream","hud_motion_review","real_carton_material","impact_material_only","impact_textured_dust"];expected_keys.sort()
+	check(actual_keys==expected_keys and p.values.master==.65,"existing settings migrates exact seventeen declared features without changing audio preference")
 	check(ExperimentalFeatures.requested(&"proton_scatter_bake",PackedStringArray(["--scatter-live","--scatter-baked=custom.res"]),false)==false,"historical explicit live-scatter flag wins")
 	check(ExperimentalFeatures.requested(&"voxel_native",PackedStringArray(["--voxel-runtime-qa","--voxel-fallback"]),false)==false,"historical explicit baked voxel fallback wins")
 	check(ExperimentalFeatures.requested(&"terrain3d_swiss",PackedStringArray(["--swiss-terrain3d"]),false),"historical explicit Swiss Terrain3D request preserved even without preferences")
