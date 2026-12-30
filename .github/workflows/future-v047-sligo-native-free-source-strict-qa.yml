@@ -1,0 +1,292 @@
+name: Future native Sligo measured Free source qualification — strict log guard correction
+on:
+  push:
+    branches:
+      - godot/future-v047-sligo-native-free-source-strict-qa-20261230
+
+permissions:
+  contents: read
+
+concurrency:
+  group: future-v047-sligo-native-free-source-strict-qa-20261230
+  cancel-in-progress: false
+
+jobs:
+  native-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        profile: [stock, positive, negative]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Seal exact source, isolated runner and profile
+        shell: bash
+        env:
+          PROFILE: ${{ matrix.profile }}
+          SOURCE: 1a0aa30539c138728b1e1206de672325e0b8fd73
+          SOURCE_TREE: 4f365ac193dc5ad6877f1464242782722eaa14b2
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/sligo-native-free-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$PROFILE"
+          export RAW
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          echo "SOURCE=$SOURCE" >> "$GITHUB_ENV"
+          echo "PROFILE=$PROFILE" >> "$GITHUB_ENV"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE"
+          test "$(git show -s --format=%T "$SOURCE")" = "$SOURCE_TREE"
+          test "$(git diff --name-only "$SOURCE" HEAD)" = .github/workflows/future-v047-sligo-native-free-source-strict-qa.yml
+          printf '%s\n' "$GITHUB_SHA" "$SOURCE" "$SOURCE_TREE" "$PROFILE" > "$RAW/exact-ref.txt"
+          git status --porcelain --untracked-files=all > "$RAW/git-before.txt"
+          test ! -s "$RAW/git-before.txt"
+          cat > "$RAW/verify-source.py" <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys
+          root=pathlib.Path.cwd()
+          source=os.environ["SOURCE"]
+          dest=pathlib.Path(os.environ["RAW"])/sys.argv[1]
+          records=[]
+          expected_paths=set()
+          tree=subprocess.check_output(["git","ls-tree","-rz","--full-tree",source,"--","godot"])
+          for row in tree.split(b"\0"):
+              if not row: continue
+              meta, rawpath=row.split(b"\t",1)
+              mode, kind, expected=meta.decode().split()
+              path=rawpath.decode()
+              if kind!="blob" or mode not in ("100644","100755"): raise AssertionError((path,mode,kind))
+              f=root/path
+              assert f.is_file() and not f.is_symlink(),path
+              data=f.read_bytes()
+              actual=hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+              assert actual==expected,(path,expected,actual)
+              expected_paths.add(path)
+              records.append({"path":path,"bytes":len(data),"git_blob":actual,"sha256":hashlib.sha256(data).hexdigest()})
+          assert len(records)>3600
+          assert expected_paths==set(subprocess.check_output(["git","ls-files","-z","godot"]).decode().strip("\0").split("\0"))
+          dest.write_text(json.dumps({"source":source,"count":len(records),"bytes":sum(r["bytes"] for r in records),"files":records},sort_keys=True,separators=(",",":"))+"\n")
+          pack=root/"godot/assets/elevation/irish_sligo_native"
+          manifest=(pack/"manifest.json").read_bytes()
+          assert hashlib.sha256(manifest).hexdigest()=="b155ead3d175a2033d6327279b8e38acf4b7418c5279e89734d16df9769abf15"
+          m=json.loads(manifest)
+          assert len(m["shards"])==31 and len(m["tiles"])==406
+          assert m["native_grid"]["posts"]==[2241,4641]
+          assert m["native_grid"]["height_unique_grid_sha256"]=="012e1a15618ad1b0d5cf65cd19c2140d63f7b6c4e7e36689a3c560bfe67ba8cb"
+          assert m["native_grid"]["landcover_unique_grid_sha256"]=="b20f4bd072c5c485f4eb7b76ccc5516dde21ab7aba9e9fc522d29e9c56ce00fb"
+          total=0
+          for i,s in enumerate(m["shards"]):
+              assert s["file"]==f"sligo-native-{i:03d}.bin"
+              b=(pack/s["file"]).read_bytes()
+              assert len(b)==s["bytes"] and len(b)<=614400 and hashlib.sha256(b).hexdigest()==s["sha256"]
+              total+=len(b)
+          assert total==17983851==m["total_compressed_shard_bytes"]
+          print("Exact full tracked Godot inputs",len(records),sum(r["bytes"] for r in records),"pack31",total)
+          PY
+          python3 "$RAW/verify-source.py" source-before.json | tee "$RAW/source-before.log"
+          sha256sum "$RAW/source-before.json" | tee "$RAW/source-before.sha256"
+      - name: Acquire precisely pinned official editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sligo-native-qa-engine"
+          cd "$RUNNER_TEMP/sligo-native-qa-engine"
+          archive=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 300 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$archive" -o "$archive"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $archive" | sha256sum -c | tee "$RAW/editor-archive.log"
+          unzip -tq "$archive" | tee "$RAW/editor-archive-crc.log"
+          unzip -q "$archive"
+          editor="$PWD/Godot_v4.8-stable_linux.x86_64"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $editor" | sha256sum -c | tee "$RAW/editor-binary.log"
+          "$editor" --version | tee "$RAW/editor-version.txt"
+          grep -Ex '4\.8\.stable\.official\.6b1d9928d' "$RAW/editor-version.txt"
+          echo "EDITOR=$editor" >> "$GITHUB_ENV"
+      - name: Full exact project import and actual script parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RAW/sligo-native-qa-import/data" XDG_CONFIG_HOME="$RAW/sligo-native-qa-import/config" XDG_CACHE_HOME="$RAW/sligo-native-qa-import/cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          timeout 900 "$EDITOR" --headless --path godot --editor --import --quit 2>&1 | tee "$RAW/import.log"
+          if grep -Ei 'SCRIPT ERROR|Parse Error|SHADER ERROR|^ERROR:' "$RAW/import.log"; then exit 1; fi
+          for path in scripts/terrain/irish_sligo_native_grid.gd scripts/terrain/irish_sligo_native_mesh.gd scripts/terrain/irish_sligo_native_stream.gd scripts/terrain/irish_sligo_native_material.gd scripts/terrain/irish_sligo_native_free.gd scripts/mode_hub.gd tests/irish_sligo_native_grid_qa.gd tests/irish_sligo_native_free_qa.gd; do
+            log="$RAW/$(basename "$path").parser.log"
+            timeout 90 "$EDITOR" --headless --path godot --script "res://$path" --check-only 2>&1 | tee "$log"
+            if grep -Ei 'SCRIPT ERROR|Parse Error|SHADER ERROR|^ERROR:' "$log"; then exit 1; fi
+          done
+      - name: Actual original measured collision and genuine full scene routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          case "$PROFILE" in
+            stock) ;;
+            positive) args+=(--irish-sligo-native-free-review) ;;
+            negative) args+=(--irish-sligo-native-free-review --no-irish-sligo-native-free-review) ;;
+            *) exit 2 ;;
+          esac
+          export SLIGO_NATIVE_QA_ISOLATED=1
+          export SLIGO_NATIVE_QA_PACK="$GITHUB_WORKSPACE/godot/assets/elevation/irish_sligo_native"
+          for test in grid free; do
+            export XDG_DATA_HOME="$RAW/sligo-native-qa-$test/data" XDG_CONFIG_HOME="$RAW/sligo-native-qa-$test/config" XDG_CACHE_HOME="$RAW/sligo-native-qa-$test/cache"
+            mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+            set +e
+            timeout 420 "$EDITOR" --headless --path godot --fixed-fps 120 --script "res://tests/irish_sligo_native_${test}_qa.gd" -- "${args[@]}" 2>&1 | tee "$RAW/$test.actual.log"
+            rc=${PIPESTATUS[0]}
+            set -e
+            echo "$rc" > "$RAW/$test.rc"
+            test "$rc" = 0
+            if grep -Ei 'SCRIPT ERROR|Parse Error|SHADER ERROR|^ERROR:|^FAIL ' "$RAW/$test.actual.log"; then exit 1; fi
+            if [[ "$PROFILE" = positive ]]; then
+              expected=17
+            elif [[ "$test" = grid ]]; then
+              expected=2
+            else
+              expected=5
+            fi
+            upper=${test^^}
+            grep -Fx "SLIGO_NATIVE_${upper}_RESULT $expected/$expected" "$RAW/$test.actual.log"
+            mapfile -t files < <(find "$XDG_DATA_HOME" -type f -name "sligo-native-$test-witness.json")
+            test "${#files[@]}" = 1
+            cp "${files[0]}" "$RAW/$test.witness.json"
+            python3 - "$RAW/$test.witness.json" "$expected" <<'PY'
+          import json,sys
+          p=json.load(open(sys.argv[1]))
+          assert p["checks"]==int(sys.argv[2]) and p["failures"]==0
+          PY
+          done
+      - name: Exact source and pack still unchanged
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$RAW/verify-source.py" && test -s "$RAW/source-before.json"
+          python3 "$RAW/verify-source.py" source-after.json | tee "$RAW/source-after.log"
+          cmp "$RAW/source-before.json" "$RAW/source-after.json"
+          sha256sum "$RAW/source-after.json" | tee "$RAW/source-after.sha256"
+          git diff --exit-code HEAD -- godot
+          git status --porcelain --untracked-files=all > "$RAW/git-after.txt"
+      - name: Preserve complete actual source and route raw
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sligo-native-free-source-${{ matrix.profile }}-attempt-${{ github.run_attempt }}
+          path: ${{ env.RAW }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  shader-compiler:
+    # Separate actual native renderer compiler evidence, NOT full scene
+    # imagery, performance, current Windows GPU or photographic proof.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Exact source and official native shader provision
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/sligo-native-free-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-shader"
+          mkdir -p "$RAW/project"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 1a0aa30539c138728b1e1206de672325e0b8fd73
+          test "$(git show -s --format=%T HEAD^)" = 4f365ac193dc5ad6877f1464242782722eaa14b2
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/future-v047-sligo-native-free-source-strict-qa.yml
+          shader=godot/shaders/irish_sligo_native_ground.gdshader
+          test "$(git hash-object "$shader")" = "$(git rev-parse HEAD^:"$shader")"
+          cp "$shader" "$RAW/project/source.gdshader"
+          sha256sum "$shader" "$RAW/project/source.gdshader" | tee "$RAW/shader-before.txt"
+          cd "$RUNNER_TEMP"
+          archive=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 300 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$archive" -o "$archive"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $archive" | sha256sum -c | tee "$RAW/editor-archive.log"
+          unzip -tq "$archive" | tee "$RAW/editor-archive-crc.log"
+          unzip -q "$archive"
+          editor="$PWD/Godot_v4.8-stable_linux.x86_64"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $editor" | sha256sum -c | tee "$RAW/editor-binary.log"
+          "$editor" --version | tee "$RAW/editor-version.txt"
+          grep -Ex '4\.8\.stable\.official\.6b1d9928d' "$RAW/editor-version.txt"
+          echo "EDITOR=$editor" >> "$GITHUB_ENV"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth mesa-vulkan-drivers vulkan-tools
+          vulkaninfo --summary 2>&1 | tee "$RAW/vulkan-summary.txt"
+      - name: Actual native source shader compiler and declared uniforms
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RAW/project/project.godot" <<'EOF'
+          config_version=5
+          [application]
+          config/name="SligoNativeShaderCompilerOnly"
+          [rendering]
+          renderer/rendering_method="forward_plus"
+          EOF
+          cat > "$RAW/project/compile.gd" <<'GD'
+          extends SceneTree
+          func _initialize()->void:
+              call_deferred("_main")
+          func _main()->void:
+              var shader:=load("res://source.gdshader") as Shader
+              if shader==null:quit(1);return
+              var names:Array[String]=[]
+              for entry in shader.get_shader_uniform_list():
+                  names.append(String(entry.name))
+              names.sort()
+              var expected:Array[String]=["classes","class_weights","class_tints","grass_albedo","grass_normal","grass_roughness","soil_albedo","soil_normal","soil_roughness","rock_albedo","rock_normal","rock_roughness","gravel_albedo","gravel_normal","gravel_roughness"]
+              expected.sort()
+              print("SLIGO_SOURCE_SHADER_UNIFORMS ",names)
+              if names!=expected:quit(1);return
+              if RenderingServer.get_current_rendering_method()!="forward_plus" or RenderingServer.get_current_rendering_driver_name()!="vulkan":quit(1);return
+              var world:=Node3D.new();root.add_child(world)
+              var camera:=Camera3D.new();world.add_child(camera);camera.position=Vector3(0,2,3);camera.look_at(Vector3.ZERO);camera.make_current()
+              var light:=DirectionalLight3D.new();world.add_child(light);light.rotation_degrees=Vector3(-50,-20,0)
+              var plane:=PlaneMesh.new();var mesh:=MeshInstance3D.new();mesh.mesh=plane;world.add_child(mesh)
+              var material:=ShaderMaterial.new();material.shader=shader;mesh.material_override=material
+              var image:=Image.create(2,2,false,Image.FORMAT_RGBA8);image.fill(Color(.5,.5,1.0,1.0))
+              var tex:=ImageTexture.create_from_image(image)
+              var weights:=PackedVector4Array();weights.resize(23);weights.fill(Vector4(1,0,0,0))
+              var tint:=PackedVector4Array();tint.resize(23);tint.fill(Vector4.ONE)
+              material.set_shader_parameter("classes",tex);material.set_shader_parameter("class_weights",weights);material.set_shader_parameter("class_tints",tint)
+              for entry in expected:
+                  if entry not in ["classes","class_weights","class_tints"]:material.set_shader_parameter(entry,tex)
+              for i in 4:
+                  await RenderingServer.frame_post_draw
+              print("SLIGO_SHADER_COMPILE_DRAW 4 native Forward+ Vulkan frames (compiler-only)")
+              world.free()
+              await process_frame
+              quit(0)
+          GD
+          export XDG_DATA_HOME="$RAW/sligo-native-qa-shader/data" XDG_CONFIG_HOME="$RAW/sligo-native-qa-shader/config" XDG_CACHE_HOME="$RAW/sligo-native-qa-shader/cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          timeout 120 xvfb-run -a -s '-screen 0 640x480x24' "$EDITOR" --path "$RAW/project" --rendering-method forward_plus --rendering-driver vulkan --resolution 640x480 --script res://compile.gd 2>&1 | tee "$RAW/shader.actual.log"
+          if grep -Ei 'SCRIPT ERROR|Parse Error|SHADER ERROR|^ERROR:' "$RAW/shader.actual.log"; then exit 1; fi
+          grep -Fx 'SLIGO_SHADER_COMPILE_DRAW 4 native Forward+ Vulkan frames (compiler-only)' "$RAW/shader.actual.log"
+      - name: Exact shader unchanged
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          shader=godot/shaders/irish_sligo_native_ground.gdshader
+          test "$(git hash-object "$shader")" = "$(git rev-parse HEAD^:"$shader")"
+          cmp "$shader" "$RAW/project/source.gdshader"
+          sha256sum "$shader" "$RAW/project/source.gdshader" | tee "$RAW/shader-after.txt"
+      - name: Preserve actual isolated native shader compiler raw
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sligo-native-free-shader-compiler-attempt-${{ github.run_attempt }}
+          path: ${{ env.RAW }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
