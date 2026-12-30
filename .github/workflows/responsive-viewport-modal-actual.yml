@@ -1,0 +1,202 @@
+name: Actual ordinary Web responsive modal and native owner-off proof
+on:
+  push:
+    branches:
+      - godot/future-v047-responsive-viewport-modal-actual-run
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      bundle: ${{ steps.package.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Exact source and reviewed 177 UID inventory before any import
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v047-responsive-viewport-modal-actual-run
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 665b6b23c57432414399c2f22f9f500407e45b01
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = .github/workflows/responsive-viewport-modal-actual.yml
+          test "$(git hash-object godot/scripts/desktop_web_responsive_viewport.gd)" = 5cdda3f090fda3d986e47d8492d25801dc4387fa
+          test "$(git hash-object godot/scripts/player_settings.gd)" = e44ae998d9a68610f2ab7253b5e1a1be8f45f2df
+          test "$(git hash-object godot/tools/desktop_p0_formal_qa.py)" = 6a2b0ec82bfb0a1e62aa05aac70140a2dd4d5f83
+          test "$(git hash-object qa/desktop_web_responsive_actual/native_policy.gd)" = 75e23d51208278b692bc1318c7475c0a74a64b70
+          test "$(git hash-object godot/scripts/web_status.gd)" = 0a3a71ebf4c7d5f111da30e863ba0e1f06f31540
+          test "$(git hash-object qa/desktop_web_responsive_actual/modal_web.py)" = add66bb700b637a88077af8c7901be02c9591d48
+          test "$(git hash-object qa/desktop_web_responsive_actual/run_native.py)" = b08bc2f65c05d922d6746a87196d34799873c5a5
+          raw="$RUNNER_TEMP/responsive-native-raw"; mkdir -p "$raw"
+          echo "NATIVE_RAW=$raw" >> "$GITHUB_ENV"
+          printf '%s\n' "$GITHUB_SHA" "$(git rev-parse HEAD^{tree})" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$raw/source.txt"
+          python3 godot/tools/desktop_p0_formal_qa.py guard --out "$raw" --phase pre
+      - name: Actual official Godot 4.8 and exact current source full parser
+        id: import
+        shell: bash
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          export GODOT_CI_BIN="$RUNNER_TEMP/responsive-godot/bin"
+          export XDG_DATA_HOME="$RUNNER_TEMP/responsive-godot/data"
+          echo "GODOT_CI_BIN=$GODOT_CI_BIN" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$XDG_DATA_HOME" >> "$GITHUB_ENV"
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$NATIVE_RAW/install.log"
+          export PATH="$GODOT_CI_BIN:$PATH"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$NATIVE_RAW/godot-binary-sha.txt"
+          godot --version | tee "$NATIVE_RAW/godot-version.txt"
+          grep -F '4.8.stable.official.6b1d9928d' "$NATIVE_RAW/godot-version.txt"
+          timeout 300s godot --headless --path godot --editor --import --quit 2>&1 | tee "$NATIVE_RAW/import.log"
+          for name in desktop_web_responsive_viewport player_settings web_status; do
+            timeout 30s godot --headless --path godot --check-only --script "res://scripts/$name.gd" 2>&1 | tee "$NATIVE_RAW/$name-parser.log"
+          done
+          if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$NATIVE_RAW/import.log" "$NATIVE_RAW/"*-parser.log; then exit 1; fi
+          python3 godot/tools/desktop_p0_formal_qa.py guard --out "$NATIVE_RAW" --phase post
+      - name: Actual independent native owner-OFF startup and persistence
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python3 qa/desktop_web_responsive_actual/run_native.py --godot "$GODOT_CI_BIN/godot" --project godot --fixture qa/desktop_web_responsive_actual/native_policy.gd --out "$NATIVE_RAW/native" 2>&1 | tee "$NATIVE_RAW/native-driver.log"
+          grep -Fx 'ACTUAL NATIVE WEB OWNER OFF GREEN' "$NATIVE_RAW/native-driver.log"
+      - name: Single exact ordinary Web export including independent read-only diagnostic
+        id: export
+        if: ${{ !cancelled() && steps.import.outcome == 'success' }}
+        shell: bash
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/responsive-dist" --stage-dir "$RUNNER_TEMP/responsive-stage" 2>&1 | tee "$NATIVE_RAW/export.log"
+          for name in desktop_web_responsive_viewport player_settings web_status; do
+            cmp "godot/scripts/$name.gd" "$RUNNER_TEMP/responsive-stage/scripts/$name.gd"
+            timeout 30s godot --headless --path "$RUNNER_TEMP/responsive-stage" --check-only --script "res://scripts/$name.gd" 2>&1 | tee "$NATIVE_RAW/staged-$name-parser.log"
+          done
+          if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$NATIVE_RAW/"staged-*-parser.log; then exit 1; fi
+          python3 godot/tools/desktop_p0_formal_qa.py seal --dist "$RUNNER_TEMP/responsive-dist" --bundle "$RUNNER_TEMP/responsive-bundle"
+      - name: Upload single exact same-run QA-only ordinary Web package
+        id: package
+        if: ${{ !cancelled() && steps.export.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: responsive-viewport-modal-ordinary-bundle-attempt-1
+          path: ${{ runner.temp }}/responsive-bundle
+          include-hidden-files: true
+          if-no-files-found: error
+      - name: Final exact source and generated sidecar guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all | tee "$NATIVE_RAW/final-status.txt"
+          git diff --binary HEAD > "$NATIVE_RAW/final-tracked.patch"
+          test ! -s "$NATIVE_RAW/final-tracked.patch"
+          python3 godot/tools/desktop_p0_formal_qa.py guard --out "$NATIVE_RAW" --phase final
+      - name: Retain native/parser/export raw even on RED
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: responsive-viewport-modal-native-raw-attempt-1
+          path: ${{ runner.temp }}/responsive-native-raw
+          if-no-files-found: error
+  actual-modal-web:
+    needs: native-export
+    if: ${{ !cancelled() && needs['native-export'].outputs.bundle != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        dpr: [1, 2]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Exact Web QA source and same-run artifact identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v047-responsive-viewport-modal-actual-run
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 665b6b23c57432414399c2f22f9f500407e45b01
+          test -z "$(git status --porcelain --untracked-files=all)"
+          test "$(git hash-object godot/scripts/desktop_web_responsive_viewport.gd)" = 5cdda3f090fda3d986e47d8492d25801dc4387fa
+          test "$(git hash-object godot/scripts/player_settings.gd)" = e44ae998d9a68610f2ab7253b5e1a1be8f45f2df
+          test "$(git hash-object godot/tools/desktop_p0_formal_qa.py)" = 6a2b0ec82bfb0a1e62aa05aac70140a2dd4d5f83
+          test "$(git hash-object qa/desktop_web_responsive_actual/native_policy.gd)" = 75e23d51208278b692bc1318c7475c0a74a64b70
+          test "$(git hash-object godot/scripts/web_status.gd)" = 0a3a71ebf4c7d5f111da30e863ba0e1f06f31540
+          test "$(git hash-object qa/desktop_web_responsive_actual/modal_web.py)" = add66bb700b637a88077af8c7901be02c9591d48
+          test "$(git hash-object qa/desktop_web_responsive_actual/run_native.py)" = b08bc2f65c05d922d6746a87196d34799873c5a5
+          raw="$RUNNER_TEMP/responsive-modal-raw"; mkdir -p "$raw"
+          echo "MODAL_RAW=$raw" >> "$GITHUB_ENV"
+          printf '%s\n' "$GITHUB_SHA" "$(git rev-parse HEAD^{tree})" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$raw/source.txt"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: responsive-viewport-modal-ordinary-bundle-attempt-1
+          path: ${{ runner.temp }}/responsive-bundle
+      - name: Actual same-run complete Web bytes before real input
+        run: python3 godot/tools/desktop_p0_formal_qa.py verify --bundle "$RUNNER_TEMP/responsive-bundle" --out "$MODAL_RAW/pre"
+      - name: Install exact Chrome for Testing and pinned ordinary Web driver
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/tc-responsive-modal-chrome"; mkdir -p "$work"; cd "$work"
+          zip=chrome-headless-shell-linux64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 300 "https://storage.googleapis.com/chrome-for-testing-public/151.0.7922.34/linux64/$zip" -o "$zip"
+          test "$(stat -c %s "$zip")" = 120231126
+          echo "3cfc2bd00d1bafcf8a68dc74c9c92bb7150ddc8d26ade948a776316e1cec4f14  $zip" | sha256sum -c | tee "$MODAL_RAW/chrome-archive-sha.txt"
+          unzip -tq "$zip"; unzip -q "$zip"
+          binary="$work/chrome-headless-shell-linux64/chrome-headless-shell"
+          test "$(stat -c %s "$binary")" = 196975952
+          echo "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f  $binary" | sha256sum -c | tee "$MODAL_RAW/chrome-binary-sha.txt"
+          "$binary" --version | tee "$MODAL_RAW/chrome-version.txt"
+          grep -F '151.0.7922.34' "$MODAL_RAW/chrome-version.txt"
+          ldd "$binary" | tee "$MODAL_RAW/chrome-dependencies.txt"
+          if grep -F 'not found' "$MODAL_RAW/chrome-dependencies.txt"; then exit 1; fi
+          mkdir -p "$work/bin"
+          ln -s "$binary" "$work/bin/google-chrome"
+          echo "$work/bin" >> "$GITHUB_PATH"
+          python3 -m venv "$RUNNER_TEMP/tc-responsive-modal-web-venv"
+          py="$RUNNER_TEMP/tc-responsive-modal-web-venv/bin/python"
+          "$py" -m pip install --disable-pip-version-check playwright==1.62.0 pillow==13.0.0
+          "$py" - <<'PY'
+          import importlib.metadata
+          assert importlib.metadata.version("playwright")=="1.62.0"
+          assert importlib.metadata.version("pillow")=="13.0.0"
+          PY
+          echo "MODAL_PY=$py" >> "$GITHUB_ENV"
+          echo "MODAL_CHROME=$binary" >> "$GITHUB_ENV"
+      - name: Actual full game ordinary Web modal and render-backing route
+        shell: bash
+        timeout-minutes: 55
+        run: |
+          set -euo pipefail
+          test "$(readlink -f "$(command -v google-chrome)")" = "$MODAL_CHROME"
+          timeout --signal=INT --kill-after=30s 3120s "$MODAL_PY" qa/desktop_web_responsive_actual/modal_web.py --dist "$RUNNER_TEMP/responsive-bundle/dist" --out "$MODAL_RAW/browser" --dpr ${{ matrix.dpr }} 2>&1 | tee "$MODAL_RAW/driver.log"
+          grep -Fx 'ACTUAL ORDINARY WEB VIEWPORT MODALS GREEN' "$MODAL_RAW/driver.log"
+      - name: Final same-run exact Web bytes and tracked source
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all | tee "$MODAL_RAW/final-status.txt"
+          test -z "$(cat "$MODAL_RAW/final-status.txt")"
+          python3 godot/tools/desktop_p0_formal_qa.py verify --bundle "$RUNNER_TEMP/responsive-bundle" --out "$MODAL_RAW/final"
+      - name: Retain browser screenshots and witnesses even on RED
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: responsive-viewport-modal-web-dpr-${{ matrix.dpr }}-attempt-1
+          path: ${{ runner.temp }}/responsive-modal-raw
+          if-no-files-found: error
