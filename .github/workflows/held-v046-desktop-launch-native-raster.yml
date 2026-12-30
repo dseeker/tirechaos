@@ -1,0 +1,304 @@
+name: Held desktop career READY launch instrument actual native raster
+# Inactive source; separate exact trigger ref requires root review.
+on:
+  push:
+    branches:
+      - godot/future-v046-desktop-launch-native-raster-hosted-context-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-v046-desktop-ready-launch-native-raster
+  cancel-in-progress: false
+env:
+  SOURCE: 440c9b90f74aeed8bd1e540b7c3cb5632999c4ed
+  SOURCE_TREE: c29caf6c41eddaafee537fb3eb3ff2480bffb953
+  RUNTIME: 708779b1722361b183d21cf76e4df4b8e1beba06
+  RUNTIME_TREE: 2100f3c81b472c9fc339b9f9c24a69ac6ecbc99c
+  QA_SOURCE: 7adff7cd12d267c29c34d86f1bbdad87db9efd52
+  QA_TREE: 81dd391fdc719a1b361fe258e7ed1987144bb7a7
+  QA_SCRIPT_BLOB: 320ce455ace265dd170a835f25bbfb145edd16a2
+  QA_VERIFY_BLOB: 682c2705cceaecebb69f8c85df5dd24c0d9b7f13
+  QA_WORKFLOW: .github/workflows/held-v046-desktop-launch-native-raster.yml
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  native-ready:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v046-desktop-launch-native-raster-hosted-context-qa' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Initialize exact native diagnostic evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/desktop-launch-native-raster-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$EVIDENCE"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/desktop-launch-engine/bin" >> "$GITHUB_ENV"
+          printf '{"run":"%s","attempt":"%s","ref":"%s","workflow":"%s","source":"%s","runtime":"%s","runtime_tree":"%s","qa":"%s","qa_tree":"%s","status":"RED_PENDING","actual_physical_gpu":false,"public_media_eligible":false}\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" "$SOURCE" "$RUNTIME" "$RUNTIME_TREE" "$QA_SOURCE" "$QA_TREE" > "$EVIDENCE/identity.json"
+      - name: Checkout exact workflow-only child and runtime ancestry
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Verify exact original source, runtime and two-file QA ancestry
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          exec > >(tee "$EVIDENCE/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-desktop-launch-native-raster-hosted-context-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse HEAD~2)" = "$RUNTIME"
+          test "$(git rev-parse "$RUNTIME^{tree}")" = "$RUNTIME_TREE"
+          test "$(git rev-parse HEAD~3)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          diff -u <(printf '%s\n' godot/tests/career_launch_native_raster_qa.gd tools/verify_launch_native_raster.py) <(git diff --name-only "$RUNTIME" "$QA_SOURCE" | sort)
+          for spec in "godot/tests/career_launch_native_raster_qa.gd:$QA_SCRIPT_BLOB" "tools/verify_launch_native_raster.py:$QA_VERIFY_BLOB";do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git rev-parse "$QA_SOURCE:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          test "$(git rev-parse HEAD:godot/assets/impact_fx/contact_chips.png.import)" = e2fa88fc85c6b9459a0ccd31320f733e9c3d10f3
+          git fetch --depth=1 origin tag v0.4.6-preview
+          test "$(git rev-parse 'v0.4.6-preview^{commit}')" = "$SOURCE"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          python3 - <<'PY'
+          import ast,pathlib
+          ast.parse(pathlib.Path("tools/verify_launch_native_raster.py").read_text())
+          print("actual independent verifier Python source parses")
+          PY
+          cat > "$EVIDENCE/rehash-source.py" <<'PY'
+          import hashlib,json,pathlib,subprocess,sys
+          root=pathlib.Path('.').resolve(); dest=pathlib.Path(sys.argv[1])
+          rows=[];bad=[]
+          for record in subprocess.check_output(['git','ls-tree','-rz','--full-tree','HEAD']).split(b'\0'):
+              if not record:continue
+              meta,raw=record.split(b'\t',1);mode,kind,expected=meta.decode().split();name=raw.decode()
+              path=root/name
+              assert kind=='blob' and mode in ('100644','100755') and path.is_file() and not path.is_symlink(),name
+              size=path.stat().st_size
+              git_hash=hashlib.sha1(b'blob '+str(size).encode()+b'\0');sha=hashlib.sha256()
+              with path.open('rb') as f:
+                  for chunk in iter(lambda:f.read(1024*1024),b''):git_hash.update(chunk);sha.update(chunk)
+              actual=git_hash.hexdigest()
+              rows.append({'path':name,'mode':mode,'expected_git_blob':expected,'actual_git_blob':actual,'bytes':size,'sha256':sha.hexdigest()})
+              if actual!=expected:bad.append(name)
+          dest.write_text(json.dumps(rows,sort_keys=True,separators=(',',':'))+'\n')
+          print('actual tracked source files',len(rows),'bytes',sum(r['bytes'] for r in rows),'mismatches',bad)
+          assert not bad,bad
+          PY
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-pre.json"
+          sha256sum "$EVIDENCE/source-pre.json" | tee "$EVIDENCE/source-pre.sha256"
+      - name: Install exact Godot editor and independently identify unique CPU Vulkan ICD
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p "$GODOT_CI_BIN"
+          work="$RUNNER_TEMP/desktop-launch-engine-download"
+          mkdir -p "$work"
+          cd "$work"
+          archive=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$archive" -o "$archive"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip' | sha256sum -c | tee "$EVIDENCE/editor-archive-sha256.log"
+          unzip -tq "$archive"
+          unzip -q "$archive"
+          install -m755 Godot_v4.8-stable_linux.x86_64 "$GODOT_CI_BIN/godot"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$EVIDENCE/engine-executable-sha256.log"
+          "$GODOT_CI_BIN/godot" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil | tee "$EVIDENCE/actual-native-dependencies.txt"
+          uname -a | tee "$EVIDENCE/kernel.txt"
+          lscpu | tee "$EVIDENCE/cpu.txt"
+          mkdir -m 700 "$RUNNER_TEMP/desktop-launch-displayless-vulkan"
+          python3 - "$EVIDENCE" "$RUNNER_TEMP/desktop-launch-displayless-vulkan" <<'PY'
+          import hashlib,json,os,pathlib,re,subprocess,sys
+          root,xdg=map(pathlib.Path,sys.argv[1:])
+          dirs=(pathlib.Path('/usr/share/vulkan/icd.d'),pathlib.Path('/etc/vulkan/icd.d'))
+          paths=sorted({p.resolve() for d in dirs if d.is_dir() for p in d.glob('*.json') if p.is_file()})
+          report=[];valid=[]
+          for i,p in enumerate(paths):
+              row={'manifest':str(p),'index':None,'name':None}
+              try:
+                  raw=p.read_bytes();data=json.loads(raw)
+                  lib=data['ICD']['library_path'];row.update(library=lib,sha256=hashlib.sha256(raw).hexdigest())
+                  if pathlib.Path(lib).name!='libvulkan_lvp.so':
+                      row['status']='not lavapipe library';report.append(row);continue
+                  env=os.environ.copy()
+                  for key in ('DISPLAY','WAYLAND_DISPLAY','XAUTHORITY'):env.pop(key,None)
+                  env.update(VK_DRIVER_FILES=str(p),VK_ICD_FILENAMES=str(p),XDG_RUNTIME_DIR=str(xdg))
+                  probe=subprocess.run(['vulkaninfo','--summary'],env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=20)
+                  log=root/f'displayless-vulkan-probe-{i:02}.log';log.write_bytes(probe.stdout)
+                  row.update(probe_log=log.name,returncode=probe.returncode)
+                  text=probe.stdout.decode(errors='replace')
+                  blocks=list(re.finditer(r'(?ms)^\s*GPU(\d+):[ \t]*\n(.*?)(?=^\s*GPU\d+:|\Z)',text))
+                  if probe.returncode!=0 or len(blocks)!=1:raise ValueError('not exactly one successfully probed physical device')
+                  b=blocks[0].group(2)
+                  n=re.search(r'(?m)^\s*deviceName\s*=\s*(.+?)\s*$',b)
+                  if not n or not re.search(r'deviceType\s*=\s*PHYSICAL_DEVICE_TYPE_CPU\b',b) or not re.search(r'(?mi)^\s*driver(?:ID|Name)\s*=\s*(?:DRIVER_ID_MESA_LLVMPIPE|llvmpipe|lavapipe)\b',b):raise ValueError('not actual Mesa CPU Vulkan driver')
+                  name=n.group(1).strip()
+                  if not re.search(r'^(?:llvmpipe|lavapipe)\b',name,re.I):raise ValueError('not actual software adapter')
+                  row.update(index=int(blocks[0].group(1)),name=name,status='valid actual CPU Vulkan')
+                  valid.append(row)
+              except Exception as e:row['status']='rejected: '+str(e)
+              report.append(row)
+          (root/'displayless-vulkan-candidates.json').write_text(json.dumps(report,indent=2)+'\n')
+          assert len(valid)==1, f'expected exactly one independently valid lavapipe ICD/device, found {len(valid)}'
+          item=valid[0]
+          (root/'selected-vulkan-device.json').write_text(json.dumps(item,indent=2)+'\n')
+          (root/'actual-vulkan-device.txt').write_bytes((root/item['probe_log']).read_bytes())
+          (root/'selected-cpu-icd.json').write_bytes(pathlib.Path(item['manifest']).read_bytes())
+          (root/'selected-cpu-icd-sha256.txt').write_text(item['sha256']+'\n')
+          with open(os.environ['GITHUB_ENV'],'a') as f:
+              f.write('VK_DRIVER_FILES='+item['manifest']+'\nVK_ICD_FILENAMES='+item['manifest']+'\nCPU_GPU_INDEX='+str(item['index'])+'\nLIBGL_ALWAYS_SOFTWARE=1\n')
+          print('exact single independently validated displayless CPU Vulkan device',item)
+          PY
+      - name: Clean exact import, actual parser and strict post-import source bytes
+        shell: bash
+        timeout-minutes: 13
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/desktop-launch-import-profile"
+          mkdir -p "$profile/config" "$profile/data" "$profile/cache"
+          mkdir -m 700 "$profile/runtime"
+          export XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime"
+          timeout --kill-after=10 660 "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee "$EVIDENCE/import.log"
+          git status --porcelain --untracked-files=all > "$EVIDENCE/post-import-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/post-import-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/post-import-staged.patch"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-post-import.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-post-import.json"
+          test ! -s "$EVIDENCE/post-import-tracked.patch"
+          test ! -s "$EVIDENCE/post-import-staged.patch"
+          if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log"; then exit 1;fi
+          for script in scripts/career_launch_instrument.gd scripts/career_stock_ready_layout.gd tests/career_launch_native_raster_qa.gd;do
+            test -f "godot/$script"
+            timeout --kill-after=5 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://$script" 2>&1 | tee "$EVIDENCE/parse-$(basename "$script").log"
+            if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/parse-$(basename "$script").log";then exit 1;fi
+          done
+      - name: Three independent genuine native READY frame arms
+        shell: bash
+        timeout-minutes: 18
+        run: |
+          set -euo pipefail
+          FAIL=0
+          test -f "$VK_DRIVER_FILES";test "$VK_DRIVER_FILES" = "$VK_ICD_FILENAMES"
+          [[ "$CPU_GPU_INDEX" =~ ^[0-9]+$ ]]
+          for arm in stock instrument negative;do
+            opts=()
+            if [[ "$arm" == instrument ]];then opts=(--career-launch-instrument);fi
+            if [[ "$arm" == negative ]];then opts=(--career-launch-instrument --no-career-launch-instrument);fi
+            profile="$RUNNER_TEMP/desktop-launch-$arm-user"
+            mkdir -p "$profile/config" "$profile/data" "$profile/cache"
+            mkdir -m 700 "$profile/runtime"
+            # Script requires a fresh absent output directory. Console and
+            # actual X connection records live outside that directory.
+            test ! -e "$EVIDENCE/$arm"
+            cmd=(xvfb-run -a --server-args="-screen 0 1920x1080x24 -nolisten tcp" bash -c 'set -euo pipefail; live=$1; shift; test -n "$DISPLAY"; xdpyinfo > "$live"; grep -E "dimensions:[[:space:]]+1920x1080 pixels" "$live"; exec "$@"' bash "$EVIDENCE/$arm-x11-live.txt" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index "$CPU_GPU_INDEX" --display-driver x11 --resolution 1600x900 --position 20,20 --audio-driver Dummy --no-vsync --script res://tests/career_launch_native_raster_qa.gd -- --v04-world-preview --execute-launch-native-raster "--launch-native-raster-output=$EVIDENCE/$arm" "${opts[@]}")
+            printf '%q ' "${cmd[@]}" > "$EVIDENCE/$arm-command.txt"; printf '\n' >> "$EVIDENCE/$arm-command.txt"
+            t=$SECONDS
+            # Real app process/render pacing; no fixed FPS or capture-mode
+            # quality/camera override. Preserve each independent failure.
+            set +e
+            XDG_RUNTIME_DIR="$profile/runtime" XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" timeout --signal=INT --kill-after=15 300 "${cmd[@]}" > "$EVIDENCE/$arm-console.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" > "$EVIDENCE/$arm-exit-code.txt"
+            printf '%s\n' "$((SECONDS-t))" > "$EVIDENCE/$arm-total-process-wall-seconds.txt"
+            tail -15 "$EVIDENCE/$arm-console.log"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script|NATIVE LAUNCH RASTER RED' "$EVIDENCE/$arm-console.log";then FAIL=1;fi
+            python3 - "$EVIDENCE" "$arm" <<'PYDEVICE' || FAIL=1
+          import json,pathlib,re,sys
+          root=pathlib.Path(sys.argv[1]);arm=sys.argv[2];selected=json.loads((root/'selected-vulkan-device.json').read_text())
+          live=(root/(arm+'-x11-live.txt')).read_text()
+          assert re.search(r'(?m)^\s*dimensions:\s+1920x1080 pixels',live) and re.search(r'(?m)^name of display:\s*:\d+',live)
+          log=(root/(arm+'-console.log')).read_text(errors='replace')
+          m=re.search(r'(?m)^Vulkan [^\n]*? - Forward\+ - Using Device #(\d+): [^\n]*? - (.+?)\s*$',log)
+          actual=json.loads((root/arm/'report.json').read_text())
+          assert m and int(m.group(1))==selected['index'] and m.group(2).strip()==selected['name'],(m.group(0) if m else None,selected)
+          assert actual['adapter'].strip()==selected['name'] and actual['renderer']=='forward_plus' and actual['driver']=='vulkan' and actual['actual_native_frame'] and not actual['physical_gpu_qualified'],actual
+          (root/(arm+'-device-verification.json')).write_text(json.dumps({'actual_x11_live':True,'actual_native_cpu_vulkan':True,'device_index':selected['index'],'actual_adapter':actual['adapter'],'physical_gpu_qualified':False},indent=2)+'\n')
+          PYDEVICE
+          done
+          exit "$FAIL"
+      - name: Independently decode and compare genuine native frames
+        if: always()
+        shell: bash
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          for arm in stock instrument negative;do
+            test "$(cat "$EVIDENCE/$arm-exit-code.txt")" = 0
+            test -s "$EVIDENCE/$arm-device-verification.json"
+          done
+          python3 tools/verify_launch_native_raster.py "$EVIDENCE" | tee "$EVIDENCE/independent-native-raster-verification.log"
+          python3 - "$EVIDENCE" <<'PY'
+          import json,pathlib,sys
+          root=pathlib.Path(sys.argv[1]);r=json.loads((root/'verified.json').read_text())
+          assert r['status']=='GREEN' and r['actual_native_raster'] is True and r['actual_physical_gpu'] is False and r['public_media_eligible'] is False
+          assert r['adapter']==json.loads((root/'selected-vulkan-device.json').read_text())['name']
+          assert set(r['screens'])=={'stock','instrument','negative'} and r['source']=='708779b1722361b183d21cf76e4df4b8e1beba06'
+          PY
+      - name: Preserve partial actual images for review without acceptance
+        if: always()
+        shell: bash
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          python3 - "$EVIDENCE" <<'PY'
+          import pathlib,sys
+          from PIL import Image,ImageDraw
+          root=pathlib.Path(sys.argv[1]);im=[]
+          for arm in ('stock','instrument','negative'):
+              p=root/arm/'ready.png'
+              if not p.is_file():continue
+              try:
+                  with Image.open(p) as raw:
+                      raw.load();assert raw.format=='PNG' and raw.size==(1600,900)
+                      im.append((arm,raw.convert('RGB').resize((960,540),Image.Resampling.LANCZOS)))
+              except Exception as exc:print('invalid actual partial PNG',arm,repr(exc))
+          if im and not (root/'verified.json').is_file():
+              board=Image.new('RGB',(960,len(im)*566),(12,18,26));draw=ImageDraw.Draw(board)
+              for i,(arm,frame) in enumerate(im):
+                  draw.text((10,i*566+6),'PARTIAL / UNQUALIFIED '+arm.upper(),fill='white')
+                  board.paste(frame,(0,i*566+26))
+              board.save(root/'partial-actual-native-review.png')
+          PY
+      - name: Strict final source manifest and identity guard
+        if: always()
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$EVIDENCE/final-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-final.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-final.json"
+          test ! -s "$EVIDENCE/final-tracked.patch"
+          test ! -s "$EVIDENCE/final-staged.patch"
+          if [[ -s "$EVIDENCE/verified.json" ]];then
+            printf 'Actual native READY raster technical GREEN under CPU Vulkan; no physical GPU or editorial acceptance.\n' > "$EVIDENCE/final-result.txt"
+          else
+            printf 'RED or incomplete native raster; preserve raw, no visual acceptance.\n' > "$EVIDENCE/final-result.txt"
+          fi
+      - name: Preserve actual raw source, frame, parser and independent comparison evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v046-desktop-launch-actual-native-raster-raw
+          path: ${{ env.EVIDENCE }}/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
