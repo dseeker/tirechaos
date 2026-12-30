@@ -1,0 +1,167 @@
+name: Desktop resisted impact Foley actual native source qualification (held)
+on:
+  push:
+    branches:
+      - godot/future-v046-desktop-resisted-foley-actual-pinfix-qa
+permissions:
+  contents: read
+concurrency:
+  group: desktop-resisted-foley-exact-pinfix-single
+  cancel-in-progress: false
+# Prior official run 52809108593 was RED before engine install due to a truncated 38-character registry pin.
+# Raw 18265247527 SHA256 b3f45ea515d6c37853d4f9ab9632ea43cb7ecf80498e4df0657c8f4490951d13 remains retained.
+env:
+  SOURCE: 618b0d33c1047024098c5a21201ff470fb585b34
+  TREE: e06f291f7b6dd62288506db44f371bb342f2bd28
+jobs:
+  native:
+    if: github.ref == 'refs/heads/godot/future-v046-desktop-resisted-foley-actual-pinfix-qa' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Initialize exact raw one-attempt identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/tc-native-foley-raw"; mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-desktop-resisted-foley-actual-pinfix-qa
+          printf '{"source":"%s","tree":"%s","workflow":"%s","run_id":"%s","native_headless":true,"audible_playback_proven":false,"public_release":false}\n' "$SOURCE" "$TREE" "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$RAW/identity.json"
+      - name: Checkout exact held workflow child, no retained credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact source and fixture pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/desktop-resisted-foley-actual-pinfix-qa.yml
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git show -s --format=%H%n%T%n%P HEAD | tee "$RAW/git.txt"
+          for spec in             godot/scripts/descent.gd:c9f4c8356bc31506af42a786c87d177d2adf81b8             godot/scripts/experimental_features.gd:dc8daae9322a70d213c8fa9bf8e0e0f07de8ce35             godot/scripts/resisted_impact_foley_review.gd:f5c7d1c6ee6d3379608bcdbed99b479fcdd98771             godot/tests/current_world_legal_contact_route_qa.gd:318a0c47cb650061efc66e60ac13fceceac4224e             godot/tools/test_resisted_impact_foley_review.py:86a6168ee88d98dd5d4672a0e37345b1a98cf065             godot/tools/validate_current_world_legal_contact_route.py:85ab7cc7452b5e392a13bf04d74c368125bb0dac             godot/tests/experimental_features_native_qa.gd:8c05da6c331afb081bd11faa51ddcc4ac8fecf1b; do
+            p="${spec%:*}"; want="${spec##*:}"
+            tree_actual="$(git rev-parse "$SOURCE:$p")"
+            working_actual="$(git hash-object "$p")"
+            printf '%s expected=%s tree=%s worktree=%s\n' "$p" "$want" "$tree_actual" "$working_actual"
+            test "${#want}" = 40
+            test "$tree_actual" = "$want"
+            test "$working_actual" = "$want"
+          done | tee "$RAW/source-pins.txt"
+      - name: Install exact official Godot 4.8
+        shell: bash
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/tc-foley-engine"; mkdir -p "$work"; cd "$work"
+          zip=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 300 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$zip" -o "$zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $zip" | sha256sum -c | tee "$RAW/editor-archive-sha.txt"
+          unzip -tq "$zip"; unzip -q "$zip"
+          godot="$work/Godot_v4.8-stable_linux.x86_64"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $godot" | sha256sum -c | tee "$RAW/editor-binary-sha.txt"
+          "$godot" --version | tee "$RAW/editor-version.txt"
+          grep -Fx 4.8.stable.official.6b1d9928d "$RAW/editor-version.txt"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+      - name: Actual silent isolated helper controls, not audible playback
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 godot/tools/test_resisted_impact_foley_review.py --godot "$GODOT" 2>&1 | tee "$RAW/tiny-helper.log"
+          test "$(grep -c 'RESISTED FOLEY REVIEW FIXTURE 27/27 failures=0' "$RAW/tiny-helper.log")" = 5
+      - name: Actual project import and exact full route fixture parser
+        timeout-minutes: 22
+        shell: bash
+        run: |
+          set -euo pipefail
+          for key in XDG_DATA_HOME XDG_CONFIG_HOME XDG_CACHE_HOME XDG_RUNTIME_DIR; do
+            d="$RUNNER_TEMP/tc-foley-import/$key"; mkdir -p "$d"; chmod 700 "$d"; export "$key=$d"
+          done
+          "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee "$RAW/import.log"
+          if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$RAW/import.log"; then exit 1; fi
+          for p in current_world_legal_contact_route_qa experimental_features_native_qa; do
+            "$GODOT" --headless --path godot --script "res://tests/$p.gd" --check-only 2>&1 | tee "$RAW/$p-parser.log"
+            if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$RAW/$p-parser.log"; then exit 1; fi
+          done
+          git diff --binary > "$RAW/after-import.patch"
+          test ! -s "$RAW/after-import.patch"
+      - name: Five actual independent full natural source routes
+        timeout-minutes: 62
+        shell: bash
+        run: |
+          set -euo pipefail
+          failures=0
+          arm() {
+            local case="$1" name="$2"; shift 2
+            local dest="$RAW/$case/$name"; mkdir -p "$dest"
+            local key d
+            for key in XDG_DATA_HOME XDG_CONFIG_HOME XDG_CACHE_HOME XDG_RUNTIME_DIR; do
+              d="$dest/$key"; mkdir -p "$d"; chmod 700 "$d"; export "$key=$d"
+            done
+            local args=("$GODOT" --headless --path godot --fixed-fps 120 --script res://tests/current_world_legal_contact_route_qa.gd -- --v04-world-preview --capture-mode "--route-case=$case" "--route-observations=$dest/observations.jsonl" "--trace=$dest/trace.jsonl" "$@")
+            printf '%q ' "${args[@]}" > "$dest/command.txt"; printf '\n' >> "$dest/command.txt"
+            local rc=0
+            timeout --signal=INT --kill-after=20s 680s "${args[@]}" > "$dest/console.log" 2>&1 || rc=$?
+            printf '%s\n' "$rc" > "$dest/exit.txt"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script|^FAIL ' "$dest/console.log"; then failures=$((failures+1)); fi
+          }
+          arm resisted-16 stock
+          arm resisted-16 positive --resisted-impact-foley-review --route-expected-foley=on
+          arm resisted-16 negative --resisted-impact-foley-review --no-resisted-impact-foley-review
+          arm destructive-0 stock
+          arm destructive-0 negative
+          printf '%s\n' "$failures" > "$RAW/actual-arm-failures.txt"
+          test "$failures" = 0
+      - name: Original independent strict natural solver route comparators
+        if: always()
+        timeout-minutes: 6
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 godot/tools/validate_current_world_legal_contact_route.py --case resisted-16 --stock "$RAW/resisted-16/stock" --positive "$RAW/resisted-16/positive" --negative "$RAW/resisted-16/negative" --out "$RAW/resisted-original-result.json" 2>&1 | tee "$RAW/resisted-comparator.log"
+          python3 godot/tools/validate_current_world_legal_contact_route.py --case destructive-0 --stock "$RAW/destructive-0/stock" --negative "$RAW/destructive-0/negative" --out "$RAW/destructive-original-result.json" 2>&1 | tee "$RAW/destructive-comparator.log"
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ["RAW"]);a=json.loads((p/"resisted-original-result.json").read_text());b=json.loads((p/"destructive-original-result.json").read_text())
+          assert a["actual_source_route_matrix_passed"] and a["actual_gameplay_audio_cue_exercised"] and a["actual_browser_raster_or_audible_quality_accepted"] is False
+          assert b["actual_destructive_source_route_reproduced"] and b["actual_browser_raster_or_hardware_accepted"] is False
+          for group,names in (("resisted-16",("stock","positive","negative")),("destructive-0",("stock","negative"))):
+              for n in names:assert (p/group/n/"exit.txt").read_text().strip()=="0"
+          print("Actual optional unique resisted Foley counter and unchanged original physical destructive routes; audible review not done")
+          PY
+      - name: Final exact tracked source guard and generated UID inventory
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --binary > "$RAW/final-tracked.patch"
+          git status --porcelain --untracked-files=all | tee "$RAW/final-status.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$TREE"
+          test -z "$(git diff --name-only HEAD)"
+          test ! -s "$RAW/final-tracked.patch"
+          python3 - <<'PY'
+          import pathlib,re,subprocess
+          allowed={"godot/scripts/resisted_impact_foley_review.gd.uid","godot/tests/current_world_legal_contact_route_qa.gd.uid"}
+          rows=[x for x in subprocess.check_output(["git","ls-files","--others","--exclude-standard"],text=True).splitlines() if x]
+          assert set(rows)<=allowed,rows
+          for name in rows:assert re.fullmatch(r"uid://[a-z0-9]+\n?",pathlib.Path(name).read_text()),name
+          print("Recorded generated UID-only paths",rows)
+          PY
+      - name: Preserve all exact natural route raw and failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-resisted-foley-actual-pinfix-raw
+          path: ${{ runner.temp }}/tc-native-foley-raw/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
