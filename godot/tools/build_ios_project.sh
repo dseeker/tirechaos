@@ -80,6 +80,8 @@ for entry in \
   'res://scripts/tire_lab.gdc' \
   'res://scripts/golf_timing_hud.gdc' \
   'res://scripts/everest/everest_launch_panel.gdc' \
+  'res://scripts/everest/everest_compact_touch_launch_panel.gdc' \
+  'res://scripts/everest/everest_nextgen_stage.gdc' \
   'res://scripts/swiss/swiss_career_touch_launch_panel.gdc' \
   'res://scripts/swiss/swiss_nextgen_stage.gdc' \
   'res://scripts/touch_first_profile.gdc' \

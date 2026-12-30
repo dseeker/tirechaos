@@ -22,7 +22,7 @@ TOUCH_RUNTIME_PINS = {
     "scripts/avalanche.gd": "3b39a4a879451c239c1adba3b2b79e6dd3f48b6d",
     "scripts/chaos_creator.gd": "81c1072c2db49f424b807925b23d4c90bd1773f7",
     "scripts/descent.gd": "a7ec10742a98cc2fc6f6f79fe92c41c4c810feb5",
-    "scripts/everest/everest_nextgen_stage.gd": "bca7a16cf8fa079802505b60c64d59dd58f96ad5",
+    "scripts/everest/everest_nextgen_stage.gd": "bad244ffdf61c3162d410605c28836f02fc332ab",
     "scripts/experimental_features.gd": "dac9d1bc5e744363b9c1de271f8d313300243552",
     "scripts/golf_timing_hud.gd": "5edd510d275391db169cf653fb1a0092557aaff1",
     "scripts/mode_hub.gd": "7f4e27291cdc014dd1fc979b7350236d5b868b5a",
@@ -41,6 +41,7 @@ TOUCH_RUNTIME_PINS = {
     "scripts/career_garage.gd": "496f3247c37494d2e1186f5b3aa9289fb13c9722",
     "scripts/touch_copy_review.gd": "43d1065301333bd6d027571ac190528ffad7a22b",
     "scripts/everest/everest_launch_panel.gd": "4c37af3e80d0f48ef8f4245c4a1ba93f1404f408",
+    "scripts/everest/everest_compact_touch_launch_panel.gd": "c5bb9125a03800f28a6717b907460fb273faa788",
     "scripts/swiss/swiss_career_touch_launch_panel.gd": "d4e0dda33b79f7c7266eb58a2785abdeac57ff84",
 }
 # Exact held previous/native paths; no full-quality Web or terrain policy

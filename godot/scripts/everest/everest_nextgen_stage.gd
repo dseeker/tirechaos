@@ -48,6 +48,7 @@ var visual:=false
 var controls:Label
 var tire_picker:OptionButton
 var status_stack:VBoxContainer
+const CompactTouchLaunchPanel=preload("res://scripts/everest/everest_compact_touch_launch_panel.gd")
 var launch_panel:EverestLaunchPanel
 var power_slider:HSlider
 var aim_slider:HSlider
@@ -637,10 +638,14 @@ func _controls()->void:
 	controls.add_theme_constant_override("outline_size",8)
 	controls.add_theme_color_override("font_outline_color",Color.BLACK)
 	status_stack.add_child(controls)
-	launch_panel=EverestLaunchPanel.new();layer.add_child(launch_panel)
+	launch_panel=CompactTouchLaunchPanel.new() if CompactTouchLaunchPanel.enabled(self) else EverestLaunchPanel.new()
+	layer.add_child(launch_panel)
 	launch_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	launch_panel.offset_left=20;launch_panel.offset_right=-20
 	launch_panel.offset_top=-184;launch_panel.offset_bottom=-14
+	if launch_panel is CompactTouchLaunchPanel:
+		launch_panel.resized.connect(func():
+			if is_instance_valid(hud):hud.reserve_bottom(launch_panel.size.y+12.0 if launch_panel.visible else 0.0))
 	tire_picker=launch_panel.tire_picker;power_slider=launch_panel.power_slider
 	aim_slider=launch_panel.aim_slider;launch_button=launch_panel.launch_button
 	launch_panel.requested_tire.connect(func(id:String):
@@ -686,6 +691,12 @@ func _refresh_controls()->void:
 	if career.exploring():
 		launch_panel.summary.text="EXPLORATION  •  SESSION POINTS %d  •  HITS %d"%[stage_score,hit_ids.size()]
 		launch_panel.garage_button.text="MAP [F7]";launch_panel.reset_button.text="RETURN TO READY";launch_panel.tip.text="F7 map placement  ·  A/D aim  ·  W/S power  ·  SPACE release  ·  no career records"
+	if launch_panel is CompactTouchLaunchPanel:
+		var compact_panel:=launch_panel as CompactTouchLaunchPanel
+		compact_panel.set_exploration_copy(career.exploring(),state)
+		if compact_panel.compact_active:
+			if career.exploring():controls.text=controls.text.replace("F7 MAP","MAP")
+			elif career.selected_choice!=0:controls.text=controls.text.replace("\nQ  •  ","\nTOUCH ACTIONS  •  ")
 	if is_instance_valid(hud):hud.reserve_bottom(launch_panel.size.y+12.0 if launch_panel.visible else 0.0)
 	if is_instance_valid(aim_preview):aim_preview.visible=state=="READY"
 
