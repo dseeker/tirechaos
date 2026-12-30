@@ -479,6 +479,11 @@ func _update_destination_layout(width:float)->void:
 	if not destination_brief_review or not is_instance_valid(destination_brief):return
 	var height:=size.y if size.y>1. else get_viewport_rect().size.y
 	var active:=width>=960. and height>=540.
+	# Actual 960 header spacer is only 54px tall; its two-line panel has
+	# measured minimum 53px. Remove decorative inset only at this size.
+	# Apply on every width change even while the feature remains active.
+	destination_brief.offset_top=0. if width<1200. else 3.
+	destination_brief.offset_bottom=0. if width<1200. else -3.
 	if active==destination_brief_active:return
 	destination_brief_active=active
 	destination_brief.visible=active
