@@ -138,7 +138,7 @@ func run()->void:
 	var center:=Vector2(chosen.position.x,chosen.position.z)
 	var attempts:Array=[];var placement:Dictionary={}
 	for delta in VILLAGE_CANDIDATES:
-		var p:=center+delta
+		var p:Vector2=center+delta
 		var attempt:Dictionary=await g.explore_place(p,"child_bike")
 		attempts.append({"requested":[p.x,p.y],"result":attempt})
 		if attempt.get("ok",false):placement=attempt;break
