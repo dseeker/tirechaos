@@ -56,6 +56,7 @@ func run()->void:
 	var low:=DrySoilGrit.contact_profile(.207,8.28,.02,1.02)
 	var loaded:=DrySoilGrit.contact_profile(.207,9.40,.48,2.07)
 	check(not low.pulse and loaded.pulse and loaded.birth_rate_per_s>low.birth_rate_per_s and loaded.ejection_mps>low.ejection_mps,"pure pressure-driven visual size/rate policy using actual witnessed input ranges")
+	check(not DrySoilGrit.support_pulse(8.483443,1.367928495) and DrySoilGrit.support_pulse(8.362295,3.585365754),"unchanged pressure pulse threshold tested with separate prior actual strongest versus total-support witnesses")
 	check(low.min_extent_m>=.012 and loaded.max_extent_m<=.031,"representative child tire grit under 31mm, no giant blocks")
 	check(source.snapshot().births==0 and source.snapshot().physical_colliders==0 and not source.snapshot().original_fine_dust_replaced,"no physical source or contact generated in resource fixture")
 	print("DRY SOURCE ",checks," checks, ",bad," failures")

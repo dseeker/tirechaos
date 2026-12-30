@@ -30,6 +30,9 @@ var actual_tumbled:=0
 var last_positive:Dictionary={}
 var peak_load:=0.
 var peak_impulse:=0.
+var peak_support_load:=0.
+var peak_support_impulse:=0.
+var support_ticks:=0
 
 static func active()->bool:
 	return ExperimentalFeatures.runtime_requested(&"dry_soil_grit") and not SurfaceParticleAtlas.enabled()
@@ -51,7 +54,7 @@ func configure(render_visuals:bool)->void:
 
 func reset()->void:
 	particles.clear();budget=0.;pulse_cooldown=0.;wetness=0.;rng.seed=71270621
-	positive_ticks=0;unsupported_ticks=0;wet_blocked_ticks=0;births=0;soil_births=0;mineral_births=0;pressure_pulses=0;saturated_births=0;peak_live=0;actual_visible=0;max_extent_m=0.;min_extent_m=INF;actual_tumbled=0;last_positive.clear();peak_load=0.;peak_impulse=0.
+	positive_ticks=0;unsupported_ticks=0;wet_blocked_ticks=0;births=0;soil_births=0;mineral_births=0;pressure_pulses=0;saturated_births=0;peak_live=0;actual_visible=0;max_extent_m=0.;min_extent_m=INF;actual_tumbled=0;last_positive.clear();peak_load=0.;peak_impulse=0.;peak_support_load=0.;peak_support_impulse=0.;support_ticks=0
 	for p in pools:p.multimesh.visible_instance_count=0
 
 func note_water_contact(actual_wet:bool,dt:float)->void:
@@ -70,6 +73,27 @@ static func contact_profile(radius:float,speed:float,slip:float,load:float)->Dic
 	# terrain solver or a claim of measured pressure in Pascals.
 	var effort:=clampf(.20+speed*.034+slip*.11+sqrt(clampf(load,0.,8.))*.20,.20,1.8)
 	return {"birth_rate_per_s":clampf(7.+effort*15.,8.,30.),"pulse":speed>=5. and load>=1.8,"min_extent_m":clampf(radius*.065,.012,.038),"max_extent_m":clampf(radius*.145,.024,.075),"ejection_mps":clampf(.70+speed*.10+slip*.20+sqrt(clampf(load,0.,8.))*.20,1.,3.8)}
+
+static func support_pulse(speed:float,support_ratio:float)->bool:
+	return speed>=5. and support_ratio>=1.8
+
+func actual_dirt_support(world:MountainWorld,tire:TireDeformableBody,solver_dt:float)->Dictionary:
+	# The strongest genuine manifold remains the emitter anchor. Pressure
+	# uses total simultaneous actual ground-normal J of same-collider dry
+	# point contacts below the tire, not a guessed patch or an inflated
+	# single impulse. It controls only the optional brief visual pulse.
+	var sum_j:=0.;var count:=0;var valid:=true
+	var center:=tire.global_position
+	for m in tire.surface_manifolds:
+		if not is_instance_valid(m.collider) or m.collider!=world.surface or not m.point.is_finite() or not m.velocity.is_finite():continue
+		var point:Vector3=m.point;var impulse:=float(m.impulse);var actual_dt:=float(m.get("dt",0.))
+		if impulse<=0. or actual_dt<=0. or not is_finite(impulse) or not is_finite(actual_dt) or world.surface_kind(point.x,point.z)!="DIRT" or world.in_lake(point.x,point.z) or world.outside_map(center):continue
+		var n:=world.normal_at(point.x,point.z)
+		if not n.is_finite() or n.length_squared()<.9 or (point-center).dot(n)>=0.:continue
+		if not is_equal_approx(actual_dt,solver_dt):valid=false;continue
+		sum_j+=impulse;count+=1
+	var ratio:=sum_j/maxf(.0001,tire.mass*9.82*solver_dt) if count>0 and valid else 0.
+	return {"valid":valid and count>0,"count":count,"impulse_ns":sum_j,"load_ratio":ratio}
 
 func observe_actual(world:MountainWorld,tire:TireDeformableBody,spec:Dictionary,dt:float)->void:
 	# Select one strongest genuine positive terrain solver sample only;
@@ -95,14 +119,18 @@ func observe_actual(world:MountainWorld,tire:TireDeformableBody,spec:Dictionary,
 		no_contact(dt);return
 	var load:=impulse/maxf(.0001,tire.mass*9.82*solver_dt)
 	var profile:=contact_profile(float(spec.radius),speed,slip,load)
+	var support:=actual_dirt_support(world,tire,solver_dt)
+	if support.valid:
+		support_ticks+=1
+		peak_support_load=maxf(peak_support_load,float(support.load_ratio));peak_support_impulse=maxf(peak_support_impulse,float(support.impulse_ns))
 	positive_ticks+=1
 	peak_load=maxf(peak_load,load);peak_impulse=maxf(peak_impulse,impulse)
-	last_positive={"position":LabTrace.vec(p),"normal":LabTrace.vec(n),"terrain_kind":kind,"actual_impulse_ns":impulse,"actual_solver_dt":solver_dt,"actual_load_ratio":load,"actual_speed_mps":speed,"actual_slip_mps":slip,"actual_mass_kg":tire.mass,"actual_width_m":float(spec.width),"actual_radius_m":float(spec.radius),"actual_wetness":wetness}
+	last_positive={"position":LabTrace.vec(p),"normal":LabTrace.vec(n),"terrain_kind":kind,"actual_impulse_ns":impulse,"actual_solver_dt":solver_dt,"actual_load_ratio":load,"actual_speed_mps":speed,"actual_slip_mps":slip,"actual_mass_kg":tire.mass,"actual_width_m":float(spec.width),"actual_radius_m":float(spec.radius),"actual_wetness":wetness,"actual_support_valid":support.valid,"actual_support_contact_count":support.count,"actual_support_impulse_ns":support.impulse_ns,"actual_support_load_ratio":support.load_ratio}
 	var safe_dt:=clampf(dt,0.,.05)
 	pulse_cooldown=maxf(0.,pulse_cooldown-safe_dt)
 	budget+=float(profile.birth_rate_per_s)*safe_dt
 	var count:=mini(3,floori(budget));budget-=count
-	if profile.pulse and pulse_cooldown<=0.:
+	if support.valid and support_pulse(speed,float(support.load_ratio)) and pulse_cooldown<=0.:
 		pulse_cooldown=.14
 		pressure_pulses+=1
 		count+=2
@@ -177,4 +205,4 @@ func _sync_visuals()->void:
 	for i in pools.size():pools[i].multimesh.visible_instance_count=counts[i]
 
 func snapshot()->Dictionary:
-	return {"visual_only":true,"physical_colliders":0,"kind":"DIRT","dry_only":true,"wetness_from_real_water":wetness,"positive_solver_ticks":positive_ticks,"unsupported_ticks":unsupported_ticks,"wet_blocked_ticks":wet_blocked_ticks,"births":births,"soil_births":soil_births,"mineral_births":mineral_births,"pressure_pulses":pressure_pulses,"saturated_births":saturated_births,"actual_live":particles.size(),"peak_live":peak_live,"actual_visible":actual_visible,"actual_tumbled":actual_tumbled,"max_extent_m":max_extent_m,"min_extent_m":min_extent_m if births>0 else 0.,"peak_load_ratio":peak_load,"peak_impulse_ns":peak_impulse,"actual_latest_positive":last_positive.duplicate(true),"native_pool_count":pools.size(),"native_pool_cap":TOTAL_CAP,"actual_visual_resources":visuals,"original_fine_dust_replaced":false}
+	return {"visual_only":true,"physical_colliders":0,"kind":"DIRT","dry_only":true,"wetness_from_real_water":wetness,"positive_solver_ticks":positive_ticks,"unsupported_ticks":unsupported_ticks,"wet_blocked_ticks":wet_blocked_ticks,"births":births,"soil_births":soil_births,"mineral_births":mineral_births,"pressure_pulses":pressure_pulses,"saturated_births":saturated_births,"actual_live":particles.size(),"peak_live":peak_live,"actual_visible":actual_visible,"actual_tumbled":actual_tumbled,"max_extent_m":max_extent_m,"min_extent_m":min_extent_m if births>0 else 0.,"peak_load_ratio":peak_load,"peak_impulse_ns":peak_impulse,"actual_support_ticks":support_ticks,"peak_support_load_ratio":peak_support_load,"peak_support_impulse_ns":peak_support_impulse,"actual_latest_positive":last_positive.duplicate(true),"native_pool_count":pools.size(),"native_pool_cap":TOTAL_CAP,"actual_visual_resources":visuals,"original_fine_dust_replaced":false}
