@@ -1,0 +1,176 @@
+name: Actual ordinary Web integrated P1 registry and saved preference proof
+on:
+  push:
+    branches:
+      - godot/future-v047-p1-ordinary-web-registry-actual-run
+permissions:
+  contents: read
+jobs:
+  ordinary-registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Exact source and reviewed generated UID inventory before import
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v047-p1-ordinary-web-registry-actual-run
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 6065b256ed07e7bacc304ae372c93388ae9806de
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = .github/workflows/p1-ordinary-web-registry-actual.yml
+          test -z "$(git status --porcelain --untracked-files=all)"
+          test "$(git hash-object godot/tools/test_combined_p1_registry_web.py)" = 492811cbbe501afb49d41ef9543e2a6da58d0d0f
+          test "$(git hash-object godot/tools/build_web.py)" = 20cefcf549dee2ccb92eb12132e252af0d6aa4b0
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = eac1224e0e1a8401cb70ccbe32247864775683dc
+          test "$(git hash-object godot/scripts/web_status.gd)" = 66c6a00e8f5dcc7d78d782e1f9a9a9a4329e3e68
+          test "$(git hash-object godot/scripts/player_settings.gd)" = fe514b00ec7df6b58cee1d7a94ea3c79db97e501
+          test "$(git hash-object godot/scripts/mode_hub.gd)" = 9411163c71aa6205f31356626ad6188ddc508d67
+          test "$(git hash-object godot/scripts/chaos_creator.gd)" = 2257ff6a95bb5582a543d15ac32d38227a7c8c50
+          test "$(git hash-object godot/scripts/resisted_impact_foley_review.gd)" = f5c7d1c6ee6d3379608bcdbed99b479fcdd98771
+          test "$(git hash-object godot/scripts/descent.gd)" = 672b545a0ab0a207b3a3d88ee91de9d1ae5300ce
+          test "$(git hash-object godot/project.godot)" = ea29b8f6ef9dd252b7752f0157e5d4985cf7238f
+          test "$(git hash-object godot/export_presets.cfg)" = 6b242bf82aca1108f26ad76d7e183cb523a0a0f1
+          raw="$RUNNER_TEMP/p1-web-registry-raw"; mkdir -p "$raw"
+          echo "P1_RAW=$raw" >> "$GITHUB_ENV"
+          printf '%s\n' "$GITHUB_SHA" "$(git rev-parse HEAD^{tree})" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$raw/source.txt"
+          cat > "$RUNNER_TEMP/p1-source-guard.py" <<'PY'
+          import hashlib,json,pathlib,re,subprocess,sys
+          raw=pathlib.Path(sys.argv[1]);phase=sys.argv[2]
+          def git(*args):return subprocess.check_output(["git",*args])
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          assert not git("diff","--name-only","HEAD")
+          blobs={}
+          for row in git("ls-tree","-r","-z","HEAD").split(b"\0"):
+              if not row:continue
+              meta,n=row.split(b"\t",1);mode,kind,blob=meta.decode().split()
+              if kind=="blob":blobs[n.decode()]=(mode,blob)
+          expected=sorted(n+".uid" for n in blobs if n.startswith("godot/") and n.endswith((".gd",".gdshader",".gdshaderinc")) and n+".uid" not in blobs and not any(str(q/".gdignore") in blobs for q in pathlib.PurePosixPath(n).parents))
+          paths="".join(n+"\n" for n in expected).encode();pins="".join(f"{n}\t{blobs[n[:-4]][1]}\n" for n in expected).encode()
+          assert len(expected)==191 and sha(paths)=="6b311729cac250106a67e3be17e014b9859514d592f8a115ae4e4da3c3e1f5f2" and sha(pins)=="31f3237d9ad8b89f8eccef907579b4a19ce7f8873fb33fdd32361a7cfa1ff358"
+          actual=sorted(git("ls-files","--others","--exclude-standard").decode().splitlines())
+          if phase=="pre":
+              assert not actual
+              (raw/"expected-uid-paths.txt").write_bytes(paths);(raw/"expected-uid-pins.tsv").write_bytes(pins)
+          else:
+              assert actual==expected,(set(actual)-set(expected),set(expected)-set(actual))
+              receipts={}
+              for n in actual:
+                  mode,blob=blobs[n[:-4]];f=pathlib.Path(n);src=pathlib.Path(n[:-4])
+                  assert mode=="100644" and src.is_file() and not src.is_symlink() and f.is_file() and not f.is_symlink()
+                  assert git("hash-object","--no-filters",n[:-4]).decode().strip()==blob
+                  b=f.read_bytes();assert re.fullmatch(rb"uid://[a-z0-9]+\n?",b)
+                  receipts[n]={"source_blob":blob,"bytes":len(b),"sha256":sha(b)}
+              data=(json.dumps(receipts,sort_keys=True,indent=2)+"\n").encode()
+              (raw/f"generated-uid-{phase}.json").write_bytes(data)
+              if phase=="final":assert data==(raw/"generated-uid-post.json").read_bytes()
+          print("Exact actual 191 UID source inventory",phase)
+          PY
+          python3 "$RUNNER_TEMP/p1-source-guard.py" "$raw" pre
+      - name: Actual official Godot, original desktop import and exact ordinary Web package
+        shell: bash
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          export GODOT_CI_BIN="$RUNNER_TEMP/p1-godot/bin"
+          export XDG_DATA_HOME="$RUNNER_TEMP/p1-godot/data"
+          echo "GODOT_CI_BIN=$GODOT_CI_BIN" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$XDG_DATA_HOME" >> "$GITHUB_ENV"
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$P1_RAW/install.log"
+          export PATH="$GODOT_CI_BIN:$PATH"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$P1_RAW/godot-binary-sha.txt"
+          godot --version | tee "$P1_RAW/godot-version.txt"
+          grep -F '4.8.stable.official.6b1d9928d' "$P1_RAW/godot-version.txt"
+          timeout 300s godot --headless --path godot --editor --import --quit 2>&1 | tee "$P1_RAW/import.log"
+          if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$P1_RAW/import.log"; then exit 1; fi
+          python3 "$RUNNER_TEMP/p1-source-guard.py" "$P1_RAW" post
+          python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/p1-dist" --stage-dir "$RUNNER_TEMP/p1-stage" 2>&1 | tee "$P1_RAW/export.log"
+          for name in experimental_features player_settings web_status mode_hub chaos_creator resisted_impact_foley_review descent; do
+            cmp "godot/scripts/$name.gd" "$RUNNER_TEMP/p1-stage/scripts/$name.gd"
+            sha256sum "$RUNNER_TEMP/p1-stage/scripts/$name.gd" >> "$P1_RAW/staged-source-sha.txt"
+            timeout 30s godot --headless --path "$RUNNER_TEMP/p1-stage" --check-only --script "res://scripts/$name.gd" 2>&1 | tee "$P1_RAW/staged-$name-parser.log"
+          done
+          if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$P1_RAW/"staged-*-parser.log; then exit 1; fi
+          cat > "$RUNNER_TEMP/p1-package-guard.py" <<'PY'
+          import hashlib,json,pathlib,sys
+          dist=pathlib.Path(sys.argv[1]);raw=pathlib.Path(sys.argv[2]);phase=sys.argv[3]
+          def receipt(f):
+              h=hashlib.sha256()
+              with f.open("rb") as stream:
+                  for b in iter(lambda:stream.read(1024*1024),b""):h.update(b)
+              return {"bytes":f.stat().st_size,"sha256":h.hexdigest()}
+          assert all(not f.is_symlink() for f in dist.rglob("*"))
+          rows={f.relative_to(dist).as_posix():receipt(f) for f in sorted(dist.rglob("*")) if f.is_file()}
+          assert {"index.html","index.js","index.pck","index.wasm","build-manifest.json"}<=set(rows)
+          assert json.loads((dist/"build-manifest.json").read_text())=={k:v for k,v in rows.items() if k!="build-manifest.json"}
+          html=(dist/"index.html").read_text()
+          assert html.count("const WORLD_PREVIEW_EXPORT = true;")==1 and "__tireChaosIpadFullQualityProfile" not in html and "__tireChaosTouchProfileRequested" not in html
+          data=(json.dumps(rows,sort_keys=True,indent=2)+"\n").encode()
+          (raw/f"package-{phase}.json").write_bytes(data)
+          if phase=="final":assert data==(raw/"package-pre.json").read_bytes()
+          print("Exact original ordinary package",phase,rows["index.pck"],rows["index.wasm"])
+          PY
+          python3 "$RUNNER_TEMP/p1-package-guard.py" "$RUNNER_TEMP/p1-dist" "$P1_RAW" pre
+      - name: Install exact Chrome for Testing and pinned ordinary Web driver
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/tc-p1-registry-chrome"; mkdir -p "$work"; cd "$work"
+          zip=chrome-headless-shell-linux64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 300 "https://storage.googleapis.com/chrome-for-testing-public/151.0.7922.34/linux64/$zip" -o "$zip"
+          test "$(stat -c %s "$zip")" = 120231126
+          echo "3cfc2bd00d1bafcf8a68dc74c9c92bb7150ddc8d26ade948a776316e1cec4f14  $zip" | sha256sum -c | tee "$P1_RAW/chrome-archive-sha.txt"
+          unzip -tq "$zip"; unzip -q "$zip"
+          binary="$work/chrome-headless-shell-linux64/chrome-headless-shell"
+          test "$(stat -c %s "$binary")" = 196975952
+          echo "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f  $binary" | sha256sum -c | tee "$P1_RAW/chrome-binary-sha.txt"
+          "$binary" --version | tee "$P1_RAW/chrome-version.txt"
+          grep -F '151.0.7922.34' "$P1_RAW/chrome-version.txt"
+          ldd "$binary" | tee "$P1_RAW/chrome-dependencies.txt"
+          if grep -F 'not found' "$P1_RAW/chrome-dependencies.txt"; then exit 1; fi
+          mkdir -p "$work/bin"
+          ln -s "$binary" "$work/bin/google-chrome"
+          echo "$work/bin" >> "$GITHUB_PATH"
+          python3 -m venv "$RUNNER_TEMP/tc-p1-registry-web-venv"
+          py="$RUNNER_TEMP/tc-p1-registry-web-venv/bin/python"
+          "$py" -m pip install --disable-pip-version-check playwright==1.62.0 pillow==13.0.0
+          "$py" - <<'PY'
+          import importlib.metadata
+          assert importlib.metadata.version("playwright")=="1.62.0"
+          assert importlib.metadata.version("pillow")=="13.0.0"
+          PY
+          echo "P1_PY=$py" >> "$GITHUB_ENV"
+          echo "P1_CHROME=$binary" >> "$GITHUB_ENV"
+      - name: Actual ordinary packaged Web registry, real three toggles and restarts
+        shell: bash
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          test "$(git hash-object godot/tools/test_combined_p1_registry_web.py)" = 492811cbbe501afb49d41ef9543e2a6da58d0d0f
+          timeout --signal=INT --kill-after=30s 2580s "$P1_PY" godot/tools/test_combined_p1_registry_web.py --dist "$RUNNER_TEMP/p1-dist" --out "$P1_RAW/browser" --browser "$P1_CHROME" 2>&1 | tee "$P1_RAW/browser-driver.log"
+          grep -F 'ACTUAL ORDINARY WEB P1 / FOLEY SAVED ON OFF, RESTART, UNSUPPORTED SWISS, NO NATIVE EFFICIENCY KEYS; NO ACTUAL BACKEND OR RASTER CLAIM' "$P1_RAW/browser-driver.log"
+      - name: Final exact source and immutable ordinary package
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git status --porcelain --untracked-files=all | tee "$P1_RAW/final-status.txt"
+          git diff --binary HEAD > "$P1_RAW/final-tracked.patch"
+          test ! -s "$P1_RAW/final-tracked.patch"
+          python3 "$RUNNER_TEMP/p1-source-guard.py" "$P1_RAW" final
+          python3 "$RUNNER_TEMP/p1-package-guard.py" "$RUNNER_TEMP/p1-dist" "$P1_RAW" final
+      - name: Preserve actual raw even on RED
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p1-ordinary-web-registry-raw-attempt-1
+          path: ${{ runner.temp }}/p1-web-registry-raw
+          if-no-files-found: error
