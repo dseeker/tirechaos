@@ -75,7 +75,7 @@ func run()->void:
 	var actual_paths:Dictionary={}
 	for k in 4:
 		for prefix in ["color_","normal_","orm_"]:
-			var key:=prefix+str(k);actual_paths[key]=path_for(mat,key)
+			var key:String=str(prefix)+str(k);actual_paths[key]=path_for(mat,key)
 	check(game.quality and int(settings.values.quality)==2 and is_equal_approx(root.scaling_3d_scale,1.0),"actual default High native full render scale, no lowered quality")
 	check(game.state=="READY" and game.tire.freeze and game.stage_score==0 and game.career_hits.hits.is_empty(),"actual original frozen READY before inspection")
 	check(bool(mat.get_shader_parameter("turf_source_orm"))==expected_tevy and bool(mat.get_shader_parameter("use_meadow_phase_blend"))==expected_phase,"actual native shader uniforms match startup flag arm")

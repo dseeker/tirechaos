@@ -68,7 +68,7 @@ func route_source(profile:RegionalTerrainScale,want_tevy:bool,want_phase:bool)->
 	var paths:Dictionary={}
 	for k in 4:
 		for prefix in ["color_","normal_","orm_"]:
-			var key:=prefix+str(k);paths[key]=texture_path(actual_native,key)
+			var key:String=str(prefix)+str(k);paths[key]=texture_path(actual_native,key)
 			check(not String(paths[key]).is_empty(),"actual existing source texture bound "+key)
 	if base_active:
 		check(paths["color_0"]==RegionalLandcoverArt.TEVY_MEADOW_COLOR and paths["normal_0"]==RegionalLandcoverArt.TEVY_MEADOW_NORMAL and paths["orm_0"]==RegionalLandcoverArt.TEVY_MEADOW_ORM,"exact same licensed class0 PBR maps")
