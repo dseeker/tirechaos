@@ -77,9 +77,9 @@ def assert_zero_input_fallback(x):
  assert state(x)["actual_input_mouse_from_touch"] is False and state(x)["actual_input_touch_from_mouse"] is False
  assert adapter(x).get("direct_screen_events") is True and adapter(x).get("emulate_mouse_from_touch") is False
 class TouchDriver:
- def __init__(self,page,out,profile):
+ def __init__(self,page,out,profile,layout_arm="both"):
   self.page=page;self.out=out;self.profile=profile;self.cdp=page.context.new_cdp_session(page)
-  self.evidence=[];self.actions=[];self.screens=[];self.target_sizes=[];self.cancel_witnesses=[];self.completed_modes=[];self.rotation_witnesses=[];self.action_sheet_scroll_witnesses=[];self.screenshot_attempts=[];self.fingers={};self.last=None
+  self.layout_arm=layout_arm;self.evidence=[];self.actions=[];self.screens=[];self.target_sizes=[];self.cancel_witnesses=[];self.completed_modes=[];self.rotation_witnesses=[];self.action_sheet_scroll_witnesses=[];self.screenshot_attempts=[];self.legacy_witnesses=[];self.fingers={};self.last=None
  def read(self):
   self.last=self.page.evaluate(READ)
   return self.last
@@ -116,19 +116,63 @@ class TouchDriver:
   assert abs(state(x)["actual_render_scale_3d"]-expected)<1e-5
   if active:assert_zero_input_fallback(x);self._bridge(x)
   else:assert state(x)["actual_input_mouse_from_touch"] is True and not adapter(x),("ordinary mode unexpectedly altered",state(x))
+  if self.profile=="dedicated-ipad":
+   def owners_settled(z):
+    try:
+     self._legacy_owner(z,active);self._responsive_owner(z,active)
+     return z["q"]["seq"]>x["q"]["seq"] and state(z)["frame"]>state(x)["frame"]
+    except (AssertionError,KeyError,TypeError,ZeroDivisionError):return False
+   x=self.wait(owners_settled,"actual-preference-owners-settled-"+label,60)
+   assert state(x)["settings_persistence"]["touch_preference"]["mode"]==mode and state(x)["settings_persistence"]["touch_preference"]["explicit_value"]==value
   self.evidence.append({"label":label,"actual":x})
+ def _legacy_owner(self,x,active):
+  # Passive runtime probe is independent of normal driver geometry. The
+  # inherited direct owner and explicit saved-OFF geometry owner are
+  # mutually exclusive; neither may switch quality or input mid-document.
+  p=x["q"]["legacy_settings_actual"];g=p["geometry"]
+  assert p["schema"]==1 and p["dedicated"] is True and p["actual_render_scale"]==1.0 and p["actual_quality"]==2
+  assert p["actual_direct_adapter_present"]==active and p["actual_direct_requested"]==active and p["legacy_layout_active"]==(not active)
+  assert p["actual_mouse_from_touch"]==(not active) and p["actual_touch_from_mouse"] is False
+  assert p["actual_scene_id"]==state(x)["scene_instance_id"] and p["actual_paused"]==state(x)["paused"]
+  assert g["qualified"] and g["axis_aligned"] and g["touch_points"]==x["viewport"]["maxTouchPoints"]>0
+  self.geometry(x);css=x["canvas"]["css"];back=x["canvas"]["backing"];t=x["q"]["viewport_final_transform"]
+  assert max(abs(a-b) for a,b in zip(g["canvas"],css))<=1.5 and list(g["backing"])==list(back)
+  assert max(abs(a-b) for a,b in zip(g["root_final_transform"],t))<=1e-5
+  scale=min(t[0]*css[2]/back[0],t[3]*css[3]/back[1]);minimum=max(44,math.ceil(46/scale))
+  assert abs(g["css_per_logical"]-scale)<=1e-5 and g["minimum_logical"]==minimum
+  status=x["w"].get("legacy_tablet_settings_layout")
+  if active:assert not status or not status.get("active"),status
+  else:
+   assert status and status["active"] and status["direct_touch_requested"] is False and status["emulate_mouse_from_touch"] is True
+   assert status["touch_points"]==g["touch_points"] and status["geometry"]["qualified"] and status["geometry"]["minimum_logical"]==minimum and status["applied_minimum"]==minimum
+   assert abs(status["geometry"]["css_per_logical"]-scale)<=1e-5 and p["legacy_entry_same_original"]
+  return p
  def _legacy_tap(self,key,label):
-  # Explicit saved OFF returns the original ordinary touch->mouse transport.
-  # Only real CDP taps are sent. The legacy UI is not enlarged or clicked
-  # below the measured 44 CSS gate; inaccessible restoration remains RED.
+  # Actual explicit saved-OFF native emulation; no direct event owner.
+  # Cross-check independently clipped geometry and exact original control
+  # identity before a single real CDP tap; verify full trusted press/release
+  # and mouse pair. No hidden target or fallback synthetic event.
   x=self.read();assert not adapter(x) and state(x)["actual_input_mouse_from_touch"] is True
-  n=counter(x,"touch_press");m=counter(x,"mouse_button");k=counter(x,"key")
-  self.tap(self.target_point(x,key))
-  z=self.wait(lambda z:counter(z,"touch_press")>=n+1 and counter(z,"mouse_button")>=m+1,label,45)
-  assert counter(z,"key")==k and not adapter(z)
-  p=self._engine_since(x,z,("touch_press",));r=self._dom_since(x,z,"touchstart")
-  assert len(p)==len(self._ids_dom(r))==1 and p[0]["index"]==self._ids_dom(r)[0]
-  self._actual_pointer_mapping(x,r,p,label)
+  probe=self._legacy_owner(x,False)
+  aliases={"settings/return_button":"settings/return","settings/touch_settings_scroll":"settings/settings_scroll"}
+  t=self.target(x,key);row=probe["targets"][aliases.get(key,key)]
+  assert t["path"]==row["path"] and t["instance_id"]==row["id"] and t["class"]==row["class"]
+  assert row["actionable_44_css"] and row["full_logical"],(label,row)
+  if key.startswith("settings/experiment/"):assert row["toggled_callbacks"]>0
+  else:assert row["pressed_callbacks"]>0
+  p=self.target_point(x,key);measured=self.target_sizes[-1]["css_rect"]
+  assert max(abs(a-b) for a,b in zip(row["clipped_css"],measured))<=.75,(label,row,measured)
+  n=counter(x,"touch_press");r=counter(x,"touch_release");m=counter(x,"mouse_button");k=counter(x,"key")
+  self.tap(p)
+  z=self.wait(lambda z:counter(z,"touch_press")>=n+1 and counter(z,"touch_release")>=r+1 and counter(z,"mouse_button")>=m+2,label,45)
+  assert counter(z,"touch_press")==n+1 and counter(z,"touch_release")==r+1 and counter(z,"mouse_button")==m+2 and counter(z,"key")==k and not adapter(z)
+  press=self._engine_since(x,z,("touch_press",));release=self._engine_since(x,z,("touch_release",));mouse=self._engine_since(x,z,("mouse_button",))
+  ds=self._dom_since(x,z,"touchstart");de=self._dom_since(x,z,"touchend")
+  assert len(press)==len(release)==len(self._ids_dom(ds))==len(self._ids_dom(de))==1 and self._ids_dom(ds)==self._ids_dom(de)==[press[0]["index"]]==[release[0]["index"]]
+  assert len(mouse)==2 and [v["pressed"] for v in mouse]==[True,False] and all(v["button"]==1 for v in mouse)
+  assert not self._dom_since(x,z,"touchcancel") and not self._engine_since(x,z,("touch_cancel",))
+  mapping=self._actual_pointer_mapping(x,ds,press,label)+self._actual_pointer_mapping(x,de,release,label)
+  self.legacy_witnesses.append({"label":label,"key":key,"original_target":row,"independent_driver_css":measured,"trusted_dom_start":ds,"trusted_dom_end":de,"engine_press":press,"engine_release":release,"engine_mouse":mouse,"actual_pointer_mapping":mapping,"actual_legacy_owner":probe})
   return z
  def _preference_panel(self,active):
   if active:self.action("SETTINGS")
@@ -142,7 +186,10 @@ class TouchDriver:
   else:
    self._legacy_tap("settings/experimental_button","actual-legacy-experiments-open")
    self.wait(lambda x:x["w"].get("experimental_page_visible") is True,"actual-legacy-experiment-page")
-   self.scroll_to("settings/experiment/touch_first_controls","settings/experimental_scroll")
+   self._legacy_tap("settings/category/3","actual-legacy-category-touch")
+   z=self.wait(lambda x:state(x).get("settings_category")==3 and controls(x)["settings/category/3"]["button_pressed"],"actual-legacy-category-ready")
+   p=self._legacy_owner(z,False);assert p["legacy_fixed_footer_same_originals"] and p["actual_experimental_visible"] and p["actual_category"]==3
+   self.snap("legacy-off-touch-category")
   return self.read()
  def _save_pref(self,active,mode,value):
   x=self._preference_panel(active);old=state(x)["settings_persistence"]["revision"]
@@ -152,6 +199,16 @@ class TouchDriver:
   else:self._legacy_tap(key,"actual-legacy-save-preference-"+mode+str(value))
   z=self.wait(lambda x:state(x)["settings_persistence"]["revision"]>old and state(x)["settings_persistence"]["touch_preference"]["mode"]==mode and state(x)["settings_persistence"]["touch_preference"]["explicit_value"]==value and state(x)["settings_persistence"]["touch_preference"]["config_provenance_matches"] is True and state(x)["settings_persistence"]["browser_journal_saved"] is True,"actual-config-and-journal-saved-"+str(value))
   assert bool(adapter(z).get("direct_screen_events"))==active,("changed current session instead of next reload",adapter(z))
+  self._legacy_owner(z,active)
+  if not active:
+   # Explicit ON was saved but this document remains legacy until reload.
+   # Actual original Back and fixed Return still work with the same IDs.
+   self._legacy_tap("settings/experimental_back","actual-legacy-experiment-back")
+   z=self.wait(lambda x:x["w"].get("settings_visible") is True and x["w"].get("experimental_page_visible") is False,"actual-legacy-settings-back")
+   assert self._legacy_owner(z,False)["legacy_fixed_footer_same_originals"]
+   self._legacy_tap("settings/return_button","actual-legacy-settings-return")
+   z=self.wait(lambda x:x["w"].get("settings_visible") is False,"actual-legacy-settings-closed")
+   self._legacy_owner(z,False)
   return z
  def preference_restarts(self):
   assert self.profile=="dedicated-ipad",("same-origin profile inheritance requires dedicated shell",self.profile)
@@ -171,6 +228,14 @@ class TouchDriver:
    assert state(z)["career_save_sha256"]==start["career_save_sha256"]
    self.snap("persistence-"+mode+"-"+str(value))
   return self.read()
+ def layout_control(self):
+  assert self.layout_arm in ("default","negative") and self.profile=="dedicated-ipad"
+  self.ready();self.tap_key("nav/main_menu_button","actual-control-hub-open")
+  self.wait(lambda x:state(x).get("hub_visible") is True,"actual-control-hub-visible")
+  self.rotate(PORTRAIT);self.snap("actual-control-portrait")
+  self.rotate(LAND);self.snap("actual-control-landscape")
+  self.career_hero("actual-control-career-selection")
+  self.wait(lambda x:not state(x).get("hub_visible") and state(x)["scene"].endswith("descent_next_gen.tscn"),"actual-control-career-return")
  def ready(self):
   x=self.wait(lambda x:adapter(x).get("direct_screen_events") is True and state(x)["scene"].endswith("descent_next_gen.tscn") and state(x).get("state")=="READY","actual-ready",300)
   assert state(x)["renderer"]=="gl_compatibility" and state(x)["physics_engine"]=="Jolt Physics" and state(x)["physics_hz"]==120
@@ -184,6 +249,10 @@ class TouchDriver:
    assert state(x)["settings_values"]["quality"]==2 and state(x)["actual_render_scale_3d"]==1.0,("full quality not actually active",state(x))
   else:
    assert not x["profile"] and state(x)["settings_values"]["quality"]==2 and abs(state(x)["actual_render_scale_3d"]-.8)<1e-5
+  def owner_ready(z):
+   try:self._responsive_owner(z,True);return True
+   except (AssertionError,KeyError,TypeError,ZeroDivisionError):return False
+  x=self.wait(owner_ready,"actual-responsive-owner-ready",60)
   return x
  def geometry(self,x):
   rect=x["canvas"]["css"];back=x["canvas"]["backing"];ev=x["q"]["viewport_engine"]
@@ -381,6 +450,30 @@ class TouchDriver:
     self.screens.append({"path":path.name,"sha256":digest,"pixel_size":size,"actual_readback":x,"actual_readback_after":after,"actual_surface_capture":dict(record)})
   except BaseException as exc:
    record.update(status="RED",error=repr(exc),actual_capture_elapsed_seconds=time.monotonic()-start);raise
+ def _responsive_owner(self,x,active=True):
+  # Exact compound source: both positive independent policies only own a
+  # dedicated actual direct-touch session. Default/negative/explicit OFF
+  # must have no owner and must retain the original KEEP logical contract.
+  q=x["q"];t=q["viewport_final_transform"];logical=q["viewport_engine"];css=x["canvas"]["css"];back=x["canvas"]["backing"]
+  requested=self.profile=="dedicated-ipad" and active and self.layout_arm=="both"
+  owner=x["w"].get("ipad_portrait_review")
+  if requested:
+   assert owner and owner["active"] and owner["portrait_enabled"] and owner["landscape_enabled"] and owner["fault"]=="" and owner["reason"]=="",owner
+   sample=owner["actual_canvas_sample"];assert sample["valid"] and sample["backing"]==back and sample["dpr"]==DPR and sample["portrait"]==(css[3]>css[2])
+   assert max(abs(a-b) for a,b in zip(sample["css_rect"],css))<=1.5
+   expected="portrait_expand" if css[3]>css[2] else ("landscape_expand" if back[1]>round(back[0]*9/16)+1 else "legacy")
+   assert owner["layout"]==expected and owner["portrait"]==(expected=="portrait_expand")
+   assert owner["content_scale_size"]==([960,1280] if expected=="portrait_expand" else [1600,900])
+   assert owner["actual_root_size"]==back and owner["actual_quality_scale"]==1.0 and owner["actual_renderer"]=="gl_compatibility"
+   assert owner["logical_viewport"]==[logical[:2],logical[2:]]
+   assert max(abs(a-b) for a,b in zip([n for v in owner["final_transform"] for n in v],t))<=1e-5
+   if expected!="legacy":
+    assert abs(t[4])<=2 and abs(t[5])<=2 and abs(logical[2]*t[0]-back[0])<=2 and abs(logical[3]*t[3]-back[1])<=2,(owner,logical,t,back)
+  else:
+   assert not owner or not owner.get("active"),owner
+   assert logical[2:]==[1600,900],(self.layout_arm,active,logical)
+   expected="legacy"
+  return {"requested":requested,"expected_layout":expected,"actual_owner":owner,"actual_logical_rect":logical,"actual_final_transform":t,"actual_backing":back}
  def _rotation_sample(self,x,prior,size):
   w,h=size;expected_orientation="landscape-primary" if w>h else "portrait-primary"
   q=x["q"];vp=x["viewport"];cam=x["canvas"];m=adapter(x).get("target_metrics",{});sh=x.get("shell")
@@ -404,6 +497,7 @@ class TouchDriver:
    record.update(expected_point_per_logical=scale,expected_minimum_logical=minimum,actual_mapped_css_per_logical=[sx,sy],actual_letterbox_transform=t,physical_pixel_rounding_tolerance=rounding)
    assert abs(mapped-scale)<=rounding,"actual letterbox CSS mapping not yet consistent with source ratio"
    assert m.get("source")=="canvas-css-rect" and abs(m["point_per_logical"]-scale)<=1e-5 and m["minimum_logical"]==minimum and adapter(x)["minimum_target"]==minimum,"actual touch target scale/minimum pending"
+   record["actual_responsive_owner"]=self._responsive_owner(x,True)
    record["consistent"]=True
   except (AssertionError,KeyError,TypeError,ZeroDivisionError) as exc:
    record["consistent"]=False;record["reason"]=str(exc)[:300]
@@ -425,7 +519,11 @@ class TouchDriver:
   # geometry and all later owner/cancel/touch thresholds remain mandatory.
   first=self.wait(lambda x:settled(x,before),"actual-rotation-first-settled-"+str(w)+"x"+str(h),60)
   x=self.wait(lambda x:settled(x,first),"actual-rotation-"+str(w)+"x"+str(h),60)
-  self.geometry(x);witness.update(accepted=True,first_settled_seq=first["q"]["seq"],final_settled_seq=x["q"]["seq"],final_frame=state(x)["frame"]);return x
+  self.geometry(x)
+  old=before["w"].get("ipad_portrait_review");new=x["w"].get("ipad_portrait_review")
+  if old and new and old.get("layout")!=new.get("layout"):
+   assert new["transitions"]==old["transitions"]+1 and new["live_cancellations"]==old["live_cancellations"]+1 and new["initial_transitions"]==old["initial_transitions"],(old,new)
+  witness.update(accepted=True,first_settled_seq=first["q"]["seq"],final_settled_seq=x["q"]["seq"],final_frame=state(x)["frame"],actual_owner_before=old,actual_owner_after=new);return x
  def scroll_to(self,key,scroll_key):
   for i in range(8):
    x=self.read();t=controls(x).get(key)
@@ -558,6 +656,7 @@ class TouchDriver:
   self.wait(lambda x:state(x).get("hub_visible") is True,"actual-hub-visible")
   self.snap("02-hub-landscape")
   self.rotate(PORTRAIT);self.snap("03-hub-portrait");self.rotate(LAND)
+  if self.profile=="dedicated-ipad" and self.layout_arm=="both":self.rotate((1280,720));self.snap("03a-hub-exact-16x9-restored");self.rotate(LAND)
   self.career_hero("actual-career-selection")
   self.wait(lambda x:not state(x).get("hub_visible") and state(x)["scene"].endswith("descent_next_gen.tscn"),"actual-career-return")
   self.action("GARAGE / ATLAS")
@@ -688,12 +787,13 @@ class TouchDriver:
   assert sorted(self.completed_modes)==sorted(expected),(self.completed_modes,expected)
   return self.read()
 def main():
- p=argparse.ArgumentParser();p.add_argument("--dist",type=pathlib.Path,required=True);p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--out",type=pathlib.Path,required=True);p.add_argument("--profile",choices=["dedicated-ipad","ordinary-touch","ordinary-inherited"],required=True);p.add_argument("--all-modes",action="store_true");p.add_argument("--persistence",action="store_true");p.add_argument("--route-group",choices=["full","core","playgrounds","precision","adrenaline","preferences"],default="full");p.add_argument("--chromium",default=shutil.which("google-chrome") or shutil.which("chromium"));a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument("--dist",type=pathlib.Path,required=True);p.add_argument("--seal",type=pathlib.Path,required=True);p.add_argument("--out",type=pathlib.Path,required=True);p.add_argument("--profile",choices=["dedicated-ipad","ordinary-touch","ordinary-inherited"],required=True);p.add_argument("--all-modes",action="store_true");p.add_argument("--persistence",action="store_true");p.add_argument("--route-group",choices=["full","core","playgrounds","precision","adrenaline","preferences","layout-default","layout-negative"],default="full");p.add_argument("--chromium",default=shutil.which("google-chrome") or shutil.which("chromium"));a=p.parse_args()
  assert a.chromium and not a.out.exists();a.out.mkdir(parents=True)
  if a.route_group!="full":assert a.profile=="dedicated-ipad" and not a.all_modes and not a.persistence,("partition groups are dedicated-only, not an ordinary or partial full gate",a)
+ layout_arm={"layout-default":"default","layout-negative":"negative"}.get(a.route_group,"both")
  requested_modes=MODE_GROUPS.get(a.route_group,ALL_MATRIX_MODE_IDS if a.route_group=="full" and a.all_modes else ())
- seal=json.loads(a.seal.read_text());assert seal["runtime_commit"]=="360c66d9d7b9d2ff9a774dbef7dfc6c8d4887914" and seal["runtime_tree"]=="cd0cd457349f1acf15edc28958931065fa9d10d0" and seal["build_profile"]==a.profile;inventory=verify_dist(a.dist.resolve(),seal)
- server_log=[];network=[];console=[];errors=[];paced_responses=[];driver=None;stream=None;actual_bodies=[];result={"status":"RED","public_media_eligible":False,"actual_hardware_ipad":False,"runtime_commit":seal["runtime_commit"],"runtime_tree":seal["runtime_tree"],"qa_commit":seal["qa_commit"],"profile":a.profile,"all_modes_requested":a.all_modes,"route_group":a.route_group,"requested_mode_ids":list(requested_modes),"actual_completed_mode_ids":[],"actual_group_complete":False}
+ seal=json.loads(a.seal.read_text());assert seal["runtime_commit"]=="09c1e1da0117f1a01d85f52e0aad36ca12409b44" and seal["runtime_tree"]=="98dd4334290f4984b30105f95f932bf1681cb776" and seal["build_profile"]==a.profile;inventory=verify_dist(a.dist.resolve(),seal)
+ server_log=[];network=[];console=[];errors=[];paced_responses=[];driver=None;stream=None;actual_bodies=[];result={"status":"RED","public_media_eligible":False,"actual_hardware_ipad":False,"runtime_commit":seal["runtime_commit"],"runtime_tree":seal["runtime_tree"],"qa_commit":seal["qa_commit"],"profile":a.profile,"all_modes_requested":a.all_modes,"route_group":a.route_group,"layout_arm":layout_arm,"requested_mode_ids":list(requested_modes),"actual_completed_mode_ids":[],"actual_group_complete":False}
  with tempfile.TemporaryDirectory() as tmp:
   pathlib.Path(tmp,"tirechaos").symlink_to(a.dist.resolve(),target_is_directory=True)
   class Handler(http.server.SimpleHTTPRequestHandler):
@@ -717,9 +817,10 @@ def main():
     page=context.new_page();page.add_init_script(DOM_OBSERVER);page.on("pageerror",lambda e:errors.append(str(e)));page.on("console",lambda m:console.append(m.type+": "+m.text))
     def response(r):
      if r.url.startswith(base):network.append({"url":r.url,"status":r.status,"headers":r.headers})
-    page.on("response",response);driver=TouchDriver(page,a.out,a.profile)
+    page.on("response",response);driver=TouchDriver(page,a.out,a.profile,layout_arm)
     stream=InitialResponseStream(driver.cdp,inventory,base)
-    query="?qa=1&touch-e2e=1"+("&touch-controls=1" if a.profile=="ordinary-touch" else "")
+    query="?qa=1&touch-e2e=1"+("&touch-controls=1" if a.profile=="ordinary-touch" else "")+("&legacy-settings-proof=1" if a.route_group=="preferences" or a.persistence else "")
+    if a.profile=="dedicated-ipad" and layout_arm!="default":query+="&ipad-portrait=1&ipad-landscape=1"+("&no-ipad-portrait=1&no-ipad-landscape=1" if layout_arm=="negative" else "")
     page.goto(base+query,wait_until="domcontentloaded",timeout=60000)
     first=driver.play_document("initial")
     # Browser response bytes independently verified before any reload.
@@ -741,6 +842,8 @@ def main():
      driver.ready();driver.matrix(requested_modes)
     elif a.route_group=="preferences":
      driver.ready();driver.preference_restarts()
+    elif a.route_group in ("layout-default","layout-negative"):
+     driver.layout_control()
     else:raise AssertionError(a.route_group)
     final=driver.read()
     if a.profile!="ordinary-inherited":assert_zero_input_fallback(final)
@@ -763,6 +866,7 @@ def main():
    result["actual_completed_mode_ids"]=driver.completed_modes if driver else []
    result["actual_paced_large_responses"]=paced_responses
    result["actual_rotation_witnesses"]=driver.rotation_witnesses if driver else []
+   result["actual_legacy_settings_witnesses"]=driver.legacy_witnesses if driver else []
    result["actual_action_sheet_scroll_witnesses"]=driver.action_sheet_scroll_witnesses if driver else []
    result["actual_screenshot_attempts"]=driver.screenshot_attempts if driver else []
    if stream is not None:

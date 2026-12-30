@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Aggregate independent actual tablet routes; partial GREEN never full GREEN."""
 import argparse,hashlib,json,pathlib,struct
-RUNTIME="360c66d9d7b9d2ff9a774dbef7dfc6c8d4887914"
-RTREE="cd0cd457349f1acf15edc28958931065fa9d10d0"
-GROUPS={"core":(),"playgrounds":("02","05","06","12"),"precision":("03","04","08","09"),"adrenaline":("07","10","11"),"preferences":()}
+RUNTIME="09c1e1da0117f1a01d85f52e0aad36ca12409b44"
+RTREE="98dd4334290f4984b30105f95f932bf1681cb776"
+GROUPS={"core":(),"playgrounds":("02","05","06","12"),"precision":("03","04","08","09"),"adrenaline":("07","10","11"),"preferences":(),"layout-default":(),"layout-negative":()}
 assert sorted(n for ids in GROUPS.values() for n in ids)==[f"{i:02d}" for i in range(2,13)]
 PROTECTED={"index.html","index.js","index.pck","index.wasm"}
 def sha_file(p):
@@ -31,6 +31,7 @@ def verify_route(folder,group,seal,qa):
     actual=folder/"browser/actual-touch-e2e.json";x=json.loads(actual.read_text());ids=list(GROUPS[group])
     assert x["status"]=="GREEN" and x["actual_group_complete"] is True and x["route_group"]==group and x["profile"]=="dedicated-ipad"
     assert x["runtime_commit"]==RUNTIME and x["runtime_tree"]==RTREE and x["qa_commit"]==qa
+    assert x["layout_arm"]=={"layout-default":"default","layout-negative":"negative"}.get(group,"both")
     assert x["source_export_exact_after"] is True and x["actual_hardware_ipad"] is False and x["public_media_eligible"] is False
     assert sorted(x["requested_mode_ids"])==sorted(ids) and sorted(x["actual_completed_mode_ids"])==sorted(ids)
     assert x["actual_touch_core"]==(group=="core") and x["actual_same_origin_persistence"]==(group=="preferences") and not x["actual_all_modes"]
@@ -59,15 +60,42 @@ def verify_route(folder,group,seal,qa):
         assert rot["accepted"] is True and rot["first_settled_seq"]>rot["before_seq"] and rot["final_settled_seq"]>rot["first_settled_seq"] and rot["final_frame"]>rot["before_frame"]
         good=[v for v in rot["samples"] if v["consistent"]]
         assert len(good)>=2 and good[-1]["seq"]>good[-2]["seq"] and good[-1]["frame"]>good[-2]["frame"] and good[-1]["inner"]==rot["requested_css_size"]
+        actual=good[-1]["actual_responsive_owner"];owner=actual["actual_owner"]
+        if group in ("layout-default","layout-negative"):assert not actual["requested"] and actual["expected_layout"]=="legacy" and not owner
+        else:
+            assert actual["requested"] and owner["active"] and owner["portrait_enabled"] and owner["landscape_enabled"] and owner["fault"]=="" and owner["layout"]==actual["expected_layout"]
+            before=rot["actual_owner_before"];after=rot["actual_owner_after"]
+            if before and after and before["layout"]!=after["layout"]:assert after["transitions"]==before["transitions"]+1 and after["live_cancellations"]==before["live_cancellations"]+1
         assert good[-1]["actual_minimum_target"]==good[-1]["expected_minimum_logical"] and good[-1]["backing"]==good[-1]["root_backing"]==good[-1]["shell_backing"]
     for w in x["actual_action_sheet_scroll_witnesses"]:
         assert w["actual_scroll_path"].endswith("/TouchActionsScroll") and w["actual_scroll_before"]!=w["actual_scroll_after"] and w["same_scene_no_action"] and w["actual_scroll_drag_events_delta"]>0
     if group=="core":
-        assert len(rotation)>=6,("missing actual core rotation settle witnesses",len(rotation))
+        assert len(rotation)>=8 and any(rot["requested_css_size"]==[1280,720] and rot["actual_owner_after"]["layout"]=="legacy" for rot in rotation),("missing actual core rotation settle witnesses",len(rotation))
         needed={"actual-ready","actual-open-mode-hub","actual-hub-visible","actual-rotation-820x1180","actual-rotation-1180x820","actual-career-selection","actual-career-return","actual-garage","actual-tire-inspection","actual-detail-view","actual-true-scale","actual-choice-sheet","actual-stage-selected","actual-stage-loaded","actual-slider-vertical-scroll-arbitration","actual-category-selected-WORLD","actual-category-selected-LIGHTING","actual-category-selected-FX / HUD","actual-category-selected-TOUCH","actual-settings-responsive-return","owned-launch-gui-actual-dom-cancel","two-finger-owned-launch-actual-dom-cancel","actual-rotation-cancels-owner","actual-post-rotation-no-stuck-owner","actual-touch-slider-changed-scene/aim_slider","actual-touch-slider-restored-scene/aim_slider","actual-touch-slider-changed-scene/power_slider","actual-touch-slider-restored-scene/power_slider","actual-natural-motion","actual-natural-scored-hit","actual-touch-camera","actual-touch-retry","actual-return-ready"}
         assert needed<=labels,("missing actual core witness",sorted(needed-labels))
     elif group=="preferences":
-        assert {"actual-absent-default-on","actual-same-origin-restart-explicitFalse","actual-same-origin-restart-explicitTrue","actual-same-origin-restart-inheritNone"}<=labels,labels
+        assert {"actual-absent-default-on","actual-same-origin-restart-explicitFalse","actual-same-origin-restart-explicitTrue","actual-same-origin-restart-inheritNone","actual-legacy-settings-entry","actual-legacy-experiments-open","actual-legacy-category-touch","actual-legacy-category-ready","actual-legacy-save-preference-explicitTrue","actual-legacy-experiment-back","actual-legacy-settings-back","actual-legacy-settings-return","actual-legacy-settings-closed"}<=labels,labels
+        legacy=x["actual_legacy_settings_witnesses"]
+        expected=["settings/web_entry","settings/experimental_button","settings/category/3","settings/experiment/touch_first_controls","settings/experimental_back","settings/return_button"]
+        assert [r["key"] for r in legacy]==expected
+        for r in legacy:
+            p=r["actual_legacy_owner"];t=r["original_target"];g=p["geometry"]
+            assert p["legacy_layout_active"] and p["legacy_entry_same_original"] and not p["actual_direct_adapter_present"] and not p["actual_direct_requested"] and p["actual_mouse_from_touch"] and not p["actual_touch_from_mouse"]
+            assert p["actual_quality"]==2 and p["actual_render_scale"]==1.0 and g["qualified"] and g["touch_points"]>0
+            assert t["id"] and t["path"] and t["actionable_44_css"] and t["full_logical"] and min(t["clipped_css"][2:])>=44 and min(r["independent_driver_css"][2:])>=44
+            assert max(abs(a-b) for a,b in zip(t["clipped_css"],r["independent_driver_css"]))<=.75
+            ds=r["trusted_dom_start"];de=r["trusted_dom_end"];ep=r["engine_press"];er=r["engine_release"];em=r["engine_mouse"]
+            assert len(ds)==len(de)==len(ep)==len(er)==1 and ds[0]["trusted"] and de[0]["trusted"]
+            assert len(ds[0]["changed"])==len(de[0]["changed"])==1 and ds[0]["changed"][0]["identifier"]==de[0]["changed"][0]["identifier"]==ep[0]["index"]==er[0]["index"]
+            assert len(em)==2 and [v["pressed"] for v in em]==[True,False] and all(v["button"]==1 for v in em)
+            assert all(v["error_logical"]<=2.5 for v in r["actual_pointer_mapping"]) and len(r["actual_pointer_mapping"])==2
+        by={w["label"]:w["actual"]["q"]["legacy_settings_actual"] for w in x["actual_state_evidence"] if w["label"] in ("actual-absent-default-on","actual-same-origin-restart-explicitFalse","actual-same-origin-restart-explicitTrue","actual-same-origin-restart-inheritNone")}
+        for label,p in by.items():
+            direct=label!="actual-same-origin-restart-explicitFalse"
+            assert p["actual_direct_requested"]==p["actual_direct_adapter_present"]==direct and p["legacy_layout_active"]==(not direct) and p["actual_mouse_from_touch"]==(not direct)
+        assert len(by)==4
+    elif group in ("layout-default","layout-negative"):
+        assert len(rotation)==2 and {"actual-responsive-owner-ready","actual-control-hub-open","actual-control-hub-visible","actual-rotation-820x1180","actual-rotation-1180x820","actual-control-career-selection","actual-control-career-return"}<=labels
     else:
         specific={
             "02":{"actual-world-dom-cancel-avalanche","actual-world-drag-cancel-avalanche","actual-once-world-placement-avalanche","matrix-real-storm-release","matrix-storm-camera","matrix-storm-reset"},

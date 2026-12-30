@@ -10,8 +10,8 @@ import argparse, hashlib, json, pathlib, re, subprocess
 
 PUBLIC="440c9b90f74aeed8bd1e540b7c3cb5632999c4ed"
 PUBLIC_TREE="c29caf6c41eddaafee537fb3eb3ff2480bffb953"
-RUNTIME="360c66d9d7b9d2ff9a774dbef7dfc6c8d4887914"
-RUNTIME_TREE="cd0cd457349f1acf15edc28958931065fa9d10d0"
+RUNTIME="09c1e1da0117f1a01d85f52e0aad36ca12409b44"
+RUNTIME_TREE="98dd4334290f4984b30105f95f932bf1681cb776"
 READBACK_SOURCE="godot/tests/web_touch_e2e_readback_qa.gd"
 READBACK_RUNTIME="godot/scripts/web_touch_e2e_readback_qa.gd"
 AUTOLOAD='WebTouchE2EReadback="*res://scripts/web_touch_e2e_readback_qa.gd"'
@@ -19,7 +19,7 @@ REQUIRED_PINS={
  "godot/project.godot","godot/export_presets.cfg","godot/scripts/web_status.gd",
  "godot/scripts/web_profile.gd","godot/tools/build_web.py",
  "godot/scripts/player_settings.gd","godot/scripts/mode_navigation.gd",
- "godot/scripts/touch_first_controls.gd","godot/scripts/touch_first_profile.gd","godot/scripts/web_touch_cancel_bridge.gd",
+ "godot/scripts/ipad_web_portrait_layout_policy.gd","godot/scripts/ipad_web_portrait_viewport_review.gd","godot/scripts/ipad_web_responsive_layout_policy.gd","godot/scripts/legacy_tablet_settings_layout.gd","godot/tests/legacy_tablet_settings_actual_probe.gd","godot/scripts/touch_first_controls.gd","godot/scripts/touch_first_profile.gd","godot/scripts/web_touch_cancel_bridge.gd",
  "godot/scripts/experimental_features.gd","godot/scripts/descent.gd","godot/scripts/free_explore_map.gd","godot/scripts/free_explore_panel.gd","godot/scripts/touch_preference_provenance.gd","godot/web/shell.html","godot/tools/ipad_web_full_quality_review.py","godot/scripts/mode_hub.gd","godot/scripts/career_garage.gd","godot/scripts/golf_timing_hud.gd","godot/scripts/avalanche.gd","godot/scripts/chaos_creator.gd","godot/scripts/tire_trials.gd","godot/scripts/advanced_trials.gd","godot/scripts/tire_lab.gd","godot/assets/ASSET-SOURCES.md",
 }
 def git(root,*args):

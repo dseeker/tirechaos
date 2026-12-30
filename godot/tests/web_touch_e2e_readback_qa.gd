@@ -12,6 +12,8 @@ var transition_log:Array[Dictionary]=[]
 var counters:Dictionary={"touch_press":0,"touch_release":0,"touch_cancel":0,"touch_drag":0,"mouse_button":0,"key":0}
 var prior_signature:Dictionary={}
 var observer
+var legacy_proof:=false
+const LegacySettingsActualProbe=preload("res://tests/legacy_tablet_settings_actual_probe.gd")
 
 class RawObserver extends Node:
 	var sink:Node
@@ -23,6 +25,7 @@ func _ready()->void:
 	enabled=OS.has_feature("web") and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('qa') === '1' && new URLSearchParams(location.search).get('touch-e2e') === '1'"))
 	set_process(enabled)
 	if not enabled:return
+	legacy_proof=bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('legacy-settings-proof') === '1'"))
 	# Existing gameplay may accept an input before earlier tree nodes see it.
 	# QA observer is a separate inert root child, last in input traversal.
 	# Neither observer nor this autoload ever marks input handled.
@@ -103,7 +106,7 @@ func _record(c:Control,vr:Rect2)->Dictionary:
 	while is_instance_valid(parent):
 		if parent is CanvasLayer:layer=parent.layer;break
 		parent=parent.get_parent()
-	var row:Dictionary={"path":str(c.get_path()),"name":str(c.name),"class":c.get_class(),"layer":layer,"visible":c.is_visible_in_tree(),"enabled":enabled_now,"rect_uv":_norm(rect,vr),"clip_uv":_norm(clipped,vr),"fully_visible":vr.encloses(rect) and clipped.is_equal_approx(rect),"actual_mouse_filter":int(c.mouse_filter),"size_engine":_vec2(c.size)}
+	var row:Dictionary={"instance_id":c.get_instance_id(),"path":str(c.get_path()),"name":str(c.name),"class":c.get_class(),"layer":layer,"visible":c.is_visible_in_tree(),"enabled":enabled_now,"rect_uv":_norm(rect,vr),"clip_uv":_norm(clipped,vr),"fully_visible":vr.encloses(rect) and clipped.is_equal_approx(rect),"actual_mouse_filter":int(c.mouse_filter),"size_engine":_vec2(c.size)}
 	if c is Button:row["text"]=c.text
 	if c is BaseButton:row["button_pressed"]=c.button_pressed
 	if c is FreeExploreMap:
@@ -284,4 +287,5 @@ func _process(_delta:float)->void:
 	var controls:=_fields(scene,nav,vr)
 	var root:=get_tree().root
 	var packet:Dictionary={"schema":2,"seq":seq,"viewport_engine":[vr.position.x,vr.position.y,vr.size.x,vr.size.y],"viewport_final_transform":_transform(root.get_final_transform()),"viewport_screen_transform":_transform(root.get_screen_transform()),"viewport_window_backing":[root.size.x,root.size.y],"state":state,"controls":controls,"world_probes":_world_probes(scene,vr,controls),"input_counters":counters,"input_history":input_log,"state_history":transition_log}
+	if legacy_proof:packet["legacy_settings_actual"]=LegacySettingsActualProbe.snapshot(root)
 	JavaScriptBridge.eval("window.__tireChaosTouchE2EReadback="+JSON.stringify(packet),true)
