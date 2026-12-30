@@ -45,9 +45,16 @@ def main():
    tick=x['draw_tick'];check(x['actual_source_still_bound'],f'{arm}:{tick} actual bound source retained')
    for kind in ('full','neutral'):
     m=x[kind];p=folder/m['path'];im=Image.open(p);im.load();arr=np.asarray(im.convert('RGBA' if kind=='neutral' else 'RGB'));files[arm][kind,tick]=arr
-    check(im.size==(320,240) and sha(p)==m['sha256'] and m['draw_calls']>0 and m['objects']>0 and m['primitives']>0,f'{arm}:{tick}:{kind} actual hash/decode/counters')
+    # Only the predeclared terminal neutral frame may have zero geometry
+    # after genuine emitter expiry. All prior active frames and every
+    # full-context image retain the original nonzero primitive gate.
+    expired=(tick==36 and kind=='neutral')
+    primitives_ok=m['primitives']==0 if expired else m['primitives']>0
+    check(im.size==(320,240) and sha(p)==m['sha256'] and m['draw_calls']>0 and m['objects']>0 and primitives_ok,f'{arm}:{tick}:{kind} actual hash/decode/counters')
     if kind=='neutral':
      check(im.mode=='RGBA',f'{arm}:{tick} real RGBA'); stats=alpha(arr[:,:,3]);reported=m['alpha'];check(all(stats[k]==reported[k] for k in ('min','max','nonzero','opaque')) and abs(stats['weighted']-reported['weighted'])<1e-4,f'{arm}:{tick} independent alpha math')
+     if expired:
+      check(x['fx_age']>=data['dust_lifetime'] and x['dust_emitting'] is False and x['dust_active_aabb']=='[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]' and all(stats[k]==0 for k in ('min','max','nonzero','opaque','weighted')),f'{arm}:36 actual natural expiry and transparent terminal readback')
  ref=rows['scoped'];keys=('camera_transform','camera_fov','source_origin','actual_parent_ground_y','root_taa','neutral_taa','dust_amount','dust_lifetime','dust_base_size','fixture_only_seeds')
  def chips(data):return {k:v for k,v in data['bound_chip_presentation'].items() if k not in ('air_presentation','textured_dust_presentation')}
  for arm in ARMS[1:]:
