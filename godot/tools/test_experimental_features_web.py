@@ -36,8 +36,9 @@ with tempfile.TemporaryDirectory() as tmp:
    click(s['settings_experimental_button_center']);return wait('()=>window.__tireChaosStatus?.experimental_page_visible && !!window.__tireChaosStatus?.experimental_feature_centers',label+'-experiments')
   try:
    d=boot('default');assert d['actual_meadow_backend']['baked'],d
-   a=menu(d,'fresh');assert len(a['experimental_features'])==19
-   for key in ('terrain3d_swiss','terrain3d_caldera','voxel_native','photogrammetry_detail','everest_survey_relief','surveyed_cinema_lighting','standalone_daylight','outdoor_contact_grade'):
+   a=menu(d,'fresh');assert len(a['experimental_features'])==22
+   assert all(key not in a['experimental_features'] for key in ('tire_height_r8_review','lake_impact_uniform_reuse'))
+   for key in ('terrain3d_swiss','terrain3d_caldera','voxel_native','photogrammetry_detail','everest_survey_relief','surveyed_cinema_lighting','standalone_daylight','outdoor_contact_grade','swiss_impact_orbit'):
     x=a['experimental_features'][key];assert not x['available'] and x['reason'] and a['experimental_control_disabled'][key],(key,x)
    assert a['experimental_features']['proton_scatter_bake']['available'] and a['experimental_features']['avalanche_summit']['available']
    snap('01-web-experiments-default')

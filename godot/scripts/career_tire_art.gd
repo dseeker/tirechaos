@@ -120,11 +120,33 @@ static func profile(spec:Dictionary) -> Dictionary:
 		flags.append(flags[i])
 	return {"points":points,"outer_flags":flags,"positive_outer":outer,"positive_inner":inner}
 
+# Optional startup-latched CPU image representation; no renderer or texture change.
+static var _height_r8_review_latched:int=-1
+static func _height_r8_review_for(args:PackedStringArray)->bool:
+	return "--tire-height-r8-review" in args and "--no-tire-height-r8-review" not in args
+static func _height_r8_review_requested()->bool:
+	if _height_r8_review_latched<0:
+		_height_r8_review_latched=int(ExperimentalFeatures.runtime_requested(&"tire_height_r8_review"))
+	return _height_r8_review_latched==1
+static func _height_r8_eligible(image:Image)->bool:
+	return image!=null and not image.is_empty() and not image.is_compressed() and not image.has_mipmaps() and image.get_format() in [Image.FORMAT_RGB8,Image.FORMAT_RGBA8]
+
 static func ensure_height() -> void:
 	if _height==null:
 		var tex:Texture2D=load(TREAD_PATH)
 		_height=tex.get_image()
 		if _height.is_compressed(): _height.decompress()
+		if ExperimentalFeatures.desktop_efficiency_supported() and _height_r8_review_requested() and _height_r8_eligible(_height):
+			# Actual headless resource path proved get_image() may share
+			# the source Image despite the API description. Never mutate
+			# that readback: isolate a distinct CPU image before conversion.
+			var size:=_height.get_size()
+			var isolated:=_height.duplicate() as Image
+			if isolated!=null and isolated!=_height and _height_r8_eligible(isolated) and isolated.get_size()==size:
+				isolated.convert(Image.FORMAT_R8)
+				if not isolated.is_empty() and isolated.get_size()==size and not isolated.has_mipmaps() and isolated.get_format()==Image.FORMAT_R8:
+					_height=isolated
+			# Any unexpected image/format behavior retains original readback.
 
 static func height_sample(index:int,u:float,v:float) -> float:
 	ensure_height()

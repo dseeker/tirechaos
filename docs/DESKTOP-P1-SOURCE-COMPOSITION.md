@@ -1,0 +1,15 @@
+# Desktop P1 integration candidate — held, not promoted
+
+This source-only integration is based on the exact v0.4.7 formal candidate 853b4f51efe146571b64ec5890115cfc6889922b. Its ongoing Web/desktop release gates must finish independently. This commit does not change VERSION, deploy workflow, main, public Pages, release artifacts, native or Web quality, or iPad defaults.
+
+The four previously isolated desktop lanes are brought together without copying conflicting versions of the registry:
+- Mode destination briefing and compact illustrated menu headers: exact runtime 37707139dac4bb1a110a193c87091a35205fb93b. Headless layout/semantic tests passed 473/473. Native source routes and actual pixels were rendered; the original strict comparison was RED because of anonymous generated node identifiers. Exact same archived raw was independently accepted by verifier b2af6996de11fa948b34d6b165cbf338258cbb93 using named focus and relative path identity; no original run relabeled. Current art scope is one header/caption correction, not a full AAA menu redesign.
+- Quality-neutral native tire-height cache and Alpine lake uniform reuse: exact 24cdc1d770b23c39a0d8c24f85cca5974028ce70, independent official 52809488732. Actual CPU cache 16.875 MiB saved across 15 tires; lake allocations 1884→36, unchanged shader-clock and 2041 exact solver observations. No physical GPU performance claim.
+- Creator camera handoff: exact ec8c697cc825eb5e40aadc8ea9bfcb1b02340274, independent 52818868809. Actual closer camera and six paired solver routes, settings and negative. Native actual 450-frame candidate capture technically green but editorially rejected; not showcase acceptance.
+- Swiss optional four-second optical orbit: exact 3f608d3b18884b874170d07155d392c89a1d1940, actual native source optical/physical and preferences evidence. The orbit is not a hardware raster or polished showcase claim.
+
+All five added controls retain their original explicit default OFF and explicit negative behavior, including the native-only two efficiency controls (not added to Web/mobile menu). Native registry now 24, Web 22, preserving all 19 existing v0.4.7 definitions and prior saved values. Only three native/ordinary Web count and additional availability assertions and registry additive merge differ from exact donor files. The 28 noncolliding donor files are byte-identical Git source blobs.
+
+The remaining grass, entire Swiss survey runtime, material debris, isolated replay, lens adaptation, and photoreal source art work deliberately stay on their independent held branches until actual acceptance. No promotional trailer or current published build claim.
+
+Required next: exact full Godot import and parser, stock/positive/negative source checks and settings persistence, exact P0 and original gameplay regression, native and Web feature availability, actual desktop images, and version-matched release media review. Only after v0.4.7 and the independent P1 gates can a further versioned preview be considered. Do not trigger automatic production or relabel historical evidence.

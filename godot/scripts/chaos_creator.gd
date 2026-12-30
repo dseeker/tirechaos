@@ -26,6 +26,14 @@ var optics_light_root:Node3D
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var drone_enabled:=false
 var camera_choice:=0
+# Optional Creator-only gameplay launch handoff; stock editor and other
+# modes unchanged. Camera presentation never writes tire/prop physics.
+var creator_camera_review:=false
+var creator_camera_mount_count:=0
+var creator_camera_seeded:=false
+var creator_chase_tracking:=false
+var creator_chase_subject:=Vector3.ZERO
+var creator_camera_seed_distance:=0.0
 var skate:=SkateCameraRig.new()
 var foley:DescentAudio
 const TireSelection=preload("res://scripts/mode_tire_selection.gd")
@@ -56,6 +64,7 @@ var editor_panel:PanelContainer
 var editor_scroll:ScrollContainer
 
 func _ready() -> void:
+	creator_camera_review=ExperimentalFeatures.runtime_requested(&"creator_camera_handoff")
 	trace.start()
 	_setup_light()
 	terrain=Node3D.new()
@@ -315,6 +324,7 @@ func launch() -> bool:
 	scored.clear()
 	running=true
 	_event("sandbox_launch",{"type":spec.name,"mass":spec.mass,"power":power,"heading":heading,"position":LabTrace.vec(tire.position)})
+	if creator_camera_review:_creator_launch_camera_handoff()
 	_update()
 	return true
 
@@ -362,12 +372,91 @@ func _process(delta:float) -> void:
 		else:
 			skate.reset();camera.fov=52.0
 			formation.stop()
-			camera.position=camera.position.lerp(tire.position+Vector3(-5.3,3.8,5.1),minf(delta*3.0,1.0))
-			camera.look_at(tire.position+Vector3(1.5,0,0))
+			if creator_camera_review:_creator_chase_follow(delta)
+			else:
+				camera.position=camera.position.lerp(tire.position+Vector3(-5.3,3.8,5.1),minf(delta*3.0,1.0))
+				camera.look_at(tire.position+Vector3(1.5,0,0))
 	else: foley.update_roll(0.0,false,0)
 	# Editor ray picking must stay geometrically accurate.
 	if is_instance_valid(lens_fx):lens_fx.refresh_scene(delta/maxf(Engine.time_scale,.01),("CREATOR_SKATE_CAM" if skate.active else "CREATOR_WIDE") if running else "LAUNCH_WIDE",camera,optics_light_root)
+# The editor already cuts from layout view to gameplay on Launch. Seed
+# only the selected real non-Skate camera at this single source handoff,
+# from the just-created actual tire. Manual C during a run never remounts.
+func _creator_launch_camera_handoff()->void:
+	creator_camera_seeded=false;creator_chase_tracking=false;creator_camera_seed_distance=0.
+	if camera_choice==0 or not is_instance_valid(tire):return
+	var p:=tire.global_position
+	var radius:float=selected_spec().radius
+	var direction:=Vector3(tire.linear_velocity.x,0.,tire.linear_velocity.z)
+	if direction.length()<.05:direction=Vector3.RIGHT
+	direction=direction.normalized()
+	var offset:=Vector3(-5.3,3.8,5.1)
+	if camera_choice==1:
+		# Initial true drone eye behind/side of actual launch heading. The
+		# existing Formation controller owns every following orbit frame.
+		var side:=Vector3(-direction.z,0.,direction.x)
+		var distance:=maxf(4.8,radius*10.)
+		var elevation:=deg_to_rad(28.)
+		var azimuth:=deg_to_rad(55.)
+		offset=(-direction*cos(azimuth)+side*sin(azimuth))*distance*cos(elevation)+Vector3.UP*distance*sin(elevation)
+	var margin:=maxf(.45,radius*.4)
+	for turn in [0.,-35.,35.,-70.,70.]:
+		var desired:=p+offset.rotated(Vector3.UP,deg_to_rad(float(turn)))
+		# Reuse the shipped terrain-aware Formation safe destination and
+		# Skate clearance probe (sphere + actual terrain sight ray).
+		var eye:=formation._safe_destination(camera,p,desired,height_at,margin)
+		if eye.distance_to(p)>maxf(12.,offset.length()+4.) or not skate.visible(camera,null,height_at,p,eye):continue
+		camera.global_position=eye
+		var focus:=p+Vector3(1.5,0,0) if camera_choice==2 else p
+		var aim:=focus-eye
+		if aim.length()>.1:camera.look_at(focus,Vector3.UP if absf(aim.normalized().dot(Vector3.UP))<.995 else direction)
+		creator_camera_seeded=true
+		creator_camera_mount_count+=1
+		creator_camera_seed_distance=eye.distance_to(p)
+		creator_chase_subject=p;creator_chase_tracking=camera_choice==2
+		return
+
+func _creator_chase_follow(delta:float)->void:
+	var p:=tire.global_position
+	var dt:=clampf(delta/maxf(Engine.time_scale,.01),0.,.10)
+	var movement:=p-creator_chase_subject if creator_chase_tracking else Vector3.ZERO
+	if movement.length()>maxf(2.,dt*250.):movement=Vector3.ZERO
+	creator_chase_subject=p;creator_chase_tracking=true
+	# Actual subject travel feeds the damped following eye (same original
+	# Chase offset and focus). No forced locked camera/physics movement.
+	var base:=camera.global_position+movement
+	var wanted:=p+Vector3(-5.3,3.8,5.1)
+	var next:=base.lerp(wanted,minf(dt*3.,1.))
+	var margin:=maxf(.45,float(selected_spec().radius)*.4)
+	next.y=maxf(next.y,height_at(next.x,next.z)+margin)
+	var space:=camera.get_world_3d().direct_space_state
+	var travel:=next-camera.global_position
+	if travel.length()>.01:
+		var sweep:=space.cast_motion(skate.sphere_query(camera,camera.global_position,travel))
+		if sweep.size()>=2 and sweep[0]<.999:
+			next=camera.global_position+travel*maxf(0.,sweep[0]-.03)
+	if skate.visible(camera,null,height_at,p,next):
+		camera.global_position=next
+	else:
+		# Keep continuity rather than a mid-run teleport if an obstacle
+		# blocks the eye; original source focus remains under user control.
+		var fallback:=camera.global_position.lerp(wanted,minf(dt*3.,1.))
+		fallback.y=maxf(fallback.y,height_at(fallback.x,fallback.z)+margin)
+		var fallback_path:=fallback-camera.global_position
+		var clear_path:=true
+		if fallback_path.length()>.01:
+			var fallback_sweep:=space.cast_motion(skate.sphere_query(camera,camera.global_position,fallback_path))
+			clear_path=fallback_sweep.size()>=2 and fallback_sweep[0]>.98
+		if clear_path and skate.visible(camera,null,height_at,p,fallback):camera.global_position=fallback
+	var focus:=p+Vector3(1.5,0,0)
+	var aim:=focus-camera.global_position
+	if aim.length()>.1:camera.look_at(focus,Vector3.UP if absf(aim.normalized().dot(Vector3.UP))<.995 else Vector3.FORWARD)
+
+func creator_camera_acquisition_snapshot()->Dictionary:
+	return {"enabled":creator_camera_review,"seeded":creator_camera_seeded,"mount_count":creator_camera_mount_count,"seed_distance_m":creator_camera_seed_distance,"chase_tracking":creator_chase_tracking,"camera_choice":camera_choice}
+
 func _to_editor_camera() -> void:
+	creator_chase_tracking=false;creator_camera_seeded=false
 	skate.reset();formation.stop()
 	if not is_instance_valid(camera): return
 	camera.fov=52.0
@@ -428,6 +517,7 @@ func _unhandled_input(event:InputEvent) -> void:
 			camera_choice=(camera_choice+1)%3
 			drone_enabled=camera_choice==1
 			skate.reset();formation.stop()
+			creator_chase_tracking=false
 			_event("camera_manual",{"formation":drone_enabled,"camera_choice":camera_choice})
 			_update()
 		if event.keycode==KEY_SPACE:

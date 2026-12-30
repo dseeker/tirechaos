@@ -24,6 +24,10 @@ static var _effective:Dictionary={}
 static var _latched:=false
 static var _web_hud_opt_in:=-1
 
+# Desktop-only review keys must not change the existing Web/mobile menu.
+static func desktop_efficiency_supported_for(web:bool,mobile:bool)->bool:return not web and not mobile
+static func desktop_efficiency_supported()->bool:return desktop_efficiency_supported_for(OS.has_feature("web"),OS.has_feature("mobile"))
+
 static func definitions()->Array[Definition]:
 	if _items.is_empty():
 		_items=[
@@ -45,8 +49,14 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"career_launch_instrument","Career / Exploration • interactive launch instrument","Replace duplicate READY gauges and sliders with one true aim/power panel in career and Free Exploration. Original launch, placement, timing and tire physics remain unchanged.",false,Support.ANY,["--career-launch-instrument"],["--no-career-launch-instrument"]),
 			Definition.new(&"career_stock_compact_ready","Career • compact original launch controls","Reflow original stock aim/power sliders at narrow widths. Interactive instrument takes priority if both are requested.",false,Support.ANY,["--career-stock-compact-ready"],["--no-career-stock-compact-ready"]),
 			Definition.new(&"trial_run_hud_review","Trials • clear-view live telemetry","Optional compact lower-side live speed, peak, objective and camera telemetry; existing aim, result, score and navigation remain.",false,Support.ANY,["--trial-run-hud-review"],["--no-trial-run-hud-review"]),
-			Definition.new(&"ring_compact_loft_hud","Ring Toss • compact loft controls","Reflow existing manual Ring Toss loft controls below the power meter at narrow logical widths; stock controls and score retained.",false,Support.ANY,["--ring-compact-loft-hud"],["--no-ring-compact-loft-hud"])
+			Definition.new(&"ring_compact_loft_hud","Ring Toss • compact loft controls","Reflow existing manual Ring Toss loft controls below the power meter at narrow logical widths; stock controls and score retained.",false,Support.ANY,["--ring-compact-loft-hud"],["--no-ring-compact-loft-hud"]),
+			Definition.new(&"menu_destination_brief","Main Menu • destination briefing","Concise objectives on the existing illustrated mode cards, compact current destination briefing and restrained artwork motion. Small layouts keep original presentation.",false,Support.ANY,["--menu-destination-brief"],["--no-menu-destination-brief"]),
+			Definition.new(&"creator_camera_handoff","Creator • cinematic launch camera","Start the selected real Formation/Chase camera from a safe eye at the real launch; Chase follows actual tire motion with damping. Original Skate, editor, physics and manual C remain.",false,Support.ANY,["--creator-camera-handoff"],["--no-creator-camera-handoff"]),
+			Definition.new(&"swiss_impact_orbit","Swiss Alps • cinematic impacts","Native moving four-second contact orbit with real focal length and focus easing; honors Reduce cinematic motion and manual cameras.",false,Support.FORWARD_PLUS,["--swiss-impact-orbit-review"],["--no-swiss-impact-orbit-review"])
 		]
+		if desktop_efficiency_supported():
+			_items.append(Definition.new(&"tire_height_r8_review","Compact tire mesh source memory","Optional CPU-only tread height cache. Same tire detail, geometry, textures and handling. Default off; restart game or reload this tab to apply.",false,Support.DESKTOP,["--tire-height-r8-review"],["--no-tire-height-r8-review"],[],["res://assets/career_tires/career_tread.png"]))
+			_items.append(Definition.new(&"lake_impact_uniform_reuse","Lake ripple data reuse","Optional exact CPU reuse of unchanged lake contact data. Water visuals, splashes and buoyancy unchanged; restart to apply.",false,Support.DESKTOP,["--lake-impact-uniform-reuse"],["--no-lake-impact-uniform-reuse"]))
 	return _items
 
 static func find(id:StringName)->Definition:
