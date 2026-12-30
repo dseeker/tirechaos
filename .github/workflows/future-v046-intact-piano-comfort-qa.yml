@@ -1,0 +1,226 @@
+name: Future v046 intact piano actual comfort control diagnostic (held; non-cinematic only)
+on:
+  push:
+    branches:
+      - godot/future-v046-intact-piano-comfort-qa-20261230
+permissions:
+  contents: read
+concurrency:
+  group: future-v046-intact-piano-comfort-qa-20261230-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  legal-route:
+    name: Actual legal route arm ${{ matrix.arm }} (stock / positive / negative)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [2]
+    env:
+      SOURCE_COMMIT: 318115d94c58145b00bd3c608b6f7ffa95dabcef
+      SOURCE_TREE: 062fffaf2c2998dcc65725121257cef9d427a8e0
+      WORKFLOW_PATH: .github/workflows/future-v046-intact-piano-comfort-qa.yml
+      GODOT_ARCHIVE_SHA: df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
+      GODOT_BINARY_SHA: 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a
+      ROUTE_ARM: ${{ matrix.arm }}
+    steps:
+      - name: Initialize isolated raw evidence directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/intact-piano-arm-$ROUTE_ARM"
+          mkdir -p "$evidence"
+          echo "EVIDENCE=$evidence" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Exact event commit, source parent, source tree and tracked manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE_COMMIT"
+          test "$(git rev-parse HEAD^{tree})" != "$SOURCE_TREE"
+          test "$(git rev-parse "HEAD^^{tree}")" = "$SOURCE_TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$WORKFLOW_PATH"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          cat >"$EVIDENCE/source_guard.py" <<'PY'
+          import hashlib,json,os,pathlib,subprocess,sys
+          root=pathlib.Path.cwd()
+          source=os.environ["SOURCE_COMMIT"]
+          pins={"godot/scripts/career_intact_piano.gd":"d5e6cd513369e2d6aefe202a28a2b90bcbb5cd1a","godot/scripts/descent_target.gd":"bb7a0be7666b980f58469495a5fefac353a8fb38","godot/scripts/descent.gd":"24ad5b716818925871e30656c1db28be07237fd5","godot/scripts/whimsical_target_sites.gd":"50db9cef39aa5f5ffd1fa6c966b133b5eeef355e","godot/scripts/mountain_world.gd":"e259a4c3c421342760baf16004093f7947d50bbb","godot/scripts/campaign_powerups.gd":"b0d12187b68630e5dcbccfae1b5860c0a2ffc054","godot/tests/career_intact_piano_route_qa.gd":"5226a252076f36f697fdf162c565536f09b4ebe6","docs/CAREER-INTACT-PIANO-DESKTOP-PILOT.md":"cbd7ed0e0a2a552c1d1819adcaa35f2309e500b3","godot/scripts/regional_target_catalog.gd":"fbf61bb98c8f4bacb71f53618c84c4db8f0a2660","godot/scripts/whimsical_target_recipes.gd":"381963f95d1a1c902336fedf3b06b91d00116860","godot/scripts/career_hit_ledger.gd":"ccf7a1775ed74d52e4d66516ba66246e75848bef","godot/scripts/free_explore_placement.gd":"132090d552598ae1063d3632ce3a733b6084dec5","godot/project.godot":"ea29b8f6ef9dd252b7752f0157e5d4985cf7238f","godot/tests/career_piano_comfort_diagnostic_qa.gd":"b308c5cbcb912b69323b7fa5022dec104142e5b6","godot/scripts/player_settings.gd":"fe514b00ec7df6b58cee1d7a94ea3c79db97e501","godot/scripts/impact_cinematic.gd":"abd61b6da2d77c0da65b75a10ba92f3e01ee0765","docs/CAREER-PIANO-CINEMATIC-PHYSICS-CADENCE-DESIGN.md":"a3ec18fa4def6b0799e2cad0a221e944868d6300","docs/CAREER-PIANO-DESKTOP-ACTUAL-ROUTES-RED.md":"e565b023d4bdf1ae68be66c711419f5408fe512e"}
+          def git(*args):return subprocess.check_output(["git",*args])
+          rows=[]
+          for entry in git("ls-tree","-r","-z",source,"--","godot","docs/CAREER-INTACT-PIANO-DESKTOP-PILOT.md","docs/CAREER-PIANO-CINEMATIC-PHYSICS-CADENCE-DESIGN.md","docs/CAREER-PIANO-DESKTOP-ACTUAL-ROUTES-RED.md").split(b"\0"):
+              if not entry:continue
+              meta,path=entry.split(b"\t",1)
+              mode,kind,oid=meta.decode().split()
+              relative=os.fsdecode(path);p=root/relative
+              if mode=="120000":data=os.fsencode(os.readlink(p))
+              else:
+                  assert kind=="blob" and mode in ("100644","100755") and p.is_file(),relative
+                  data=p.read_bytes()
+              actual=hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+              assert actual==oid,(relative,actual,oid)
+              if relative in pins:assert actual==pins[relative],relative
+              rows.append({"path":relative,"mode":mode,"blob":actual,"size":len(data),"sha256":hashlib.sha256(data).hexdigest()})
+          assert len(rows)>3500
+          found={r["path"] for r in rows}
+          assert set(pins)<=found
+          out=pathlib.Path(os.environ["EVIDENCE"])/(sys.argv[1]+".json")
+          out.write_text(json.dumps(rows,sort_keys=True,separators=(",",":"))+"\n")
+          print("TRACKED",len(rows),"BYTES",sum(r["size"] for r in rows),"MANIFEST_SHA",hashlib.sha256(out.read_bytes()).hexdigest())
+          PY
+          python "$EVIDENCE/source_guard.py" before | tee "$EVIDENCE/source-before.log"
+      - name: Install exact official Godot 4.8 editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/piano-godot"
+          archive="$RUNNER_TEMP/piano-godot/editor.zip"
+          curl --fail --location --retry 2 --max-time 180 \
+            https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip \
+            -o "$archive"
+          echo "$GODOT_ARCHIVE_SHA  $archive" | sha256sum --check
+          unzip -tq "$archive"
+          unzip -q "$archive" -d "$RUNNER_TEMP/piano-godot"
+          editor="$RUNNER_TEMP/piano-godot/Godot_v4.8-stable_linux.x86_64"
+          echo "$GODOT_BINARY_SHA  $editor" | sha256sum --check
+          chmod +x "$editor"
+          "$editor" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+          echo "GODOT_EDITOR=$editor" >> "$GITHUB_ENV"
+      - name: Actual exact full import and SceneTree test parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/piano-import-user/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/piano-import-user/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/piano-import-user/cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          timeout 420 "$GODOT_EDITOR" --headless --path godot --editor --import --quit >"$EVIDENCE/import.log" 2>&1
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log"
+          timeout 90 "$GODOT_EDITOR" --headless --path godot --script res://tests/career_piano_comfort_diagnostic_qa.gd --check-only >"$EVIDENCE/parser.log" 2>&1
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/parser.log"
+      - name: Three independent legal map placement and ordinary launch profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          for profile in stock positive negative; do
+            arm_dir="$EVIDENCE/$profile"
+            mkdir -p "$arm_dir"
+            export XDG_DATA_HOME="$arm_dir/career-piano-comfort-qa-data"
+            export XDG_CONFIG_HOME="$arm_dir/config"
+            export XDG_CACHE_HOME="$arm_dir/cache"
+            export CAREER_PIANO_COMFORT_DIAGNOSTIC_ISOLATED=1
+            mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+            settings="$XDG_DATA_HOME/godot/app_userdata/Tire Chaos- Reforged/tirechaos-settings.cfg"
+            mkdir -p "$(dirname "$settings")"
+            test ! -e "$settings"
+            printf '[format]\nversion=1\n\n[settings]\nreduce_motion=true\n' >"$settings"
+            cp "$settings" "$arm_dir/settings-before.cfg"
+            sha256sum "$settings" >"$arm_dir/settings-before.sha256"
+            flags=()
+            if [ "$profile" = positive ]; then flags+=(--career-intact-piano-review); fi
+            if [ "$profile" = negative ]; then flags+=(--career-intact-piano-review --no-career-intact-piano-review); fi
+            set +e
+            timeout --kill-after=15 300 "$GODOT_EDITOR" --headless --path godot \
+              --script res://tests/career_piano_comfort_diagnostic_qa.gd -- \
+              --v04-world-preview --whimsical-targets --capture-mode --capture-stage=0 "--piano-route-arm=$ROUTE_ARM" \
+              "--trace=$arm_dir/runtime.jsonl" --trace-stride=12 "${flags[@]}" >"$arm_dir/route.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" >"$arm_dir/return-code.txt"
+            find "$XDG_DATA_HOME" -type f -print >"$arm_dir/actual-user-files.txt"
+            echo "arm=$ROUTE_ARM profile=$profile actual_rc=$rc"
+          done
+      - name: Independent actual route, recipient, score, terminal and save gates
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,os,pathlib,re,hashlib
+          root=pathlib.Path(os.environ["EVIDENCE"]);arm=int(os.environ["ROUTE_ARM"])
+          failures=[];results={};witnesses={}
+          def expect(condition,label):
+              if not condition:failures.append(label)
+          def events(p):
+              rows=[]
+              for f in sorted(p.glob("runtime*.jsonl")):
+                  for line in f.read_text().splitlines():
+                      rows.append(json.loads(line))
+              return rows
+          for profile in ("stock","positive","negative"):
+              p=root/profile
+              if not (p/"return-code.txt").is_file():failures.append(profile+": missing actual execution");continue
+              rc=int((p/"return-code.txt").read_text())
+              expect(rc==0,profile+": actual route nonzero")
+              log=(p/"route.log").read_text(errors="replace")
+              expect(not re.search(r"SCRIPT ERROR:|Parse Error:|ERROR:",log),profile+": actual runtime error")
+              fs=list(p.rglob("career-piano-comfort-diagnostic-witness.json"))
+              expect(len(fs)==1,profile+": exactly one actual witness")
+              rows=events(p)
+              hits=[r for r in rows if r.get("event")=="career_hit" and r.get("data",{}).get("target")=="B0-FUN-00"]
+              finite=[r for r in rows if r.get("event")=="career_intact_piano_impact" and r.get("data",{}).get("target")=="B0-FUN-00"]
+              contact=[r for r in rows if r.get("event")=="contact" and r.get("data",{}).get("body")==("FiniteIntactPiano" if profile=="positive" else "B0-FUN-00")]
+              expect(len(hits)==1,profile+": exactly one real piano ledger hit")
+              scores=[r for r in rows if r.get("event")=="score" and r.get("data",{}).get("target")=="B0-FUN-00"]
+              expect(len(scores)==1 and scores[0]["data"].get("base")==150,profile+": exactly one real piano score with original base value")
+              expect(not any(r.get("event") in ("slow_motion_enter","impact_cinematic_enter","power_time_slow_enter","wildlife_orbit_enter") for r in rows),profile+": actual trace no automatic cinematic or time slowing")
+              settings_files=list(p.rglob("tirechaos-settings.cfg"))
+              seed=b"[format]\nversion=1\n\n[settings]\nreduce_motion=true\n"
+              expect((p/"settings-before.cfg").is_file() and (p/"settings-before.cfg").read_bytes()==seed and len(settings_files)==1 and settings_files[0].read_bytes()==seed,profile+": actual exact preexisting and final settings bytes")
+              expect(bool(contact),profile+": actual expected contact recipient")
+              expect(any(r.get("event")=="run_complete" for r in rows),profile+": natural terminal trace")
+              if profile=="positive":
+                  scored=[r for r in finite if r.get("data",{}).get("first_scored_hit") is True]
+                  expect(len(scored)==1 and scored[0]["data"].get("direct") is True,profile+": one genuine direct intact score witness")
+                  if scored:
+                      d=scored[0]["data"]
+                      expect(d.get("body")=="FiniteIntactPiano" and d.get("physical_intact") is True and d.get("fractured") is False and d.get("body_mass_kg")==88 and d.get("proxy_layer")==0 and d.get("signed_gap_m",1)<=.0005 and d.get("estimated_impulse_ns",0)>=.045,profile+": physical finite identity and actual evidence")
+                  expect(not any(r.get("event")=="regional_prop_release" and r.get("data",{}).get("target")=="B0-FUN-00" for r in rows),profile+": no false fracture")
+                  expect(any(r.get("event")=="replay_start" for r in rows) and any(r.get("event")=="replay_end" for r in rows),profile+": actual replay trace")
+              else:expect(not finite,profile+": no pilot event")
+              info={"actual_rc":rc,"trace_events":len(rows),"target_hits":len(hits),"recipient_contacts":len(contact),"finite_events":len(finite)}
+              if len(fs)==1:
+                  raw=fs[0].read_bytes();w=json.loads(raw);witnesses[profile]=w
+                  expect(w.get("enabled") is (profile=="positive") and w.get("arm")==arm,profile+": actual profile and same arm")
+                  expect(w.get("failures")==0 and w.get("hit_frame",-1)>0 and w.get("save_before")==w.get("save_after"),profile+": actual witness gates/save")
+                  expect(w.get("diagnostic_only") is True and w.get("original_cinematic_gate_qualified") is False and w.get("actual_solver_one_x") is True and w.get("actual_no_auto_cinematic") is True and w.get("settings_sha256")==hashlib.sha256(seed).hexdigest(),profile+": actual existing comfort diagnostic only / one x / unchanged settings")
+                  info["witness_sha256"]=hashlib.sha256(raw).hexdigest()
+              results[profile]=info
+          if len(witnesses)==3:
+              first=witnesses["stock"]
+              for profile in ("positive","negative"):
+                  w=witnesses[profile]
+                  expect(all(w.get(k)==first.get(k) for k in ("site","aim","speed_mps","arm")),profile+": same predeclared legal placement and ordinary launch")
+              expect(first.get("samples")==witnesses["negative"].get("samples"),"ordinary and explicit negative exact actual physics rows")
+          result={"arm":arm,"passed":not failures,"failures":failures,"profiles":results,"fracture_qualified":False,"diagnostic_only":True,"original_cinematic_gate_qualified":False}
+          (root/"independent-result.json").write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
+          print(json.dumps(result,indent=2))
+          raise SystemExit(1 if failures else 0)
+          PY
+      - name: Exact tracked source post guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python "$EVIDENCE/source_guard.py" after | tee "$EVIDENCE/source-after.log"
+          cmp "$EVIDENCE/before.json" "$EVIDENCE/after.json"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          git status --porcelain --untracked-files=normal >"$EVIDENCE/untracked-after.txt"
+      - name: Preserve all actual evidence, including RED arms
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: intact-piano-comfort-qa-arm-${{ matrix.arm }}
+          path: ${{ env.EVIDENCE }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
