@@ -4,6 +4,8 @@ extends RigidBody3D
 signal solver_contact(data:Dictionary)
 const FLAG="--career-intact-piano-review"
 const NEGATIVE="--no-career-intact-piano-review"
+const SLEEP_FLAG="--career-intact-piano-sleep-review"
+const SLEEP_NEGATIVE="--no-career-intact-piano-sleep-review"
 const RECIPE="abandoned_upright_piano"
 const MASS=88.0
 const CENTER=Vector3(-.000226233807344073,.254291608209926,.0626627391830335)
@@ -14,6 +16,8 @@ var parked:=true
 var released_once:=false
 var parked_v:=Vector3.ZERO
 var parked_w:=Vector3.ZERO
+# False for first authored activation: initial freeze is not a settled body's sleep.
+var parked_sleeping:=false
 var previous_v:=Vector3.ZERO
 var previous_w:=Vector3.ZERO
 var previous_source_v:=Vector3.ZERO
@@ -26,6 +30,10 @@ var physical_contact_count:=0
 static func enabled()->bool:
 	var args:=OS.get_cmdline_user_args()
 	return OS.get_name() in ["Windows","macOS","Linux"] and not OS.has_feature("web") and FLAG in args and NEGATIVE not in args
+
+static func sleep_review_enabled()->bool:
+	var args:=OS.get_cmdline_user_args()
+	return enabled() and SLEEP_FLAG in args and SLEEP_NEGATIVE not in args
 
 static func _add(a:Basis,b:Basis)->Basis:return Basis(a.x+b.x,a.y+b.y,a.z+b.z)
 static func _scaled(a:Basis,k:float)->Basis:return Basis(a.x*k,a.y*k,a.z*k)
@@ -78,10 +86,15 @@ func park(enable:bool)->void:
 	if enable==parked:return
 	epoch+=1;actor_ticks.clear();parked=enable
 	if enable:
-		parked_v=linear_velocity;parked_w=angular_velocity;freeze=true
+		parked_v=linear_velocity;parked_w=angular_velocity
+		if sleep_review_enabled():parked_sleeping=sleeping
+		freeze=true
 	else:
 		released_once=true
 		freeze=false;linear_velocity=parked_v;angular_velocity=parked_w;previous_v=parked_v;previous_w=parked_w
+		# Restore the pre-park actual state after velocity setters, which may wake a body.
+		# A later real Jolt contact must wake it; never inject a force or new pose.
+		if sleep_review_enabled():sleeping=parked_sleeping
 
 func _is_actor(actor:RigidBody3D)->bool:
 	return is_instance_valid(actor) and (actor==source or (is_instance_valid(debris_root) and actor.get_parent()==debris_root))
