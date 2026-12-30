@@ -219,7 +219,7 @@ func actual_mesh_tail(node:MeshInstance3D,tail_count:int)->Dictionary:
 		var p:=node.to_global(pos[k])
 		var uv_row:=tex[k]
 		var c:=col[k]
-		var front:=not g.camera.is_position_behind(p)
+		var front:bool=not g.camera.is_position_behind(p)
 		var projected:Vector2=g.camera.unproject_position(p)*scale if front else Vector2.ZERO
 		tail.append({"actual_world_vertex":v(p),"actual_normal":v(norm[k]),"actual_uv":[uv_row.x,uv_row.y],"actual_uv2":[secondary[k].x,secondary[k].y] if secondary.size()==pos.size() else [],"actual_color":[c.r,c.g,c.b,c.a],"actual_front":front,"actual_projected_px":[projected.x,projected.y] if front else [],"actual_within_png":front and projected.x>=0. and projected.y>=0. and projected.x<960. and projected.y<540.,"actual_tangent":[tan[k*4],tan[k*4+1],tan[k*4+2],tan[k*4+3]] if tan.size()==pos.size()*4 else []})
 	return {"actual_vertex_count":pos.size(),"actual_normal_count":norm.size(),"actual_uv_count":tex.size(),"actual_uv2_count":secondary.size(),"actual_tangent_float_count":tan.size(),"actual_color_count":col.size(),"actual_index_count":ix.size(),"actual_shadow_off":node.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"actual_tail":tail}
