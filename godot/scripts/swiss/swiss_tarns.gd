@@ -8,6 +8,7 @@ var materials:Array[ShaderMaterial]=[]
 var splashes:Array[LakeSplash]=[]
 var clock:=0.0
 var impacts:Array[Vector4]=[]
+var _impact_uniforms:LakeImpactUniformsReview=LakeImpactUniformsReview.new() if ExperimentalFeatures.desktop_efficiency_supported() else null
 var water_entries:=0
 var water_skips:=0
 var active_site:=-1
@@ -38,6 +39,7 @@ func configure(terrain:SwissTerrain,show:bool)->void:
 		var m:=MeshInstance3D.new();m.mesh=mesh;m.position=Vector3(center.x,level,center.y);m.material_override=mat;m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;add_child(m)
 func reset()->void:
 	active_site=-1;water_entries=0;water_skips=0;active_glancing=false;wet_duration=0.0;visited.clear();impacts.clear()
+	if _impact_uniforms!=null:_impact_uniforms.invalidate()
 	for s in splashes:s.queue_free()
 	splashes.clear()
 func observe(tire:RigidBody3D,radius:float,dt:float)->void:
@@ -59,6 +61,7 @@ func observe(tire:RigidBody3D,radius:float,dt:float)->void:
 			var splash:=LakeSplash.new();add_child(splash);splash.configure(Vector3(p.x,level,p.z),v,radius,skip,clock);splashes.append(splash)
 			impacts.append(Vector4(p.x,p.z,clock,clampf(v.length()*.035+.4,.45,1.15)))
 			if impacts.size()>8:impacts.pop_front()
+			if _impact_uniforms!=null:_impact_uniforms.invalidate()
 	# Resist vertical entry, buoyancy and viscous drag. No new forward energy
 	# or scripted progress; lateral motion remains actual tire momentum.
 	wet_duration+=dt
@@ -77,11 +80,17 @@ func supports_rest(tire:RigidBody3D,radius:float)->bool:
 
 func _process(dt:float)->void:
 	clock+=dt
-	while not impacts.is_empty() and clock-impacts[0].z>4.0:impacts.pop_front()
-	for mat in materials:
-		mat.set_shader_parameter("lake_clock",clock)
-		var packed:=PackedVector4Array();packed.resize(8)
-		for i in impacts.size():packed[i]=impacts[i]
-		mat.set_shader_parameter("impacts",packed);mat.set_shader_parameter("impact_count",impacts.size())
+	while not impacts.is_empty() and clock-impacts[0].z>4.0:
+		impacts.pop_front()
+		if _impact_uniforms!=null:_impact_uniforms.invalidate()
+	if _impact_uniforms!=null:
+		_impact_uniforms.sync(materials,impacts,clock,false,LakeImpactUniformsReview.enabled())
+	else:
+		# Existing Web/mobile uniform upload path unchanged.
+		for mat in materials:
+			mat.set_shader_parameter("lake_clock",clock)
+			var packed:=PackedVector4Array();packed.resize(8)
+			for i in impacts.size():packed[i]=impacts[i]
+			mat.set_shader_parameter("impacts",packed);mat.set_shader_parameter("impact_count",impacts.size())
 	for splash in splashes.duplicate():
 		if not splash.step(clock):splashes.erase(splash);splash.queue_free()

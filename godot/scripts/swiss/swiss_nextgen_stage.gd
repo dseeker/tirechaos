@@ -69,8 +69,18 @@ const CARRY_IN_RUNTIME="swiss_stage_runtime"
 const CARRY_OUT_RUNTIME="everest_return_runtime"
 const CARRY_OUT_STAGE="everest_return_stage"
 var physical_hits:=0
+## Optional camera-only review. Explicit negative wins. Existing comfort and
+## manual view gates remain authoritative; no registry/default promotion here.
+var cinematic_review:=false
+var cinematic_clock_usec:=0
+var cinematic_owned:=false
+var cinematic_prior_scale:=1.0
 
 func _ready()->void:
+	# Native Forward+ presentation only; saved option is resolved once by
+	# existing startup registry. Explicit unsupported CLI cannot activate
+	# this real camera/timing owner in the browser or Compatibility.
+	cinematic_review=ExperimentalFeatures.runtime_requested(&"swiss_impact_orbit") and ExperimentalFeatures.unavailable_reason(&"swiss_impact_orbit").is_empty()
 	trace.start()
 	geographic_foley=preload("res://scripts/geographic_foley.gd").new();add_child(geographic_foley)
 	geographic_foley.reset_contact(STAGE)
@@ -113,6 +123,7 @@ func use_profile(progress:CareerProgress,mode:int,read_only:=true)->void:
 	career.set_mode(mode)
 	_setup_stage()
 func _setup_stage()->void:
+	_end_swiss_impact("stage_reset")
 	if is_instance_valid(route_rings):route_rings.dispose();route_rings=null
 	career.start_stage()
 	stage_score=0;shots_left=5;hit_ids.clear();pending_hits.clear();score_claims.clear();stage_result.clear();auto_return_remaining=-1.0
@@ -154,6 +165,7 @@ func choose_tire(id:String)->bool:
 	if not career.select(CareerProgress.TIRE_IDS.find(id)):return false
 	selected_tire_id=id;_reset_tire();return true
 func _reset_tire()->void:
+	_end_swiss_impact("tire_reset")
 	geographic_foley.reset_contact(STAGE)
 	if is_instance_valid(tire):
 		tire.everest_target_contact_sink=Callable();tire.collision_layer=0;tire.queue_free()
@@ -236,7 +248,7 @@ func _solver_target_contact(body:Node,point:Vector3,incoming:Vector3,impulse:flo
 	if id.is_empty() or hit_ids.has(id):return
 	var previous:Dictionary=pending_hits.get(id,{})
 	if previous.is_empty() or impulse>float(previous.impulse):pending_hits[id]={"body":body,"point":point,"incoming":incoming,"impulse":impulse}
-func _apply_target_hits()->void:
+func _apply_target_hits(allow_cinematic:=true)->void:
 	for id in pending_hits:
 		var h:Dictionary=pending_hits[id]
 		if not is_instance_valid(h.body) or hit_ids.has(id):continue
@@ -248,6 +260,9 @@ func _apply_target_hits()->void:
 			var base_points:int=h.body.get_meta("base_points",350)
 			stage_score+=base_points
 			_event("physical_target_hit",{"id":id,"category":category,"speed_mps":speed,"normal_impulse_ns":h.impulse,"base_points":base_points,"score":stage_score,"point":[h.point.x,h.point.y,h.point.z]})
+			# Only an actual separately accepted primary tire manifold may
+			# trigger cinematic presentation. No contact/score is synthesized.
+			if allow_cinematic:_begin_swiss_impact(id,h,speed)
 	pending_hits.clear()
 func _claim()->void:
 	var rewards:Dictionary=ledger.call("claim_rewards")
@@ -307,11 +322,13 @@ func _physics_process(delta:float)->void:
 	if trace.file!=null and sample_tick%trace.stride==0:
 		trace.write("sample",launch_serial,{"position":LabTrace.vec(p),"velocity":LabTrace.vec(v),"altitude_m":world.altitude_m(p.y),"radial_m":world.progress_distance(p),"bearing":world.actual_bearing(p),"destination_bearing_index":world.destination_bearing_index(p),"path_m":path_length,"score":stage_score,"hits":hit_ids.size(),"camera_position":LabTrace.vec(director.position),"director":director.telemetry(),"snow_contact":snow.snapshot(),"pond_entries":tarns.water_entries,"active_terrain_tiles":world.fine.size(),"survey_detail":world.detail_snapshot()})
 	if not visual:
-		director.track(world,tire,radius,delta,true)
+		if cinematic_owned:_track_swiss_impact(delta/maxf(Engine.time_scale,.01))
+		else:director.track(world,tire,radius,delta,true)
 		_sample_camera()
 	if visual and rubber!=null:tire.deformation.apply(rubber)
 	if run_rest.observe(tire,radius,delta,tarns.supports_rest(tire,radius)):_finish_run("RUN COMPLETE")
 func _finish_run(reason:String)->void:
+	_end_swiss_impact("run_ended")
 	geographic_foley.update_roll(0.0,false,STAGE)
 	# Record unfrozen motion, not the zeroed velocity of a frozen result.
 	var final_motion:=run_rest.snapshot()
@@ -323,7 +340,7 @@ func _finish_run(reason:String)->void:
 	final_motion["position"]=LabTrace.vec(p) if p.is_finite() else null
 	final_motion["fluid_supported"]=p.is_finite() and tarns.supports_rest(tire,radius)
 	var valley:=world.valley_tag(p) if p.is_finite() else ""
-	_apply_target_hits();_claim();tire.freeze=true;state=reason
+	_apply_target_hits(false);_claim();tire.freeze=true;state=reason
 	var status:Dictionary=ledger.call("snapshot")
 	var hits:int=int(status.get("hit_count",0));var hit_goal:int=int(status.get("hit_goal",CareerHitLedger.hit_goal_for(STAGE)))
 	_event("run_complete",{"reason":reason,"path_m":path_length,"score":stage_score,"hits":hits,"altitude":world.altitude_m(p.y) if p.is_finite() else null,"valley":valley,"ponds":tarns.visited.keys(),"final_motion":final_motion})
@@ -342,6 +359,7 @@ func retry()->bool:
 		_event("career_volley_refill",{"shots_left":shots_left,"score":stage_score,"hits":hit_ids.size()})
 	_reset_tire();return true
 func prepare_navigation_departure(reload:=false)->void:
+	_end_swiss_impact("navigation")
 	# The authoritative same CareerRuntime travels in memory. An active
 	# abandoned launch is canceled; no score or award is manufactured.
 	career.cancel()
@@ -363,6 +381,42 @@ func _sample_camera()->void:
 	camera_samples+=1
 	if director.is_position_in_frustum(tire.position):framed_samples+=1
 	minimum_camera_clearance=minf(minimum_camera_clearance,director.position.y-world.height(director.position.x,director.position.z))
+func _begin_swiss_impact(id:String,h:Dictionary,speed:float)->void:
+	if not cinematic_review or cinematic_owned or state!="RUNNING" or not is_instance_valid(tire):return
+	var specific:=float(h.impulse)/maxf(.05,tire.mass)
+	if not (speed>=6.5 or (speed>=4.5 and specific>=1.1)):return
+	if not director.begin_impact(tire,h.body,h.point,h.incoming,id):return
+	cinematic_prior_scale=Engine.time_scale
+	cinematic_owned=true
+	cinematic_clock_usec=Time.get_ticks_usec()
+	_event("impact_cinematic_enter",{"id":id,"duration_real_s":ImpactCinematic.DURATION,"contact":LabTrace.vec(h.point),"tire_mass_kg":tire.mass})
+	_event("slow_motion_enter",{"id":id,"factor":ImpactCinematic.SLOW_FACTOR,"impact_speed":speed})
+func _end_swiss_impact(reason:String)->void:
+	if not cinematic_owned:return
+	var elapsed_real:=0.0
+	if is_instance_valid(director):
+		elapsed_real=director.impact_cinematic.elapsed
+		director.cancel_impact()
+	cinematic_owned=false
+	cinematic_clock_usec=0
+	Engine.time_scale=cinematic_prior_scale
+	_event("impact_cinematic_exit",{"reason":reason,"elapsed_real_s":elapsed_real})
+	_event("slow_motion_exit",{"reason":reason})
+func _track_swiss_impact(dt:float)->void:
+	director.track(world,tire,radius,dt,state=="RUNNING")
+	var seq:=director.impact_cinematic
+	if seq.active and cinematic_owned:
+		seq.marker_clock-=dt
+		if seq.marker_clock<=0.0:
+			seq.marker_clock=.20
+			_event("impact_cinematic_sample",seq.snapshot(director,tire.position))
+		Engine.time_scale=minf(cinematic_prior_scale,seq.time_factor())
+	elif cinematic_owned:_end_swiss_impact("complete_or_manual")
+func _cycle_camera_request()->void:
+	_end_swiss_impact("manual_camera")
+	director.cycle_camera()
+func _notification(what:int)->void:
+	if cinematic_owned and what in [NOTIFICATION_PAUSED,NOTIFICATION_UNPAUSED]:cinematic_clock_usec=0
 func _process(delta:float)->void:
 	if auto_return_remaining>=0.0:
 		auto_return_remaining-=delta
@@ -375,11 +429,18 @@ func _process(delta:float)->void:
 		if career.exploring() and exploration_origin.is_finite():
 			tire.position.y=_seat_height(deg_to_rad(heading));tire.rotation.y=atan2(cos(deg_to_rad(heading)),sin(deg_to_rad(heading)))
 	if not visual or not is_instance_valid(tire):return
+	var lens_dt:=delta/maxf(Engine.time_scale,.01)
 	if state=="READY":
 		var a:=deg_to_rad(heading);var aim:=Vector3(sin(a),0,-cos(a))
-		director.ready_ground_view(world,tire,radius,delta/maxf(Engine.time_scale,.01),aim)
-	else:director.track(world,tire,radius,delta/maxf(Engine.time_scale,.01),state=="RUNNING")
-	if is_instance_valid(lens_fx):lens_fx.refresh_scene(delta/maxf(Engine.time_scale,.01),director.optic.profile if state=="RUNNING" else "LAUNCH_WIDE",director,self,world)
+		director.ready_ground_view(world,tire,radius,lens_dt,aim)
+	else:
+		if cinematic_owned:
+			var step:=ImpactCinematic.frame_dt(delta,cinematic_clock_usec)
+			cinematic_clock_usec=int(step.now)
+			lens_dt=float(step.dt)
+			_track_swiss_impact(lens_dt)
+		else:director.track(world,tire,radius,lens_dt,state=="RUNNING")
+	if is_instance_valid(lens_fx):lens_fx.refresh_scene(lens_dt,director.optic.profile if state=="RUNNING" else "LAUNCH_WIDE",director,self,world)
 	if state=="RUNNING":_sample_camera()
 	if is_instance_valid(hud):
 		var d:Dictionary=director.telemetry()
@@ -408,7 +469,7 @@ func _build_exploration_controls()->void:
 		if state=="READY":launch(power,heading)
 		else:explore_ready())
 	exploration_launch_panel.garage_pressed.connect(func():exploration_panel.open())
-	exploration_launch_panel.camera_pressed.connect(func():director.cycle_camera())
+	exploration_launch_panel.camera_pressed.connect(_cycle_camera_request)
 	exploration_launch_panel.reset_pressed.connect(func():explore_ready())
 func _controls()->void:
 	var layer:=CanvasLayer.new();add_child(layer);controls=Label.new();controls.position=Vector2(20,18);controls.add_theme_font_size_override("font_size",18);controls.add_theme_constant_override("outline_size",8);controls.add_theme_color_override("font_outline_color",Color.BLACK);layer.add_child(controls)
@@ -435,13 +496,14 @@ func _unhandled_input(event:InputEvent)->void:
 		KEY_R:
 			if career.exploring():explore_ready()
 			else:_setup_stage()
-		KEY_C:director.cycle_camera()
+		KEY_C:_cycle_camera_request()
 		KEY_L:
 			if not event.echo and is_instance_valid(lens_fx):lens_fx.toggle_scene()
 			get_viewport().set_input_as_handled()
 		KEY_G:
 			if state!="RUNNING":return_to_career()
 func _exit_tree()->void:
+	_end_swiss_impact("scene_exit")
 	trace.close()
 func _lighting()->void:
 	var environment:=Environment.new();var sky:=Sky.new()
@@ -479,6 +541,7 @@ func explore_ready()->bool:
 	return state=="READY"
 func explore_switch_stage(index:int)->void:
 	if not career.exploring() or state=="RUNNING" or index==STAGE or not career.progress.stage_available(index,career.mode) or handoff_pending:return
+	_end_swiss_impact("stage_switch")
 	handoff_pending=true;career.cancel();get_tree().set_meta(FreeExplorePlacement.RUNTIME_META,career);get_tree().set_meta(FreeExplorePlacement.STAGE_META,index)
 	get_tree().call_deferred("change_scene_to_file",FreeExplorePlacement.SCENE)
 func explore_place(point:Vector2,id:String)->Dictionary:
