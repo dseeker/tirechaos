@@ -14,9 +14,10 @@ def sha_file(p):
     with p.open("rb") as f:
         for b in iter(lambda:f.read(1024*1024),b""):h.update(b)
     return h.hexdigest()
-def screen_manifest(rows,folder,geographic=False,native_screen=None):
+def screen_manifest(rows,folder,geographic=False,native_screen=None,independent=False):
     assert rows,"no actual route screenshots"
-    prior_session=0
+    assert not independent or geographic
+    prior_session=0;outer_sessions=set()
     for r in rows:
         path=pathlib.PurePosixPath(r["path"]);assert len(path.parts)==1 and path.suffix==".png"
         f=folder/path.name;assert f.is_file() and sha_file(f)==r["sha256"]
@@ -26,7 +27,7 @@ def screen_manifest(rows,folder,geographic=False,native_screen=None):
         with Image.open(f) as im:assert im.format=="PNG" and list(im.size)==r["pixel_size"];im.verify()
         with Image.open(f) as im:im.load()
         cap=r["actual_surface_capture"];before=r["actual_readback"];after=r["actual_readback_after"]
-        assert cap["status"]=="GREEN" and cap["actual_capture_method"]==("CDP Page.startScreencast PNG" if geographic else "CDP Page.captureScreenshot fromSurface") and cap["target_id"] and cap["url"]
+        assert cap["status"]=="GREEN" and cap["actual_capture_method"]==("CDP Page.startScreencast PNG; browser Target.detachFromTarget" if independent else ("CDP Page.startScreencast PNG" if geographic else "CDP Page.captureScreenshot fromSurface")) and cap["target_id"] and cap["url"]
         if geographic:
             # Partial phase evidence proves receipt only. Full GREEN requires
             # actual stop acknowledgment and original same-target post-frame.
@@ -37,14 +38,36 @@ def screen_manifest(rows,folder,geographic=False,native_screen=None):
             assert side["status"]=="UNQUALIFIED_PHASE_EVIDENCE" and side["label"]==cap["label"] and side["actual_native_screen_initial"]==native_screen
             assert side["source_before_seq"]==cap["before_seq"] and side["source_before_frame"]==cap["before_frame"]
             assert phases==cap["actual_capture_phase_trace"] and cap["actual_capture_last_phase"]=="post_frame_verified" and "actual_capture_failure_phase" not in cap
-            assert [v["phase"] for v in phases]==["stream_start_requested","stream_start_acknowledged","native_frame_validated","frame_ack_requested","frame_acknowledged","stream_stop_requested","stream_stop_acknowledged","same_target_verified","post_frame_verified"]
             times=[v["elapsed_seconds"] for v in phases];assert all(math.isfinite(v) and 0<=v<=120.5 for v in times) and times==sorted(times)
-            frame=phases[2];assert frame["raw_sha256"]==r["sha256"] and frame["raw_bytes"]==f.stat().st_size
-            assert all(frame["actual_capture"][k]==cap[k] for k in ("actual_capture_method","target_id","url","actual_device_dpr","expected_pixel_size","actual_pixel_size","actual_screencast_metadata","actual_screencast_session_id","actual_screencast_start_epoch"))
-            assert phases[3]["actual_screencast_session_id"]==phases[4]["actual_screencast_session_id"]==cap["actual_screencast_session_id"]
-            assert phases[7]["target_id"]==phases[8]["target_id"]==cap["target_id"] and phases[8]["actual_after_seq"]==cap["after_seq"] and phases[8]["actual_after_frame"]==cap["after_frame"]
+            if independent:
+                # The actual tiny-qualified helper reports actual first
+                # frame, child ACK, server detach/stale rejection, main target.
+                # No renderer stop command or fake stop-success marker.
+                assert [v["phase"] for v in phases]==["native_frame_validated","frame_acknowledged","browser_detach_verified","same_main_target_verified","post_frame_verified"]
+                snapshots=[v["actual_capture"] for v in phases[:4]]
+                keys=("actual_capture_method","target_id","url","actual_device_dpr","expected_pixel_size","actual_pixel_size","actual_screencast_metadata","actual_screencast_session_id","actual_screencast_start_epoch","actual_outer_capture_session_id","actual_browser_attach_event","actual_raw_sha256")
+                assert all(all(v[k]==cap[k] for k in keys) for v in snapshots)
+                assert cap["actual_raw_sha256"]==r["sha256"]
+                flags=[(v["actual_native_frame_validated"],v["actual_frame_acknowledged"],v["actual_browser_detached"],v.get("actual_main_session_still_live",False)) for v in snapshots]
+                assert flags==[(True,False,False,False),(True,True,False,False),(True,True,True,False),(True,True,True,True)]
+                assert all(v["actual_frame_ack_response"]=={} for v in snapshots[1:])
+                outer=cap["actual_outer_capture_session_id"];assert isinstance(outer,str) and outer and outer not in outer_sessions;outer_sessions.add(outer)
+                attach=cap["actual_browser_attach_event"];assert attach["sessionId"]==outer and attach["targetInfo"]["targetId"]==cap["target_id"] and attach["targetInfo"]["type"]=="page" and attach["waitingForDebugger"] is False
+                for v in snapshots[2:]:
+                    assert v["actual_browser_detach_command"]=="Target.detachFromTarget" and v["actual_browser_detach_response"]=={}
+                    assert v["actual_detached_event"]["sessionId"]==outer and v["actual_detached_event"]["targetId"]==cap["target_id"] and "No session with given id" in v["actual_stale_session_protocol_error"]
+                assert all(cap[k]==snapshots[-1][k] for k in ("actual_native_frame_validated","actual_frame_acknowledged","actual_frame_ack_response","actual_browser_detached","actual_browser_detach_command","actual_browser_detach_response","actual_detached_event","actual_stale_session_protocol_error","actual_main_session_still_live","actual_main_target_after","actual_browser_target_after"))
+                assert all(v["type"]=="page" and v["targetId"]==cap["target_id"] and v["url"]==cap["url"] for v in (cap["actual_main_target_after"],cap["actual_browser_target_after"]))
+                assert phases[4]["target_id"]==cap["target_id"] and phases[4]["actual_after_seq"]==cap["after_seq"] and phases[4]["actual_after_frame"]==cap["after_frame"]
+            else:
+                assert [v["phase"] for v in phases]==["stream_start_requested","stream_start_acknowledged","native_frame_validated","frame_ack_requested","frame_acknowledged","stream_stop_requested","stream_stop_acknowledged","same_target_verified","post_frame_verified"]
+                frame=phases[2];assert frame["raw_sha256"]==r["sha256"] and frame["raw_bytes"]==f.stat().st_size
+                assert all(frame["actual_capture"][k]==cap[k] for k in ("actual_capture_method","target_id","url","actual_device_dpr","expected_pixel_size","actual_pixel_size","actual_screencast_metadata","actual_screencast_session_id","actual_screencast_start_epoch"))
+                assert phases[3]["actual_screencast_session_id"]==phases[4]["actual_screencast_session_id"]==cap["actual_screencast_session_id"]
+                assert phases[7]["target_id"]==phases[8]["target_id"]==cap["target_id"] and phases[8]["actual_after_seq"]==cap["after_seq"] and phases[8]["actual_after_frame"]==cap["after_frame"]
             assert native_screen==cap["actual_native_screen"] and len(native_screen)==1 and native_screen[0]["devicePixelRatio"]==2 and [native_screen[0]["width"],native_screen[0]["height"]]==[1180,820]
-            session=cap["actual_screencast_session_id"];assert type(session) is int and session>prior_session;prior_session=session
+            session=cap["actual_screencast_session_id"];assert type(session) is int and session>(0 if independent else prior_session)
+            if not independent:prior_session=session
             meta=cap["actual_screencast_metadata"];assert abs(meta["deviceWidth"]-1180)<=1.5 and abs(meta["deviceHeight"]-820)<=1.5
             assert all(math.isfinite(meta[k]) for k in ("deviceWidth","deviceHeight","pageScaleFactor","offsetTop","scrollOffsetX","scrollOffsetY","timestamp"))
             assert abs(meta["pageScaleFactor"]-1.)<=1e-5 and all(abs(meta[k])<=1.5 for k in ("offsetTop","scrollOffsetX","scrollOffsetY"))
@@ -72,7 +95,8 @@ def verify_route(folder,group,seal,qa):
     assert x["source_export_exact_after"] is True and x["actual_hardware_ipad"] is False and x["public_media_eligible"] is False
     geographic_expected={"geographic-swiss":[4],"geographic-everest":[5]}.get(group,[])
     assert x["actual_completed_geographic_stages"]==geographic_expected
-    assert x["actual_capture_profile"]==("native-display-dpr2-screencast" if geographic_expected else "existing-from-surface")
+    independent=group=="geographic-swiss"
+    assert x["actual_capture_profile"]==("native-display-dpr2-independent-capture" if independent else ("native-display-dpr2-screencast" if geographic_expected else "existing-from-surface"))
     assert (x["actual_native_screen_initial"] is not None)==bool(geographic_expected)
     assert sorted(x["requested_mode_ids"])==sorted(ids) and sorted(x["actual_completed_mode_ids"])==sorted(ids)
     assert x["actual_touch_core"]==(group=="core") and x["actual_same_origin_persistence"]==(group=="preferences") and not x["actual_all_modes"]
@@ -220,7 +244,7 @@ def verify_route(folder,group,seal,qa):
                     w=rows[0];assert check(w["actual_avalanche_before"],w["actual"])==w["actual_avalanche_lifecycle"]
                 first=next(w["actual_avalanche_lifecycle"] for w in x["actual_state_evidence"] if w["label"]=="matrix-storm-reset")
                 assert first["before_released"]>0
-    screen_manifest(x["actual_screenshots"],route_report.parent,bool(geographic_expected),x["actual_native_screen_initial"])
+    screen_manifest(x["actual_screenshots"],route_report.parent,bool(geographic_expected),x["actual_native_screen_initial"],independent)
     if geographic_expected:
         prefix="geographic-"+str(geographic_expected[0]);assert [r["path"] for r in x["actual_screenshots"]]==[prefix+s+".png" for s in ("-map-ready","-launch-panel","-actual-run")]
     attempts=x["actual_screenshot_attempts"]
