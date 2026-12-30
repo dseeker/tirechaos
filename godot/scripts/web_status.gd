@@ -38,6 +38,9 @@ func _ready() -> void:
 	settings.text="SETTINGS"
 	settings.add_theme_font_size_override("font_size",15)
 	settings.pressed.connect(func():
+		# Re-check the actual foreground modal at activation, even before
+		# the next WebStatus process tick updates visibility.
+		if atlas_owns_view(get_tree().current_scene):return
 		var p:=get_node_or_null("/root/PlayerSettings")
 		if is_instance_valid(p): p.toggle_menu())
 	bar.add_child(settings)
@@ -60,6 +63,14 @@ func _refresh_legacy_settings_layout()->void:
 	var settings:Variant=get_node_or_null("/root/PlayerSettings")
 	if is_instance_valid(settings):settings.refresh_legacy_tablet_settings(legacy_settings_minimum)
 
+func atlas_owns_view(scene:Node)->bool:
+	# The real full-screen Atlas (including its nested choice sheet) owns
+	# this scene's foreground. Do not blanket-hide Settings in other
+	# modes, Garage or Hub, where it is a useful original entry point.
+	if not is_instance_valid(scene) or not "exploration_panel" in scene:return false
+	var atlas:Variant=scene.get("exploration_panel")
+	return is_instance_valid(atlas) and atlas is FreeExplorePanel and scene.is_ancestor_of(atlas) and atlas.is_visible_in_tree()
+
 func _process(delta:float) -> void:
 	var scene:=get_tree().current_scene
 	if scene==null: return
@@ -81,7 +92,7 @@ func _process(delta:float) -> void:
 				legacy_settings_clock=0.0
 				_refresh_legacy_settings_layout()
 		var settings:=get_node_or_null("/root/PlayerSettings")
-		bar.visible=not (is_instance_valid(settings) and is_instance_valid(settings.panel) and settings.panel.visible)
+		bar.visible=not atlas_owns_view(scene) and not (is_instance_valid(settings) and is_instance_valid(settings.panel) and settings.panel.visible)
 	if not qa: return
 	clock+=delta
 	if clock<0.25: return

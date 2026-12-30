@@ -61,5 +61,7 @@ func _step(delta:int)->void:
 func _refresh()->void:
 	if not is_instance_valid(open_button):return
 	open_button.disabled=disabled or item_count==0;previous_button.disabled=disabled or item_count<2;next_button.disabled=previous_button.disabled
-	open_button.text=("%s  ▾"%get_item_text(selected)) if selected>=0 else "Choose"
+	# Open the full Atlas list, not a native dropdown. This exact arrow is
+	# in the already bundled UI font coverage; the old ▾ was not.
+	open_button.text=("%s  →"%get_item_text(selected)) if selected>=0 else "Choose"
 	open_button.tooltip_text=("%s (%d / %d). Open the full list."%[get_item_text(selected),selected+1,item_count]) if selected>=0 else "Open the full list."
