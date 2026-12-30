@@ -1,0 +1,256 @@
+name: Held exact v046 Creator staggered Skate CPU Vulkan action capture
+# Inert until the root explicitly activates the exact one-shot workflow child.
+on:
+  push:
+    branches:
+      - godot/future-v046-creator-staggered-skate-native-run
+permissions:
+  contents: read
+concurrency:
+  group: held-v046-creator-staggered-skate-native
+  cancel-in-progress: false
+env:
+  SOURCE: 440c9b90f74aeed8bd1e540b7c3cb5632999c4ed
+  SOURCE_TREE: c29caf6c41eddaafee537fb3eb3ff2480bffb953
+  QA_SOURCE: 0301e8be9606cc3397be0c5771f106ea1a7d0280
+  QA_TREE: ca61d4353fe38eae10868078ad3ab68bdca58cc0
+  QA_WORKFLOW: .github/workflows/held-v046-creator-staggered-skate-native.yml
+  RELEASE_TAG: v0.4.6-preview
+jobs:
+  native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v046-creator-staggered-skate-native-run'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Initialize isolated raw evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/v046-creator-staggered-skate-$GITHUB_RUN_ID"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf '{"availability":"released-source-only","source_commit":"%s","source_tree":"%s","qa_source":"%s","public_media_eligible":false,"editorial_accepted":false,"release_tag":"%s","native_renderer":"CPU software Vulkan only"}\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$RELEASE_TAG" > "$RAW/publication-state.json"
+          printf 'run_id=%s\nattempt=%s\nref=%s\nhead=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" > "$RAW/run-identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 7
+          persist-credentials: false
+      - name: Prove exact source and workflow-only child
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee "$RAW/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-creator-staggered-skate-native-run
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~6)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tests/showcase_creator_action_take.gd)" = be3c9ac93e2f67cbc87d68115af79a78e935fe0f
+          test "$(git hash-object godot/tools/verify_showcase_action_takes.py)" = 6f33523e7f1649239c3ec7e11d4b17455b1a36d7
+          test "$(git hash-object godot/tools/run_showcase_action_take.py)" = 42d220656008bdc1ca04a9994e3acf3117f9ad4a
+          test "$(git hash-object godot/tests/showcase_action_release_receipt.gd)" = 0ad057b6bee4e186f660efc1560bf3bf1416ba8b
+          test "$(git hash-object godot/tests/showcase_capture_clock.gd)" = 01599d35f2290a659d3a4cddc18a257e78f7efac
+          test "$(git hash-object godot/tests/showcase_lens_observer.gd)" = 59f7ae42d2a2b88058ae55fba30f5e9f1c973782
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          git diff --name-only "$SOURCE" HEAD > "$RAW/qa-overlay-paths.txt"
+          python3 - "$RAW/qa-overlay-paths.txt" <<'PY'
+          import sys
+          expected={'docs/V046-CREATOR-C0-STAGGERED-RECIPE-REVIEW.md','docs/V046-CREATOR-C1-ACQUISITION-RED.md','docs/V046-SHOWCASE-ACTION-FIRST-SHOT-BOARD.md','docs/V046-SHOWCASE-ACTION-HARNESS-REVIEW.md','godot/tests/showcase_action_release_receipt.gd','godot/tests/showcase_capture_clock.gd','godot/tests/showcase_creator_action_take.gd','godot/tests/showcase_everest_natural_action_take.gd','godot/tests/showcase_irish_stock_action_take.gd','godot/tests/showcase_irish_wildlife_orbit_route.gd','godot/tests/showcase_lens_observer.gd','godot/tools/run_showcase_action_take.py','godot/tools/verify_showcase_action_takes.py','.github/workflows/held-v046-creator-staggered-skate-native.yml'}
+          assert set(open(sys.argv[1]).read().splitlines())==expected
+          PY
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+      - name: Install same checksum-pinned official editor, CPU Vulkan and Xvfb
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee "$RAW/editor-install.log") 2>&1
+          # Exact original checked installer editor ZIP and executable pins,
+          # without the unnecessary export templates (this job does not export).
+          mkdir -p "$GODOT_CI_BIN" "$RUNNER_TEMP/godot-editor-only"
+          D="$RUNNER_TEMP/godot-editor-only"
+          curl -fsSL --connect-timeout 20 --max-time 180 --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$D/Godot_v4.8-stable_linux.x86_64.zip"
+          printf '%s  %s\n' df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893 "$D/Godot_v4.8-stable_linux.x86_64.zip" | sha256sum -c -
+          unzip -q "$D/Godot_v4.8-stable_linux.x86_64.zip" -d "$D"
+          install -m755 "$D/Godot_v4.8-stable_linux.x86_64" "$GODOT_CI_BIN/godot"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot-executable.sha256"
+          "$GODOT_CI_BIN/godot" --version | tee "$RAW/godot-version.txt"
+          grep -Fxq '4.8.stable.official.6b1d9928d' "$RAW/godot-version.txt"
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil ffmpeg
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil ffmpeg > "$RAW/native-packages.txt"
+      - name: Verify actual public release/tag before both captures
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/dseeker/tirechaos/releases/tags/v0.4.6-preview > "$RAW/official-release.json"
+          gh api repos/dseeker/tirechaos/git/ref/tags/v0.4.6-preview > "$RAW/official-tag.json"
+          python3 - "$RAW" "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$RELEASE_TAG" <<'PY'
+          import json,pathlib,sys
+          root=pathlib.Path(sys.argv[1]);source,tree,qa,tag=sys.argv[2:]
+          r=json.loads((root/'official-release.json').read_text());g=json.loads((root/'official-tag.json').read_text())
+          assert r['id']==502908856 and r['tag_name']==tag and r['draft'] is False and r['published_at']=='2026-12-29T19:26:29Z' and g['object']['type']=='commit' and g['object']['sha']==source
+          receipt={'source_commit':source,'source_tree':tree,'release_tag':tag,'release_id':r['id'],'draft':r['draft'],'published_at':r['published_at'],'tag_commit':g['object']['sha'],'production_paths_exact':True,'qa_overlay_head':qa,'source_verification':'actual checkout tree and exact allowed QA-only overlay','configuration':{'engine':'4.8.stable.official.6b1d9928d','heading':0.0,'kind':'creator','power':'original legal config','recipe':'staggered-v2','view':0}}
+          p=root/'public-release-receipt.json';p.write_text(json.dumps(receipt,sort_keys=True,indent=2)+'\n')
+          for arm in ['headless','native']:
+              d=root/arm;d.mkdir();(d/p.name).write_bytes(p.read_bytes())
+          # Independent previous local GREEN reference; not relabeled raw or a
+          # substitute for this runner's actual independently qualified route.
+          baseline={'source_commit':source,'qa_source':qa,'recipe':'staggered-v2','local_route_sha256':'2821c04ecd342d02409c4b9256a016e030d6d075e21c3b04ccbba2a78f34a6d8','local_trace_sha256':'b80fe492fe89eb4305668e9764a64d765c86e7d9cd59d8f7239392fed960a0a6','local_independent_sha256':'32bb9dbebd680e1302151c991426e284c95a751e447bebcc948cc24de04832cd','local_physical_canonical_sha256':'149a2428c74e11c4af4e3eca687e2f0294c83d370ceb5e0a810a7ce12c02773a','local_initial_canonical_sha256':'482b1b9d1dfc39838c32e75a87207ce979ee05d2dc2359eeeb383c8d8feb588e','local_event_relative_tick':75,'local_named_contacts':['Prop_000','Prop_001'],'local_headless_only':True,'editorial_accepted':False}
+          (root/'local-reference.json').write_text(json.dumps(baseline,indent=2)+'\n')
+          PY
+      - name: Actual isolated CPU Vulkan and clean source import/parser
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/creator-vk-runtime";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes"
+          valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}";cp "$RAW/device-probes/$(basename "$ICD").log" "$RAW/vulkan-device.log"
+          export VK_DRIVER_FILES="$ICD" VK_ICD_FILENAMES="$ICD" LIBGL_ALWAYS_SOFTWARE=1
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          P="$RUNNER_TEMP/creator-import";mkdir -p "$P/data" "$P/config" "$P/cache"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=15 300 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error' "$RAW/import.log"
+          test -z "$(git diff --name-only HEAD)"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=5 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script res://tests/showcase_creator_action_take.gd > "$RAW/parser.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/parser-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser.log"
+      - name: Independently requalify the exact actual staggered-v2 C0 headless route
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          D="$RAW/headless";P="$RUNNER_TEMP/creator-headless-profile";mkdir -p "$P/data" "$P/config" "$P/cache"
+          flags=(--v04-world-preview --capture-mode --lens-effects --film-look --film-grade --trace-stride=1 --dev-trial-tires --action-creator-camera=0 --action-creator-layout=staggered-v2)
+          printf '%s\n' "${flags[@]}" > "$RAW/requested-flags.txt"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 90 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 30 --resolution 1280x720 --script res://tests/showcase_creator_action_take.gd -- "${flags[@]}" --capture-dir="$D/raw" --capture-source-sha="$SOURCE" --capture-release-tag="$RELEASE_TAG" --trace="$D/raw/runtime.jsonl" --capture-release-receipt="$D/public-release-receipt.json" --showcase-headless-route-proof > "$D/route.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$D/route-exit.txt";test "$rc" = 0
+          ! grep -Ei '(^|SCRIPT )ERROR:|Shader compilation failed|shader error' "$D/route.log"
+          python3 -B godot/tools/verify_showcase_action_takes.py "$D/raw" --kind creator --route-only > "$D/route-independent.log" 2>&1
+          python3 -B - "$RAW" <<'PY'
+          import json,hashlib,pathlib,sys
+          sys.path.insert(0,'godot/tools')
+          from verify_showcase_action_takes import physical_rows
+          root=pathlib.Path(sys.argv[1]);local=json.loads((root/'local-reference.json').read_text())
+          q=json.loads((root/'headless/raw/route-proof.json').read_text());ind=json.loads((root/'headless/raw/independent-verification.json').read_text())
+          assert ind['technical_pass'] is True and ind['native_rendered'] is False and ind['editorial_accepted'] is False
+          assert q['actual_source_launch']['layout_recipe']=='staggered-v2' and set(q['metrics']['actual_named_contacts'])==set(local['local_named_contacts'])
+          digest=lambda v:hashlib.sha256(json.dumps(v,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+          p=digest(physical_rows('creator',q['frames']));i=digest([q['initial_pose'],q['initial_velocity'],q['initial_spin']])
+          # Cross-machine comparison is reported independently, never called
+          # exact if it differs; original hosted headless/native same-physics
+          # gate remains mandatory using this runner's actual raw headless.
+          result={'actual_hosted_headless_qualified':True,'local_reference_raw_sha256':local['local_route_sha256'],'hosted_physical_canonical_sha256':p,'hosted_initial_canonical_sha256':i,'same_as_local_physical_rows':p==local['local_physical_canonical_sha256'],'same_as_local_initial':i==local['local_initial_canonical_sha256'],'hosted_event_relative_tick':q['event']['physics_tick']-q['frames'][0]['physics_tick'],'native_comparator_requires_same_hosted_headless_physical_rows':True,'editorial_accepted':False}
+          (root/'local-vs-hosted-headless.json').write_text(json.dumps(result,indent=2)+'\n')
+          PY
+          test -z "$(git diff --name-only HEAD)"
+      - name: Capture one actual current native source take only after headless GREEN
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          D="$RAW/native";P="$RUNNER_TEMP/creator-native-profile";mkdir -p "$P/data" "$P/config" "$P/cache"
+          cmp "$RAW/headless/public-release-receipt.json" "$D/public-release-receipt.json"
+          test -f "$RAW/headless/raw/independent-verification.json"
+          flags=(--v04-world-preview --capture-mode --lens-effects --film-look --film-grade --trace-stride=1 --dev-trial-tires --action-creator-camera=0 --action-creator-layout=staggered-v2)
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=15 480 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1" 2>&1; grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1"; shift; env -u DISPLAY -u WAYLAND_DISPLAY vulkaninfo --summary > "$1" 2>&1; shift; exec "$@"' bash "$D/xdpyinfo.log" "$D/vulkaninfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script res://tests/showcase_creator_action_take.gd -- "${flags[@]}" --capture-dir="$D/raw" --capture-source-sha="$SOURCE" --capture-release-tag="$RELEASE_TAG" --trace="$D/raw/runtime.jsonl" --capture-release-receipt="$D/public-release-receipt.json" > "$D/native.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$D/native-exit.txt";test "$rc" = 0
+          grep -Eq 'dimensions:[[:space:]]+1280x720 pixels' "$D/xdpyinfo.log"
+          grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$D/vulkaninfo.log"
+          grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$D/vulkaninfo.log"
+          test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$D/vulkaninfo.log")" = 1
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$D/native.log"
+          ! grep -Ei '(^|SCRIPT )ERROR:|Shader compilation failed|shader error' "$D/native.log"
+          python3 -B godot/tools/verify_showcase_action_takes.py "$D/raw" --kind creator --headless-proof "$RAW/headless/raw" > "$D/native-independent.log" 2>&1
+          python3 - "$D/raw/capture.json" "$D/raw/independent-verification.json" <<'PY'
+          import json,sys
+          q,v=[json.load(open(p)) for p in sys.argv[1:]]
+          assert v['technical_pass'] is True and v['native_rendered'] is True and v['editorial_accepted'] is False
+          assert q['renderer']=='forward_plus' and q['driver']=='vulkan' and any(x in q['adapter'].lower() for x in ('llvmpipe','lavapipe'))
+          assert q['technical_gate_passed'] is True and q['public_media_eligible'] is False and q['editorial_accepted'] is False
+          PY
+      - name: Final exact source guard, even after RED
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v046-creator-staggered-skate-native-run
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~6)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - name: Decode actual complete raw frames; silent review-only derivative
+        if: always()
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          D="$RAW/native";mkdir -p "$D"
+          # No complete raw sequence, no clip. Always retain partial evidence.
+          python3 - "$D" "$SOURCE" <<'PY'
+          import hashlib,json,pathlib,sys
+          from PIL import Image
+          d=pathlib.Path(sys.argv[1]);p=d/'raw/capture.json'
+          result={'source_commit':sys.argv[2],'actual_complete_sequence':False,'public_media_eligible':False,'editorial_accepted':False,'renderer_claim':'CPU software Vulkan; not user GPU'}
+          if p.is_file():
+              q=json.loads(p.read_text());rows=q.get('frames',[])
+              if len(rows)==120:
+                  seen=set()
+                  for i,r in enumerate(rows):
+                      f=p.parent/f'frame_{i:04d}.png'
+                      h=hashlib.sha256(f.read_bytes()).hexdigest()
+                      assert r.get('index')==i and r.get('path')==f.name and r.get('draw_calls',0)>0 and r.get('primitives',0)>0 and h==r['sha256'] and h not in seen;seen.add(h)
+                      with Image.open(f) as im:assert im.format=='PNG' and im.size==(1280,720);im.verify()
+                      with Image.open(f) as im:im.load()
+                  ind=p.parent/'independent-verification.json'
+                  green=ind.is_file() and json.loads(ind.read_text()).get('technical_pass') is True
+                  result.update({'actual_complete_sequence':True,'native_technical_pass':green,'clip_name':'creator-staggered-native-review-silent.mp4' if green else 'creator-staggered-native-red-review-silent.mp4','actual_lens_effects':q.get('lens_effects',{})})
+          (d/'decoded-review-state.json').write_text(json.dumps(result,indent=2)+'\n')
+          PY
+          CLIP=$(python3 - "$D/decoded-review-state.json" <<'PY'
+          import json,sys
+          print(json.load(open(sys.argv[1])).get('clip_name',''))
+          PY
+          )
+          if [[ -z "$CLIP" ]];then echo "No complete actual frame sequence; no clip created";exit 0;fi
+          ffmpeg -hide_banner -loglevel error -framerate 30 -i "$D/raw/frame_%04d.png" -frames:v 120 -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$D/$CLIP"
+          ffprobe -v error -show_streams -show_format -of json "$D/$CLIP" > "$D/video-metadata.json"
+          python3 - "$D/video-metadata.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]));v=d['streams'][0]
+          assert len(d['streams'])==1 and v['codec_name']=='h264' and v['width']==1280 and v['height']==720 and v['avg_frame_rate']=='30/1' and int(v['nb_frames'])==120 and abs(float(d['format']['duration'])-4)<.01
+          PY
+          ffmpeg -hide_banner -loglevel error -i "$D/$CLIP" -f null -
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: v046-creator-staggered-skate-cpu-vulkan-native-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
