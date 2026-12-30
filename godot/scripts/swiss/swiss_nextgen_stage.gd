@@ -27,6 +27,9 @@ var exploration_panel:FreeExplorePanel
 var exploration_origin:=Vector2(INF,INF)
 var exploration_seat:=Vector3.ZERO
 var exploration_launch_panel:EverestLaunchPanel
+var career_touch_launch_panel:SwissCareerTouchLaunchPanel
+var native_swiss_outer:Control
+var native_swiss_interior:Control
 var ledger:RefCounted
 var spec:Dictionary={}
 var state:="LOCKED"
@@ -102,6 +105,8 @@ func _ready()->void:
 		exploration_panel=FreeExplorePanel.attach(self)
 		exploration_panel.call_deferred("open")
 		if visual:_build_exploration_controls()
+	elif ExperimentalFeatures.runtime_requested(&"touch_first_controls") and "--no-swiss-career-touch-launch" not in OS.get_cmdline_user_args():
+		_build_touch_career_controls()
 
 ## Integration hook. Caller passes its authoritative career progress, not
 ## a copied/generated award. Headless prior-history fixtures remain read-only.
@@ -145,7 +150,10 @@ func _locked_preview()->void:
 		var p:=world.summit_position()
 		director.position=p+Vector3(-12,10,0)
 		var east:=world.local_from_lv95(SwissTerrain.VALLEYS[0].lv95);director.look_at(Vector3(east.x,world.height(east.x,east.y)+20,east.y))
-		if controls!=null:controls.text=("SWISS ALPS | EQUIP UNAVAILABLE\nG returns to the garage. Select NO EQUIP for this terrain preview." if state=="EQUIP UNAVAILABLE" else "SWISS ALPS | LOCKED\nClear the first four career stages to earn access. G returns to career. This preview grants no tires or scores.")
+		if controls!=null:
+			var desktop_text:="SWISS ALPS | EQUIP UNAVAILABLE\nG returns to the garage. Select NO EQUIP for this terrain preview." if state=="EQUIP UNAVAILABLE" else "SWISS ALPS | LOCKED\nClear the first four career stages to earn access. G returns to career. This preview grants no tires or scores."
+			var touch_text:="SWISS ALPS | EQUIP UNAVAILABLE\nTOUCH ACTIONS: RETURN TO CAREER. Select NO EQUIP for this terrain preview." if state=="EQUIP UNAVAILABLE" else "SWISS ALPS | LOCKED\nClear the first four career stages to earn access. TOUCH ACTIONS: RETURN TO CAREER. This preview grants no tires or scores."
+			controls.text=TouchCopyReview.label(desktop_text,touch_text)
 func choose_tire(id:String)->bool:
 	if career.exploring():
 		if is_instance_valid(exploration_panel):exploration_panel.open()
@@ -356,6 +364,7 @@ func return_to_career()->void:
 		if is_instance_valid(exploration_panel):exploration_panel.open()
 		return
 	if handoff_pending:return
+	_native_swiss_before_hide()
 	handoff_pending=true
 	prepare_navigation_departure(false)
 	get_tree().call_deferred("change_scene_to_file","res://scenes/descent_next_gen.tscn")
@@ -374,6 +383,7 @@ func _process(delta:float)->void:
 		world.prefetch_near(tire.position)
 		if career.exploring() and exploration_origin.is_finite():
 			tire.position.y=_seat_height(deg_to_rad(heading));tire.rotation.y=atan2(cos(deg_to_rad(heading)),sin(deg_to_rad(heading)))
+	_refresh_touch_career_controls()
 	if not visual or not is_instance_valid(tire):return
 	if state=="READY":
 		var a:=deg_to_rad(heading);var aim:=Vector3(sin(a),0,-cos(a))
@@ -387,16 +397,123 @@ func _process(delta:float)->void:
 		hud.refresh(d)
 		hud.title.text="SWISS ALPS  /  "+str(director.telemetry().get("camera","SUMMIT"))
 		hud.status.text="%s   ·   %s   ·   PONDS %d   ·   © swisstopo / Copernicus DEM"%["FREE LAUNCH" if career.exploring() and exploration_origin.is_finite() else RELEASE_NAMES[release_index],["N","NE","E","SE","S","SW","W","NW"][posmod(roundi(heading/45.),8)] if state=="READY" else "%d°"%roundi(world.actual_bearing(tire.position)),tarns.visited.size()]
-	if controls!=null and not career.exploring():controls.text="%s  •  %s  •  %.1f m/s  •  %.0f°  •  Score %d / %d  •  Hits %d / %d  •  Throws %d\nQ/E ridge seat  A/D aim  W/S power  SPACE release  R clean reset  C camera  G career  |  Career selection honors earned profile"%[state,selected_tire_id,power,heading,stage_score,CareerProgress.target_for(STAGE),hit_ids.size(),CareerHitLedger.hit_goal_for(STAGE),shots_left]
+	if controls!=null and not career.exploring():
+		var desktop_hint:="Q/E ridge seat  A/D aim  W/S power  SPACE release  R clean reset  C camera  G career  |  Career selection honors earned profile"
+		var touch_hint:="TOUCH ACTIONS: CAMERA / PAUSE" if state=="RUNNING" else "TOUCH ACTIONS: CAMERA / RETRY / RETURN TO CAREER"
+		if state=="READY" and is_instance_valid(career_touch_launch_panel) and career_touch_launch_panel.visible and not career_touch_launch_panel.launch_button.disabled:touch_hint="CHOOSE RIDGE · SET AIM/POWER · TAP LAUNCH · TOUCH ACTIONS: CAMERA / RETRY"
+		controls.text="%s  •  %s  •  %.1f m/s  •  %.0f°  •  Score %d / %d  •  Hits %d / %d  •  Throws %d\n%s"%[state,selected_tire_id,power,heading,stage_score,CareerProgress.target_for(STAGE),hit_ids.size(),CareerHitLedger.hit_goal_for(STAGE),shots_left,TouchCopyReview.label(desktop_hint,touch_hint)]
 	if controls!=null and not career.exploring() and is_instance_valid(route_rings):controls.text+="  |  "+route_rings.status()
 	if career.exploring() and controls!=null:
-		controls.text="FREE EXPLORATION  •  SWISS ALPS  •  "+state+"\nF7 MAP  •  NO CAREER RECORD"
+		controls.text="FREE EXPLORATION  •  SWISS ALPS  •  "+state+"\n"+TouchCopyReview.label("F7 MAP  •  NO CAREER RECORD","TOUCH ACTIONS: CAMERA / PAUSE  •  NO CAREER RECORD" if state=="RUNNING" else "TOUCH ACTIONS: FREE EXPLORE MAP  •  NO CAREER RECORD")
 		if is_instance_valid(exploration_launch_panel):
 			hud.reserve_bottom(exploration_launch_panel.size.y+12.0 if exploration_launch_panel.visible else 0.0)
 			exploration_launch_panel.reflect(state,heading,power,CareerLaunchProfile.speed_range(spec),true,stage_score,hit_ids.size(),shots_left,false)
 			exploration_launch_panel.summary.text="SESSION POINTS %d  •  HITS %d"%[stage_score,hit_ids.size()]
-			exploration_launch_panel.tip.text="F7 map placement  ·  A/D aim  ·  W/S power  ·  SPACE release  ·  no career records"
-			exploration_launch_panel.garage_button.text="MAP [F7]"
+			var touch_explore_tip:="TOUCH ACTIONS: CAMERA / PAUSE  ·  NO CAREER RECORDS" if state=="RUNNING" else "MAP  ·  NO LAUNCH AVAILABLE  ·  NO CAREER RECORDS"
+			if state=="READY" and not exploration_launch_panel.launch_button.disabled:
+				touch_explore_tip="CLOSE MAP TO SET AIM/POWER  ·  NO CAREER RECORDS" if is_instance_valid(exploration_panel) and exploration_panel.visible else "MAP  ·  SET AIM/POWER  ·  TAP LAUNCH  ·  NO CAREER RECORDS"
+			elif state not in ["READY","RUNNING","LOCKED","EQUIP UNAVAILABLE"] and not exploration_launch_panel.launch_button.disabled:touch_explore_tip="TAP CONTINUE TO RETURN READY  ·  MAP  ·  NO CAREER RECORDS"
+			exploration_launch_panel.tip.text=TouchCopyReview.label("F7 map placement  ·  A/D aim  ·  W/S power  ·  SPACE release  ·  no career records",touch_explore_tip)
+			exploration_launch_panel.garage_button.text=TouchCopyReview.label("MAP [F7]","MAP")
+			if TouchCopyReview.active():exploration_launch_panel.reset_button.text="RETURN TO READY"
+func _build_touch_career_controls()->void:
+	if is_instance_valid(career_touch_launch_panel):return
+	# Keep the original desktop controls/callbacks. Only the opted-in
+	# touch Career session replaces their visible keyboard-only layout.
+	if is_instance_valid(controls):controls.hide()
+	if is_instance_valid(tire_picker):tire_picker.hide()
+	var layer:=CanvasLayer.new();layer.layer=5;add_child(layer)
+	career_touch_launch_panel=SwissCareerTouchLaunchPanel.new()
+	var navigation:Variant=get_node_or_null("/root/ModeNavigation")
+	if is_instance_valid(navigation) and navigation.native_safe_review_requested():
+		# One exact native safe interior. Full-screen render, old HUD and
+		# CanvasLayer remain unchanged; no second offset authority.
+		native_swiss_outer=Control.new();native_swiss_outer.name="NativeSwissFullHUDRoot"
+		native_swiss_outer.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		layer.add_child(native_swiss_outer)
+		native_swiss_outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		native_swiss_interior=Control.new();native_swiss_interior.name="NativeSwissLaunchSafeInterior"
+		native_swiss_interior.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		native_swiss_outer.add_child(native_swiss_interior)
+		native_swiss_interior.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		native_swiss_interior.add_child(career_touch_launch_panel)
+		career_touch_launch_panel.set_native_safe_parent(native_swiss_interior)
+	else:layer.add_child(career_touch_launch_panel)
+	career_touch_launch_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	career_touch_launch_panel.layout_for_viewport()
+	career_touch_launch_panel.set_releases(RELEASE_NAMES,release_index)
+	career_touch_launch_panel.set_tires(career.progress.available_tires_for_mode(career.mode),career.selected_id)
+	career_touch_launch_panel.requested_release.connect(func(index:int):
+		if handoff_pending or career.exploring():return
+		select_release(index)
+		_refresh_touch_career_controls())
+	career_touch_launch_panel.requested_tire.connect(func(id:String):
+		if handoff_pending or career.exploring():return
+		if not choose_tire(id):_refresh_picker()
+		_refresh_touch_career_controls())
+	career_touch_launch_panel.requested_heading.connect(func(value:float):
+		if handoff_pending or career.exploring():return
+		if state=="READY":heading=fposmod(value,360.0)
+		_refresh_touch_career_controls())
+	career_touch_launch_panel.requested_power.connect(func(value:float):
+		if handoff_pending or career.exploring():return
+		if state=="READY" and not spec.is_empty():
+			var speeds:=CareerLaunchProfile.speed_range(spec)
+			power=clampf(value,speeds.x,speeds.y)
+		_refresh_touch_career_controls())
+	career_touch_launch_panel.primary_pressed.connect(_touch_career_primary)
+	career_touch_launch_panel.return_pressed.connect(func():
+		if state!="RUNNING" and not handoff_pending:return_to_career())
+	_refresh_touch_career_controls()
+	if is_instance_valid(native_swiss_interior):_configure_native_swiss_ui.call_deferred()
+
+func _configure_native_swiss_ui()->void:
+	if not is_instance_valid(native_swiss_interior) or not is_instance_valid(career_touch_launch_panel):return
+	var navigation:Variant=get_node_or_null("/root/ModeNavigation")
+	if is_instance_valid(navigation):navigation.configure_native_swiss_ui(self,native_swiss_interior,native_swiss_outer,career_touch_launch_panel)
+
+func _native_swiss_before_hide()->void:
+	if not is_instance_valid(native_swiss_interior) or not is_instance_valid(career_touch_launch_panel):return
+	var navigation:Variant=get_node_or_null("/root/ModeNavigation")
+	if is_instance_valid(navigation):navigation.native_swiss_panel_before_hide(self,career_touch_launch_panel)
+
+func _native_swiss_opened()->void:
+	if not is_instance_valid(native_swiss_interior) or not is_instance_valid(career_touch_launch_panel):return
+	var navigation:Variant=get_node_or_null("/root/ModeNavigation")
+	if is_instance_valid(navigation):navigation.native_swiss_panel_opened(self,career_touch_launch_panel)
+
+func native_swiss_launch_minimum()->Vector2:
+	return career_touch_launch_panel.native_safe_minimum() if is_instance_valid(career_touch_launch_panel) else Vector2(INF,INF)
+
+func _touch_career_primary()->void:
+	if not is_instance_valid(career_touch_launch_panel) or career.exploring() or handoff_pending:return
+	if state=="READY":launch(power,heading)
+	elif state not in ["RUNNING","LOCKED","EQUIP UNAVAILABLE"]:
+		auto_return_remaining=-1.0
+		if stage_result.get("passed",false):return_to_career()
+		else:retry()
+	_refresh_touch_career_controls()
+
+func _refresh_touch_career_controls()->void:
+	if not is_instance_valid(career_touch_launch_panel):return
+	if career.exploring():
+		if career_touch_launch_panel.visible:_native_swiss_before_hide()
+		career_touch_launch_panel.hide()
+		return
+	var was_visible:=career_touch_launch_panel.visible
+	var will_show:=state!="RUNNING" and not handoff_pending
+	if was_visible and not will_show:_native_swiss_before_hide()
+	var speeds:=CareerLaunchProfile.speed_range(spec) if not spec.is_empty() else Vector2(0,1)
+	career_touch_launch_panel.reflect(state,heading,power,speeds,release_index,career.attempt_serial>=0,stage_score,CareerProgress.target_for(STAGE),hit_ids.size(),CareerHitLedger.hit_goal_for(STAGE),shots_left,bool(stage_result.get("passed",false)),handoff_pending)
+	if not was_visible and career_touch_launch_panel.visible:_native_swiss_opened()
+	if is_instance_valid(hud):
+		var reserve:=0.0
+		if career_touch_launch_panel.visible:
+			reserve=career_touch_launch_panel.size.y+12.0
+			if is_instance_valid(native_swiss_interior):
+				reserve=maxf(0.0,get_viewport().get_visible_rect().end.y-career_touch_launch_panel.get_global_rect().position.y)
+		hud.reserve_bottom(reserve)
+
 func _build_exploration_controls()->void:
 	if is_instance_valid(tire_picker):tire_picker.hide()
 	var layer:=CanvasLayer.new();layer.layer=5;add_child(layer);exploration_launch_panel=EverestLaunchPanel.new();layer.add_child(exploration_launch_panel)
@@ -414,11 +531,14 @@ func _controls()->void:
 	var layer:=CanvasLayer.new();add_child(layer);controls=Label.new();controls.position=Vector2(20,18);controls.add_theme_font_size_override("font_size",18);controls.add_theme_constant_override("outline_size",8);controls.add_theme_color_override("font_outline_color",Color.BLACK);layer.add_child(controls)
 	tire_picker=OptionButton.new();tire_picker.position=Vector2(20,80);layer.add_child(tire_picker);tire_picker.item_selected.connect(func(i):choose_tire(str(tire_picker.get_item_metadata(i))))
 func _refresh_picker()->void:
-	if tire_picker==null:return
-	tire_picker.clear()
-	for id in career.progress.available_tires_for_mode(career.mode):
-		var i:=CareerProgress.TIRE_IDS.find(id);tire_picker.add_item(CareerProgress.TIRE_LABELS[i]);tire_picker.set_item_metadata(tire_picker.item_count-1,id)
-		if id==selected_tire_id:tire_picker.select(tire_picker.item_count-1)
+	if tire_picker!=null:
+		tire_picker.clear()
+		for id in career.progress.available_tires_for_mode(career.mode):
+			var i:=CareerProgress.TIRE_IDS.find(id);tire_picker.add_item(CareerProgress.TIRE_LABELS[i]);tire_picker.set_item_metadata(tire_picker.item_count-1,id)
+			if id==selected_tire_id:tire_picker.select(tire_picker.item_count-1)
+	if is_instance_valid(career_touch_launch_panel):
+		career_touch_launch_panel.set_tires(career.progress.available_tires_for_mode(career.mode),career.selected_id)
+		_refresh_touch_career_controls()
 func _unhandled_input(event:InputEvent)->void:
 	if _exploration_keys(event):return
 	if not event is InputEventKey or not event.pressed:return
@@ -442,6 +562,9 @@ func _unhandled_input(event:InputEvent)->void:
 		KEY_G:
 			if state!="RUNNING":return_to_career()
 func _exit_tree()->void:
+	if is_instance_valid(native_swiss_interior):
+		var navigation:Variant=get_node_or_null("/root/ModeNavigation")
+		if is_instance_valid(navigation):navigation.retire_native_swiss_ui(self)
 	trace.close()
 func _lighting()->void:
 	var environment:=Environment.new();var sky:=Sky.new()

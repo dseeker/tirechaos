@@ -26,11 +26,11 @@ TOUCH_RUNTIME_PINS = {
     "scripts/experimental_features.gd": "dac9d1bc5e744363b9c1de271f8d313300243552",
     "scripts/golf_timing_hud.gd": "5edd510d275391db169cf653fb1a0092557aaff1",
     "scripts/mode_hub.gd": "7f4e27291cdc014dd1fc979b7350236d5b868b5a",
-    "scripts/mode_navigation.gd": "dcf625484aa35f6f016f19f34876ce891c49edb7",
-    "scripts/swiss/swiss_nextgen_stage.gd": "eb8fbb25bb8487cd57e8a86b6092e04404dded84",
+    "scripts/mode_navigation.gd": "acd70ee8a6dc2e260c232ad5491513a44a22e96a",
+    "scripts/swiss/swiss_nextgen_stage.gd": "9bc5592de2d0347c8d3180da3765d2e0b1f85b94",
     "scripts/tire_lab.gd": "2fa2aeb9896f1785a9f63112aea569b92efcf28c",
     "scripts/tire_trials.gd": "10bb26f398ea4f00633dfb0026f789c89e45a572",
-    "scripts/touch_first_controls.gd": "8f4a21f0778ee200d4f38c81b4ebb91694b6ccb2",
+    "scripts/touch_first_controls.gd": "5e8e15d426f872de5f0ac6efec11618941946964",
     "scripts/touch_first_profile.gd": "76bb0ed47c401ba67867a70d2cbf024b0e0194b6",
     "scripts/native_touch_safe_area_policy.gd": "c14ab50fadeca57250fc88f2eaced27dc782c19b",
     "scripts/native_touch_safe_area_owner_review.gd": "c599081f1ade9948a0bab1d1d4988ab8cbc210b8",
@@ -41,6 +41,7 @@ TOUCH_RUNTIME_PINS = {
     "scripts/career_garage.gd": "fa477886510163ad73343d4034e56d363a448869",
     "scripts/touch_copy_review.gd": "43d1065301333bd6d027571ac190528ffad7a22b",
     "scripts/everest/everest_launch_panel.gd": "4c37af3e80d0f48ef8f4245c4a1ba93f1404f408",
+    "scripts/swiss/swiss_career_touch_launch_panel.gd": "d4e0dda33b79f7c7266eb58a2785abdeac57ff84",
 }
 # Exact held previous/native paths; no full-quality Web or terrain policy
 # receives the 360c Web-only modifications in this independent composition.

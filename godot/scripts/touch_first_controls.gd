@@ -438,13 +438,29 @@ func _sheet_button(label:String)->Button:
 	button.add_theme_font_size_override("font_size",20)
 	return button
 
+func native_swiss_touch_sheet_visible()->bool:
+	return (is_instance_valid(_sheet) and _sheet.is_visible_in_tree()) or (is_instance_valid(_actions) and _actions.is_visible_in_tree())
+
+func _native_swiss_before_sheet(sheet:Control,kind:String)->void:
+	if not OS.has_feature("ios"):return
+	var nav:Variant=get_parent()
+	if is_instance_valid(nav):nav.native_swiss_before_touch_sheet(self,sheet,kind)
+
+func _native_swiss_after_sheet(sheet:Control,kind:String)->void:
+	if not OS.has_feature("ios") or not is_instance_valid(sheet):return
+	var nav:Variant=get_parent()
+	if is_instance_valid(nav):nav.native_swiss_after_touch_sheet(self,sheet,kind)
+
 func _open_choices(option:OptionButton)->void:
 	_close_choices()
+	var next_sheet:=ColorRect.new();next_sheet.name="TouchChoiceSheet"
+	# Before assigning the actual sheet: an existing native Swiss owner's
+	# cancellation must not close this new pending node or clear its choice.
+	_native_swiss_before_sheet(next_sheet,"choice")
 	_choice=weakref(option)
 	_choice_modal_id=_modal_identity()
 	_choice_scene=weakref(get_tree().current_scene) if is_instance_valid(get_tree().current_scene) else null
-	_sheet=ColorRect.new()
-	_sheet.name="TouchChoiceSheet"
+	_sheet=next_sheet
 	_sheet.color=Color(0.022,0.045,0.055,0.98)
 	_sheet.mouse_filter=Control.MOUSE_FILTER_STOP
 	add_child(_sheet)
@@ -495,12 +511,14 @@ func _choose(index:int)->void:
 	if send:choice.item_selected.emit(index)
 
 func _close_choices()->void:
+	var closing:=_sheet
 	if is_instance_valid(_sheet):
 		_sheet.hide()
 		_sheet.queue_free()
 	_sheet=null
 	_choice=null
 	_choice_scene=null
+	_native_swiss_after_sheet(closing,"choice")
 
 func snapshot()->Dictionary:
 	var row:Dictionary={"direct_screen_events":true,"emulate_mouse_from_touch":Input.emulate_mouse_from_touch,"active_finger":_finger,"secondary_finger":_secondary_finger,"map_secondary_claims":_map_secondary_claims,"map_pair_cancellations":_map_pair_cancellations,"registered":_registered,"completed":_completed,"cancelled":_cancelled,"choice_sheet_open":is_instance_valid(_sheet),"minimum_target":target_minimum(),"target_metrics":_target_metrics,"world_finger":_world_finger,"blocked_fingers":_blocked_fingers.size(),"scroll_drag_events":_scroll_drag_events,"scroll_distance_logical":_scroll_distance,"slider_pending":_slider_pending,"slider_intent":_slider_intent}
@@ -522,9 +540,10 @@ func _update_action_toggle()->void:
 
 func _open_actions()->void:
 	_close_actions()
+	var next_sheet:=ColorRect.new();next_sheet.name="TouchActionsSheet"
+	_native_swiss_before_sheet(next_sheet,"actions")
 	_actions_modal_id=_modal_identity()
-	_actions=ColorRect.new()
-	_actions.name="TouchActionsSheet"
+	_actions=next_sheet
 	_actions.color=Color(0.022,0.045,0.055,0.98)
 	_actions.mouse_filter=Control.MOUSE_FILTER_STOP
 	add_child(_actions)
@@ -576,10 +595,12 @@ func _action(id:String)->void:
 			if is_instance_valid(scene) and scene.has_method("touch_review_actions") and scene.has_method("touch_review_action") and scene.touch_review_actions().has(id):scene.touch_review_action(id)
 
 func _close_actions()->void:
+	var closing:=_actions
 	if is_instance_valid(_actions):
 		_actions.hide()
 		_actions.queue_free()
 	_actions=null
+	_native_swiss_after_sheet(closing,"actions")
 
 func world_blocked(owner:Node)->bool:
 	return _finger>=0 or (_world_finger>=0 and _ref(_world_owner)!=owner) or _navigation_modal() or is_instance_valid(_sheet) or is_instance_valid(_actions)

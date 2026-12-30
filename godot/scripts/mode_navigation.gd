@@ -37,6 +37,17 @@ var _native_career_launch:WeakRef
 var _native_career_garage:WeakRef
 var _native_garage_return_launch:=false
 var _native_nav_return_launch:=false
+# Exact independent Swiss Career scene identity; shared native owner only.
+var _native_swiss_scene:WeakRef
+var _native_swiss_outer:WeakRef
+var _native_swiss_interior:WeakRef
+var _native_swiss_dock:WeakRef
+var _native_nav_return_swiss:=false
+var _native_swiss_fault:=""
+var _native_swiss_sheet:WeakRef
+var _native_swiss_sheet_kind:=""
+var _native_swiss_sheet_scene_id:=0
+var _native_swiss_after_sheet_scene_id:=0
 var heading_font:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
 
 func _ready()->void:
@@ -219,6 +230,9 @@ func _open()->bool:
 	if not menu_open:
 		# Retire an actual launch owner before the pause/Hub overlays it.
 		_native_nav_return_launch=_native_safe_kind=="launch" and _retire_native_safe_surface()
+		var sheet_return:=_native_swiss_sheet_resume_pending()
+		_native_nav_return_swiss=(_native_safe_kind=="swiss_launch" and _retire_native_safe_surface()) or sheet_return
+		if sheet_return:_native_swiss_after_sheet_scene_id=0
 		menu_open=true
 		var owner:=get_viewport().gui_get_focus_owner()
 		# A clicked Main Menu button must not eat the next Space launch.
@@ -264,6 +278,13 @@ func _native_settings_content()->Control:
 func _native_career_matches(scene:Node)->bool:
 	return is_instance_valid(scene) and scene==get_tree().current_scene and scene==_native_ref(_native_career_scene) and is_instance_valid(_native_ref(_native_career_outer)) and is_instance_valid(_native_ref(_native_career_launch)) and is_instance_valid(_native_ref(_native_career_garage))
 
+func _native_swiss_matches(scene:Node)->bool:
+	if not is_instance_valid(scene) or scene!=get_tree().current_scene or scene!=_native_ref(_native_swiss_scene):return false
+	var outer:Control=_native_ref(_native_swiss_outer) as Control
+	var interior:Control=_native_ref(_native_swiss_interior) as Control
+	var dock:Variant=_native_ref(_native_swiss_dock)
+	return is_instance_valid(outer) and is_instance_valid(interior) and is_instance_valid(dock) and interior.get_parent()==outer and dock.get_parent()==interior and dock.native_safe_parent==interior and scene.get("career_touch_launch_panel")==dock
+
 func native_safe_surface_current(kind:String,content:Control,backdrop:Control,scene:Node)->bool:
 	# The actual binder callback uses only this explicitly registered surface,
 	# never a discovered Control or an underlying unrelated modal.
@@ -278,6 +299,10 @@ func _native_surface_topmost(kind:String,content:Control,backdrop:Control,scene:
 	if settings_panel.visible:return false
 	if kind=="hub":
 		return menu_open and is_instance_valid(hub) and hub==backdrop and hub.is_visible_in_tree() and hub.shell==content and is_instance_valid(pause_panel) and not pause_panel.visible
+	if kind=="swiss_launch":
+		if not _native_swiss_matches(scene) or menu_open or pending_scene_change or _other_modal_visible() or touch_review.native_swiss_touch_sheet_visible():return false
+		var dock:Control=_native_ref(_native_swiss_dock) as Control
+		return backdrop==null and _native_ref(_native_swiss_interior)==content and is_instance_valid(dock) and dock.is_visible_in_tree()
 	if not _native_career_matches(scene) or menu_open or pending_scene_change:return false
 	var garage:Variant=_native_ref(_native_career_garage)
 	if kind=="garage":
@@ -341,7 +366,12 @@ func suspend_native_hub_for_settings(panel:Control)->void:
 	var previous:=_native_safe_kind
 	var scene:=get_tree().current_scene
 	var scene_id:=scene.get_instance_id() if is_instance_valid(scene) else 0
-	if not previous.is_empty() and _retire_native_safe_surface() and scene_id!=0:
+	var retired:=not previous.is_empty() and _retire_native_safe_surface()
+	if not retired and previous.is_empty() and _native_swiss_sheet_resume_pending():
+		previous="swiss_launch"
+		_native_swiss_after_sheet_scene_id=0
+		retired=true
+	if retired and scene_id!=0:
 		_native_hub_settings_panel_id=panel.get_instance_id()
 		_native_hub_settings_scene_id=scene_id
 		_native_settings_previous_kind=previous
@@ -372,6 +402,7 @@ func resume_native_hub_after_settings(panel:Control)->void:
 		"hub":_start_native_hub_safe_area()
 		"garage":_start_native_garage_safe_area()
 		"launch":_start_native_launch_safe_area()
+		"swiss_launch":_start_native_swiss_safe_area()
 
 func configure_native_career_ui(scene:Node,interior:Control,outer:Control,garage:Control)->void:
 	# Explicit actual Descent career surface only, deferred until current
@@ -442,6 +473,120 @@ func native_career_garage_closed(garage:Control)->void:
 	_native_garage_return_launch=false
 	_start_native_launch_safe_area()
 
+func configure_native_swiss_ui(scene:Node,interior:Control,outer:Control,dock:Control)->void:
+	# Only the explicit real Swiss Career scene, not Explore or other stages.
+	# The original full-screen 3D viewport remains outside this safe interior.
+	if not native_safe_review_requested() or not is_instance_valid(scene) or scene!=get_tree().current_scene or scene.scene_file_path!=TRUE_SCALE_SWISS:return
+	var script:Script=scene.get_script() as Script
+	if not is_instance_valid(script) or script.resource_path!="res://scripts/swiss/swiss_nextgen_stage.gd":return
+	var career:Variant=scene.get("career")
+	if not is_instance_valid(career) or career.exploring():return
+	if not is_instance_valid(interior) or not is_instance_valid(outer) or not is_instance_valid(dock) or scene.get("career_touch_launch_panel")!=dock or scene.get("native_swiss_interior")!=interior or scene.get("native_swiss_outer")!=outer:return
+	if interior.name!="NativeSwissLaunchSafeInterior" or outer.name!="NativeSwissFullHUDRoot" or dock.name!="SwissCareerTouchLaunchPanel" or interior.get_parent()!=outer or dock.get_parent()!=interior or dock.get("native_safe_parent")!=interior:return
+	if not NativeSafeAreaOwner.eligible_layout(get_tree().root,interior,null,outer):return
+	if is_instance_valid(_native_ref(_native_career_scene)) or is_instance_valid(_native_ref(_native_swiss_scene)):return
+	_native_swiss_scene=weakref(scene)
+	_native_swiss_outer=weakref(outer)
+	_native_swiss_interior=weakref(interior)
+	_native_swiss_dock=weakref(dock)
+	_native_swiss_fault=""
+	_start_native_swiss_safe_area()
+
+func _start_native_swiss_safe_area()->void:
+	var scene:Node=_native_ref(_native_swiss_scene) as Node
+	if not _native_swiss_matches(scene) or not _native_swiss_fault.is_empty() or not _native_safe_kind.is_empty():return
+	var interior:Control=_native_ref(_native_swiss_interior) as Control
+	var outer:Control=_native_ref(_native_swiss_outer) as Control
+	if not _native_surface_topmost("swiss_launch",interior,null,scene):return
+	var minimum:=Callable(scene,"native_swiss_launch_minimum")
+	if not minimum.is_valid():return
+	# Refuse impossible fixed targets even when actual physical insets are zero.
+	# The owner independently checks prospective real safe extent and minima
+	# again before and after the authoritative touch cancellation callback.
+	var needed:Variant=minimum.call()
+	var visible_size:=get_tree().root.get_visible_rect().size
+	if not needed is Vector2 or not needed.is_finite() or needed.x<0.0 or needed.y<0.0 or needed.x>visible_size.x or needed.y>visible_size.y:
+		_native_swiss_fault="Swiss dock minimum exceeds full logical surface"
+		return
+	if not _register_native_surface("swiss_launch",interior,null,outer,scene,minimum):_native_swiss_fault="Swiss native safe registration refused"
+
+func native_swiss_panel_before_hide(scene:Node,dock:Control)->void:
+	if _native_swiss_matches(scene) and dock==_native_ref(_native_swiss_dock) and dock.is_visible_in_tree() and _native_safe_kind=="swiss_launch":
+		if not _retire_native_safe_surface():_native_swiss_fault="Swiss native owner did not restore before hide"
+
+func native_swiss_panel_opened(scene:Node,dock:Control)->void:
+	if _native_swiss_matches(scene) and dock==_native_ref(_native_swiss_dock) and dock.is_visible_in_tree():_start_native_swiss_safe_area()
+
+func _native_swiss_sheet_resume_pending()->bool:
+	var scene:Node=_native_ref(_native_swiss_scene) as Node
+	return _native_swiss_after_sheet_scene_id!=0 and _native_swiss_matches(scene) and scene.get_instance_id()==_native_swiss_after_sheet_scene_id
+
+func native_swiss_before_touch_sheet(adapter:Node,sheet:Control,kind:String)->void:
+	# Only the existing Swiss dock owner may suspend for an actual new binder
+	# sheet. No owner of the sheet itself is introduced. Called before sharing
+	# sheet identity with the binder, so cancellation cannot close the new sheet.
+	var scene:Node=_native_ref(_native_swiss_scene) as Node
+	if adapter!=touch_review or not _native_swiss_matches(scene) or not is_instance_valid(sheet) or sheet.is_inside_tree() or is_instance_valid(_native_ref(_native_swiss_sheet)) or touch_review.native_swiss_touch_sheet_visible():return
+	if kind not in ["choice","actions"] or sheet.name!=("TouchChoiceSheet" if kind=="choice" else "TouchActionsSheet"):return
+	if _native_safe_kind=="swiss_launch":
+		if not _retire_native_safe_surface():
+			_native_swiss_fault="Swiss native owner did not restore before touch sheet"
+			return
+	elif _native_safe_kind.is_empty() and _native_swiss_sheet_resume_pending():
+		_native_swiss_after_sheet_scene_id=0
+	else:return
+	_native_swiss_sheet=weakref(sheet)
+	_native_swiss_sheet_kind=kind
+	_native_swiss_sheet_scene_id=scene.get_instance_id()
+
+func native_swiss_after_touch_sheet(adapter:Node,sheet:Control,kind:String)->void:
+	if adapter!=touch_review or not is_instance_valid(sheet) or sheet!=_native_ref(_native_swiss_sheet) or kind!=_native_swiss_sheet_kind or sheet.get_parent()!=adapter or sheet.visible:return
+	var scene:Node=_native_ref(_native_swiss_scene) as Node
+	var same:=_native_swiss_matches(scene) and scene.get_instance_id()==_native_swiss_sheet_scene_id
+	_native_swiss_sheet=null
+	_native_swiss_sheet_kind=""
+	_native_swiss_sheet_scene_id=0
+	if not same:return
+	# Action may immediately open the real Settings/Hub in the same call;
+	# those existing modal handoff paths consume the pending return instead.
+	_native_swiss_after_sheet_scene_id=scene.get_instance_id()
+	_resume_native_swiss_after_sheet.call_deferred(_native_swiss_after_sheet_scene_id)
+
+func _resume_native_swiss_after_sheet(scene_id:int)->void:
+	if not _native_swiss_sheet_resume_pending() or _native_swiss_after_sheet_scene_id!=scene_id:return
+	_native_swiss_after_sheet_scene_id=0
+	_start_native_swiss_safe_area()
+
+func native_swiss_surface_snapshot()->Dictionary:
+	var scene:Node=_native_ref(_native_swiss_scene) as Node
+	var owner:Dictionary=native_hub_safe_area.snapshot() if is_instance_valid(native_hub_safe_area) and _native_safe_kind=="swiss_launch" else {}
+	return {"configured":_native_swiss_matches(scene),"kind":_native_safe_kind,"active":bool(owner.get("active",false)),"sheet_suspended":is_instance_valid(_native_ref(_native_swiss_sheet)),"sheet_return_pending":_native_swiss_after_sheet_scene_id!=0,"fault":_native_swiss_fault if not _native_swiss_fault.is_empty() else str(owner.get("fault",""))}
+
+func retire_native_swiss_ui(scene:Node)->void:
+	if scene!=_native_ref(_native_swiss_scene):return
+	if _native_ref(_native_safe_scene)==scene:
+		if _native_safe_kind=="swiss_launch":
+			# Dying scene Controls must not receive old offsets or callbacks.
+			var content:Control=_native_ref(_native_safe_content) as Control
+			if is_instance_valid(native_hub_safe_area) and is_instance_valid(content):native_hub_safe_area.abandon_native_scene_root(scene,content)
+			_native_safe_kind=""
+			_native_safe_content=null
+			_native_safe_scene=null
+		else:_retire_native_safe_surface()
+	_native_hub_settings_panel_id=0
+	_native_hub_settings_scene_id=0
+	_native_settings_previous_kind=""
+	_native_nav_return_swiss=false
+	_native_swiss_scene=null
+	_native_swiss_outer=null
+	_native_swiss_interior=null
+	_native_swiss_dock=null
+	_native_swiss_fault=""
+	_native_swiss_sheet=null
+	_native_swiss_sheet_kind=""
+	_native_swiss_sheet_scene_id=0
+	_native_swiss_after_sheet_scene_id=0
+
 func resume()->void:
 	if not menu_open:return
 	_stop_native_hub_safe_area()
@@ -460,6 +605,9 @@ func resume()->void:
 	if _native_nav_return_launch:
 		_native_nav_return_launch=false
 		_start_native_launch_safe_area()
+	if _native_nav_return_swiss:
+		_native_nav_return_swiss=false
+		_start_native_swiss_safe_area()
 
 func select_mode(path:String)->void:
 	if path==CAMPAIGN:path=campaign_scene
