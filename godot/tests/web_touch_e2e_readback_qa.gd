@@ -13,7 +13,7 @@ var counters:Dictionary={"touch_press":0,"touch_release":0,"touch_cancel":0,"tou
 var prior_signature:Dictionary={}
 var observer
 var legacy_proof:=false
-const LegacySettingsActualProbe=preload("res://tests/legacy_tablet_settings_actual_probe.gd")
+const LegacySettingsActualProbe=preload("res://scripts/web_touch_legacy_settings_actual_probe_qa.gd")
 
 class RawObserver extends Node:
 	var sink:Node

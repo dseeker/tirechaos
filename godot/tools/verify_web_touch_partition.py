@@ -154,6 +154,8 @@ def main():
     try:
         seal=json.loads(a.seal.read_text());assert seal["runtime_commit"]==RUNTIME and seal["runtime_tree"]==RTREE and seal["qa_commit"]==a.qa
         assert seal["build_profile"]=="dedicated-ipad" and seal["artifact_manifest_verified"] and seal["qa_only"] and not seal["public_media_eligible"]
+        assert seal["only_overlay_paths"]==["godot/project.godot","godot/scripts/web_touch_e2e_readback_qa.gd","godot/scripts/web_touch_legacy_settings_actual_probe_qa.gd"]
+        assert seal["qa_legacy_probe_source_blob"]==seal["runtime_pins"]["godot/tests/legacy_tablet_settings_actual_probe.gd"] and len(seal["qa_legacy_probe_sha256"])==64
         expected_names={"tablet-web-touch-partition-"+g+"-raw" for g in GROUPS}
         actual_names={p.name for p in a.routes.iterdir() if p.is_dir()}
         if actual_names!=expected_names:result["artifact_set_mismatch"]={"actual":sorted(actual_names),"expected":sorted(expected_names)}
