@@ -16,6 +16,9 @@ var out:=""
 var headless:=true
 var original_render:=true
 var native_draws:=[]
+var sampled_native:=false
+var actual_rendered_ticks:Array[int]=[]
+var actual_warm_draws:Array[Dictionary]=[]
 var target:DescentTarget
 var native_draw_error:=""
 const DRAW_TICKS:=[526,534,542,546,550,558,566,574,590,606,622,650,690,730,770,810,850,890,930,970,1010,1050,1090]
@@ -164,9 +167,33 @@ func visual_source()->Dictionary:
 				tp=projection(child.global_transform,child.shape.get_debug_mesh().get_aabb());break
 		clear=body_clear(b)
 	return {"camera":tf(g.camera.global_transform),"manual":g.camera.manual,"shot":g.camera.shot,"fov":g.camera.fov,"lens":g.camera.lens_snapshot(),"actual_lens_fx":g.lens_fx.snapshot() if not headless and is_instance_valid(g.lens_fx) else {},"tire_bounds":[bounds.position.x,bounds.position.y,bounds.end.x,bounds.end.y],"tire_whole":f.full,"tire_line_clear":body_clear(g.tire),"target_projection":tp,"target_line_clear":clear,"target_broken":target.broken}
+func sampled_draw_tick(tick:int)->bool:
+	# Source simulation/process unchanged. Actual contiguous scene draws
+	# 510..622 inclusive, then each declared still has eight preceding
+	# contiguous actual warm draws. No fake view, no altered TAA or Q preset.
+	if tick>=510 and tick<=622:return true
+	for t:int in DRAW_TICKS:
+		if t>622 and tick>=t-8 and tick<=t:return true
+	return false
+func expected_warm_ticks()->Array[int]:
+	var expected:Array[int]=[]
+	for t in range(1,STOP_TICK+1):
+		if sampled_draw_tick(t):expected.append(t)
+	return expected
 func native_draw()->void:
-	if headless or not is_instance_valid(g) or not is_instance_valid(target) or g.state!="RUNNING" or int(g.tick) not in DRAW_TICKS:return
+	if headless or not is_instance_valid(g) or not is_instance_valid(target) or g.state!="RUNNING":return
 	var tick:=int(g.tick)
+	if sampled_native:
+		if not RenderingServer.render_loop_enabled:return
+		var calls:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME);var primitives:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+		if not sampled_draw_tick(tick) or actual_rendered_ticks.has(tick) or calls<=0 or primitives<=0 or root.get_camera_3d()!=g.camera or not root.use_taa or not is_equal_approx(root.scaling_3d_scale,1.) or root.msaa_3d!=Viewport.MSAA_2X:
+			native_draw_error="actual sampled warm draw/camera/quality mismatch at tick %d"%tick;return
+		var tex_size:=root.get_texture().get_size()
+		if tex_size!=Vector2(960,540):native_draw_error="actual sampled root texture size mismatch";return
+		actual_rendered_ticks.append(tick)
+		var warm:Dictionary={"tick":tick,"actual_process_frame":Engine.get_process_frames(),"actual_physics_frame":Engine.get_physics_frames(),"actual_draw_calls":calls,"actual_primitives":primitives,"actual_root_texture_size":[tex_size.x,tex_size.y],"actual_root_taa":root.use_taa,"actual_root_scale":root.scaling_3d_scale,"actual_root_msaa":root.msaa_3d,"actual_source_camera_current":root.get_camera_3d()==g.camera}
+		actual_warm_draws.append(warm);record("native_warm_draw",warm,true)
+	if tick not in DRAW_TICKS:return
 	for old in native_draws:
 		if int(old.tick)==tick:return
 	var im:=root.get_texture().get_image()
@@ -178,6 +205,7 @@ func native_draw()->void:
 	var row:Dictionary={"tick":tick,"actual_body":body_row(),"actual_camera":visual_source(),"actual_effects":effects(),"actual_fragments":fragments(),"name":p.get_file(),"sha256":FileAccess.get_sha256(p),"size":[im.get_width(),im.get_height()],"actual_draw_calls":calls,"actual_primitives":primitives}
 	native_draws.append(row);record("native_draw",row,true)
 func stop(code:int)->void:
+	if sampled_native and RenderingServer.frame_post_draw.is_connected(native_draw):RenderingServer.frame_post_draw.disconnect(native_draw)
 	if is_instance_valid(g):g.trace.close()
 	if output!=null:output.close()
 	RenderingServer.render_loop_enabled=original_render
@@ -194,12 +222,15 @@ func run()->void:
 		if a.begins_with("--capture-dir="):out=a.trim_prefix("--capture-dir=")
 		if a.begins_with("--trace="):trace_path=a.trim_prefix("--trace=")
 	headless="--review-physics-only" in args
+	sampled_native="--review-native-still-window" in args
+	if sampled_native and headless:quit(2);return
 	var allowed:PackedStringArray=["--v04-world-preview"]
 	if arm!="stock":allowed.append("--impact-material-only")
 	if arm in ["textured","scope-negative","dust-negative"]:allowed.append("--impact-textured-dust")
 	if arm=="scope-negative":allowed.append("--no-impact-material-only")
 	if arm=="dust-negative":allowed.append("--no-impact-textured-dust")
 	if headless:allowed.append("--review-physics-only")
+	if sampled_native:allowed.append("--review-native-still-window")
 	var bare:PackedStringArray=[]
 	for a in args:
 		if not a.contains("="):bare.append(a)
@@ -210,7 +241,7 @@ func run()->void:
 	output=FileAccess.open(out.path_join("observations.jsonl"),FileAccess.WRITE)
 	if output==null:quit(2);return
 	var scope:=arm in ["scope","textured","dust-negative"];var dust:=arm=="textured"
-	var setup:Dictionary={"arm":arm,"runtime_revision":REVISION,"engine":Engine.get_version_info(),"actual_renderer":RenderingServer.get_current_rendering_method(),"actual_driver":RenderingServer.get_current_rendering_driver_name(),"actual_gpu":RenderingServer.get_video_adapter_name(),"headless":headless,"cli":Array(args),"scope":ImpactContactAtlas.scoped_impact_only_active(),"dust":ExperimentalFeatures.runtime_requested(&"impact_textured_dust"),"shared_surface":SurfaceParticleAtlas.enabled(),"shared_shards":MaterialShardFX.enabled(),"shared_atlas":ImpactContactAtlas.enabled(),"save_before":saves()}
+	var setup:Dictionary={"arm":arm,"runtime_revision":REVISION,"engine":Engine.get_version_info(),"actual_renderer":RenderingServer.get_current_rendering_method(),"actual_driver":RenderingServer.get_current_rendering_driver_name(),"actual_gpu":RenderingServer.get_video_adapter_name(),"headless":headless,"sampled_native":sampled_native,"cli":Array(args),"scope":ImpactContactAtlas.scoped_impact_only_active(),"dust":ExperimentalFeatures.runtime_requested(&"impact_textured_dust"),"shared_surface":SurfaceParticleAtlas.enabled(),"shared_shards":MaterialShardFX.enabled(),"shared_atlas":ImpactContactAtlas.enabled(),"save_before":saves()}
 	record("setup",setup,true)
 	check(setup.scope==scope and setup.dust==dust and not setup.shared_surface and not setup.shared_shards and not setup.shared_atlas,"actual distinct reversible desktop arms")
 	if bad:stop(2);return
@@ -256,7 +287,9 @@ func run()->void:
 				var all_fragments:=fragments()
 				record("source_view",{"tick":int(g.tick),"physical":row,"camera":visual_source(),"fragments":all_fragments},true)
 				if g.tick==542:prior_fragments=all_fragments
-		if not headless and g.tick>=510:RenderingServer.render_loop_enabled=true
+		if not headless:
+			if sampled_native:RenderingServer.render_loop_enabled=sampled_draw_tick(int(g.tick)+1)
+			elif g.tick>=510:RenderingServer.render_loop_enabled=true
 		if first_hit.is_empty() and not g.career_hits.hits.is_empty():
 			var after_fragments:=fragments()
 			first_hit={"row":body_row(),"target":str(g.career_hits.hits.keys()[0]),"targets":target_snapshot(),"fragments":after_fragments,"preexisting_fragments":prior_fragments,"released_panels":released_carton_panels(prior_fragments,after_fragments)}
@@ -276,5 +309,6 @@ func run()->void:
 	check(g.state=="RUNNING" and g.tick==STOP_TICK and saves()==setup.save_before,"actual bounded live source route, no persistent changes")
 	if not headless:
 		check(native_draw_error.is_empty() and native_draws.size()==DRAW_TICKS.size(),"actual predeclared draw frames only")
-	record("result",{"checks":checks,"failures":bad,"last":body_row(),"save_after":saves(),"native_draw_count":native_draws.size(),"native_draw_error":native_draw_error,"art_accepted":false},true)
+		if sampled_native:check(actual_rendered_ticks==expected_warm_ticks() and actual_warm_draws.size()==actual_rendered_ticks.size(),"actual complete sampled draw/warm schedule, no missing draw")
+	record("result",{"checks":checks,"failures":bad,"last":body_row(),"save_after":saves(),"native_draw_count":native_draws.size(),"native_warm_draw_count":actual_warm_draws.size(),"sampled_native":sampled_native,"native_draw_error":native_draw_error,"art_accepted":false},true)
 	stop(int(bad>0))
