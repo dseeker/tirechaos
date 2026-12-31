@@ -111,6 +111,37 @@ float wetbed_river_width(float x,float side){
  float flank=side*(.56*sin(x*.019+.5)+.22*cos(x*.039+1.2));
  return clamp(base+pools+flank,2.4,6.1);
 }
+// Mathematically identical cubic to IrishRollingMeadows.river_level,
+// evaluated relative to a local 16m anchor. The source's double-derived
+// high/low anchor residual avoids float32 cancellation at the strict .025m
+// physical water depth boundary. No spatial/depth threshold expansion.
+float wetbed_lower_precise_depth(float x,float y){
+ float anchor=832.;
+ vec4 c=vec4(14.9724140167236,2.26616467813301e-07,-0.124147740593894,0.000102454028697109);
+ if(x<824.0){anchor=816.0;c=vec4(16.9846572875977,7.89477798690541e-07,-0.127360973178437,9.83730078368376e-05);}
+ if(x<808.0){anchor=800.0;c=vec4(19.047269821167,-9.30343720284554e-07,-0.130443613095451,9.42919869765663e-05);}
+ if(x<792.0){anchor=784.0;c=vec4(21.1581573486328,-1.46729735917006e-07,-0.133395660344937,9.02109661162951e-05);}
+ if(x<776.0){anchor=768.0;c=vec4(23.3152332305908,2.97043634134297e-07,-0.136217114926894,8.61299452560239e-05);}
+ if(x<760.0){anchor=752.0;c=vec4(25.5164089202881,-5.34951201558442e-07,-0.138907976841323,8.20489243957527e-05);}
+ if(x<744.0){anchor=736.0;c=vec4(27.7595920562744,2.36055537783386e-07,-0.141468246088223,7.79679035354815e-05);}
+ if(x<728.0){anchor=720.0;c=vec4(30.0426959991455,-2.33212336553379e-07,-0.143897922667594,7.38868826752103e-05);}
+ if(x<712.0){anchor=704.0;c=vec4(32.3636283874512,9.36014970420729e-07,-0.146197006579436,6.98058618149391e-05);}
+ if(x<696.0){anchor=688.0;c=vec4(34.7203025817871,9.00461202490987e-07,-0.14836549782375,6.57248409546679e-05);}
+ if(x<680.0){anchor=672.0;c=vec4(37.1106300354004,-1.27580108966185e-06,-0.150403396400535,6.16438200943966e-05);}
+ if(x<664.0){anchor=656.0;c=vec4(39.5325164794922,-8.06653567053672e-07,-0.152310702309791,5.75627992341254e-05);}
+ if(x<648.0){anchor=640.0;c=vec4(41.9838752746582,-5.35372393528633e-07,-0.154087415551519,5.34817783738542e-05);}
+ if(x<632.0){anchor=624.0;c=vec4(44.4626159667969,5.09463525588671e-07,-0.155733536125718,4.9400757513583e-05);}
+ if(x<616.0){anchor=608.0;c=vec4(46.9666519165039,-5.15421959335072e-07,-0.157249064032388,4.53197366533118e-05);}
+ if(x<600.0){anchor=592.0;c=vec4(49.4938888549805,1.17608954042225e-06,-0.15863399927153,4.12387157930406e-05);}
+ if(x<584.0){anchor=576.0;c=vec4(52.0422439575195,-1.07397545434651e-06,-0.159888341843143,3.71576949327694e-05);}
+ if(x<568.0){anchor=560.0;c=vec4(54.609619140625,1.33519874623289e-06,-0.161012091747227,3.30766740724982e-05);}
+ if(x<552.0){anchor=544.0;c=vec4(57.1939315795898,1.74563867716415e-06,-0.162005248983783,2.89956532122269e-05);}
+ if(x<536.0){anchor=528.0;c=vec4(59.7930908203125,1.12876547575524e-06,-0.162867813552809,2.49146323519557e-05);}
+ if(x<520.0){anchor=512.0;c=vec4(62.4050064086914,4.56000194049011e-07,-0.163599785454308,2.08336114916845e-05);}
+ if(x<504.0){anchor=496.0;c=vec4(65.027587890625,6.98764011985986e-07,-0.164201164688277,1.67525906314133e-05);}
+ float d=x-anchor;
+ return (c.x-y)+(c.y+d*(c.z+d*(c.w+d*8.50212679223169e-08)));
+}
 float brook_bed(vec3 p){
  float x=p.x;
  bool lower=wetbed_lower_active && x>wetbed_lower_limits.x;
@@ -130,13 +161,29 @@ float brook_bed(vec3 p){
  if(wetbed_natural_banks?offset>=width-.00005:offset/width>=1.0)return 0.0;
  float level=wetbed_river_level(x);
  float depth=level-p.y;
- if(wetbed_natural_banks && !(p.y<level-.025))return 0.0;
- return depth>.025?smoothstep(.025,.065,depth):0.0;
+ if(wetbed_natural_banks && !(p.y<level-.025)){
+  // Only re-evaluate rare lower boundary points with the same physical
+  // cutoff and stable source cubic; already positive outputs are exact.
+  if(lower && abs(depth-.025)<.00003){
+   float precise=wetbed_lower_precise_depth(x,p.y);
+   if(precise>.025)return max(.0000001,smoothstep(.025,.065,precise));
+  }
+  return 0.0;
+ }
+ if(depth>.025)return smoothstep(.025,.065,depth);
+ if(lower && abs(depth-.025)<.00003){
+  float precise=wetbed_lower_precise_depth(x,p.y);
+  if(precise>.025)return max(.0000001,smoothstep(.025,.065,precise));
+ }
+ return 0.0;
 }
 // Same monotonic Hermite operation order as IrishMeadowTributary.
 float wetbed_tributary_hermite(float a,float b,float ma,float mb,float t,float dx){
- float t2=t*t;float t3=t2*t;
- return (2.*t3-3.*t2+1.)*a+(t3-2.*t2+t)*ma*dx+(-2.*t3+3.*t2)*b+(t3-t2)*mb*dx;
+ // Equivalent Hermite in a local relative basis, avoiding cancellation
+ // of two large center coordinates. Strict half-width test unchanged.
+ float delta=b-a;
+ float m0=ma*dx,m1=mb*dx;
+ return a+t*(m0+t*(3.*delta-2.*m0-m1+t*(m0+m1-2.*delta)));
 }
 vec2 wetbed_tributary_curve(float x){
  float q=clamp(x,wetbed_tributary_limits.x,wetbed_tributary_limits.y);
@@ -148,6 +195,22 @@ vec2 wetbed_tributary_curve(float x){
   }
  }
  return wetbed_tributary_reach[7].yw;
+}
+// Subtract the local Hermite anchor from the represented world point
+// before evaluating its signed distance. Avoid rounding the absolute
+// center and then subtracting it (the actual x645 near-edge miss).
+float wetbed_tributary_signed_offset(float x,float z){
+ float q=clamp(x,wetbed_tributary_limits.x,wetbed_tributary_limits.y);
+ for(int i=0;i<7;i++){
+  vec4 a=wetbed_tributary_reach[i];vec4 b=wetbed_tributary_reach[i+1];
+  if(q<=b.x){
+   float span=b.x-a.x,t=(q-a.x)/span;
+   float delta=b.y-a.y,m0=a.z*span,m1=b.z*span;
+   float relative=t*(m0+t*(3.*delta-2.*m0-m1+t*(m0+m1-2.*delta)));
+   return (z-a.y)-relative;
+  }
+ }
+ return z-wetbed_tributary_reach[7].y;
 }
 float wetbed_tributary_half_width(float x,float side){
  float q=clamp(x,wetbed_tributary_limits.x,wetbed_tributary_limits.y);
@@ -165,15 +228,20 @@ float tributary_bed(vec3 p){
  float x=p.x;
  if(x<wetbed_tributary_limits.x || x>wetbed_tributary_limits.y)return 0.;
  vec2 course=wetbed_tributary_curve(x);
- float offset=abs(p.z-course.x);
- float width=wetbed_tributary_half_width(x,sign(p.z-course.x));
+ float signed_offset=wetbed_tributary_signed_offset(x,p.z);
+ float offset=abs(signed_offset);
+ float width=wetbed_tributary_half_width(x,sign(signed_offset));
  if(width<wetbed_tributary_min_width || offset/width>=1.)return 0.;
  // Same actual lower main-channel west edge, prior physical site priority.
  float main_width=wetbed_river_width(x,-1.)*smoothstep(99.,116.,x)*(1.-smoothstep(wetbed_lower_limits.z,wetbed_lower_limits.w,x));
  float main_edge=wetbed_lower_course(x).x-main_width;
- if(p.z>main_edge)return 0.;
  float level=x>=wetbed_tributary_limits.y?wetbed_river_level(wetbed_tributary_limits.y):mix(course.y,wetbed_river_level(x),smoothstep(wetbed_tributary_limits.w,wetbed_tributary_limits.y,x));
  if(!(p.y<level-.025))return 0.;
+ // The exact source union is wet throughout the confluence seam if
+ // both actual depths pass and the tributary's strict lateral test
+ // already passed: west is tributary; east is main channel. Resolve
+ // only float32 ambiguity at their shared edge, not any dry outer bank.
+ if(p.z>main_edge && (p.z-main_edge>.00005 || wetbed_lower_precise_depth(x,p.y)<=.025))return 0.;
  return smoothstep(.025,.065,level-p.y);
 }
 float wetbed_weight(vec3 p){
