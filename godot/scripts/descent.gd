@@ -429,6 +429,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 		var protected_rings:Array[Vector3]=[]
 		protected_rings.append_array(challenges.ground_centers);protected_rings.append_array(challenges.air_centers)
 		event("irish_starter_playfield",IrishStarterPlayfield.build(world,protected_rings))
+		if IrishStarterYardMix.active(world):event("irish_starter_yard_mix",IrishStarterYardMix.build(world,protected_rings))
 	shots=MAX_SHOTS
 	stage_score=0
 	impact_count=0

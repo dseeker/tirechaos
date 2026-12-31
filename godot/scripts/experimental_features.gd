@@ -68,6 +68,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_starter_hard_clearance","Ireland • approachable opening obstacles","Keep initial starter routes open by moving hard barriers and heavy wildlife onto adjacent flanks. Requires the starter playfield; normal collision and scoring stay unchanged.",false,Support.DESKTOP,["--irish-starter-hard-clearance"],["--no-irish-starter-hard-clearance"]),
 			Definition.new(&"irish_starter_flat_cartons","Ireland • low folded starter packs","Optional lower and lighter physical cardboard packs in the early Irish field. Real solver contacts and fragment mass remain authoritative; later cartons are unchanged.",false,Support.ANY,["--irish-starter-flat-cartons"],["--no-irish-starter-flat-cartons"]),
 			Definition.new(&"irish_starter_ramp_shoulders","Ireland • seated skill-ramp shoulders","Optional genuine terrain-seated physical and visible front/side approaches for the first Irish ramp. Keeps central ramp and ring geometry unchanged.",false,Support.ANY,["--irish-starter-ramp-shoulders"],["--no-irish-starter-ramp-shoulders"]),
+			Definition.new(&"irish_starter_yard_mix_review","Ireland • scattered farmyard supply variety","Optional add-only real lightweight empty pails, source enamel mugs and side-resting watering cans in separate broad starter yard bands. Requires source props; original targets and physics unchanged. Restart to change.",false,Support.DESKTOP,["--irish-starter-yard-mix-review"],["--no-irish-starter-yard-mix-review"]),
 			Definition.new(&"irish_starter_playfield","Irish Meadows • approachable starter field","Adds separate authored reachable light-prop pockets near the first ordinary career descent. Existing route, tire physics, terrain and scoring stay authoritative.",false,Support.ANY,["--irish-starter-playfield"],["--no-irish-starter-playfield"])
 		]
 	return _items
@@ -96,6 +97,7 @@ static func _dependency(id:StringName)->StringName:
 	if id==&"irish_broad_field_habitat":return &"irish_habitat_mosaic"
 	if id==&"irish_meadow_distance_habitat_review":return &"irish_opening_habitat_review"
 	if id==&"irish_starter_source_props":return &"irish_yielding_props_review"
+	if id==&"irish_starter_yard_mix_review":return &"irish_starter_source_props"
 	return &""
 
 static func _dependency_reason(id:StringName)->String:
@@ -105,6 +107,7 @@ static func _dependency_reason(id:StringName)->String:
 	if id==&"irish_broad_field_habitat":return "Enable Ireland contour habitat mosaic and Living Meadow first • saved field choice is retained"
 	if _dependency(id)==&"irish_opening_habitat_review":return "Enable Ireland whole-map meadow habitat first • saved distance art choice is retained"
 	if _dependency(id)==&"irish_yielding_props_review":return "Enable Irish yielding starter props first • saved source-object choice is retained"
+	if id==&"irish_starter_yard_mix_review":return "Enable Ireland varied scanned yard objects first • saved mix choice is retained"
 	return ""
 
 static func _active_with_dependencies(id:StringName,depth:int=0)->bool:
@@ -151,7 +154,7 @@ static func unavailable_reason(id:StringName)->String:
 	var spec:=find(id)
 	if spec==null:return "Unknown feature"
 	var web:=OS.has_feature("web")
-	if id in [&"irish_starter_terrain_review",&"irish_yielding_props_review",&"irish_starter_source_props",&"irish_starter_hard_clearance"] and OS.has_feature("mobile"):return "Desktop-only terrain review • mobile keeps the existing world"
+	if id in [&"irish_starter_terrain_review",&"irish_yielding_props_review",&"irish_starter_source_props",&"irish_starter_hard_clearance",&"irish_starter_yard_mix_review"] and OS.has_feature("mobile"):return "Desktop-only terrain review • mobile keeps the existing world"
 	var renderer:=RenderingServer.get_current_rendering_method()
 	var forward:=renderer=="forward_plus" or DisplayServer.get_name()=="headless"
 	if spec.support in [Support.DESKTOP,Support.FORWARD_PLUS,Support.TERRAIN3D,Support.VOXEL] and web:
