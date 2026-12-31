@@ -1,0 +1,13 @@
+# Held Ireland V4 native whole-map comparison (QA only)
+
+This isolated workflow is exclusively for the exact parent runtime source. It does not publish Pages, create a release/tag, merge, or modify any runtime source. The workflow is unique push-only, read-only permissions, single attempt, exact parent/tree/file guards.
+
+The source is compared against the immutable original native `positive` arm from official run 53012288304 (source ec654aaa6ca037b5bd54cef90fb0330c619c4961, head ae3d2dce9919a9b93340646267760e2721f62e4b). Verify original run identity and all 16 original actual PNGs and pose JSON by SHA-256 before and after the new run.
+
+The first image is real unchanged READY, child tire, frozen and no score/hits; the remaining 15 views use the exact prior predeclared site sequence. The camera alone is repositioned, ordinary terrain/habitat streaming runs, and gameplay remains frozen. Match exact prior absolute eye/focus when safe; where changed terrain requires clearance, preserve horizontal geographic coordinates, record vertical offset and explicitly label the terrain-relative safety move. These are changed-source comparisons, not a pure one-factor A/B experiment.
+
+Actual native Forward+ Vulkan software CPU rendering (llvmpipe/lavapipe), 1280×720, render scale 1.0, TAA and MSAA2x, pinned Godot 4.8 stable. This is not a physical gaming GPU performance or editorial/photorealism claim. The earlier reference used the afternoon art option; this source explicitly disables it and the unqualified physics-tick cinematic clock. The current source also changes terrain, habitat and physical inventory, so image changes cannot be attributed to one filter.
+
+Independent verification includes original pixels, source identity, actual registry values, prior pose and revised terrain, physical body counts, loaded OPW data, actual physical pools and wetbed shader, actual OpenGrass backend, dry mask/height checks and submitted blade count, physical mature woods and current collision shapes, dry-at-READY wildlife, dense connected hedges/banks, and established source-habitat root/visibility integrity. Shader-generated OpenGrass blade transforms are intentionally not interpreted as physical world-root Y; the adapter reports the actual sampled collision surface correctness instead.
+
+The output has native original PNGs, actual row receipts, exact image digests, independent verification, logs, and raw evidence on failure. An independent editorial review of screenshots is always separate. Moving-camera, impact-cinematic clocks and actual path outcomes are intentionally not claimed by paused map inspection; those use separate actual runs.
