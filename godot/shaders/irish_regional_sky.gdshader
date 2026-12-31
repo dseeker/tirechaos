@@ -7,6 +7,8 @@ uniform sampler2D panorama:source_color,repeat_enable,filter_linear;
 uniform vec3 horizon_radiance=vec3(.385,.450,.462);
 uniform vec3 lower_radiance=vec3(.225,.278,.301);
 uniform float diffuse_ceiling=2.8;
+// Native opt-in calibrated indirect radiance only, never the visible panorama.
+uniform float irish_film_ibl_balance=1.;
 void sky(){
  float up=EYEDIR.y;
  // Use only the source coordinate itself; clamping the last row would
@@ -17,6 +19,6 @@ void sky(){
  // band and retain unwarped direction samples above 7.2 degrees.
  float sky_weight=1.0-smoothstep(.460,.486,SKY_COORDS.y);
  vec3 c=mix(aerial,photo,sky_weight);
- if(AT_CUBEMAP_PASS){float peak=max(c.r,max(c.g,c.b));c*=min(1.0,diffuse_ceiling/max(.001,peak));}
+ if(AT_CUBEMAP_PASS){float peak=max(c.r,max(c.g,c.b));c*=min(1.0,diffuse_ceiling/max(.001,peak));c*=irish_film_ibl_balance;}
  COLOR=min(c,vec3(40.0));
 }
