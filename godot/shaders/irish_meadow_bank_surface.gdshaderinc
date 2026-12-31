@@ -1,5 +1,26 @@
 // Independent dry shoreline art; never changes the strict wetbed mask.
 uniform bool wetbank_surface_review=false;
+uniform bool wetbank_eligibility_review=false;
+uniform vec4 wetbank_eligibility_origins[5];
+uniform vec4 wetbank_eligibility_sizes[5];
+float wetbank_actual_eligibility(vec2 p){
+ if(!wetbank_eligibility_review)return 1.;
+ float eligible=0.;
+ for(int k=0;k<5;k++){
+  vec4 origin=wetbank_eligibility_origins[k],size=wetbank_eligibility_sizes[k];
+  if(size.x<2. || size.y<2.)continue;
+  float row=(p.x-origin.z)/size.z;
+  if(row<0. || row>size.y-1.)continue;
+  float center=0.;
+  if(k==3)center=wetbed_lower_active && p.x>wetbed_lower_limits.x?wetbed_lower_course(p.x).x:67.+22.*sin(p.x*.011+.7)+15.*sin(p.x*.024+.5);
+  if(k==4)center=wetbed_tributary_curve(p.x).x;
+  float col=(p.y-origin.w-center)/size.w;
+  if(col<0. || col>size.x-1.)continue;
+  vec2 uv=(origin.xy+vec2(col,row)+.5)/irish_atlas_size;
+  eligible=max(eligible,textureLod(landcover_weights,uv,0.).r);
+ }
+ return eligible;
+}
 // Actual dry shoreline transitions. Height and horizontal proximity to the
 // physical water source both limit influence; no synthetic wet strip.
 float wetbank_band(float signed_shore_m,float height_above){
@@ -51,7 +72,7 @@ float wetbank_surface_weight(vec3 p,float wet,float distance_m){
  // Break the line with coherent world-metric variation. No dark painted
  // solid bank ring, no texture quality/physics change.
  float breakup=.48+.52*wetbank_noise(p.xz*1.35+vec2(17.,8.));
- return field*breakup*(1.-smoothstep(65.,150.,distance_m));
+ return field*breakup*wetbank_actual_eligibility(p.xz)*(1.-smoothstep(65.,150.,distance_m));
 }
 vec3 wetbank_ground_color(vec3 original,vec4 source_weights,float damp,vec2 uv,vec2 dx,vec2 dy){
  if(damp<=0.)return original;

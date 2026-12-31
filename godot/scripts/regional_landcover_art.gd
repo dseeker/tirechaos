@@ -76,6 +76,8 @@ func field_type_atlas(source:Node3D,actual_field:IrishHabitatMosaicField,origin:
 # Physical wet substrate only, optional shader variant (stock samplers unchanged).
 var wetbed_active:=false
 var wetbank_surface_active:=false
+var bank_eligibility:IrishBankEligibilityAtlas
+var bank_eligibility_requested:=false
 var wetbed_sites:Array[Dictionary]=[]
 var wetbed_lower_recipe:Dictionary={}
 var wetbed_tributary_recipe:Dictionary={}
@@ -264,7 +266,7 @@ func _copy_padded(dest:Image,src:Image,origin:Vector2i)->void:
 		dest.set_pixelv(origin+Vector2i(size.x,y),src.get_pixel(size.x-1,y))
 
 func configure_opening_fan(source:Node3D)->void:
-	wetbed_active=false;wetbank_surface_active=false;wetbed_sites.clear();wetbed_lower_recipe.clear();wetbed_tributary_recipe.clear();field_material_active=false;field_distance_active=false;field_material_plan=null;field_material_source="";field_material_stats.clear();satellite_macro_active=false;satellite_macro_stats.clear()
+	wetbed_active=false;wetbank_surface_active=false;bank_eligibility=null;bank_eligibility_requested=false;wetbed_sites.clear();wetbed_lower_recipe.clear();wetbed_tributary_recipe.clear();field_material_active=false;field_distance_active=false;field_material_plan=null;field_material_source="";field_material_stats.clear();satellite_macro_active=false;satellite_macro_stats.clear()
 	if not profile is IrishRegionalTerrain or profile is IrishMappedTerrain or not ExperimentalFeatures.runtime_requested(&"irish_opening_habitat_review"):return
 	# One atlas, same linear non-mipped original weight sampler. Original
 	# apron bytes and both duplicated borders are left intact; new broad
@@ -330,6 +332,13 @@ func configure_opening_fan(source:Node3D)->void:
 			satellite_macro_active=true;satellite_macro_origin=Vector2i(1,atlas_height+1);atlas_height+=IrishSatelliteMacro.MASK_SIZE.y+2
 	var atlas_width:=maxi(maxi(base.x,OPENING_SIZE.x),meadow_size.x)
 	if satellite_macro_active:atlas_width=maxi(atlas_width,IrishSatelliteMacro.MASK_SIZE.x)
+	bank_eligibility_requested=ExperimentalFeatures.runtime_requested(IrishBankEligibilityAtlas.ID)
+	if bank_eligibility_requested and ExperimentalFeatures.unavailable_reason(IrishBankEligibilityAtlas.ID).is_empty():
+		var bank:=IrishBankEligibilityAtlas.new()
+		if bank.configure(source):
+			var extended:=bank.layout(atlas_height,atlas_width)
+			if extended>atlas_height:
+				bank_eligibility=bank;atlas_height=extended
 	opening_atlas=Image.create(atlas_width+2,atlas_height,false,Image.FORMAT_RGBA8)
 	_copy_padded(opening_atlas,image,Vector2i.ONE)
 	_copy_padded(opening_atlas,whole_field,meadow_origin)
@@ -345,6 +354,9 @@ func configure_opening_fan(source:Node3D)->void:
 	if satellite_macro_active:
 		_copy_padded(opening_atlas,satellite_image,satellite_macro_origin)
 		print("IRISH SATELLITE actual source ",satellite_macro_stats)
+	if bank_eligibility!=null:
+		for tile in bank_eligibility.tiles:_copy_padded(opening_atlas,tile.image,tile.origin)
+		print("IRISH BANK ELIGIBILITY actual source ",bank_eligibility.stats)
 	if source.has_irish_meadow_water() and ExperimentalFeatures.runtime_requested(&"irish_meadow_wetbed_review") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_wetbed_review").is_empty():
 		var pond_rows:Array=source.regional_profile.meadow_pond_sites
 		# Three current authored pond sites; use the actual computed levels.
@@ -355,7 +367,7 @@ func configure_opening_fan(source:Node3D)->void:
 			wetbed_tributary_recipe=tributary_wetbed_recipe(profile)
 			# Never render a legacy mask on an active but unknown source plan.
 			wetbed_active=not wetbed_lower_recipe.has("invalid") and not wetbed_tributary_recipe.has("invalid")
-			wetbank_surface_active=wetbed_active and ExperimentalFeatures.runtime_requested(&"irish_meadow_bank_surface_review") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_bank_surface_review").is_empty()
+			wetbank_surface_active=wetbed_active and ExperimentalFeatures.runtime_requested(&"irish_meadow_bank_surface_review") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_bank_surface_review").is_empty() and (not bank_eligibility_requested or bank_eligibility!=null)
 	print("IRISH MEADOW HABITAT source ",meadow_source_stats," atlas ",opening_atlas.get_size())
 
 # Independent visual-only daylight candidate. Preserve the existing
@@ -512,6 +524,10 @@ func material(web:bool)->ShaderMaterial:
 		mat.set_shader_parameter("wetbed_natural_banks",natural_banks)
 		mat.set_shader_parameter("wetbed_pool_riffle",pool_riffle)
 		mat.set_shader_parameter("wetbank_surface_review",wetbank_surface_active)
+		if wetbank_surface_active and bank_eligibility!=null:
+			mat.set_shader_parameter("wetbank_eligibility_review",true)
+			mat.set_shader_parameter("wetbank_eligibility_origins",bank_eligibility.origins)
+			mat.set_shader_parameter("wetbank_eligibility_sizes",bank_eligibility.sizes)
 		mat.set_shader_parameter("wetbed_tributary_active",not wetbed_tributary_recipe.is_empty())
 		for key in wetbed_tributary_recipe:mat.set_shader_parameter(key,wetbed_tributary_recipe[key])
 		mat.set_shader_parameter("wetbed_lower_active",not wetbed_lower_recipe.is_empty())

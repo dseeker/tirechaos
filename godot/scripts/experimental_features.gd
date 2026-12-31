@@ -81,6 +81,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_meadow_distance_habitat_review","Ireland • natural distant pasture","Continuously reduce far periodic exposed-earth contrast using the shared natural habitat field. Exact close physical dirt and actual wet beds/banks retained. Requires whole-map meadow habitat; restart to change.",false,Support.ANY,["--irish-meadow-distance-habitat-review"],["--no-irish-meadow-distance-habitat-review"]),
 			Definition.new(&"irish_meadow_wetbed_review","Ireland • physical wetbed sediment","Real metric mud and stone PBR on actual submerged terrain only. Requires rolling meadow, whole-map habitat and exact wetland visual LOD; dry ground and physics unchanged. Restart to change.",false,Support.ANY,["--irish-meadow-wetbed-review"],["--no-irish-meadow-wetbed-review"],[],["res://assets/terrain/highland_survey/wet_mud_albedo.jpg","res://assets/terrain/highland_survey/wet_mud_normal.jpg","res://assets/terrain/highland_survey/wet_mud_orm.jpg"]),
 			Definition.new(&"irish_meadow_bank_surface_review","Ireland • natural damp bank material","Optional narrow actual shoreline damp turf and limited exposed sediment transition; real water geometry, wetbed, collisions and scoring unchanged.",false,Support.ANY,["--irish-meadow-bank-surface-review"],["--no-irish-meadow-bank-surface-review"]),
+			Definition.new(&"irish_meadow_bank_eligibility_review","Ireland • physical wet-neighbour bank mask","Optional conservative local dry bank material eligibility from live physical water geometry. No new asset, sampler or collision changes.",false,Support.ANY,["--irish-meadow-bank-eligibility-review"],["--no-irish-meadow-bank-eligibility-review"]),
 			Definition.new(&"irish_meadow_daylight_review","Ireland • meadow daylight","Separate neutral daylight and lighter natural aerial haze, retaining actual HDR panorama and solar direction. Restart to change.",false,Support.ANY,["--irish-meadow-daylight-review"],["--no-irish-meadow-daylight-review"]),
 			Definition.new(&"irish_clear_distance_fog_review","Ireland • clear distant field visibility","Optional native Forward+ lighter distance haze in ordinary regional Irish meadow daylight only. Retains physical terrain, light, exposure, fog colour and all gameplay. Requires meadow daylight; restart to change.",false,Support.FORWARD_PLUS,["--irish-clear-distance-fog-review"],["--no-irish-clear-distance-fog-review"]),
 			Definition.new(&"irish_meadow_afternoon_review","Ireland • clear afternoon sunlight","Optional real low-sun clear sky, matched direct source and reflections, stronger ridge contrast. Native-only review; original cloud-rich sky remains default. Restart to change.",false,Support.DESKTOP,["--irish-meadow-afternoon-review"],["--no-irish-meadow-afternoon-review"],[],["res://assets/skies/rustig_koppie_puresky.hdr"]),
@@ -162,6 +163,7 @@ static func _dependency(id:StringName)->StringName:
 static func _dependencies(id:StringName)->Array[StringName]:
 	if id==&"irish_near_meadow_landforms":return [&"irish_starter_terrain_review",&"irish_opw_field_relief"]
 	if id==&"irish_meadow_bank_surface_review":return [&"irish_meadow_wetbed_review",&"irish_meadow_natural_banks"]
+	if id==&"irish_meadow_bank_eligibility_review":return [&"irish_meadow_bank_surface_review"]
 	if id==&"irish_satellite_field_macro_review":return [&"irish_mapped_field_pattern_review",&"irish_field_material_review"]
 	if id==&"first_career_close_pair_review":return [&"first_career_impact_feedback",&"skate_handheld_review"]
 	if id==&"irish_lower_brook_meander":return [&"irish_meadow_pool_riffle",&"irish_opw_field_relief"]
@@ -179,6 +181,7 @@ static func _dependency_reason(id:StringName)->String:
 	if id==&"irish_actual_riparian_margin_review":return "Enable Ireland actual mapped working fields first • saved dry riparian choice is retained"
 	if id==&"irish_opengrass_rich_near_canopy_review":return "Enable Ireland actual photoleaf and calibrated OpenGrass art first • saved rich canopy choice is retained"
 	if id==&"irish_meadow_bank_surface_review":return "Enable Ireland actual wetbed sediment and natural banks first • saved bank choice retained"
+	if id==&"irish_meadow_bank_eligibility_review":return "Enable Ireland natural damp bank material first • saved eligibility choice retained"
 	if id==&"irish_meadow_tributary":return "Enable Ireland lower brook first • saved tributary choice is retained"
 	if id==&"irish_meadow_bank_landforms":return "Enable Ireland lower brook first • saved bank terrain choice is retained"
 	if id==&"irish_field_material_distance_review":return "Enable Ireland actual source field materials first • saved distance detail retained"
