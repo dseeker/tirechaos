@@ -9,6 +9,19 @@ var storm_bar:=false
 # Retain a tiny read-only event snapshot so asynchronous browser screenshots
 # and slow software renderers cannot miss the game's genuine result transition.
 var descent_events:Dictionary={}
+# QA-only actual physical samples, no gameplay or camera mutation.
+var wetbed_motion:Array[Dictionary]=[]
+var wetbed_run:=-1
+const WETBED_TICKS:=[30,60,90,120,150,180,210,240,300,360]
+func _physics_process(_delta:float)->void:
+	if not qa:return
+	var scene:=get_tree().current_scene
+	if scene==null or not "world" in scene or not scene.world is MountainWorld or scene.world.biome!=0 or not "exploration_mode" in scene or not scene.exploration_mode or scene.state!="RUNNING":return
+	if scene.run_id!=wetbed_run:wetbed_run=scene.run_id;wetbed_motion.clear()
+	var k:int=scene.tick
+	if k not in WETBED_TICKS or (not wetbed_motion.is_empty() and int(wetbed_motion[-1].tick)==k):return
+	var p:Vector3=scene.tire.position;var v:Vector3=scene.tire.linear_velocity
+	wetbed_motion.append({"tick":k,"p":[p.x,p.y,p.z],"v":[v.x,v.y,v.z],"wet":scene.in_water,"surface":scene.surface_name,"site":scene.active_water_site,"entries":scene.water_entries,"state":scene.state})
 const QA_DESCENT_EVENTS: Array[String]=[
 	"run_complete","career_auto_countdown","career_auto_return","career_auto_cancel","meadow_bake_loaded","meadow_bake_fallback"
 ]
@@ -158,6 +171,20 @@ func _process(delta:float) -> void:
 		status["shadow_projection"]={"backend":"directional_shadow_map","shadow_map_enabled":mapped}
 	if "world" in scene and is_instance_valid(scene.world) and scene.world is MountainWorld:
 		status["world_targets"]=scene.world.target_count
+		# Existing explicit browser QA only: actual material/source binds and
+		# actual ordinary map control coordinates, never a JS setter.
+		var actual_world:MountainWorld=scene.world
+		if actual_world.biome==0 and actual_world.regional_landcover_art!=null and actual_world.ground_material!=null:
+			var art:=actual_world.regional_landcover_art as RegionalLandcoverArt;var mat:=actual_world.ground_material as ShaderMaterial
+			var texs:Array=[]
+			if art.wetbed_active:
+				for key in ["color","normal","orm"]:
+					var tex:=mat.get_shader_parameter("wetbed_"+key) as Texture2D
+					texs.append({"key":key,"path":tex.resource_path if tex!=null else "","size":[tex.get_width(),tex.get_height()] if tex!=null else []})
+			status["wetbed_qa_actual"]={"active":art.wetbed_active,"shader":mat.shader.resource_path,"textures":texs,"sites":art.wetbed_sites.size(),"motion":wetbed_motion}
+		if "exploration_panel" in scene and is_instance_valid(scene.exploration_panel):
+			var panel:FreeExplorePanel=scene.exploration_panel;var vr:=get_viewport().get_visible_rect();var obs=preload("res://scripts/web_desktop_p0_observer_qa.gd")
+			status["wetbed_qa_map"]={"visible":panel.visible,"busy":panel.busy,"selected":[panel.map.selected.x,panel.map.selected.y] if panel.map.selected.is_finite() else [],"x":obs.control(panel.x_spin.get_line_edit(),vr),"z":obs.control(panel.z_spin.get_line_edit(),vr),"scroll":obs.control(panel.controls_scroll,vr),"confirm":obs.control(panel.confirm_button,vr),"status":panel.status.text}
 		if is_instance_valid(scene.world.irish_meadow):
 			var meadow=scene.world.irish_meadow
 			status["actual_meadow_backend"]={"baked":meadow.baked_plan!=null,"layout_backend":meadow.baked_plan.layout_backend if meadow.baked_plan!=null else "live_placement"}
