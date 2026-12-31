@@ -63,6 +63,7 @@ var slow_enabled:=true
 var wildlife_orbit:=WildlifeImpactOrbit.new()
 var impact_cinematic:=ImpactCinematic.new()
 var fixed_space_cinematic_gate:=FixedSpaceCinematicGate.new()
+var fixed_camera_presentation:=FixedCameraPresentation.new()
 var automatic_cinematics_used:=0
 var first_career_contact_used:bool=false
 const MAX_AUTO_CINEMATICS:=3
@@ -278,6 +279,8 @@ func _ready() -> void:
 	if everest_returning and is_instance_valid(career_panel):career_panel.call_deferred("toggle")
 
 func _exit_tree() -> void:
+	if is_instance_valid(fixed_camera_presentation.proxy) and is_instance_valid(lens_fx):lens_fx.clear()
+	fixed_camera_presentation.close(camera)
 	fixed_space_cinematic_gate.close_space()
 	Engine.time_scale=1.0
 	trace.close()
@@ -311,6 +314,7 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 		career.start_stage()
 		career_hits.reset(index)
 	if reset_campaign: campaign_score=0
+	_release_fixed_camera()
 	fixed_space_cinematic_gate.close_space()
 	if is_instance_valid(world):
 		remove_child(world)
@@ -470,6 +474,7 @@ func _remove_tire() -> void:
 		tire=null
 
 func prepare() -> void:
+	fixed_camera_presentation.reset_pose()
 	fixed_space_cinematic_gate.restore(true)
 	auto_return_remaining=-1.0
 	auto_return_elapsed=0.0
@@ -1692,19 +1697,58 @@ func _advance_cinematic_physics_clock(solver_delta:float)->bool:
 		event("cinematic_physics_clock_sample",detail)
 	return allow
 
+func _fixed_camera_presentation_enabled()->bool:
+	return ExperimentalFeatures.runtime_requested(&"irish_fixed_camera_presentation_review") and _fixed_space_cinematic_gate_enabled() and not replaying
+
+func _release_fixed_camera()->void:
+	if is_instance_valid(fixed_camera_presentation.proxy) and is_instance_valid(lens_fx):lens_fx.clear()
+	fixed_camera_presentation.release(camera)
+
+func _step_fixed_camera()->void:
+	# Canonical camera uses actual current physics state, not the previously
+	# interpolated render view. Real-time 120Hz even during withheld Jolt
+	# steps, so cinematic orbit/lens/handheld lag do not freeze with the tire.
+	var real_step:=1./float(Engine.physics_ticks_per_second)
+	var settings:=get_node_or_null("/root/PlayerSettings")
+	if is_instance_valid(settings):
+		var values:Variant=settings.get("values")
+		if values is Dictionary:
+			camera.reduce_motion=bool(values.get("reduce_motion",false))
+			camera.lens_effect_strength=clampf(float(values.get("lens_strength",1.)),0.,1.)
+	if state=="READY":camera.last_forward=Vector3(cos(aim),0,sin(aim))
+	if impact_cinematic.active:
+		camera.update_impact_cinematic(impact_cinematic,real_step,tire.position,tire.linear_velocity,world,tire.global_basis,float(effective_spec().width),impact_cinematic.elapsed)
+		impact_cinematic.marker_clock-=real_step
+		if impact_cinematic.marker_clock<=0.:
+			impact_cinematic.marker_clock=.20
+			event("impact_cinematic_sample",impact_cinematic.snapshot(camera,tire.position))
+	elif wildlife_orbit.active:
+		wildlife_orbit.render_physics_pose(real_step,camera,tire.global_position,world,1.)
+	else:
+		camera.update_camera(real_step,tire.position,tire.linear_velocity,state=="RUNNING",world)
+	if int(camera.shot)!=previous_shot:
+		previous_shot=int(camera.shot)
+		event("camera_cut",{"shot":camera.shot,"position":LabTrace.vec(camera.position),"fov":camera.fov,"lens":camera.lens_snapshot(),"director":camera.director_snapshot()})
+	if not is_instance_valid(fixed_camera_presentation.proxy) and is_instance_valid(lens_fx):lens_fx.clear()
+	fixed_camera_presentation.capture_tick(camera,world.exposure,trace.path,trace.session_index)
+
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(tire) or not is_instance_valid(world) or paused or replaying:
 		fixed_space_cinematic_gate.restore()
 		return
+	var allow_step:=true
 	if _physics_cinematic_clock_enabled():
 		# On withheld ticks the entire ordinary gameplay, AI, water,
 		# force/score/rest/time and regional streaming step is skipped.
 		# A callback already flushed from a prior permitted solver step is
 		# genuine and remains attributed to its actual active-step index.
-		if not _advance_cinematic_physics_clock(delta):return
+		allow_step=_advance_cinematic_physics_clock(delta)
 	else:
 		fixed_space_cinematic_gate.restore(true)
 		if tire.has_meta("irish_fixed_space_active_step"):tire.remove_meta("irish_fixed_space_active_step")
+	if _fixed_camera_presentation_enabled():_step_fixed_camera()
+	elif is_instance_valid(fixed_camera_presentation.proxy):_release_fixed_camera()
+	if not allow_step:return
 	var motion:=clampf(tire.linear_velocity.length()/8.0,0.0,1.0) if state=="RUNNING" else 0.0
 	if is_instance_valid(world.caldera_lava_geometry):
 		var lava_spec:=effective_spec();world.caldera_lava_geometry.set_subject(tire.position,float(lava_spec.radius),float(lava_spec.width))
@@ -1859,6 +1903,7 @@ func _process(delta: float) -> void:
 	var tick_owned:=_physics_cinematic_clock_enabled()
 	impact_clock=maxf(0.0,impact_clock-unscaled)
 	if replaying:
+		if is_instance_valid(fixed_camera_presentation.proxy):_release_fixed_camera()
 		foley.update_roll(0.0,false,biome)
 		_play_replay(unscaled)
 		_update_lens_fx(unscaled)
@@ -1889,8 +1934,13 @@ func _process(delta: float) -> void:
 			slow_time=0.0
 			event("slow_motion_exit",{"reason":"manual_or_comfort"})
 	if state=="READY":
-		camera.last_forward=Vector3(cos(aim),0,sin(aim))
+		if not _fixed_camera_presentation_enabled():camera.last_forward=Vector3(cos(aim),0,sin(aim))
 		challenges.update_ready(unscaled)
+	if _fixed_camera_presentation_enabled():
+		fixed_camera_presentation.render(Engine.get_physics_interpolation_fraction())
+		_update_lens_fx(unscaled)
+		_update_hud()
+		return
 	if not tick_owned:impact_cinematic.step_clock(cinematic_dt)
 	if impact_cinematic.active:
 		var visual_elapsed:float=impact_cinematic.interpolated_elapsed(Engine.get_physics_interpolation_fraction()) if tick_owned else -1.
@@ -1946,7 +1996,8 @@ func _update_lens_fx(dt: float) -> void:
 			camera.lens_effect_strength=intensity
 			camera.reduce_motion=bool(values.get("reduce_motion",false))
 			enabled=enabled and not camera.reduce_motion
-	lens_fx.refresh(dt,camera.lens.profile,enabled,intensity,camera,world,tier,compatibility)
+	var render_camera:Camera3D=fixed_camera_presentation.proxy if is_instance_valid(fixed_camera_presentation.proxy) else camera
+	lens_fx.refresh(dt,camera.lens.profile,enabled,intensity,render_camera,world,tier,compatibility)
 
 func _finish(reason: String) -> void:
 	if state!="RUNNING": return

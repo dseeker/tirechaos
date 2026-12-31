@@ -41,6 +41,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"material_shard_tier","Material-specific impact fragments","Irregular textured solid fragments tumble among fine contact particles. Requires textured surface effects.",false,Support.ANY,["--material-shard-tier"],["--legacy-decorative-contact-mesh","--no-material-shard-tier"],[],["res://assets/impact_fx/contact_chips.png"]),
 			Definition.new(&"impact_physics_clock_review","Cinematics • physics-tick slow-motion clock","Optional clean-career automatic impact and wildlife slow-motion envelopes owned by the unscaled actual physics tick, with independent interpolated render camera. Original stock clock remains default; restart to change.",false,Support.ANY,["--impact-physics-clock-review"],["--no-impact-physics-clock-review"]),
 			Definition.new(&"impact_fixed_space_gate_review","Cinematics • fixed-step Jolt space playback","Optional desktop clean-Ireland fixed-step Jolt slow motion: actual solver and gameplay steps are withheld together under a deterministic cinematic envelope. No global time-scale change or trajectory correction. Restart to change.",false,Support.DESKTOP,["--impact-fixed-space-gate-review"],["--no-impact-fixed-space-gate-review"]),
+			Definition.new(&"irish_fixed_camera_presentation_review","Cinematics • fixed rig and interpolated view","Optional actual unscaled 120Hz Ireland camera rig with independent interpolated render-only Camera3D and physical lens. Requires fixed-space pacing; no simulation or score change. Restart to change.",false,Support.DESKTOP,["--irish-fixed-camera-presentation-review"],["--no-irish-fixed-camera-presentation-review"]),
 			Definition.new(&"first_career_impact_feedback","First career impact • cinematic feedback","Optional short auto-director close orbit and existing material cue on the first meaningful newly scored direct solver prop hit for the child tire in Irish clean career. Manual camera, comfort, physics and normal scoring unchanged.",false,Support.ANY,["--first-career-impact-feedback"],["--no-first-career-impact-feedback"],[],[]),
 			Definition.new(&"irish_living_meadow","Ireland • living meadow habitat","Optional close source grass, natural flower patches, tiny articulated butterflies and high scenic corvids. Existing physical wildlife and scoring stay unchanged.",false,Support.ANY,["--irish-living-meadow"],["--no-irish-living-meadow"],[],["res://assets/irish_surface/grass_medium_01.glb","res://assets/irish_surface/dandelion_01.glb","res://assets/irish_surface/shrub_03.glb","res://assets/models/upland_ground/grass_medium_02-near.glb","res://assets/models/upland_ground/grass_medium_01_padded_color.png","res://assets/models/upland_ground/grass_medium_02_padded_color.png","res://assets/models/hooded-crow.glb"]),
 			Definition.new(&"irish_lush_pasture","Ireland • true-scale dense pasture","Optional contiguous CC0 source lawn/flowers and real measured visual tread compression. Requires Living Meadow; original physics and scoring unchanged.",false,Support.ANY,["--irish-lush-pasture"],["--no-irish-lush-pasture"],[],["res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod1.glb","res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod2.glb","res://assets/models/irish_mosaic/wildflower-patch/wildflower-patch_lod2.glb","res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb"]),
@@ -92,6 +93,7 @@ static func validate(values:Dictionary)->Dictionary:
 	return result
 
 static func _dependency(id:StringName)->StringName:
+	if id==&"irish_fixed_camera_presentation_review":return &"impact_fixed_space_gate_review"
 	if id==&"material_shard_tier":return &"surface_fx_textured"
 	if id==&"irish_lush_pasture" or id==&"irish_habitat_mosaic":return &"irish_living_meadow"
 	if id==&"irish_pasture_render_detail":return &"irish_lush_pasture"
@@ -101,6 +103,7 @@ static func _dependency(id:StringName)->StringName:
 	return &""
 
 static func _dependency_reason(id:StringName)->String:
+	if id==&"irish_fixed_camera_presentation_review":return "Enable fixed-step Jolt space playback first • saved camera choice retained"
 	if id==&"material_shard_tier":return "Enable Textured surface and contact effects first • saved fragment choice is retained"
 	if _dependency(id)==&"irish_living_meadow":return "Enable Ireland Living Meadow first • saved habitat choice is retained"
 	if id==&"irish_pasture_render_detail":return "Enable Ireland true-scale dense pasture and Living Meadow first • saved detail choice is retained"
