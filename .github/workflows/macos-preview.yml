@@ -3,8 +3,6 @@ name: Godot macOS Apple Silicon preview
 on:
   workflow_dispatch:
   workflow_call:
-  push:
-    branches: [godot/macos-arm64-preview]
 
 permissions:
   contents: read
