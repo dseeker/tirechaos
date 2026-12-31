@@ -1,0 +1,261 @@
+{
+  "provider": "Tevy",
+  "model": "hazel-shrub",
+  "source_page": "https://tevy.dev/models/hazel-shrub",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "version_date": "2026-10-26",
+  "dimensions_m": [
+    6.9,
+    4.63,
+    5.98
+  ],
+  "role": "multi-stem native hedgerow woody shrub",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal RGBA32, pngjs 7.0.0. Source dequantization and exact indices/node transforms; original alpha and nontransparent RGB unchanged. Only wholly transparent RGB in masked base-color atlases receives source-edge padding.",
+  "lods": [
+    {
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/hazel-shrub/v1/lod0.glb",
+      "source_sha256": "25408075168c11a8642abf2e90327f916af7075a4f57b33b18223f40c7bb79b6",
+      "source_bytes": 842352,
+      "textures": [],
+      "source_triangle_count": 11672,
+      "source_meshes": [
+        {
+          "name": "leaves",
+          "primitives": [
+            {
+              "triangles": 6288,
+              "vertex_count": 9432,
+              "index_sha": "877cc3b3a7188dbe7f7bd17cec13c8a0a5fdc4983ddadb1d3e9004ca9be82998",
+              "position_sha": "b6b9ee5b9274ad77c33f214039d48ce821140db602a2678d4d105a3ce5ff6f23",
+              "material": "hazel_leaves_0"
+            }
+          ]
+        },
+        {
+          "name": "stems",
+          "primitives": [
+            {
+              "triangles": 2484,
+              "vertex_count": 1715,
+              "index_sha": "b8735181137bad939e4d9946a2628ad404b1ed34b6c2da62e4740500d6951df7",
+              "position_sha": "b0802f49fd012708efbd9817da98ee9482e42b7b083ef4ccf1772b1977b205fd",
+              "material": "hazel_bark_0"
+            },
+            {
+              "triangles": 2820,
+              "vertex_count": 2417,
+              "index_sha": "79e90a34f4d3098d269fe0fa7e3cd114c30f7a6a06b7c3510f4c786a658e7b69",
+              "position_sha": "eaad49ec02a1daf80a1fd6033e4aa4b42fada7a557c2f6040f0b0ff667cee844",
+              "material": "hazel_twig_0"
+            }
+          ]
+        },
+        {
+          "name": "stool",
+          "primitives": [
+            {
+              "triangles": 80,
+              "vertex_count": 55,
+              "index_sha": "c646098f5315789a0e442469d0be9d50cdbde96b25eead5214f92f0301706125",
+              "position_sha": "7d55c589dc60d5318958f23775a2ee216e5ebec4e2b6286e162ad2590c71fac5",
+              "material": "hazel_bark_0"
+            }
+          ]
+        }
+      ],
+      "runtime": false
+    },
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/hazel-shrub/v1/lod1.glb",
+      "source_sha256": "f99a1c396f82d554b88dc51cc05856f3abeb27c0f07664e4e0f31896bb225c91",
+      "source_bytes": 253452,
+      "textures": [
+        {
+          "name": "hazel_leaves_normal_256",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "382cecbfb505ca78ad85502da5318bc4edb3f5b1474a6e0e60aee5a408cc93bc",
+          "source_ktx2_sha256": "caa05cb35bc8bd6c178648d23f7a3433de2fc564df2d0a7021d5865a6bdbce1a",
+          "masked_source_color": false
+        },
+        {
+          "name": "hazel_leaves_color_512",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.2305755615234375,
+          "decoded_png_sha256": "f0419852e07924894795e46ea93cc5acdf6b31dce4312cc42ed8fc291e514882",
+          "source_ktx2_sha256": "a00097eb76fe9f15bc8d54dc2e3ad41f8c260499b64f9c375d11689f5520e96c",
+          "masked_source_color": true
+        },
+        {
+          "name": "hazel_bark_normal_32",
+          "width": 32,
+          "height": 128,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "063a49c8844d87ea072c5778437b309e81ddf5d450c08800fcaef2bb26b04902",
+          "source_ktx2_sha256": "a2338d8744a5aaef5147641265bf3f3a879830514143587a9622af879eea2d5c",
+          "masked_source_color": false
+        },
+        {
+          "name": "hazel_bark_color_32",
+          "width": 32,
+          "height": 128,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "14cba10914d300c2e4d3481df67d1fcf13aa73c35310b0dc72787b63fee61356",
+          "source_ktx2_sha256": "13ba5345765aac22b0c7ee0ee4588ed9146e4445a82e4286636a9c123534ccc5",
+          "masked_source_color": false
+        }
+      ],
+      "source_triangle_count": 2554,
+      "source_meshes": [
+        {
+          "name": "leaves_lod1",
+          "primitives": [
+            {
+              "triangles": 1066,
+              "vertex_count": 2132,
+              "index_sha": "26b836c8f2bb82743437f93a62610d5c44eab2b89960face69b6a11f7d259c1d",
+              "position_sha": "9a9fa6a790926ae60711d3a641c57a4b1368867a7e46ce977f3e5d4593f9998d",
+              "material": "hazel_leaves_1"
+            }
+          ]
+        },
+        {
+          "name": "stems_lod1",
+          "primitives": [
+            {
+              "triangles": 968,
+              "vertex_count": 795,
+              "index_sha": "f6fb683840f6c46203ba521893ffbc854dd2a00590436a54683b1aa3cbb79f4c",
+              "position_sha": "086d4a376413893fd996f9f4ac069a8afa11865b738af5eb18814bb8a9a0c125",
+              "material": "hazel_bark_1"
+            },
+            {
+              "triangles": 492,
+              "vertex_count": 492,
+              "index_sha": "6aed626a0cd9731b7a1dcc3d5575509274dd04b67095e520eea6a941c19ec227",
+              "position_sha": "9369a48e02fb295b5e382a895221653b5ff7f601f76e0e86954df8a0226c1058",
+              "material": "hazel_twig_1"
+            }
+          ]
+        },
+        {
+          "name": "stool_lod1",
+          "primitives": [
+            {
+              "triangles": 28,
+              "vertex_count": 24,
+              "index_sha": "488da8eb8cfdd79e389d48a491fca69b98d337ba910654a78b2315272c5ca681",
+              "position_sha": "b5b8a95d318872d966d051f2331d6df83437ff8a2a0369101a86a134639c1e70",
+              "material": "hazel_bark_1"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "fe168af3b671d0e2c316e39e4afceab628b699daa2af913d48441a79440a593f",
+      "converted_bytes": 412436,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/hazel-shrub/v1/lod2.glb",
+      "source_sha256": "64cae6a617c34e83efcd3db9d03976ca334c6327da91b7eb9817248747d2d789",
+      "source_bytes": 97288,
+      "textures": [
+        {
+          "name": "hazel_leaves_normal_128",
+          "width": 128,
+          "height": 128,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "e991a2f07c48585a7a469426dbd37dce17c613a0fe298650b47d3f427c711a9c",
+          "source_ktx2_sha256": "919a408ff42a447267e3520e59314c5a82ebb21a03f7943af3708ae3b9e3e6bf",
+          "masked_source_color": false
+        },
+        {
+          "name": "hazel_leaves_color_256",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.2523651123046875,
+          "decoded_png_sha256": "ffd981c119e8ef5d65dda5a93b974fb56b937deafe933b056056e2607c5c1515",
+          "source_ktx2_sha256": "41b2b1e8afbb993a128db0b43876d1c3fffc76a5d5011c867268aa0a2954bb14",
+          "masked_source_color": true
+        },
+        {
+          "name": "hazel_bark_normal_16",
+          "width": 16,
+          "height": 64,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "3cc74714ad789d70329184d8b734a6abbe10303d6613e9dcb02a4d4338ee9052",
+          "source_ktx2_sha256": "bdcaad445d2a3d727e21eb8fb42bccade7afa822fcf4748bdba84f4c6aea98a4",
+          "masked_source_color": false
+        },
+        {
+          "name": "hazel_bark_color_16",
+          "width": 16,
+          "height": 64,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "a0b78786f4a65273ad37a20cb272ee405eaa035b82673b951a11ff2dbed4a2e8",
+          "source_ktx2_sha256": "7da83c818ca453fb8c9a1c5d7f863a7acc25563690e7e4deca47c12f52b65443",
+          "masked_source_color": false
+        }
+      ],
+      "source_triangle_count": 1070,
+      "source_meshes": [
+        {
+          "name": "leaves_lod2",
+          "primitives": [
+            {
+              "triangles": 516,
+              "vertex_count": 1032,
+              "index_sha": "b953389c5b3641118819d5a33843abedee758a160c421230c4962fc1540f1e95",
+              "position_sha": "b992054c4b1583eac5fba7f8a4e98652b1993d5f1b241fd7ec19210771fffea4",
+              "material": "hazel_leaves_2"
+            }
+          ]
+        },
+        {
+          "name": "stems_lod2",
+          "primitives": [
+            {
+              "triangles": 534,
+              "vertex_count": 508,
+              "index_sha": "253339ff549e8c814c38f24e0d7d611c4b8791ef1c6692da11bf4044821bdd0a",
+              "position_sha": "cea020ff1a546d4db6812ff874cee666a484bcf8d62528624fcef7dfdce5e513",
+              "material": "hazel_bark_2"
+            }
+          ]
+        },
+        {
+          "name": "stool_lod2",
+          "primitives": [
+            {
+              "triangles": 20,
+              "vertex_count": 18,
+              "index_sha": "4105cb4ac5899ca28c425d5bc003167fcfd2c34c6d6a9026222d6bbc0f757d52",
+              "position_sha": "86e8dc22110829a284297de75d6a26fd6e3865fb17db6cf2ad295aff31f4e6d5",
+              "material": "hazel_bark_2"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "100c7871d619681fb9d052b13a50764c14038d2c90a2be45bfeccef0a3fff231",
+      "converted_bytes": 159532,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    }
+  ]
+}

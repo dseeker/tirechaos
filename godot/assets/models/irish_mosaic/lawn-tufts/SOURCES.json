@@ -1,0 +1,134 @@
+{
+  "provider": "Tevy",
+  "model": "lawn-tufts",
+  "source_page": "https://tevy.dev/models/lawn-tufts",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "dimensions_m": [
+    1.03,
+    0.12,
+    1.02
+  ],
+  "role": "low tileable lawn source, 5–12cm",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal RGBA32, pngjs 7.0.0. Source dequantization and exact indices/node transforms; original alpha and nontransparent RGB unchanged. Only wholly transparent RGB in masked base-color atlases receives source-edge padding.",
+  "lods": [
+    {
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/lawn-tufts/v1/lod0.glb",
+      "source_sha256": "97cc610a0fe6795757199b22f9793304dd62b04a4db3b3a14578ad70da38e465",
+      "source_bytes": 295444,
+      "textures": [],
+      "source_triangle_count": 4096,
+      "source_meshes": [
+        {
+          "name": "lawn",
+          "primitives": [
+            {
+              "triangles": 4096,
+              "vertex_count": 7494,
+              "index_sha": "3a635aebd11f9c1d40dc328e4ab32a10c8eb8f6691e8030d82fcd1c77e750b25",
+              "position_sha": "8f99b75dc4f138f4c1455c62b99d7b7afa73f6b481998826e1caaa2ecb7968d9",
+              "material": "lawn"
+            }
+          ]
+        }
+      ],
+      "runtime": false
+    },
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/lawn-tufts/v1/lod1.glb",
+      "source_sha256": "7c367895d924cb4efa2653e46b1215342d969772094d1d3e988b319556492283",
+      "source_bytes": 81908,
+      "textures": [
+        {
+          "name": "lawn_normal_128",
+          "width": 128,
+          "height": 64,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "c3f1dc2ee8283af607eff138d28aaec3e906817ad2352b8eda65d68b82a00e23",
+          "source_ktx2_sha256": "dd6a1a9b9ebb4e31bceeac69b19bac6a955cb3ee582896d1b3101918a8a608fc",
+          "masked_source_color": false
+        },
+        {
+          "name": "lawn_color_512_256",
+          "width": 256,
+          "height": 128,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.523956298828125,
+          "decoded_png_sha256": "cf1aa2471588672f25b9054e1d2270e44663b19c560697a5b1c43b2c017da08a",
+          "source_ktx2_sha256": "3d639fb0203fb84b866a162e3939f8f2bdcd42e5d45a31fd6c5ad9e9a7097c62",
+          "masked_source_color": true
+        }
+      ],
+      "source_triangle_count": 1024,
+      "source_meshes": [
+        {
+          "name": "lawn_lod1",
+          "primitives": [
+            {
+              "triangles": 1024,
+              "vertex_count": 2048,
+              "index_sha": "a571dba5603586ae9d62cf681489d062dd2ae233d0a2c57b742993d98b8ccbdd",
+              "position_sha": "7bc52730d367711d12441e24d7bc1e4956864898c688c628596b1cb45619779c",
+              "material": "lawn_lod1"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "420605538d56c2bdb676db2f89423af092788fa7430853a89eaaae5420050fa0",
+      "converted_bytes": 181956,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/lawn-tufts/v1/lod2.glb",
+      "source_sha256": "c9045d310a448b8c6c8b288e3e4cea26f6e13c86bd20f1ea36e5be172787acb1",
+      "source_bytes": 25664,
+      "textures": [
+        {
+          "name": "lawn_normal_64",
+          "width": 64,
+          "height": 32,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "4b1e0783e38e0ccd9885a49e619402fd84e778d21af6ec78dc7cf1ededd63607",
+          "source_ktx2_sha256": "baafc62c562cfb3e37d88071434fff057dea9936c141917a099120863d37102f",
+          "masked_source_color": false
+        },
+        {
+          "name": "lawn_color_512_128",
+          "width": 128,
+          "height": 64,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.6107177734375,
+          "decoded_png_sha256": "b5be9e657c07d0a14fe4945bc73e8f6766abc010710402fd154ef4c4a89cdf2d",
+          "source_ktx2_sha256": "63ea6ad1d10f6a534d5a2e2c42860a8e88718761e4233053de0ff72c7373e694",
+          "masked_source_color": true
+        }
+      ],
+      "source_triangle_count": 256,
+      "source_meshes": [
+        {
+          "name": "lawn_lod2",
+          "primitives": [
+            {
+              "triangles": 256,
+              "vertex_count": 512,
+              "index_sha": "38027d0f9ab905313f4ce82cd04de591f9ffb2864c2ce1915d31db4352843e47",
+              "position_sha": "2e471bf6a9ff485dcad6c356c7cca3f380cd7a522e30fed64432fbc68ce4f58f",
+              "material": "lawn_lod2"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "2ab2e89645e8b2487a53fbc145ba17b61e5ce17d064f43e1377a915153ab8622",
+      "converted_bytes": 49864,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    }
+  ]
+}

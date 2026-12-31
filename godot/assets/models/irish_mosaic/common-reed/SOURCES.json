@@ -1,0 +1,135 @@
+{
+  "provider": "Tevy",
+  "model": "common-reed",
+  "source_page": "https://tevy.dev/models/common-reed",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "version_date": "2026-10-26",
+  "dimensions_m": [
+    2.84,
+    3.17,
+    2.19
+  ],
+  "role": "flexible real shallow-water and bank foliage",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal RGBA32, pngjs 7.0.0. Source dequantization and exact indices/node transforms; original alpha and nontransparent RGB unchanged. Only wholly transparent RGB in masked base-color atlases receives source-edge padding.",
+  "lods": [
+    {
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/common-reed/v1/lod0.glb",
+      "source_sha256": "b1c835c55230b2b3e9c33ba823a416daafbddfc109b810c4b7b09ecdd58ececf",
+      "source_bytes": 1210800,
+      "textures": [],
+      "source_triangle_count": 17108,
+      "source_meshes": [
+        {
+          "name": "reed",
+          "primitives": [
+            {
+              "triangles": 17108,
+              "vertex_count": 25466,
+              "index_sha": "52cec51a0f34bfdef9b515274cc849a99bcc6708aee8c718a8d47f73075bcdc1",
+              "position_sha": "98c24be2625c9709b034e20186605cdc371759855ca2e720574849766a808c5b",
+              "material": "reed"
+            }
+          ]
+        }
+      ],
+      "runtime": false
+    },
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/common-reed/v1/lod1.glb",
+      "source_sha256": "2f828380660cc87e638e1c360fef6043115ff16dea1e2be61a1c0ac1d294da9c",
+      "source_bytes": 355124,
+      "textures": [
+        {
+          "name": "reed_normal_256",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "e32b416ff06b71f00365c984daafc44b6f8d8a4c825fdb7f6abbcab53d190057",
+          "source_ktx2_sha256": "539c66af247803c3047e320ef020c24e5e190a0effb22ffc70cd52ce8aef32a6",
+          "masked_source_color": false
+        },
+        {
+          "name": "reed_color_1024_512",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.2935142517089844,
+          "decoded_png_sha256": "ae07f8dd3633fa8877fa70877210b0e67b5cfcf4ebb15df088232cee822e9cab",
+          "source_ktx2_sha256": "0ffc6ec4363cd671e88c07343306ff77fa81d6a93df6675dd510a3fcedffbbca",
+          "masked_source_color": true
+        }
+      ],
+      "source_triangle_count": 4040,
+      "source_meshes": [
+        {
+          "name": "reed_lod1",
+          "primitives": [
+            {
+              "triangles": 4040,
+              "vertex_count": 6806,
+              "index_sha": "d97d7610e47bcb409f564bf5c40a1927767e433cd9a0fdafd406f2149686c040",
+              "position_sha": "acfe973693b60c5096bde0c783ce9978c0c74c6436562b782370ee8a81da7ac4",
+              "material": "reed_lod1"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "b507b5abe97ba009a25804c2101877154576dffc8f52497782056a279a552b41",
+      "converted_bytes": 693700,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/common-reed/v1/lod2.glb",
+      "source_sha256": "b1d5e6fc9f3d931a9f5f31a87e447c640c6c8cad6ea995016dd4b0799c300349",
+      "source_bytes": 183936,
+      "textures": [
+        {
+          "name": "reed_impostor_normal",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "478453336c7c01e4229c5dc9f809f20da704b32a8d0404bba9f0748ff9b3c044",
+          "source_ktx2_sha256": "d4f5cd69ee528bdfa5b2a9ce2db362648e4dcf51f249ce76f000e1fc56118ef1",
+          "masked_source_color": false
+        },
+        {
+          "name": "reed_impostor_color",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.15973281860351562,
+          "decoded_png_sha256": "86e058a133912ad57c0ef3bd3ed3296d38c16e99dabeeda2ac88c88339496ae9",
+          "source_ktx2_sha256": "35b191e949227b27a35453bc7cd2ea72ebca74f7e3e0409517671702622576d7",
+          "masked_source_color": true
+        }
+      ],
+      "source_triangle_count": 72,
+      "source_meshes": [
+        {
+          "name": "reed_lod2",
+          "primitives": [
+            {
+              "triangles": 72,
+              "vertex_count": 88,
+              "index_sha": "b55167856d21e250cf984d36e7cf68e61a143a8487357e7713bf69b017db584b",
+              "position_sha": "a572050aca0a90ac565b68f0f87af886badef65d3011544d35c6c6536a870e30",
+              "material": "reed_far"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "f540c5367bc8eec978043b8f4ea5454e21edfa90010ea9f31279df40e9a822bf",
+      "converted_bytes": 234428,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    }
+  ]
+}

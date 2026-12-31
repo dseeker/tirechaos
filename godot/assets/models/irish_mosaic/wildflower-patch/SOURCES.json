@@ -1,0 +1,134 @@
+{
+  "provider": "Tevy",
+  "model": "wildflower-patch",
+  "source_page": "https://tevy.dev/models/wildflower-patch",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "dimensions_m": [
+    1.19,
+    0.54,
+    1.14
+  ],
+  "role": "meadow wildflower islands",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal RGBA32, pngjs 7.0.0. Source dequantization and exact indices/node transforms; original alpha and nontransparent RGB unchanged. Only wholly transparent RGB in masked base-color atlases receives source-edge padding.",
+  "lods": [
+    {
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/wildflower-patch/v1/lod0.glb",
+      "source_sha256": "8fd2262da4a62e4d16c97f4bfd24c0aff1498f08fa34c3245cee13a40aefc096",
+      "source_bytes": 586924,
+      "textures": [],
+      "source_triangle_count": 3860,
+      "source_meshes": [
+        {
+          "name": "wildflower",
+          "primitives": [
+            {
+              "triangles": 3860,
+              "vertex_count": 6534,
+              "index_sha": "9ea7e419eb025d15e8b7e56965af899c2e541376403784e385b31708f55e711c",
+              "position_sha": "875c2b3a5be8da06372bb2c510ab9572be380e25df44a22a1b51067424e3128f",
+              "material": "wildflower"
+            }
+          ]
+        }
+      ],
+      "runtime": false
+    },
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/wildflower-patch/v1/lod1.glb",
+      "source_sha256": "52a0dc6f441b435c42e2f41edfddac5212881b17d294541d52b13ae192d8ac3b",
+      "source_bytes": 235168,
+      "textures": [
+        {
+          "name": "wildflower_normal",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "693d2fabfb4d2768cb06dca2e2755d7bd399a5a79a56ea4a28ace6f8aff73975",
+          "source_ktx2_sha256": "7a45aa5aece8e84ca3e42c3e325c383cacf093adaaa6c34060ed5f9a5a7a9214",
+          "masked_source_color": false
+        },
+        {
+          "name": "wildflower_color_1024_512",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.20480728149414062,
+          "decoded_png_sha256": "c045e2a9b4f7301628166f2a562addd08577ab4dd1b6131fef275f94d4ba7e06",
+          "source_ktx2_sha256": "c9273efb3043468dfb4cb294a779ea735d6ef30dfce584c091a31b82a8a04e51",
+          "masked_source_color": true
+        }
+      ],
+      "source_triangle_count": 1236,
+      "source_meshes": [
+        {
+          "name": "wildflower_lod1",
+          "primitives": [
+            {
+              "triangles": 1236,
+              "vertex_count": 2203,
+              "index_sha": "f01927612abb39f8950d78654f9a40c767ec860009cdcf7737bee7e6f011b155",
+              "position_sha": "7077cf7da39aca72c6734b942c1c684a47629e54f42d6085d1b255e6740e450b",
+              "material": "wildflower_lod1"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "fbc7db1dc335a89fdee1b87a3519e0439eb63af36b9672c1de69847c42247e55",
+      "converted_bytes": 327544,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/wildflower-patch/v1/lod2.glb",
+      "source_sha256": "39ed1a7d8b31967018d48ef38bc2b5f89b9e2d27ddf2c864385039b45a688c29",
+      "source_bytes": 81056,
+      "textures": [
+        {
+          "name": "wildflower_normal_128",
+          "width": 128,
+          "height": 128,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "326758f39a8709092ca4b35e1c953b969947c3fa5dae750b1dbbcee814771a94",
+          "source_ktx2_sha256": "c3c55b89f343ba2ffdfe533ec3a80879675bb15fda5567d8e2ecfb7eb3330763",
+          "masked_source_color": false
+        },
+        {
+          "name": "wildflower_color_1024_256",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.22625732421875,
+          "decoded_png_sha256": "18936daa5fa9842641e81a9d5e3fb9b80873e38aac09d87dfad7822782be3e4b",
+          "source_ktx2_sha256": "93d541f8a36a8c18ef5a6a17c142c1951bef23ef89e4dda639935e485b01f55e",
+          "masked_source_color": true
+        }
+      ],
+      "source_triangle_count": 500,
+      "source_meshes": [
+        {
+          "name": "wildflower_lod2",
+          "primitives": [
+            {
+              "triangles": 500,
+              "vertex_count": 965,
+              "index_sha": "152884edd4f798ed0a888ae87dfc7f7ce4516025c2b2793b1c29bc84678c8d49",
+              "position_sha": "fdb29c8d975e3d26ed151c1896b1336fc3b35002e2f77ea46e46c3a28c3f76ea",
+              "material": "wildflower_lod2"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "d3f2d650190973e792d85e146927c101ed353578d40834e34910da2bc2b09b59",
+      "converted_bytes": 124820,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    }
+  ]
+}

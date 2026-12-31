@@ -1,0 +1,135 @@
+{
+  "provider": "Tevy",
+  "model": "sedge-tuft",
+  "source_page": "https://tevy.dev/models/sedge-tuft",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "version_date": "2026-11-07",
+  "dimensions_m": [
+    1.14,
+    0.78,
+    1.13
+  ],
+  "role": "flexible humid meadow/shore foliage",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal RGBA32, pngjs 7.0.0. Source dequantization and exact indices/node transforms; original alpha and nontransparent RGB unchanged. Only wholly transparent RGB in masked base-color atlases receives source-edge padding.",
+  "lods": [
+    {
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/sedge-tuft/v1/lod0.glb",
+      "source_sha256": "c05b65f1bdb760be3cc20be8bf48e80f9fe443f68c8e504def748681488498c1",
+      "source_bytes": 147600,
+      "textures": [],
+      "source_triangle_count": 1764,
+      "source_meshes": [
+        {
+          "name": "sedge_tuft",
+          "primitives": [
+            {
+              "triangles": 1764,
+              "vertex_count": 2831,
+              "index_sha": "ec5184faa837414b72d9de9f48d4491f14ab4b451db68160ba5da775a66a7665",
+              "position_sha": "dca060d8b419526a86c861cb31382cb749b83fb07190b8f53bb059879f67fb0c",
+              "material": "swamp_sedge"
+            }
+          ]
+        }
+      ],
+      "runtime": false
+    },
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/sedge-tuft/v1/lod1.glb",
+      "source_sha256": "e20125e9c6490b5a36c6a491a855a9d37f2f34e5b0c38b695e80b2638aa6ead0",
+      "source_bytes": 45328,
+      "textures": [
+        {
+          "name": "swamp_sedge_normal_64",
+          "width": 64,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "cb042e60841c5d315e0cb9d0378b7e33ac20e4573ddeba080335becfc9a45d90",
+          "source_ktx2_sha256": "e41cfdc6f7fb0f5afc8234d69da0bf7aa5e931c7c7602e53cbcaff7cbaef984e",
+          "masked_source_color": false
+        },
+        {
+          "name": "swamp_sedge_color_128",
+          "width": 128,
+          "height": 512,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.151031494140625,
+          "decoded_png_sha256": "3081dbd82b96e714b2a3c4edbeb14345da0c6f5b978003dc0566d8eb3d592155",
+          "source_ktx2_sha256": "7bdb38618b8b90451bd526be9a68b630d04e571d8f4522390ed2e1187307a9c2",
+          "masked_source_color": true
+        }
+      ],
+      "source_triangle_count": 1002,
+      "source_meshes": [
+        {
+          "name": "sedge_tuft_lod1",
+          "primitives": [
+            {
+              "triangles": 1002,
+              "vertex_count": 1551,
+              "index_sha": "9f59f0730ef4f423850cea8814c29d77c60224d3364c4d48eed3cf71b3c9ccf6",
+              "position_sha": "cce4bd0d4fac7c73be443ada6727b36639583aebdf60ef21c3d9dbea3eeae9bd",
+              "material": "swamp_sedge_lod1"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "a8f4ee89dd28c5174cc35f340c329db692b427529a1a424fd93fb7ff57b97290",
+      "converted_bytes": 115068,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/sedge-tuft/v1/lod2.glb",
+      "source_sha256": "818d10993b4a5fc8dc1970eb1b5609ee9b5f39696d5ef6dc1e8f133d7fe04ec5",
+      "source_bytes": 23844,
+      "textures": [
+        {
+          "name": "swamp_sedge_normal_64",
+          "width": 64,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "cb042e60841c5d315e0cb9d0378b7e33ac20e4573ddeba080335becfc9a45d90",
+          "source_ktx2_sha256": "e41cfdc6f7fb0f5afc8234d69da0bf7aa5e931c7c7602e53cbcaff7cbaef984e",
+          "masked_source_color": false
+        },
+        {
+          "name": "swamp_sedge_color_64",
+          "width": 64,
+          "height": 256,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.17864990234375,
+          "decoded_png_sha256": "1733f1b1afff7243c4b49414066a938e0fbb8404a608f1b3c840bfb37148c742",
+          "source_ktx2_sha256": "501a5987b381092e88d7028a373d063ea1d98db2b7de460420595e96e6a99fd1",
+          "masked_source_color": true
+        }
+      ],
+      "source_triangle_count": 280,
+      "source_meshes": [
+        {
+          "name": "sedge_tuft_lod2",
+          "primitives": [
+            {
+              "triangles": 280,
+              "vertex_count": 445,
+              "index_sha": "f55bd8aeab06e1a13ade1bb942274c28bec8eb7f4ed3512a130979f011ddce9d",
+              "position_sha": "14c2a7c11de1cfeea9c18fe889ac42ed4e3c9947d2e3008b767d127e7f0ff530",
+              "material": "swamp_sedge_lod2"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "463778fd0ca977d0a538081499d1101c4bb991ac9f6cc16bf04d587ef13143d9",
+      "converted_bytes": 40460,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    }
+  ]
+}

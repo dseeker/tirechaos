@@ -1,0 +1,698 @@
+{
+  "assets": [
+    {
+      "bounds": [
+        6.66516971588135,
+        4.53415536880493,
+        5.95323085784912
+      ],
+      "lod": 1,
+      "mask_surfaces": 1,
+      "materials": 4,
+      "name": "hazel-shrub",
+      "nodes": [
+        {
+          "bounds": [
+            6.66516971588135,
+            4.08327293395996,
+            5.95323085784912
+          ],
+          "name": "leaves_lod1",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod1_hazel_leaves_color_512.png",
+              "mask": 2,
+              "name": "hazel_leaves_1",
+              "normal": "res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod1_hazel_leaves_normal_256.png",
+              "triangles": 1066
+            }
+          ]
+        },
+        {
+          "bounds": [
+            4.94894981384277,
+            3.9551420211792,
+            3.69702434539795
+          ],
+          "name": "stems_lod1",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod1_hazel_bark_color_32.png",
+              "mask": 0,
+              "name": "hazel_bark_1",
+              "normal": "res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod1_hazel_bark_normal_32.png",
+              "triangles": 968
+            },
+            {
+              "albedo": "res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod1_hazel_bark_color_32.png",
+              "mask": 0,
+              "name": "hazel_twig_1",
+              "normal": "res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod1_hazel_bark_normal_32.png",
+              "triangles": 492
+            }
+          ]
+        },
+        {
+          "bounds": [
+            0.754763245582581,
+            0.18528750538826,
+            0.588087439537048
+          ],
+          "name": "stool_lod1",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod1_hazel_bark_color_32.png",
+              "mask": 0,
+              "name": "hazel_bark_1",
+              "normal": "res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod1_hazel_bark_normal_32.png",
+              "triangles": 28
+            }
+          ]
+        }
+      ],
+      "root": [
+        -3.37895202636719,
+        -0.0400032587349415,
+        -2.78595733642578
+      ],
+      "source_wood_triangles": 996,
+      "textured": 4,
+      "triangles": 2554
+    },
+    {
+      "bounds": [
+        6.85905790328979,
+        4.41246557235718,
+        6.85487127304077
+      ],
+      "lod": 2,
+      "mask_surfaces": 1,
+      "materials": 3,
+      "name": "hazel-shrub",
+      "nodes": [
+        {
+          "bounds": [
+            6.85905790328979,
+            4.04798889160156,
+            6.85487127304077
+          ],
+          "name": "leaves_lod2",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2_hazel_leaves_color_256.png",
+              "mask": 2,
+              "name": "hazel_leaves_2",
+              "normal": "res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2_hazel_leaves_normal_128.png",
+              "triangles": 516
+            }
+          ]
+        },
+        {
+          "bounds": [
+            4.94578552246094,
+            3.94899129867554,
+            3.69586801528931
+          ],
+          "name": "stems_lod2",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2_hazel_bark_color_16.png",
+              "mask": 0,
+              "name": "hazel_bark_2",
+              "normal": "res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2_hazel_bark_normal_16.png",
+              "triangles": 534
+            }
+          ]
+        },
+        {
+          "bounds": [
+            0.751570880413055,
+            0.197650969028473,
+            0.783218026161194
+          ],
+          "name": "stool_lod2",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2_hazel_bark_color_16.png",
+              "mask": 0,
+              "name": "hazel_bark_2",
+              "normal": "res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2_hazel_bark_normal_16.png",
+              "triangles": 20
+            }
+          ]
+        }
+      ],
+      "root": [
+        -3.83866190910339,
+        -0.0400108136236668,
+        -3.04206800460815
+      ],
+      "source_wood_triangles": 554,
+      "textured": 3,
+      "triangles": 1070
+    },
+    {
+      "bounds": [
+        7.06571483612061,
+        7.91985988616943,
+        6.42484760284424
+      ],
+      "lod": 1,
+      "mask_surfaces": 1,
+      "materials": 4,
+      "name": "rowan",
+      "nodes": [
+        {
+          "bounds": [
+            4.25012540817261,
+            5.73055076599121,
+            3.98639440536499
+          ],
+          "name": "branches_lod1",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/rowan/rowan_lod1_rowan_bark_color_256.png",
+              "mask": 0,
+              "name": "rowan_bark_1",
+              "normal": "res://assets/models/irish_mosaic/rowan/rowan_lod1_rowan_bark_normal.png",
+              "triangles": 1032
+            },
+            {
+              "albedo": "res://assets/models/irish_mosaic/rowan/rowan_lod1_rowan_bark_color_256.png",
+              "mask": 0,
+              "name": "rowan_twig_1",
+              "normal": "res://assets/models/irish_mosaic/rowan/rowan_lod1_rowan_bark_normal.png",
+              "triangles": 1158
+            }
+          ]
+        },
+        {
+          "bounds": [
+            7.06571483612061,
+            5.96080112457275,
+            6.42484760284424
+          ],
+          "name": "leaves_lod1",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/rowan/rowan_lod1_rowan_leaves_color_512.png",
+              "mask": 2,
+              "name": "rowan_leaves_1",
+              "normal": "res://assets/models/irish_mosaic/rowan/rowan_lod1_rowan_leaves_normal_256.png",
+              "triangles": 2944
+            }
+          ]
+        },
+        {
+          "bounds": [
+            0.596111953258514,
+            5.59999990463257,
+            0.382140576839447
+          ],
+          "name": "trunk_lod1",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/rowan/rowan_lod1_rowan_bark_color_256.png",
+              "mask": 0,
+              "name": "rowan_bark_1",
+              "normal": "res://assets/models/irish_mosaic/rowan/rowan_lod1_rowan_bark_normal.png",
+              "triangles": 464
+            }
+          ]
+        }
+      ],
+      "root": [
+        -3.36304187774658,
+        -0.199999809265137,
+        -3.12352108955383
+      ],
+      "source_wood_triangles": 464,
+      "textured": 4,
+      "triangles": 5598
+    },
+    {
+      "bounds": [
+        5.42422676086426,
+        8.05179309844971,
+        5.18534564971924
+      ],
+      "lod": 2,
+      "mask_surfaces": 1,
+      "materials": 3,
+      "name": "rowan",
+      "nodes": [
+        {
+          "bounds": [
+            3.27592039108276,
+            5.24182510375977,
+            2.93549871444702
+          ],
+          "name": "branches_lod2",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/rowan/rowan_lod2_rowan_bark_color_128.png",
+              "mask": 0,
+              "name": "rowan_bark_2",
+              "normal": "res://assets/models/irish_mosaic/rowan/rowan_lod2_rowan_bark_normal_128.png",
+              "triangles": 552
+            }
+          ]
+        },
+        {
+          "bounds": [
+            5.42422676086426,
+            6.50117492675781,
+            5.18534564971924
+          ],
+          "name": "leaves_lod2",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/rowan/rowan_lod2_rowan_leaves_color_256.png",
+              "mask": 2,
+              "name": "rowan_leaves_2",
+              "normal": "res://assets/models/irish_mosaic/rowan/rowan_lod2_rowan_leaves_normal_128.png",
+              "triangles": 1320
+            }
+          ]
+        },
+        {
+          "bounds": [
+            0.283016443252563,
+            5.59999990463257,
+            0.246101260185242
+          ],
+          "name": "trunk_lod2",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/rowan/rowan_lod2_rowan_bark_color_128.png",
+              "mask": 0,
+              "name": "rowan_bark_2",
+              "normal": "res://assets/models/irish_mosaic/rowan/rowan_lod2_rowan_bark_normal_128.png",
+              "triangles": 192
+            }
+          ]
+        }
+      ],
+      "root": [
+        -2.52999067306519,
+        -0.199999809265137,
+        -2.40032291412354
+      ],
+      "source_wood_triangles": 192,
+      "textured": 3,
+      "triangles": 2064
+    },
+    {
+      "bounds": [
+        1.13651490211487,
+        0.739825487136841,
+        0.988480389118195
+      ],
+      "lod": 1,
+      "mask_surfaces": 1,
+      "materials": 1,
+      "name": "sedge-tuft",
+      "nodes": [
+        {
+          "bounds": [
+            1.13651490211487,
+            0.739825487136841,
+            0.988480389118195
+          ],
+          "name": "sedge_tuft_lod1",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod1_swamp_sedge_color_128.png",
+              "mask": 2,
+              "name": "swamp_sedge_lod1",
+              "normal": "res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod1_swamp_sedge_normal_64.png",
+              "triangles": 1002
+            }
+          ]
+        }
+      ],
+      "root": [
+        -0.658824741840363,
+        -0.0305619239807129,
+        -0.410828590393066
+      ],
+      "source_wood_triangles": 0,
+      "textured": 1,
+      "triangles": 1002
+    },
+    {
+      "bounds": [
+        1.02338457107544,
+        0.749634623527527,
+        0.98927903175354
+      ],
+      "lod": 2,
+      "mask_surfaces": 1,
+      "materials": 1,
+      "name": "sedge-tuft",
+      "nodes": [
+        {
+          "bounds": [
+            1.02338457107544,
+            0.749634623527527,
+            0.98927903175354
+          ],
+          "name": "sedge_tuft_lod2",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2_swamp_sedge_color_64.png",
+              "mask": 2,
+              "name": "swamp_sedge_lod2",
+              "normal": "res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2_swamp_sedge_normal_64.png",
+              "triangles": 280
+            }
+          ]
+        }
+      ],
+      "root": [
+        -0.544820547103882,
+        -0.0305884778499603,
+        -0.410993784666061
+      ],
+      "source_wood_triangles": 0,
+      "textured": 1,
+      "triangles": 280
+    },
+    {
+      "bounds": [
+        2.83381056785583,
+        3.17096853256226,
+        2.17449450492859
+      ],
+      "lod": 1,
+      "mask_surfaces": 1,
+      "materials": 1,
+      "name": "common-reed",
+      "nodes": [
+        {
+          "bounds": [
+            2.83381056785583,
+            3.17096853256226,
+            2.17449450492859
+          ],
+          "name": "reed_lod1",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/common-reed/common-reed_lod1_reed_color_1024_512.png",
+              "mask": 2,
+              "name": "reed_lod1",
+              "normal": "res://assets/models/irish_mosaic/common-reed/common-reed_lod1_reed_normal_256.png",
+              "triangles": 4040
+            }
+          ]
+        }
+      ],
+      "root": [
+        -1.07043671607971,
+        -0.402270555496216,
+        -1.27187013626099
+      ],
+      "source_wood_triangles": 0,
+      "textured": 1,
+      "triangles": 4040
+    },
+    {
+      "bounds": [
+        3.84139156341553,
+        2.8236870765686,
+        3.32697057723999
+      ],
+      "lod": 2,
+      "mask_surfaces": 1,
+      "materials": 1,
+      "name": "common-reed",
+      "nodes": [
+        {
+          "bounds": [
+            3.84139156341553,
+            2.8236870765686,
+            3.32697057723999
+          ],
+          "name": "reed_lod2",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/common-reed/common-reed_lod2_reed_impostor_color.png",
+              "mask": 2,
+              "name": "reed_far",
+              "normal": "res://assets/models/irish_mosaic/common-reed/common-reed_lod2_reed_impostor_normal.png",
+              "triangles": 72
+            }
+          ]
+        }
+      ],
+      "root": [
+        -1.92069578170776,
+        -0.0000306367874145508,
+        -1.66348528862
+      ],
+      "source_wood_triangles": 0,
+      "textured": 1,
+      "triangles": 72
+    },
+    {
+      "bounds": [
+        1.04017198085785,
+        0.119359314441681,
+        0.973762452602386
+      ],
+      "lod": 1,
+      "mask_surfaces": 1,
+      "materials": 1,
+      "name": "lawn-tufts",
+      "nodes": [
+        {
+          "bounds": [
+            1.04017198085785,
+            0.119359314441681,
+            0.973762452602386
+          ],
+          "name": "lawn_lod1",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod1_lawn_color_512_256.png",
+              "mask": 2,
+              "name": "lawn_lod1",
+              "normal": "res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod1_lawn_normal_128.png",
+              "triangles": 1024
+            }
+          ]
+        }
+      ],
+      "root": [
+        -0.521082639694214,
+        -0.00598825886845589,
+        -0.459017932415009
+      ],
+      "source_wood_triangles": 0,
+      "textured": 1,
+      "triangles": 1024
+    },
+    {
+      "bounds": [
+        1.00631833076477,
+        0.119282834231853,
+        0.874136805534363
+      ],
+      "lod": 2,
+      "mask_surfaces": 1,
+      "materials": 1,
+      "name": "lawn-tufts",
+      "nodes": [
+        {
+          "bounds": [
+            1.00631833076477,
+            0.119282834231853,
+            0.874136805534363
+          ],
+          "name": "lawn_lod2",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod2_lawn_color_512_128.png",
+              "mask": 2,
+              "name": "lawn_lod2",
+              "normal": "res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod2_lawn_normal_64.png",
+              "triangles": 256
+            }
+          ]
+        }
+      ],
+      "root": [
+        -0.509546160697937,
+        -0.00595001876354218,
+        -0.355452626943588
+      ],
+      "source_wood_triangles": 0,
+      "textured": 1,
+      "triangles": 256
+    },
+    {
+      "bounds": [
+        1.19319462776184,
+        0.534018933773041,
+        1.14556443691254
+      ],
+      "lod": 1,
+      "mask_surfaces": 1,
+      "materials": 1,
+      "name": "wildflower-patch",
+      "nodes": [
+        {
+          "bounds": [
+            1.19319462776184,
+            0.534018933773041,
+            1.14556443691254
+          ],
+          "name": "wildflower_lod1",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/wildflower-patch/wildflower-patch_lod1_wildflower_color_1024_512.png",
+              "mask": 2,
+              "name": "wildflower_lod1",
+              "normal": "res://assets/models/irish_mosaic/wildflower-patch/wildflower-patch_lod1_wildflower_normal.png",
+              "triangles": 1236
+            }
+          ]
+        }
+      ],
+      "root": [
+        -0.595190763473511,
+        -0.0205343514680862,
+        -0.604881644248962
+      ],
+      "source_wood_triangles": 0,
+      "textured": 1,
+      "triangles": 1236
+    },
+    {
+      "bounds": [
+        0.826663613319397,
+        0.535904705524445,
+        0.788618922233582
+      ],
+      "lod": 2,
+      "mask_surfaces": 1,
+      "materials": 1,
+      "name": "wildflower-patch",
+      "nodes": [
+        {
+          "bounds": [
+            0.826663613319397,
+            0.535904705524445,
+            0.788618922233582
+          ],
+          "name": "wildflower_lod2",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/wildflower-patch/wildflower-patch_lod2_wildflower_color_1024_256.png",
+              "mask": 2,
+              "name": "wildflower_lod2",
+              "normal": "res://assets/models/irish_mosaic/wildflower-patch/wildflower-patch_lod2_wildflower_normal_128.png",
+              "triangles": 500
+            }
+          ]
+        }
+      ],
+      "root": [
+        -0.400717973709106,
+        -0.0224104374647141,
+        -0.3990179002285
+      ],
+      "source_wood_triangles": 0,
+      "textured": 1,
+      "triangles": 500
+    },
+    {
+      "bounds": [
+        1.88704788684845,
+        0.755141615867615,
+        1.95679914951324
+      ],
+      "lod": 1,
+      "mask_surfaces": 1,
+      "materials": 1,
+      "name": "meadow-grass-patch",
+      "nodes": [
+        {
+          "bounds": [
+            1.88704788684845,
+            0.755141615867615,
+            1.95679914951324
+          ],
+          "name": "meadow_grass_lod1",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod1_grass_color_1024_512.png",
+              "mask": 2,
+              "name": "grass_lod1",
+              "normal": "res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod1_grass_normal.png",
+              "triangles": 2030
+            }
+          ]
+        }
+      ],
+      "root": [
+        -0.952255487442017,
+        -0.0348949730396271,
+        -0.922335147857666
+      ],
+      "source_wood_triangles": 0,
+      "textured": 1,
+      "triangles": 2030
+    },
+    {
+      "bounds": [
+        1.21441614627838,
+        0.759403884410858,
+        1.21189594268799
+      ],
+      "lod": 2,
+      "mask_surfaces": 1,
+      "materials": 1,
+      "name": "meadow-grass-patch",
+      "nodes": [
+        {
+          "bounds": [
+            1.21441614627838,
+            0.759403884410858,
+            1.21189594268799
+          ],
+          "name": "meadow_grass_lod2",
+          "surfaces": [
+            {
+              "albedo": "res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2_grass_color_1024_256.png",
+              "mask": 2,
+              "name": "grass_lod2",
+              "normal": "res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2_grass_normal_128.png",
+              "triangles": 304
+            }
+          ]
+        }
+      ],
+      "root": [
+        -0.593853652477264,
+        -0.0382340550422668,
+        -0.590498387813568
+      ],
+      "source_wood_triangles": 0,
+      "textured": 1,
+      "triangles": 304
+    }
+  ],
+  "failures": 0,
+  "godot": {
+    "build": "official",
+    "hash": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+    "hex": 264192,
+    "major": 4,
+    "minor": 8,
+    "patch": 0,
+    "status": "stable",
+    "string": "4.8-stable (official)",
+    "timestamp": 0
+  }
+}

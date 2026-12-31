@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "0.25.0",
+    "pngjs": "7.0.0",
+    "three": "0.180.0"
+  }
+}

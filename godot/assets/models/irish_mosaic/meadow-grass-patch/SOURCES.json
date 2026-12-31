@@ -1,0 +1,134 @@
+{
+  "provider": "Tevy",
+  "model": "meadow-grass-patch",
+  "source_page": "https://tevy.dev/models/meadow-grass-patch",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "dimensions_m": [
+    1.89,
+    0.76,
+    1.95
+  ],
+  "role": "flank or wet bank taller grass only",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal RGBA32, pngjs 7.0.0. Source dequantization and exact indices/node transforms; original alpha and nontransparent RGB unchanged. Only wholly transparent RGB in masked base-color atlases receives source-edge padding.",
+  "lods": [
+    {
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/meadow-grass-patch/v1/lod0.glb",
+      "source_sha256": "9eae3876877776adb5e52a6a627b2567e205a9c4a608a68a9dbbbc1a485c36c8",
+      "source_bytes": 928372,
+      "textures": [],
+      "source_triangle_count": 11024,
+      "source_meshes": [
+        {
+          "name": "meadow_grass",
+          "primitives": [
+            {
+              "triangles": 11024,
+              "vertex_count": 16617,
+              "index_sha": "f6ca7be7c4c504a2a261b2df6af946a599c96a3973957cf2ac363410bd682179",
+              "position_sha": "3ba4eb1c804da940f08a01dde60c8e93462ae0a2f7cba43a85bd37cc8a950e77",
+              "material": "grass"
+            }
+          ]
+        }
+      ],
+      "runtime": false
+    },
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/meadow-grass-patch/v1/lod1.glb",
+      "source_sha256": "278a721e1384ed22e443a562ba1113ad7142e2da43e8412b5afe116bda511f82",
+      "source_bytes": 309904,
+      "textures": [
+        {
+          "name": "grass_normal",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "af25dccaeed0f8f8384b25562dce25aa4eaf3a358474c31ce6218441ceea6704",
+          "source_ktx2_sha256": "48b455f7432db5620be2bf35dacf318e9dbeb872f7e3510e12d138383a83af6a",
+          "masked_source_color": false
+        },
+        {
+          "name": "grass_color_1024_512",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.16130828857421875,
+          "decoded_png_sha256": "6d337cdd15a6d02bdf2a48ce0a65ac25d841bf641106cdd060847b0d5694627b",
+          "source_ktx2_sha256": "99989d6398671e8bbc27044875996bfee5a51f47bc5d1cc1c6f4daf11a52652f",
+          "masked_source_color": true
+        }
+      ],
+      "source_triangle_count": 2030,
+      "source_meshes": [
+        {
+          "name": "meadow_grass_lod1",
+          "primitives": [
+            {
+              "triangles": 2030,
+              "vertex_count": 3573,
+              "index_sha": "34e7f178bd3ef6b4dbbe8ea2d908ff8b49a0ec6ba9cfdbbae630338be5e7b26c",
+              "position_sha": "42839680e0e9407da007aa8b7428d93883aafc0b4a8b504b23c76dc99df95a3b",
+              "material": "grass_lod1"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "fc86bcd1af03c250b0c52dc075292909925846353d70be2d69250fc8777f34ea",
+      "converted_bytes": 450032,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/meadow-grass-patch/v1/lod2.glb",
+      "source_sha256": "d5788fadc048c9f7817f2b087e0ac0067373eef83c1bdad3fe0b7260020a9ae7",
+      "source_bytes": 86080,
+      "textures": [
+        {
+          "name": "grass_normal_128",
+          "width": 128,
+          "height": 128,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "9548cd739eb38cf6e56e0190b382598c06de4d3fe8ef29502854840e9ace8cf1",
+          "source_ktx2_sha256": "6f340417062b0cdbf386d8f92e8cedf6a88b4e0d3b03e354bb86d540d44db6d8",
+          "masked_source_color": false
+        },
+        {
+          "name": "grass_color_1024_256",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.18670654296875,
+          "decoded_png_sha256": "273f2a1040804827be571aa800245c606bfe93aaf71af17b6e1d1ec2c1bafa56",
+          "source_ktx2_sha256": "6ad6fae8b0ebb8063f07c506c76bf6307143e10e64b63660e1432cdb8dd6b088",
+          "masked_source_color": true
+        }
+      ],
+      "source_triangle_count": 304,
+      "source_meshes": [
+        {
+          "name": "meadow_grass_lod2",
+          "primitives": [
+            {
+              "triangles": 304,
+              "vertex_count": 606,
+              "index_sha": "cbf38498c7a7bd1437bad78a61931e2dd5c5dcad66228b682d7cfd7970916a62",
+              "position_sha": "19eb066bc58e7d3fda5e8ba9a0dc30f3b18d689a68eca3598cf4fdd1daa29ca8",
+              "material": "grass_lod2"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "936d06b5553281b5131e9cb029719a30213b100f3a31440169a50c2d70d9095f",
+      "converted_bytes": 113452,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    }
+  ]
+}

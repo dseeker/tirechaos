@@ -1,0 +1,261 @@
+{
+  "provider": "Tevy",
+  "model": "rowan",
+  "source_page": "https://tevy.dev/models/rowan",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "version_date": "2026-10-26",
+  "dimensions_m": [
+    6.95,
+    8.1,
+    6.35
+  ],
+  "role": "occasional native tree",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal RGBA32, pngjs 7.0.0. Source dequantization and exact indices/node transforms; original alpha and nontransparent RGB unchanged. Only wholly transparent RGB in masked base-color atlases receives source-edge padding.",
+  "lods": [
+    {
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/rowan/v1/lod0.glb",
+      "source_sha256": "c336865012797f9c59f0455704f6f562fd19d2313334c44e8b923c1892133ca7",
+      "source_bytes": 1145464,
+      "textures": [],
+      "source_triangle_count": 18988,
+      "source_meshes": [
+        {
+          "name": "branches",
+          "primitives": [
+            {
+              "triangles": 2412,
+              "vertex_count": 1750,
+              "index_sha": "b8dfc2118600526efebdd25257640b1f7fa50867899e323a7c0a08713cc6f7ba",
+              "position_sha": "c2f15723887d4cf82ecba7f78e3a43181c295fbef59b3ecc08e3e04a8b2d2abc",
+              "material": "rowan_bark_0"
+            },
+            {
+              "triangles": 4952,
+              "vertex_count": 4380,
+              "index_sha": "b472054b8adbac3b94f1f7ebb5833945305f638b60aad9cf5616eda031528a3a",
+              "position_sha": "615cc61db239cad62da711202be56c2eac02fa8aa6bd375361c7bf9b0909a03d",
+              "material": "rowan_twig_0"
+            }
+          ]
+        },
+        {
+          "name": "leaves",
+          "primitives": [
+            {
+              "triangles": 10952,
+              "vertex_count": 16428,
+              "index_sha": "c45441642894aef36ab754eb1a3cc4ab2306e8c42f6825eacc7b51d72bb015f8",
+              "position_sha": "51a499fdbe31467d4265d1b6c651e6d8677d3c9aaee11b6f1dae48f4afbd2e65",
+              "material": "rowan_leaves_0"
+            }
+          ]
+        },
+        {
+          "name": "trunk",
+          "primitives": [
+            {
+              "triangles": 672,
+              "vertex_count": 435,
+              "index_sha": "bdd0d05036d3ed329cc77f57faf426aebcad71ab11e6d538f2594b59b7bffdf2",
+              "position_sha": "207491bcee444fd223c25bd41b9d397704c7ae37b625fc9e883cd0110fa2619e",
+              "material": "rowan_bark_0"
+            }
+          ]
+        }
+      ],
+      "runtime": false
+    },
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/rowan/v1/lod1.glb",
+      "source_sha256": "10d82e6161a3e4986936f596965e7de3dd5dc009cb2472dd7792e872997c953a",
+      "source_bytes": 439056,
+      "textures": [
+        {
+          "name": "rowan_bark_normal",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "c1a139d53ddf01967d46ca01cfab2a930d353299d65b4c1fbb6a93cd9d38299b",
+          "source_ktx2_sha256": "8d1e68ef7860b85f7b53ce6fb1c3a0e9c011cb9f6f2cb40de8337e89f58a3a52",
+          "masked_source_color": false
+        },
+        {
+          "name": "rowan_bark_color_256",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "eb382217801e0d698eeab6cbadaeac7e781dad341fe9d29a851426399013b7cf",
+          "source_ktx2_sha256": "a91b3a06f945d1623c798caaa7647cde6219fbed7b53d1a8a05c66b08c165000",
+          "masked_source_color": false
+        },
+        {
+          "name": "rowan_leaves_normal_256",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "51a0bb72774c11b171d0c6eb59c6d9e4b211f1ef22dbc4989f39b654d2aec9a0",
+          "source_ktx2_sha256": "0ae7f4dfc0f7ac6ba8bceb451671acd8a17597ff52fb7bbd41e7f39a3c04f792",
+          "masked_source_color": false
+        },
+        {
+          "name": "rowan_leaves_color_512",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.1133575439453125,
+          "decoded_png_sha256": "98a8f37034b63a922e34de4327cd5627fb31a2e3bb96566e8524ccc1f23577e5",
+          "source_ktx2_sha256": "a464df596f79943333bfef817c22cf72bee85820fbe4d22bd1735f083324b97b",
+          "masked_source_color": true
+        }
+      ],
+      "source_triangle_count": 5598,
+      "source_meshes": [
+        {
+          "name": "branches_lod1",
+          "primitives": [
+            {
+              "triangles": 1032,
+              "vertex_count": 885,
+              "index_sha": "a8255a336c148ee9440c6360ba997faeaff604745cc8b3976469303a5b8124fe",
+              "position_sha": "62b2838880ff1c233c9aed3eff8f3bc4deb3e3d2fbcfb4dbb8d1dc47c65290d2",
+              "material": "rowan_bark_1"
+            },
+            {
+              "triangles": 1158,
+              "vertex_count": 1184,
+              "index_sha": "17e9da5ebb0ba4e36d39c68036c338886b2267e84cb68a7a4ca402273ad7781d",
+              "position_sha": "9928e603e495845b0f28e8d352eb367ca398649cf575b2cb5a5a5c759ea24142",
+              "material": "rowan_twig_1"
+            }
+          ]
+        },
+        {
+          "name": "leaves_lod1",
+          "primitives": [
+            {
+              "triangles": 2944,
+              "vertex_count": 5888,
+              "index_sha": "dd5e6bd0b69272f6d241d2a74498092d88af43c6b7fbcddf21090b0c754256c9",
+              "position_sha": "faf677072773a1219cf26846ec1a5f82413b66c1408b87bad702834134b4c1dc",
+              "material": "rowan_leaves_1"
+            }
+          ]
+        },
+        {
+          "name": "trunk_lod1",
+          "primitives": [
+            {
+              "triangles": 464,
+              "vertex_count": 315,
+              "index_sha": "64010cf12e95a2b30633b386310bb7b661b0809881beed64bcf5e386679a377e",
+              "position_sha": "3fbf40773f6ee9f2c2c6de2ada4de8dc067e13e94bba397fadec38e70d168aa7",
+              "material": "rowan_bark_1"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "74abab828c0076ae528c927ce0d2d60ac8ee9e0000f7c1ae959e516b0453bc93",
+      "converted_bytes": 840040,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/rowan/v1/lod2.glb",
+      "source_sha256": "2c7294a3d3303253f1e73d5f4f4af898f0c49bd3145fe97804f7870a50a2eed4",
+      "source_bytes": 134604,
+      "textures": [
+        {
+          "name": "rowan_bark_normal_128",
+          "width": 128,
+          "height": 128,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "b291ea9698dbd3424114ab0e9c176326e661914e557fb6368f80b4041aaebd6e",
+          "source_ktx2_sha256": "1cc62af2063c88be2cb74332f46660d01b044019e3fa9347423d76a615d40921",
+          "masked_source_color": false
+        },
+        {
+          "name": "rowan_bark_color_128",
+          "width": 128,
+          "height": 128,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "c11e59e87e79fa698bc4ce9c0307f8a197ca692894272da5c6d035a9fc61cda6",
+          "source_ktx2_sha256": "61bf101641992eee52d5737f42e9448876517508b1b87b9b000b0e261965db9e",
+          "masked_source_color": false
+        },
+        {
+          "name": "rowan_leaves_normal_128",
+          "width": 128,
+          "height": 128,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "b58780314dd198ba38d6aaf13adee5451f3efc1b241e5e2f91165878be535672",
+          "source_ktx2_sha256": "28c336d3da202a70f45efadfd93f06ed6162182f0c43da45c012387715d01270",
+          "masked_source_color": false
+        },
+        {
+          "name": "rowan_leaves_color_256",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.1341552734375,
+          "decoded_png_sha256": "2d2aff25803cfdf0e9f93f56c6776d28aa2f314d1fe76eef56742e16f2963a54",
+          "source_ktx2_sha256": "a0290d4a03b3c6d77c7fb2b78dc49fe9af0c115696bd3433f52e80805c8c922a",
+          "masked_source_color": true
+        }
+      ],
+      "source_triangle_count": 2064,
+      "source_meshes": [
+        {
+          "name": "branches_lod2",
+          "primitives": [
+            {
+              "triangles": 552,
+              "vertex_count": 532,
+              "index_sha": "50f10b939518c9d80b016ea62aec05de7d747b2e4192348345b961ef02c61f70",
+              "position_sha": "ef0d6ed1f50a1d75c4d7a2c5b40073bebc9c0ed9fd1557385f5b2b9eb07d8f7f",
+              "material": "rowan_bark_2"
+            }
+          ]
+        },
+        {
+          "name": "leaves_lod2",
+          "primitives": [
+            {
+              "triangles": 1320,
+              "vertex_count": 1716,
+              "index_sha": "89b047c53acac0126a312c03dbd4b9e2a07215c9889f680abcb29a5a722a479c",
+              "position_sha": "f26634c4ade78832515e0f1fd39271c44623e6bb6354967744207ed6928b7cc8",
+              "material": "rowan_leaves_2"
+            }
+          ]
+        },
+        {
+          "name": "trunk_lod2",
+          "primitives": [
+            {
+              "triangles": 192,
+              "vertex_count": 133,
+              "index_sha": "19435e85e0274d4199c49d2f6ac06024d0fba58634258716f7d2e17647d02091",
+              "position_sha": "ebc2aa38155ca077aa4f25b93de5a06d5daed3ba4daebdf8670a215c419e832f",
+              "material": "rowan_bark_2"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "db789c7ef5a3adb9cf00b6e0d239ed5f8f04b0f5a99a178ec1a8fe1c63421963",
+      "converted_bytes": 252320,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    }
+  ]
+}
