@@ -96,3 +96,5 @@ OpenGrass source pin: version 0.3.1, commit b68e4cc9bc8465e8f5e96a14c892b2fa7aee
 See `../docs/source/opengrass-v0.3.1/` for the audited upstream URL, SHA and license;
 source code remains under its original MIT license. OPW source attribution
 and exact extraction manifest: `assets/elevation/irish_opw_fields/`.
+
+**Lower brook meander:** `--irish-lower-brook-meander` / `--no-irish-lower-brook-meander`. The independently measured actual dry game profile inspired the new lower route. It is an authored C² curve, not a surveyed Irish stream; the authoritative terrain bed, water site query and native mesh use the same source. The upstream x≤500, all existing pond levels and canonical dry shoulders, all 356 original native mesh stations and original fallback remain exact; nine terminal stations are appended downstream. Genuine tributaries require separate physical and render qualification, not painted water.

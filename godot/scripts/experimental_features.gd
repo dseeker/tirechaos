@@ -68,6 +68,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_starter_source_props","Ireland • varied scanned yard objects","Optional actual CC0 source empty enamel cups and side-resting watering cans in peripheral starter pockets; requires yielding props review. Restart to change.",false,Support.DESKTOP,["--irish-starter-source-props"],["--no-irish-starter-source-props"],[],["res://assets/models/irish_starter_source_props/football/football_lod1.glb","res://assets/models/irish_starter_source_props/enamel-tin-cup/enamel-tin-cup_lod1.glb","res://assets/models/irish_starter_source_props/takeaway-coffee-cup/takeaway-coffee-cup_lod1.glb","res://assets/models/irish_starter_source_props/green-plastic-watering-can/green-plastic-watering-can_lod1.glb"]),
 			Definition.new(&"irish_rolling_meadows","Ireland • rolling meadow landscape","Optional whole-map physical hills, asymmetric contours and shallow streams/ponds through the regional Irish descent. Existing starter terrain and score rules retained; restart to change.",false,Support.ANY,["--irish-rolling-meadows"],["--no-irish-rolling-meadows"]),
 			Definition.new(&"irish_meadow_natural_banks","Ireland • natural irregular banks","Optional physically aligned pond bays, asymmetric brook pools and shallow irregular wetland edges. Requires rolling meadow landscape; restart to change.",false,Support.ANY,["--irish-meadow-natural-banks"],["--no-irish-meadow-natural-banks"]),
+			Definition.new(&"irish_lower_brook_meander","Ireland • natural lower brook meander","Optional real-field-following lower reach and shallow terminal marsh; canonical terrain and water, requires natural pools and riffles and verified OPW field relief. Restart to change.",false,Support.ANY,["--irish-lower-brook-meander"],["--no-irish-lower-brook-meander"]),
 			Definition.new(&"irish_meadow_pool_riffle","Ireland • natural brook pools and riffles","Optional varying asymmetric channel widths and shallow inside-bank shelves from actual authored stream bend and grade. Requires natural banks; restart to change.",false,Support.ANY,["--irish-meadow-pool-riffle"],["--no-irish-meadow-pool-riffle"]),
 			Definition.new(&"irish_opw_field_relief","Ireland • real Irish field elevation","Optional 1:1 horizontal OPW bare-earth LiDAR field composite in the central grass landscape, with exact protected opening and water; requires rolling meadows. Restart to change.",false,Support.ANY,["--irish-opw-field-relief"],["--no-irish-opw-field-relief"],[],["res://assets/elevation/irish_opw_fields/suir_a.tres","res://assets/elevation/irish_opw_fields/suir_b.tres","res://assets/elevation/irish_opw_fields/suir_c.tres","res://assets/elevation/irish_opw_fields/west_e.tres","res://assets/elevation/irish_opw_fields/donegal_f.tres"]),
 			Definition.new(&"irish_far_geomorphology","Ireland • distinct far and flank landscapes","Optional real-source-derived nonperiodic terrain relief and natural authored ridge/hollow regions beyond the starter and hydrography. Requires rolling meadow landscape; restart to change.",false,Support.ANY,["--irish-far-geomorphology"],["--no-irish-far-geomorphology"]),
@@ -114,12 +115,14 @@ static func _dependency(id:StringName)->StringName:
 	return &""
 
 static func _dependencies(id:StringName)->Array[StringName]:
+	if id==&"irish_lower_brook_meander":return [&"irish_meadow_pool_riffle",&"irish_opw_field_relief"]
 	if id==&"irish_meadow_wetbed_review":return [&"irish_opening_habitat_review",&"irish_rolling_meadows",&"irish_meadow_render_lod_review"]
 	var dep:=_dependency(id)
 	if dep==&"":return []
 	return [dep]
 
 static func _dependency_reason(id:StringName)->String:
+	if id==&"irish_lower_brook_meander":return "Enable Ireland natural pools and verified real field elevation first • saved lower creek choice is retained"
 	if id==&"material_shard_tier":return "Enable Textured surface and contact effects first • saved fragment choice is retained"
 	if _dependency(id)==&"irish_living_meadow":return "Enable Ireland Living Meadow first • saved habitat choice is retained"
 	if id==&"irish_wildlife_pockets":return "Enable Ireland rolling meadow landscape first • saved wildlife choice is retained"

@@ -25,14 +25,14 @@ static func water_near(profile:IrishRegionalTerrain,area:Rect2)->bool:
 	var hi:=minf(area.end.x+float(WATER_PAD_M),model.RIVER_END)
 	if lo>hi:return false
 	# Actual meander sampled every two metres; derivative bound from
-	# terrain source (22*.011 + 15*.024 = .602 m/m) is < .61. The
+	# terrain source is < .61 legacy and < 1.12 in the C² lower reach. The
 	# 4m pad covers neighbouring cells and between-post movement.
 	for i in ceili((hi-lo)/2.)+1:
 		var x:=minf(hi,lo+float(i)*2.)
-		var left:float=model.river_water_width(x,-1.,profile.natural_banks_active,profile.pool_riffle_active)
-		var right:float=model.river_water_width(x,1.,profile.natural_banks_active,profile.pool_riffle_active)
+		var left:float=model.river_water_width(x,-1.,profile.natural_banks_active,profile.pool_riffle_active,profile.lower_brook_active)
+		var right:float=model.river_water_width(x,1.,profile.natural_banks_active,profile.pool_riffle_active,profile.lower_brook_active)
 		if maxf(left,right)<.25:continue
-		var center:float=model.river_center(x)
+		var center:float=model.river_center(x,profile.lower_brook_active)
 		if center+right+WATER_PAD_M>=area.position.y and center-left-WATER_PAD_M<=area.end.y:return true
 	return false
 

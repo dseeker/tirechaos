@@ -981,21 +981,21 @@ func _irish_meadow_brook()->void:
 	var model=IrishRegionalTerrain.MEADOWS
 	var natural_banks:bool=(regional_profile as IrishRegionalTerrain).natural_banks_active
 	var pool_riffle:bool=(regional_profile as IrishRegionalTerrain).pool_riffle_active
+	var lower_brook:bool=(regional_profile as IrishRegionalTerrain).lower_brook_active
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	const CROSS_SEGMENTS:=8
-	var first:float=model.RIVER_START+25.0
-	var last:float=model.RIVER_END-32.0
-	var length_steps:=ceili((last-first)/2.0)
+	var sections:Array[float]=model.river_render_sections(lower_brook)
+	var length_steps:=sections.size()-1
 	for i in length_steps+1:
-		var x:=lerpf(first,last,float(i)/float(length_steps))
+		var x:float=sections[i]
 		var width:float=maxf(.01,model.river_water_width(x))
-		var left_width:float=maxf(.01,model.river_water_width(x,-1.,natural_banks,pool_riffle))
-		var right_width:float=maxf(.01,model.river_water_width(x,1.,natural_banks,pool_riffle))
+		var left_width:float=maxf(.01,model.river_water_width(x,-1.,natural_banks,pool_riffle,lower_brook))
+		var right_width:float=maxf(.01,model.river_water_width(x,1.,natural_banks,pool_riffle,lower_brook))
 		var level:float=model.river_level(x)
 		for j in CROSS_SEGMENTS+1:
 			var u:=float(j)/float(CROSS_SEGMENTS)
 			var offset:=u*2.-1.
-			var z:float=model.river_center(x)+offset*(left_width if offset<0. else right_width) if natural_banks else model.river_center(x)+offset*width
+			var z:float=model.river_center(x,lower_brook)+offset*(left_width if offset<0. else right_width) if natural_banks else model.river_center(x)+offset*width
 			var depth:=clampf(level-surface_fx_height(x,z),0.,1.)
 			st.set_normal(Vector3.UP)
 			st.set_uv(Vector2(x*.1,u))

@@ -106,6 +106,7 @@ func mosaic_aux_field(source:Node3D,origin:Vector2,extent:Vector2,size:Vector2i)
 	var probe_step:=2.0 if maxf(step.x,step.y)>=4.0 else 1.0
 	var radius:=ceili(pad/probe_step)
 	var model=IrishRegionalTerrain.MEADOWS
+	var lower:bool=source.regional_profile is IrishRegionalTerrain and (source.regional_profile as IrishRegionalTerrain).lower_brook_active
 	var wet_count:=0;var submerged_count:=0;var invalid:=0
 	for j in size.y:
 		for i in size.x:
@@ -116,7 +117,8 @@ func mosaic_aux_field(source:Node3D,origin:Vector2,extent:Vector2,size:Vector2i)
 			# actual wet locations, including all four corners of a sampled
 			# brook texel. Only potential real shoreline posts need the
 			# extra source read; never extrapolate a fictional wet ribbon.
-			var river_end_margin:bool=source.has_irish_meadow_water() and d>=999.0 and p.x>=model.RIVER_START-pad and p.x<=model.RIVER_END+pad and absf(p.y-model.river_center(clampf(p.x,model.RIVER_START,model.RIVER_END)))<=model.RIVER_HALF_BANK+pad
+			var rx:float=clampf(p.x,model.RIVER_START,model.RIVER_END)
+			var river_end_margin:bool=source.has_irish_meadow_water() and d>=999.0 and p.x>=model.RIVER_START-pad and p.x<=model.RIVER_END+pad and absf(p.y-model.river_center(rx,lower))<=model.river_bank_extent(rx,lower)+pad
 			if d<6.0 or river_end_margin:
 				for ix in range(-radius,radius+1):
 					for iz in range(-radius,radius+1):

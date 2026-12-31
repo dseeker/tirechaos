@@ -120,10 +120,13 @@ func _bank_rows(key:Vector2i,rows:Array[Dictionary],rng:RandomNumberGenerator)->
 	if end<=begin:return
 	var x:=begin+2.0
 	while x<end:
-		var middle:float=IrishRegionalTerrain.MEADOWS.river_center(x)
+		var lower:bool=profile.lower_brook_active and x>500.
+		var middle:float=IrishRegionalTerrain.MEADOWS.river_center(x,lower)
 		var water_width:float=IrishRegionalTerrain.MEADOWS.river_water_width(x)
 		for side in [-1.0,1.0]:
-			var p:=Vector2(x,middle+float(side)*water_width*rng.randf_range(1.08,1.42))
+			var width:float=IrishRegionalTerrain.MEADOWS.river_water_width(x,float(side),profile.natural_banks_active,profile.pool_riffle_active,true) if lower else water_width
+			if lower and width<.25:continue
+			var p:=Vector2(x,middle+float(side)*width*rng.randf_range(1.08,1.42))
 			if not _contains(key,p) or rng.randf()<(.12 if _dense() else .28):continue
 			if is_instance_valid(broad):
 				var group:=sin(x*.067+float(side)*1.7)+.42*sin(x*.13+float(side))
