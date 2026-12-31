@@ -11,7 +11,7 @@ const HANDHELD_EYE_M:=.68
 const HANDHELD_DISTANCE_M:=3.25
 # Revised held intimate skate framing for all ordinary tires, never radius-scaled.
 const HANDHELD_CLOSE_DISTANCE_M:=2.25
-const HANDHELD_OVERSIZE_RADIUS_M:=1.45
+const HANDHELD_OVERSIZE_RADIUS_M:=.80 # Conservative large carcass clearance class; ordinary catalog radius <= .7025m.
 const HANDHELD_OVERSIZE_FIT:=2.25
 const HANDHELD_OVERSIZE_HEADING_SPEED:=1.6
 const HANDHELD_SPHERE_M:=.22
