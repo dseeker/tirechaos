@@ -11,8 +11,14 @@ var field:=preload("res://scripts/irish_habitat_mosaic_field.gd").new()
 var clock:=0.0
 var history:Array[Dictionary]=[]
 var last_contact:=Vector2.INF
-var last_motion_clock:=0.0
+var last_motion_clock:=-10.0
 var material_rows:Array[ShaderMaterial]=[]
+var actual_solver_support_frames:=0
+var current_solver_support:=false
+var current_contact:=Vector3.INF
+var current_width_m:=0.0
+var current_impulse_ns:=0.0
+var active_segment_count:=0
 
 func configure(meadow:Node3D,land:Node3D,small_budget:bool)->bool:
 	owner=meadow;world=land;low=small_budget
@@ -150,43 +156,75 @@ func step(dt:float,tire_position:Vector3,motion:float)->void:
 	var axle:=Vector2(0,1)
 	var half_width:=.025
 	var half_length:=.05
-	# Read actual current effective dimensions and actual axle, contact
-	# separation and motion. No simulation setters, forces or score writes.
-	if is_instance_valid(game) and game.has_method("effective_spec"):
+	var actual_point:=tire_position
+	current_solver_support=false;current_contact=Vector3.INF;current_width_m=0.0;current_impulse_ns=0.0
+	# The force integrator already owns real solver ground manifolds.
+	# Observe actual world.surface contact, never infer contact from
+	# analytic slope or alter physics state. Only real tread contact
+	# creates a memory segment; no airborne interpolation.
+	if motion>.005 and is_instance_valid(game) and game.has_method("effective_spec"):
 		var spec:Dictionary=game.effective_spec()
-		var actor:Node3D=game.get("tire") as Node3D
+		var actor:=game.get("tire") as TireDeformableBody
 		if is_instance_valid(actor):
 			var axis:Vector3=actor.global_basis.z.normalized()
 			axle=Vector2(axis.x,axis.z).normalized()
 			if axle.length_squared()<.001:axle=Vector2(0,1)
 			half_width=maxf(.008,float(spec.get("width",.05))*.5)
 			var radius:=maxf(.04,float(spec.get("radius",.25)))
-			var normal:Vector3=world.normal_at(tire_position.x,tire_position.z)
-			var alignment:=absf(axis.dot(normal))
-			var vertical_extent:=radius*sqrt(maxf(0.0,1.0-alignment*alignment))+half_width*alignment
-			var ground:float=world.height(tire_position.x,tire_position.z)
-			var gap:=maxf(0.0,(tire_position.y-ground)*normal.y-vertical_extent)
-			half_length=sqrt(maxf(.0004,2.0*radius*.025))
-			supported=1.0-smoothstep(.018,.075,gap) if motion>.005 else 0.0
-	var p:=Vector2(tire_position.x,tire_position.z)
-	if supported>.05 and (not last_contact.is_finite() or p.distance_to(last_contact)>.045 or clock-last_motion_clock>.14):
-		history.push_front({"p":p,"axis":axle,"width":half_width,"length":half_length,"clock":clock,"support":supported})
-		if history.size()>8:history.pop_back()
+			var best:Dictionary={}
+			for manifold in actor.surface_manifolds:
+				if not is_instance_valid(manifold.collider) or manifold.collider!=world.surface:continue
+				var point:Vector3=manifold.point
+				if not point.is_finite() or float(manifold.impulse)<=.00001 or world.outside_map(point):continue
+				var local:Vector3=actor.global_basis.inverse()*(point-actor.global_position)
+				var normal:Vector3=world.normal_at(point.x,point.z)
+				# A broad sidewall slap is not a tread strip. Keep the actual
+				# radial source footprint, with generous valid Jolt edge tolerance.
+				if Vector2(local.x,local.y).length()<radius*.66 or absf(local.z)>half_width*1.22 or absf(axis.dot(normal))>.72:continue
+				var support_height:float=world.surface_fx_height(point.x,point.z)
+				if absf(point.y-support_height)>maxf(.085,minf(.18,radius*.14)):continue
+				if best.is_empty() or float(manifold.impulse)>float(best.impulse):best=manifold
+			if not best.is_empty():
+				actual_point=best.point
+				var normal_impulse:=float(best.impulse)
+				var reference:=maxf(.0005,actor.mass*9.81*maxf(.001,float(best.dt)))
+				supported=clampf(normal_impulse/reference,.35,1.0)
+				actual_solver_support_frames+=1;current_solver_support=true;current_contact=actual_point
+				current_width_m=half_width*2.0;current_impulse_ns=normal_impulse
+				var depth:=lerpf(.016,.038,supported)
+				half_length=sqrt(maxf(.0004,2.0*radius*depth))
+	var p:=Vector2(actual_point.x,actual_point.z)
+	if supported>.05 and (not last_contact.is_finite() or p.distance_to(last_contact)>.18 or clock-last_motion_clock>.10):
+		var linked:=last_contact.is_finite() and p.distance_to(last_contact)<1.25 and clock-last_motion_clock<.12
+		history.push_front({"a":last_contact if linked else p,"p":p,"width":half_width,"clock":clock,"support":supported})
+		if history.size()>24:history.pop_back()
 		last_contact=p;last_motion_clock=clock
+	elif supported<=.05 and clock-last_motion_clock>.12:
+		last_contact=Vector2.INF
 	var samples:=PackedVector4Array();var directions:=PackedVector4Array()
-	for i in 8:
-		if i<history.size():
-			var row:Dictionary=history[i]
-			var point:Vector2=row.p
+	var min_p:=Vector2.INF;var max_p:=-Vector2.INF
+	active_segment_count=0
+	for j in 24:
+		if j<history.size():
+			var row:Dictionary=history[j]
+			var a:Vector2=row.a;var b:Vector2=row.p
 			var age:float=clock-float(row.clock)
-			var weight:=float(row.support)*(1.0-smoothstep(.12,1.25,age))
-			samples.append(Vector4(point.x,point.y,float(row.width),weight))
-			var dir:Vector2=row.axis
-			directions.append(Vector4(dir.x,dir.y,float(row.length),1.0))
+			var weight:=float(row.support)*(1.0-smoothstep(.35,3.8,age))
+			var width:=float(row.width)
+			samples.append(Vector4(a.x,a.y,b.x,b.y))
+			directions.append(Vector4(width,weight,0.0,1.0))
+			if weight>.002:
+				active_segment_count+=1
+				min_p=min_p.min(a.min(b)-Vector2.ONE*(width+.04));max_p=max_p.max(a.max(b)+Vector2.ONE*(width+.04))
 		else:
-			samples.append(Vector4(-999,-999,0,0));directions.append(Vector4(0,1,0,0))
+			samples.append(Vector4(-999,-999,-999,-999));directions.append(Vector4(0,0,0,0))
+	var bounds:=Vector4(min_p.x,min_p.y,max_p.x,max_p.y) if min_p.is_finite() and max_p.is_finite() else Vector4(-999,-999,-999,-999)
 	for mat in material_rows:
-		mat.set_shader_parameter("wind_clock",clock);mat.set_shader_parameter("tire_center",tire_position)
+		mat.set_shader_parameter("wind_clock",clock);mat.set_shader_parameter("tire_center",actual_point)
 		mat.set_shader_parameter("tread_axis",axle);mat.set_shader_parameter("tread_half_width",half_width)
 		mat.set_shader_parameter("tread_half_length",half_length);mat.set_shader_parameter("supported",supported)
 		mat.set_shader_parameter("tread_history",samples);mat.set_shader_parameter("tread_directions",directions)
+		mat.set_shader_parameter("tread_bounds",bounds)
+
+func solver_tread_snapshot()->Dictionary:
+	return {"actual_solver_support_frames":actual_solver_support_frames,"current_solver_support":current_solver_support,"contact_point":LabTrace.vec(current_contact) if current_contact.is_finite() else [],"contact_width_m":current_width_m,"contact_impulse_ns":current_impulse_ns,"active_segments":active_segment_count,"history_capacity":24,"physics_or_score_writes":0}
