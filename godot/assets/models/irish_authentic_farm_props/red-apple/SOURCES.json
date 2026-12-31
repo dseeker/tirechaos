@@ -1,0 +1,305 @@
+{
+  "provider": "Tevy",
+  "model": "red-apple",
+  "source_page": "https://tevy.dev/models/red-apple",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "role": "real metric red orchard fruit, cosmetic source candidate pending actual physical compatibility",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal RGBA32, pngjs 7.0.0. Source dequantization and exact indices/node transforms; original alpha and nontransparent RGB unchanged. Only wholly transparent RGB in masked base-color atlases receives source-edge padding.",
+  "lods": [
+    {
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/red-apple/v1/lod0.glb",
+      "source_sha256": "983993ed66c14b96f68fc54fc56135afff6b8a4480f252d4b117dac952ea868b",
+      "source_bytes": 778132,
+      "textures": [],
+      "source_triangle_count": 3360,
+      "source_meshes": [
+        {
+          "name": "apple",
+          "primitives": [
+            {
+              "triangles": 160,
+              "vertex_count": 154,
+              "index_sha": "7db4a8c9f5002bc5d3c6da5f05a6e0e38ca43563c06abe45583fe2c73c52e87e",
+              "position_sha": "7764734ac3d6219132b64ef8a0e49d879d2db1823307d17eacb77893d9389413",
+              "material": "apple_lod0"
+            },
+            {
+              "triangles": 3200,
+              "vertex_count": 2034,
+              "index_sha": "b4fd855b6430b78486d9927f23428bdab1469f09dfa6a937485e04a14419c799",
+              "position_sha": "b70a3a5ada68621ac57767d44d928ae30403ac313b7e367b8b508ba1e7d14457",
+              "material": "apple_lod0_coat_soft"
+            }
+          ]
+        }
+      ],
+      "runtime": false
+    },
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/red-apple/v1/lod1.glb",
+      "source_sha256": "937be1231685d610b8dd4ff6e346b1f9402f3cae6004ec98d92f9cd94c2a9be3",
+      "source_bytes": 231540,
+      "textures": [
+        {
+          "name": "apple_lod1_normal",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "869e0358addb3ebf80edf0eccd715b38d0a9293eedda248610a63ba498c4f751",
+          "source_ktx2_sha256": "7d0df701d002c8717edc02f70538af308979055ca4e4c7993bbbf487d96934b4",
+          "masked_source_color": false
+        },
+        {
+          "name": "apple_lod1_orm",
+          "width": 128,
+          "height": 128,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "263c1d91da40b6a0c293af1e95dd515c35e71a0b5daa1a478a6f98e1f1c29232",
+          "source_ktx2_sha256": "a18e2767ee752d6ec483d4d71804c26a4b53f22a4f4a06e183c4594667945c50",
+          "masked_source_color": false
+        },
+        {
+          "name": "apple_lod1_color",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "91557a123a6f87afe08e3413072ceb57d7fc564a272af8f2bf1e55e92172ca38",
+          "source_ktx2_sha256": "46dd2c35b20815ce3805046abb1943e88be5a025504453278d5ff2ddda5345df",
+          "masked_source_color": false
+        }
+      ],
+      "source_triangle_count": 1160,
+      "source_meshes": [
+        {
+          "name": "apple",
+          "primitives": [
+            {
+              "triangles": 60,
+              "vertex_count": 70,
+              "index_sha": "74eb53262d781780441988036b1ff96e6ebe67d3037776248138a438422e2c86",
+              "position_sha": "5743419469f8a98b52543511b5134589f9e26cd3c2aae44e98fb400885886ce9",
+              "material": "apple_lod1"
+            },
+            {
+              "triangles": 1100,
+              "vertex_count": 799,
+              "index_sha": "e5e28241a5e2424066158eaafe2df741f4cc8181a5417f0fc6690fa6ca841f19",
+              "position_sha": "6188e32af454bcb1b94ce2173a5a42c6348f2c903d0556310c287f9e18e97e00",
+              "material": "apple_lod1_coat_soft"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "aba46e316a41a03c82918aae83eea2b537be95d137c81623e0cd22f862530a97",
+      "converted_bytes": 319796,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/red-apple/v1/lod2.glb",
+      "source_sha256": "ce47a8af5743a841c8c60b2ab53be3336559683e4106031b67eac73d996528ba",
+      "source_bytes": 75400,
+      "textures": [
+        {
+          "name": "apple_lod2_normal",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "7522dc8f2e8690544cde841698145e378dc9ff61d981d8615d026f1639912db1",
+          "source_ktx2_sha256": "d17e4b0ccec527567e554fec411c72a903b866c42d3f0f71e071a90996e35019",
+          "masked_source_color": false
+        },
+        {
+          "name": "apple_lod2_orm",
+          "width": 128,
+          "height": 128,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "b2489a2939960271f5bfba566d05409eaa77cc5ed9c7380b57b09b7ae0fdcf95",
+          "source_ktx2_sha256": "76d6e04414fe0e80fdec0803bdfe5a4abd83c8db223535d8409e24a989ca2524",
+          "masked_source_color": false
+        },
+        {
+          "name": "apple_lod2_color",
+          "width": 128,
+          "height": 128,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "17ef6419436a897ea990c52b05d92c5452181f78268f5b5cbf51cff5b2abc6da",
+          "source_ktx2_sha256": "a116e3f82220d8d521bcdba957e03501ec8424c488e1b75ef66f80565d6f2631",
+          "masked_source_color": false
+        }
+      ],
+      "source_triangle_count": 316,
+      "source_meshes": [
+        {
+          "name": "apple",
+          "primitives": [
+            {
+              "triangles": 16,
+              "vertex_count": 32,
+              "index_sha": "8b0561b2008403eef200cdd798c5eeaa3ec5355a31b4202c6adc9cc878ea5093",
+              "position_sha": "32dddc992a91585791f545a02e2dd656d8272898d3a3602538ba19e3ae5e4182",
+              "material": "apple_lod2"
+            },
+            {
+              "triangles": 300,
+              "vertex_count": 247,
+              "index_sha": "c97d62761a1d6777bb9b23f2e42bfba27ef6aeac4ebe490470b164c98a32e205",
+              "position_sha": "848146e3c7ac880d6cd3e34b3f1b31a027b71b4f61290421f581bad7f4956a1d",
+              "material": "apple_lod2_coat_soft"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "3161c55c67c2e07f57917af3861550ce6f4e6a263d184dd729db069cf5e6f4f2",
+      "converted_bytes": 102792,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    }
+  ],
+  "actual_godot_import": "4.8.stable.official.6b1d9928d",
+  "actual_metric_and_material_receipts": [
+    {
+      "id": "red-apple",
+      "lod": 1,
+      "materials": [
+        {
+          "actual_standard_material": true,
+          "albedo_texture": true,
+          "mesh": "apple",
+          "metal_texture": true,
+          "normal_enabled": true,
+          "normal_texture": true,
+          "roughness_texture": true
+        },
+        {
+          "actual_standard_material": true,
+          "albedo_texture": true,
+          "mesh": "apple",
+          "metal_texture": true,
+          "normal_enabled": true,
+          "normal_texture": true,
+          "roughness_texture": true
+        }
+      ],
+      "metric_center": [
+        0.000130981206893921,
+        0.0388265140354633,
+        -0.000206481665372849
+      ],
+      "metric_max": [
+        0.0382735654711723,
+        0.0777095705270767,
+        0.0376465581357479
+      ],
+      "metric_min": [
+        -0.0380116030573845,
+        -5.65424561500549e-05,
+        -0.0380595214664936
+      ],
+      "metric_size": [
+        0.0762851685285568,
+        0.0777661129832268,
+        0.0757060796022415
+      ],
+      "triangles": 1160
+    },
+    {
+      "id": "red-apple",
+      "lod": 2,
+      "materials": [
+        {
+          "actual_standard_material": true,
+          "albedo_texture": true,
+          "mesh": "apple",
+          "metal_texture": true,
+          "normal_enabled": true,
+          "normal_texture": true,
+          "roughness_texture": true
+        },
+        {
+          "actual_standard_material": true,
+          "albedo_texture": true,
+          "mesh": "apple",
+          "metal_texture": true,
+          "normal_enabled": true,
+          "normal_texture": true,
+          "roughness_texture": true
+        }
+      ],
+      "metric_center": [
+        0.000348366796970367,
+        0.0385994166135788,
+        -0.000226635485887527
+      ],
+      "metric_max": [
+        0.0385979861021042,
+        0.0773360952734947,
+        0.0376588702201843
+      ],
+      "metric_min": [
+        -0.0379012525081635,
+        -0.000137262046337128,
+        -0.0381121411919594
+      ],
+      "metric_size": [
+        0.0764992386102676,
+        0.0774733573198318,
+        0.0757710114121437
+      ],
+      "triangles": 316
+    }
+  ],
+  "actual_runtime_files": [
+    {
+      "file": "red-apple_lod1.glb",
+      "bytes": 319796,
+      "sha256": "aba46e316a41a03c82918aae83eea2b537be95d137c81623e0cd22f862530a97"
+    },
+    {
+      "file": "red-apple_lod1_apple_lod1_color.png",
+      "bytes": 81586,
+      "sha256": "91557a123a6f87afe08e3413072ceb57d7fc564a272af8f2bf1e55e92172ca38"
+    },
+    {
+      "file": "red-apple_lod1_apple_lod1_normal.png",
+      "bytes": 192762,
+      "sha256": "869e0358addb3ebf80edf0eccd715b38d0a9293eedda248610a63ba498c4f751"
+    },
+    {
+      "file": "red-apple_lod1_apple_lod1_orm.png",
+      "bytes": 7675,
+      "sha256": "263c1d91da40b6a0c293af1e95dd515c35e71a0b5daa1a478a6f98e1f1c29232"
+    },
+    {
+      "file": "red-apple_lod2.glb",
+      "bytes": 102792,
+      "sha256": "3161c55c67c2e07f57917af3861550ce6f4e6a263d184dd729db069cf5e6f4f2"
+    },
+    {
+      "file": "red-apple_lod2_apple_lod2_color.png",
+      "bytes": 23845,
+      "sha256": "17ef6419436a897ea990c52b05d92c5452181f78268f5b5cbf51cff5b2abc6da"
+    },
+    {
+      "file": "red-apple_lod2_apple_lod2_normal.png",
+      "bytes": 58400,
+      "sha256": "7522dc8f2e8690544cde841698145e378dc9ff61d981d8615d026f1639912db1"
+    },
+    {
+      "file": "red-apple_lod2_apple_lod2_orm.png",
+      "bytes": 6729,
+      "sha256": "b2489a2939960271f5bfba566d05409eaa77cc5ed9c7380b57b09b7ae0fdcf95"
+    }
+  ]
+}

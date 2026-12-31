@@ -1,0 +1,320 @@
+{
+  "provider": "Tevy",
+  "model": "metal-bucket",
+  "source_page": "https://tevy.dev/models/metal-bucket",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "role": "real metric weathered galvanized steel farm vessel, separate physical recipe pending actual qualification",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal RGBA32, pngjs 7.0.0. Source dequantization and exact indices/node transforms; original alpha and nontransparent RGB unchanged. Only wholly transparent RGB in masked base-color atlases receives source-edge padding.",
+  "lods": [
+    {
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/metal-bucket/v1/lod0.glb",
+      "source_sha256": "a83f2aebef742414f1fb0ecead504c581ce4ed3f504197b66a506d55f32277c7",
+      "source_bytes": 929076,
+      "textures": [],
+      "source_triangle_count": 11848,
+      "source_meshes": [
+        {
+          "name": "handle_mesh",
+          "primitives": [
+            {
+              "triangles": 476,
+              "vertex_count": 474,
+              "index_sha": "1db3473d772a051fb96b67e7831c24e624c4dd3d75698f64732fcdbf9fdd9322",
+              "position_sha": "fb55e3e6b68baa28566d31aa25aed7ff39151a7095900a69f650c035f31f9ec6",
+              "material": "bucket_0"
+            }
+          ]
+        },
+        {
+          "name": "",
+          "primitives": [
+            {
+              "triangles": 11372,
+              "vertex_count": 11784,
+              "index_sha": "42151e100046a0564b5d58266cde3ac0cc2d14154db5a1ecb843926bb8869ddf",
+              "position_sha": "ebc227d5d92a639abe1cf72681fdaf777b6ab2bdaafb9521a4eb4ff051343a8b",
+              "material": "bucket_0"
+            }
+          ]
+        }
+      ],
+      "runtime": false
+    },
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/metal-bucket/v1/lod1.glb",
+      "source_sha256": "dbed582d7fd384ce6702a0cde34aedf1f5848965921e41d03f8724716c71948e",
+      "source_bytes": 262032,
+      "textures": [
+        {
+          "name": "bucket1_normal",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "20c770f67b3d36a5b8357f81f94f22b9db2aea2259c5469d6db403ae0a6493bb",
+          "source_ktx2_sha256": "d6029cb64ea849d70540ce9444df68499208f8a5687675269b199fc16d6c4af9",
+          "masked_source_color": false
+        },
+        {
+          "name": "bucket1_orm",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "2f896acf0b897107197f632b5f0592b2dc9480e726ba56e62ed73db92cc8f46c",
+          "source_ktx2_sha256": "357d2f6bb85be8343a29ae5ccd8f98419966cf0e56370561f4164da710cbe0df",
+          "masked_source_color": false
+        },
+        {
+          "name": "bucket1_color",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "a50cde2d7ed70fd7563a7d945495513507733de0161f9df03b01aa26bf194d58",
+          "source_ktx2_sha256": "fa70cec84cb13b79bb6f63f4c8b1a3472d053cb64ca65098d586691fef68d033",
+          "masked_source_color": false
+        }
+      ],
+      "source_triangle_count": 2762,
+      "source_meshes": [
+        {
+          "name": "handle_mesh",
+          "primitives": [
+            {
+              "triangles": 204,
+              "vertex_count": 281,
+              "index_sha": "40dcdc0e02eff9a048b74dbb3143071c776aab826548b92d27eabdeb35d48dfd",
+              "position_sha": "aecf3653523cff7bff11d6b63a565923425eade3ca68e1b27b63382f1e37eb39",
+              "material": "bucket_1"
+            }
+          ]
+        },
+        {
+          "name": "",
+          "primitives": [
+            {
+              "triangles": 2558,
+              "vertex_count": 3001,
+              "index_sha": "4677ea40890fd8827debbbe90a7c2cc7d616a3af216c29a2e6c7e4b2e73c52aa",
+              "position_sha": "4e3c38e9b0405fd62a0963c2d10c32843e0f547951ce3a539e3abddc9994f950",
+              "material": "bucket_1"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "e2309672a42604e1b45bd4c9827ec58738dad4bbd706821d60032531f246343a",
+      "converted_bytes": 493360,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/metal-bucket/v1/lod2.glb",
+      "source_sha256": "fd6e677ff1fa4e07397977cde46d74eaece60b2c39e46c0837d4004569d33f4f",
+      "source_bytes": 64736,
+      "textures": [
+        {
+          "name": "bucket2_normal",
+          "width": 128,
+          "height": 128,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "640442233f7339e6358063af7a61b54bc8fc4ada168ec8dce53182266c0db60a",
+          "source_ktx2_sha256": "625c0c031e27825b0527a3ea98673e8227c337c95e263f8d9170074eaf555211",
+          "masked_source_color": false
+        },
+        {
+          "name": "bucket2_orm",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "e7636a55596595dadc10a9d7537f9ecb55ceece271966ea04962b4dff03cf663",
+          "source_ktx2_sha256": "e54d89d88b98ef64d625fe903133591eeba5a094cf25b954c5670349f73e8ed4",
+          "masked_source_color": false
+        },
+        {
+          "name": "bucket2_color",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "da2200cf3e22c82190afd26c0915bdc04d4ee3d6100bd746098b9e757d2fc446",
+          "source_ktx2_sha256": "509abb42ccb440f4a9a1bce1a07c48c13113e9c58883939349af7fba19dec073",
+          "masked_source_color": false
+        }
+      ],
+      "source_triangle_count": 484,
+      "source_meshes": [
+        {
+          "name": "handle_mesh",
+          "primitives": [
+            {
+              "triangles": 108,
+              "vertex_count": 149,
+              "index_sha": "189d1ca2eb9d86bc713b5a9b700ef5907b75b2e28837510583b9ee499535c036",
+              "position_sha": "2e56bedb412a09484e521e790d35564d0e7194a6feb72cba950eb61e53654de1",
+              "material": "bucket_2"
+            }
+          ]
+        },
+        {
+          "name": "",
+          "primitives": [
+            {
+              "triangles": 376,
+              "vertex_count": 474,
+              "index_sha": "4ff24177fd6debb8e5b277bf2edf1fc0497c6ab31ac52cb58ca197390692cda3",
+              "position_sha": "466ab600379753f5118bb55b76be8b4a1a8e0b014cff9e78c8294da03f91e236",
+              "material": "bucket_2"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "e98bdf2541fe158240ab100597a9b165086749ed0024bc8ea1d3410d85710c5b",
+      "converted_bytes": 110588,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    }
+  ],
+  "actual_godot_import": "4.8.stable.official.6b1d9928d",
+  "actual_metric_and_material_receipts": [
+    {
+      "id": "metal-bucket",
+      "lod": 1,
+      "materials": [
+        {
+          "actual_standard_material": true,
+          "albedo_texture": true,
+          "mesh": "handle_mesh",
+          "metal_texture": true,
+          "normal_enabled": true,
+          "normal_texture": true,
+          "roughness_texture": true
+        },
+        {
+          "actual_standard_material": true,
+          "albedo_texture": true,
+          "mesh": "Mesh",
+          "metal_texture": true,
+          "normal_enabled": true,
+          "normal_texture": true,
+          "roughness_texture": true
+        }
+      ],
+      "metric_center": [
+        0.0,
+        0.149193212389946,
+        0.00995078682899475
+      ],
+      "metric_max": [
+        0.171598300337791,
+        0.298394381999969,
+        0.178598791360855
+      ],
+      "metric_min": [
+        -0.171598300337791,
+        -7.9721212387085e-06,
+        -0.158697217702866
+      ],
+      "metric_size": [
+        0.343196600675583,
+        0.298402369022369,
+        0.337296009063721
+      ],
+      "triangles": 2762
+    },
+    {
+      "id": "metal-bucket",
+      "lod": 2,
+      "materials": [
+        {
+          "actual_standard_material": true,
+          "albedo_texture": true,
+          "mesh": "handle_mesh",
+          "metal_texture": true,
+          "normal_enabled": true,
+          "normal_texture": true,
+          "roughness_texture": true
+        },
+        {
+          "actual_standard_material": true,
+          "albedo_texture": true,
+          "mesh": "Mesh",
+          "metal_texture": true,
+          "normal_enabled": true,
+          "normal_texture": true,
+          "roughness_texture": true
+        }
+      ],
+      "metric_center": [
+        0.0,
+        0.14900167286396,
+        0.00982950627803802
+      ],
+      "metric_max": [
+        0.17125092446804,
+        0.298008620738983,
+        0.176759019494057
+      ],
+      "metric_min": [
+        -0.17125092446804,
+        -5.28991222381592e-06,
+        -0.157100006937981
+      ],
+      "metric_size": [
+        0.342501848936081,
+        0.298013925552368,
+        0.333859026432037
+      ],
+      "triangles": 484
+    }
+  ],
+  "actual_runtime_files": [
+    {
+      "file": "metal-bucket_lod1.glb",
+      "bytes": 493360,
+      "sha256": "e2309672a42604e1b45bd4c9827ec58738dad4bbd706821d60032531f246343a"
+    },
+    {
+      "file": "metal-bucket_lod1_bucket1_color.png",
+      "bytes": 136959,
+      "sha256": "a50cde2d7ed70fd7563a7d945495513507733de0161f9df03b01aa26bf194d58"
+    },
+    {
+      "file": "metal-bucket_lod1_bucket1_normal.png",
+      "bytes": 70231,
+      "sha256": "20c770f67b3d36a5b8357f81f94f22b9db2aea2259c5469d6db403ae0a6493bb"
+    },
+    {
+      "file": "metal-bucket_lod1_bucket1_orm.png",
+      "bytes": 122094,
+      "sha256": "2f896acf0b897107197f632b5f0592b2dc9480e726ba56e62ed73db92cc8f46c"
+    },
+    {
+      "file": "metal-bucket_lod2.glb",
+      "bytes": 110588,
+      "sha256": "e98bdf2541fe158240ab100597a9b165086749ed0024bc8ea1d3410d85710c5b"
+    },
+    {
+      "file": "metal-bucket_lod2_bucket2_color.png",
+      "bytes": 38641,
+      "sha256": "da2200cf3e22c82190afd26c0915bdc04d4ee3d6100bd746098b9e757d2fc446"
+    },
+    {
+      "file": "metal-bucket_lod2_bucket2_normal.png",
+      "bytes": 4891,
+      "sha256": "640442233f7339e6358063af7a61b54bc8fc4ada168ec8dce53182266c0db60a"
+    },
+    {
+      "file": "metal-bucket_lod2_bucket2_orm.png",
+      "bytes": 33712,
+      "sha256": "e7636a55596595dadc10a9d7537f9ecb55ceece271966ea04962b4dff03cf663"
+    }
+  ]
+}
