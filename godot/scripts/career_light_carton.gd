@@ -6,6 +6,8 @@ extends RigidBody3D
 ## body's post-contact linear/angular momentum, not an extra launch impulse.
 const SIZE:=Vector3(.44,.16,.68)
 const MASS:=.18
+const STARTER_PACK_SIZE:=Vector3(.44,.070,.68)
+const STARTER_PACK_MASS:=.080
 const THICK:=.003
 const MIN_IMPULSE:=.055 # design seam-yield threshold, not measured corrugated board data
 const MIN_ENERGY:=.055
@@ -20,9 +22,30 @@ var board:Material
 var parked_velocity:=Vector3.ZERO
 var parked_spin:=Vector3.ZERO
 var parked:=true
+var physical_dimensions:=SIZE
+var physical_recipe:="standard_carton"
 
-static func panels()->Array[Dictionary]:
-	var ends:Vector3=SIZE
+# Authored opening packs are physically lower and lighter than the standard
+# 180g carton. Selection is static geography and explicit feature state;
+# never tire type, heading, observed trajectory, score or live motion.
+static func starter_pack_allowed(owner_target:Node3D)->bool:
+	if not ExperimentalFeatures.runtime_requested(&"irish_starter_flat_cartons") or not ExperimentalFeatures.unavailable_reason(&"irish_starter_flat_cartons").is_empty():return false
+	if not ExperimentalFeatures.runtime_requested(&"irish_starter_playfield"):return false
+	if not is_instance_valid(owner_target):return false
+	var world:=owner_target.get_parent().get_parent()
+	if not is_instance_valid(world) or not "regional_profile" in world or int(world.get("biome"))!=0:return false
+	var profile:Variant=world.get("regional_profile")
+	if not profile is IrishRegionalTerrain or profile is IrishMappedTerrain:return false
+	var owner_game:=world.get_parent()
+	if not is_instance_valid(owner_game) or not "next_gen_career" in owner_game or not "exploration_mode" in owner_game or not "career" in owner_game:return false
+	var career:Variant=owner_game.get("career")
+	if not bool(owner_game.get("next_gen_career")) or bool(owner_game.get("exploration_mode")) or career==null or int(career.mode)!=CareerProgress.Mode.CAREER:return false
+	var id:=str(owner_target.get("target_id"))
+	var p:=owner_target.position
+	return (id.begins_with("B0-STARTER-") or id.begins_with("B0-SITE-")) and p.x>=-12. and p.x<=45. and absf(p.z)<=50.
+
+static func panels(dimensions:Vector3=SIZE,total_mass:float=MASS)->Array[Dictionary]:
+	var ends:Vector3=dimensions
 	var out:Array[Dictionary]=[]
 	for axis in 3:
 		var panel_size:=ends
@@ -34,15 +57,15 @@ static func panels()->Array[Dictionary]:
 			out.append({"size":panel_size,"offset":offset,"mass":panel_size.x*panel_size.y*panel_size.z})
 	var volume:=0.0
 	for panel in out:volume+=float(panel.mass)
-	for panel in out:panel.mass=float(panel.mass)*MASS/volume
+	for panel in out:panel.mass=float(panel.mass)*total_mass/volume
 	return out
 
 static func box_inertia(m:float,s:Vector3)->Vector3:
 	return m/12.0*Vector3(s.y*s.y+s.z*s.z,s.x*s.x+s.z*s.z,s.x*s.x+s.y*s.y)
 
-static func shell_inertia()->Vector3:
+static func shell_inertia(dimensions:Vector3=SIZE,total_mass:float=MASS)->Vector3:
 	var result:=Vector3.ZERO
-	for p in panels():
+	for p in panels(dimensions,total_mass):
 		var r:Vector3=p.offset
 		result+=box_inertia(p.mass,p.size)+float(p.mass)*Vector3(r.y*r.y+r.z*r.z,r.x*r.x+r.z*r.z,r.x*r.x+r.y*r.y)
 	return result
@@ -52,7 +75,15 @@ func build(owner_target:Node3D)->void:
 	game=owner_target.get_parent().get_parent().get_parent()
 	name="MovableCarton"
 	mass=MASS
-	inertia=shell_inertia()
+	if starter_pack_allowed(owner_target):
+		physical_dimensions=STARTER_PACK_SIZE
+		physical_recipe="starter_flat_pack"
+		mass=STARTER_PACK_MASS
+		# Preserve actual bottom seating on the authored ground normal, not
+		# levitating the lower hull in the former standard-carton envelope.
+		position.y-=(SIZE.y-physical_dimensions.y)*.5
+		owner_target.set("career_light_mass",mass)
+	inertia=shell_inertia(STARTER_PACK_SIZE,STARTER_PACK_MASS) if physical_recipe=="starter_flat_pack" else shell_inertia()
 	freeze=true
 	collision_layer=2
 	collision_mask=1|4|8|2
@@ -63,20 +94,21 @@ func build(owner_target:Node3D)->void:
 	linear_damp=.15
 	angular_damp=.22
 	var physical:=PhysicsMaterial.new()
-	physical.friction=.78
-	physical.bounce=.025
+	physical.friction=.36 if physical_recipe=="starter_flat_pack" else .78
+	physical.bounce=.015 if physical_recipe=="starter_flat_pack" else .025
 	physics_material_override=physical
 	var collision:=CollisionShape3D.new()
 	var hull:=BoxShape3D.new()
-	hull.size=SIZE
+	hull.size=physical_dimensions
 	collision.shape=hull
 	add_child(collision)
 	var refined:=CartonSurfaceArt.enabled()
 	var seed:=absi(hash(str(owner_target.get("target_id"))))
 	board=CartonSurfaceArt.material(seed) if refined else LabArena.material(Color("#b18c59"),0,.92)
-	for p in panels():add_panel_visual(self,p.size,p.offset,board)
+	var parts:=panels(STARTER_PACK_SIZE,STARTER_PACK_MASS) if physical_recipe=="starter_flat_pack" else panels()
+	for p in parts:add_panel_visual(self,p.size,p.offset,board)
 	var tape:Material=CartonSurfaceArt.material(seed,true) if refined else LabArena.material(Color("#c7ac82"),0,.82)
-	add_panel_visual(self,Vector3(.064,.001,SIZE.z-.01),Vector3(0,SIZE.y*.5+.0005,0),tape)
+	add_panel_visual(self,Vector3(.064,.001,physical_dimensions.z-.01),Vector3(0,physical_dimensions.y*.5+.0005,0),tape)
 
 static func add_panel_visual(parent:Node3D,size:Vector3,offset:Vector3,material:Material)->void:
 	var visual:=MeshInstance3D.new()
