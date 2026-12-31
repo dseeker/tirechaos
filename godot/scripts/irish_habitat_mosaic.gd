@@ -19,6 +19,8 @@ var empty:Dictionary={}
 var camera_center:=Vector2.INF
 var live_count:=0
 var live_triangles:=0
+var live_dense_wet_count:=0
+var live_dense_wet_triangles:=0
 var peak_count:=0
 var peak_triangles:=0
 var source_ok:=false
@@ -178,10 +180,21 @@ func _cell_plan(key:Vector2i)->Array[Dictionary]:
 
 func _create(key:Vector2i)->void:
 	var rows:Array[Dictionary]=broad.plans[key] if is_instance_valid(broad) and broad.plans.has(key) else _cell_plan(key)
+	if is_instance_valid(riparian) and riparian.dense_active:
+		# Every additional source root is exactly the same from distant
+		# allocation to detailed near LOD. No unallocated dense row can pop in.
+		var chosen:Array[Dictionary]=[]
+		for row in rows:
+			if not bool(row.get("riparian_dense_companion",false)) or broad.dense_wet_selected(row.p):chosen.append(row)
+		rows=chosen
 	if rows.is_empty():empty[key]=true;return
-	var tri:=0
-	for d in rows:tri+=int(models[d.id].triangles)
-	if live_count+rows.size()>(1250 if _dense() else (420 if low else 850)) or live_triangles+tri>(980000 if _dense() else (320000 if low else 680000)):return
+	var tri:=0;var dense_count:=0;var dense_tri:=0
+	for d in rows:
+		var source_tri:=int(models[d.id].triangles);tri+=source_tri
+		if bool(d.get("riparian_dense_companion",false)):dense_count+=1;dense_tri+=source_tri
+	# The added bounded source is separate from original near budget; it
+	# cannot prevent an otherwise accepted original near tile from swapping.
+	if live_count-live_dense_wet_count+rows.size()-dense_count>(1250 if _dense() else (420 if low else 850)) or live_triangles-live_dense_wet_triangles+tri-dense_tri>(980000 if _dense() else (320000 if low else 680000)):return
 	var root:=Node3D.new();root.name="HabitatMosaic_%d_%d"%[key.x,key.y];add_child(root)
 	var place:=Vector3(key.x*CELL,0,key.y*CELL);root.position=place
 	var groups:Dictionary={}
@@ -205,15 +218,17 @@ func _create(key:Vector2i)->void:
 		var node:=MultiMeshInstance3D.new();node.multimesh=mm;node.name="FlexibleSource_%d"%id
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(node)
-	live[key]={"node":root,"count":rows.size(),"tris":tri,"bank":wet,"records":rows}
+	live[key]={"node":root,"count":rows.size(),"tris":tri,"bank":wet,"records":rows,"dense_wet_count":dense_count,"dense_wet_tri":dense_tri}
 	if is_instance_valid(broad):broad.detailed(key,true)
 	live_count+=rows.size();live_triangles+=tri;bank_roots+=wet
+	live_dense_wet_count+=dense_count;live_dense_wet_triangles+=dense_tri
 	peak_count=maxi(peak_count,live_count);peak_triangles=maxi(peak_triangles,live_triangles);peak_banks=maxi(peak_banks,bank_roots)
 
 func _drop(key:Vector2i)->void:
 	var row:Dictionary=live[key]
 	remove_child(row.node);row.node.queue_free()
 	live_count-=int(row.count);live_triangles-=int(row.tris);bank_roots-=int(row.bank)
+	live_dense_wet_count-=int(row.get("dense_wet_count",0));live_dense_wet_triangles-=int(row.get("dense_wet_tri",0))
 	live.erase(key)
 	if is_instance_valid(broad):broad.detailed(key,false)
 
@@ -247,6 +262,6 @@ func snapshot()->Dictionary:
 		for row in d.records:
 			var k:=str(models[row.id].source)
 			kinds[k]=int(kinds.get(k,0))+1
-	return {"source_ok":source_ok,"actual_riparian_margin":riparian.snapshot() if is_instance_valid(riparian) else {},"broad_field":broad.snapshot() if is_instance_valid(broad) else {},"live_cells":live.size(),"plants":live_count,"triangles":live_triangles,"bank_roots":bank_roots,"peak_banks":peak_banks,"peak_plants":peak_count,"peak_triangles":peak_triangles,"kinds":kinds,"physics_or_score_writes":0,"new_solid_trees":0}
+	return {"source_ok":source_ok,"actual_riparian_margin":riparian.snapshot() if is_instance_valid(riparian) else {},"broad_field":broad.snapshot() if is_instance_valid(broad) else {},"live_cells":live.size(),"actual_dense_wet_live_roots":live_dense_wet_count,"actual_dense_wet_live_triangles":live_dense_wet_triangles,"plants":live_count,"triangles":live_triangles,"bank_roots":bank_roots,"peak_banks":peak_banks,"peak_plants":peak_count,"peak_triangles":peak_triangles,"kinds":kinds,"physics_or_score_writes":0,"new_solid_trees":0}
 
 
