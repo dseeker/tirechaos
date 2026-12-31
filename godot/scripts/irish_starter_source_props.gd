@@ -7,7 +7,11 @@ const RECIPES:={
 	"football":{"label":"FOOTBALL","mass":.43,"size":Vector3(.219032,.219032,.219032),"material_role":"rubber","foley_kind":0,"friction":.45,"bounce":.38,"model":"football","rotation":0.,"sha":"197004e8c00474b71d26884ceaa13270c40f46dc3cd82044b5b274fe5e3219cd"},
 	"enamel_cup":{"label":"EMPTY ENAMEL MUG","mass":.118,"size":Vector3(.1166,.069796,.085681),"material_role":"metal","foley_kind":1,"friction":.45,"bounce":.08,"model":"enamel-tin-cup","rotation":0.,"sha":"08ad451126aaf39bc0bba59491cb05042b1220b62e6ab38086a9db0f4f7d9a6b"},
 	"paper_cup":{"label":"EMPTY PAPER CUP","mass":.028,"size":Vector3(.0948,.131599,.0948),"material_role":"paper","foley_kind":0,"friction":.46,"bounce":.025,"model":"takeaway-coffee-cup","rotation":0.,"sha":"642b6211892964d3a1091386811fc34055e49ca0fab8a3d2808bb3724838605b"},
-	"watering_can":{"label":"EMPTY WATERING CAN","mass":.31,"size":Vector3(.654508,.200006,.392421),"material_role":"plastic","foley_kind":0,"friction":.55,"bounce":.07,"model":"green-plastic-watering-can","rotation":PI*.5,"sha":"b48f87b1b321d6b18cd237b8680a4078da82bf6e03644dc100ae412061446a6e"}
+	"watering_can":{"label":"EMPTY WATERING CAN","mass":.31,"size":Vector3(.654508,.200006,.392421),"material_role":"plastic","foley_kind":0,"friction":.55,"bounce":.07,"model":"green-plastic-watering-can","rotation":PI*.5,"sha":"b48f87b1b321d6b18cd237b8680a4078da82bf6e03644dc100ae412061446a6e"},
+	# Actual unscaled source steel bucket resting on side. Authored .95kg from
+	# comparable real 12L 300x320x320mm galvanized steel product data.
+	# No live placement until independent direct solver qualification.
+	"galvanized_bucket":{"label":"GALVANIZED FARM BUCKET","mass":.95,"size":Vector3(.343196600675583,.337296009063721,.298402369022369),"material_role":"metal","foley_kind":1,"friction":.42,"bounce":.07,"model":"metal-bucket","rotation":PI*.5,"sha":"e2309672a42604e1b45bd4c9827ec58738dad4bbd706821d60032531f246343a"}
 }
 # Only the two exact recipes that passed both starter tire direct solver
 # contacts are used in live candidate world. Other source assets stay held.
@@ -23,9 +27,10 @@ static func replacement(original:String,site:Vector2,index:int,fan:bool)->String
 	if not fan and (site.x<60. or absf(site.y)<3.):return original
 	return str((FAN if fan else ORIGINAL).get(index,original))
 static func make_visual_and_shape(id:String,body:RigidBody3D)->Dictionary:
-	if not RECIPES.has(id):return {}
+	if not RECIPES.has(id) or (id=="galvanized_bucket" and not IrishAuthenticFarmProps.bucket_enabled()):return {}
 	var spec:Dictionary=RECIPES[id];var model:String=spec.model
-	var scene:=load(BASE+model+"/"+model+"_lod1.glb") as PackedScene
+	var source_root:String=IrishAuthenticFarmProps.BASE if id=="galvanized_bucket" else BASE
+	var scene:=load(source_root+model+"/"+model+"_lod1.glb") as PackedScene
 	if scene==null:return {}
 	var asset:=scene.instantiate() as Node3D
 	if asset==null:return {}

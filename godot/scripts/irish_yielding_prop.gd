@@ -20,7 +20,9 @@ var foley_kind:=0
 var source_visual_hash:=""
 static func enabled()->bool:
 	return OS.get_name() in ["Windows","macOS","Linux"] and ExperimentalFeatures.runtime_requested(&"irish_yielding_props_review") and ExperimentalFeatures.unavailable_reason(&"irish_yielding_props_review").is_empty()
-static func recipe_allowed(id:String)->bool:return RECIPES.has(id) or (SourceProps.enabled() and SourceProps.RECIPES.has(id))
+static func recipe_allowed(id:String)->bool:
+	if id=="galvanized_bucket":return SourceProps.enabled() and IrishAuthenticFarmProps.bucket_enabled()
+	return RECIPES.has(id) or (SourceProps.enabled() and SourceProps.RECIPES.has(id))
 static func target_allowed(target:Node3D,id:String)->bool:
 	if not enabled() or not recipe_allowed(id) or not is_instance_valid(target):return false
 	var world:=target.get_parent().get_parent()
@@ -90,7 +92,7 @@ func setup_recipe(id:String)->bool:
 		"empty_pail":
 			var outer:=CylinderMesh.new();outer.top_radius=.11;outer.bottom_radius=.075;outer.height=.20;outer.radial_segments=32
 			shape=outer.create_convex_shape(true,true)
-			var plastic:=_plastic();_visual(_bucket_wall(),plastic)
+			var plastic:=IrishAuthenticFarmProps.pail_material(_plastic());_visual(_bucket_wall(),plastic)
 			var lip:=TorusMesh.new();lip.inner_radius=.102;lip.outer_radius=.112;lip.rings=24;lip.ring_segments=8
 			_visual(lip,plastic,Vector3(0,.098,0))
 			var handle_mat:=LabArena.material(Color("#555b5e"),.6,.68)
@@ -101,9 +103,11 @@ func setup_recipe(id:String)->bool:
 		"orchard_apple":
 			var mesh:=SphereMesh.new();mesh.radius=.039;mesh.height=.078;mesh.radial_segments=24;mesh.rings=12
 			var ball:=SphereShape3D.new();ball.radius=.039;shape=ball
-			_visual(mesh,_fruit())
-			var stem:=CylinderMesh.new();stem.top_radius=.0017;stem.bottom_radius=.0023;stem.height=.009;stem.radial_segments=8
-			_visual(stem,RegionalTargetCatalog.material("wood"),Vector3(0,.041,0))
+			if IrishAuthenticFarmProps.apple_visual(self):source_visual_hash=IrishAuthenticFarmProps.APPLE_SHA
+			else:
+				_visual(mesh,_fruit())
+				var stem:=CylinderMesh.new();stem.top_radius=.0017;stem.bottom_radius=.0023;stem.height=.009;stem.radial_segments=8
+				_visual(stem,RegionalTargetCatalog.material("wood"),Vector3(0,.041,0))
 			inertia=Vector3.ONE*(.4*mass*.039*.039)
 		"loose_field_pebble":
 			# Exact already licensed source near mesh, not a primitive substitute.
