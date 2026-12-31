@@ -15,6 +15,7 @@ var low:=true
 var stage:=0
 var models:Array[Dictionary]=[]
 var mats:Array[ShaderMaterial]=[]
+var replacement_grass:IrishOpenGrassAdapter
 var clear_grid:Dictionary={}
 var wood_grid:Dictionary={}
 var live:Dictionary={}
@@ -92,6 +93,7 @@ func _material(color:Texture2D,normal:Texture2D,h:float,wind:float,kind:String)-
 	m.set_shader_parameter("leaf_gain",1.17 if kind in ["grass","turf"] else (.86 if kind=="fern" else 1.08))
 	m.set_shader_parameter("leaf_backlight",.10 if kind in ["grass","turf"] else (.035 if kind=="fern" else .09))
 	m.set_shader_parameter("stable_stream",stable_stream)
+	m.set_shader_parameter("replacement_eligible",kind in ["grass","turf"])
 	m.set_shader_parameter("core_fade",_stable_ranges(0));m.set_shader_parameter("detail_fade",_stable_ranges(1));m.set_shader_parameter("close_fade",_stable_ranges(2))
 	mats.append(m);return m
 
@@ -317,7 +319,20 @@ func _create(key:Vector2i,tier:int,plants:Array[Dictionary])->bool:
 	for role in roles:role_counts[role]=int(role_counts.get(role,0))+int(roles[role])
 	rebuilds+=1;return true
 
+func set_replacement_grass(adapter:IrishOpenGrassAdapter)->void:
+	if not is_instance_valid(adapter) or not adapter.source_ok:return
+	replacement_grass=adapter
+	for m in mats:
+		m.set_shader_parameter("replacement_active",true)
+		m.set_shader_parameter("replacement_mask",adapter.grass.mask)
+		m.set_shader_parameter("replacement_rect",Vector4(adapter.grid_min.x,adapter.grid_min.y,adapter.grid_max.x-adapter.grid_min.x,adapter.grid_max.y-adapter.grid_min.y))
+
+func _replacement_view(pos:Vector3)->void:
+	if not is_instance_valid(replacement_grass):return
+	for m in mats:m.set_shader_parameter("replacement_camera",pos)
+
 func sync(pos:Vector3,force:=false)->void:
+	_replacement_view(pos)
 	if stable_stream:
 		_stable_sync(pos,force);return
 	if models.is_empty():return
@@ -470,6 +485,7 @@ func step(delta:float,tire:Vector3,motion:float)->void:
 		m.set_shader_parameter("clock",clock);m.set_shader_parameter("tire_position",tire);m.set_shader_parameter("tire_motion",motion)
 	var camera:=get_viewport().get_camera_3d()
 	var eye:=camera.global_position if is_instance_valid(camera) else tire
+	_replacement_view(eye)
 	if stable_stream:
 		_stable_set_camera(eye)
 		# Actual free camera teleport/orbit jump gets world-anchored near cells
@@ -782,3 +798,4 @@ func prime_tire(pos:Vector3)->void:
 	if jump:_stable_sync(pos,false,true)
 
 static func planar_gap(a:Vector3,b:Vector3)->float:return Vector2(a.x-b.x,a.z-b.z).length()
+
