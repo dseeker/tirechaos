@@ -77,6 +77,7 @@ var heat_warning:=false
 var tick:=0
 var run_id:=0
 var trace:=LabTrace.new()
+var carton_cadence_trace:CartonCadenceTrace
 var debris_id:=0
 var event_label: Label
 var heading: Label
@@ -279,6 +280,7 @@ func _ready() -> void:
 	if everest_returning and is_instance_valid(career_panel):career_panel.call_deferred("toggle")
 
 func _exit_tree() -> void:
+	if carton_cadence_trace!=null:carton_cadence_trace.close()
 	if is_instance_valid(fixed_camera_presentation.proxy) and is_instance_valid(lens_fx):lens_fx.clear()
 	fixed_camera_presentation.close(camera)
 	fixed_space_cinematic_gate.close_space()
@@ -1219,7 +1221,15 @@ func _moving_prop_contact(data:Dictionary,target:DescentTarget)->void:
 	_emit_impact_spectacle(point,data.body_after,material_kind,data.relative_energy_j,data.impulse_ns,first_cue)
 	_update_hud()
 
+func _carton_cadence_event(target:Node3D,kind:String,data:Dictionary)->void:
+	if not OS.get_cmdline_user_args().has("--irish-carton-cadence-forensic") or not is_instance_valid(target):return
+	if carton_cadence_trace==null:carton_cadence_trace=CartonCadenceTrace.new()
+	carton_cadence_trace.record(trace.path,trace.session_index,str(target.get("target_id")),kind,data,fixed_space_cinematic_gate.active_step)
+
 func _light_carton_contact(target:DescentTarget,data:Dictionary)->void:
+	if OS.get_cmdline_user_args().has("--irish-carton-cadence-forensic") and is_instance_valid(target):
+		var source_actor:Variant=data.get("actor")
+		_carton_cadence_event(target,"actual_game_delivery",{"game_state":state,"paused":paused,"target_broken":target.broken,"actor_valid":is_instance_valid(source_actor),"direct":bool(data.get("direct",false)),"actor_is_actual_tire":source_actor==tire,"evidence_type":data.get("evidence_type",""),"impulse_ns":float(data.get("impulse_ns",0.)),"relative_speed_mps":float(data.get("relative_speed",0.)),"relative_energy_j":float(data.get("relative_energy_j",0.))})
 	if state!="RUNNING" or paused or not is_instance_valid(target) or target.broken:return
 	var actor:RigidBody3D=data.actor
 	if not is_instance_valid(actor):return
