@@ -6,6 +6,7 @@ const NEXT_CAMPAIGN="res://scenes/descent_next_gen.tscn"
 const TRUE_SCALE_EVEREST="res://scenes/everest_nextgen_stage.tscn"
 const TRUE_SCALE_SWISS="res://scenes/swiss_nextgen_stage.tscn"
 const ControllerMenuReview=preload("res://scripts/controller_menu_review.gd")
+const SkateReadyHUDLayout=preload("res://scripts/skate_ready_hud_layout.gd")
 const DevSession=preload("res://scripts/developer_sandbox_session.gd")
 var campaign_scene:=CAMPAIGN
 var main_menu_button:Button
@@ -73,6 +74,9 @@ func _refresh_button()->void:
 	main_menu_button.offset_top=menu_y
 	main_menu_button.offset_bottom=menu_y+42.0
 	main_menu_button.visible=is_instance_valid(scene) and not menu_open and not _other_modal_visible()
+	if main_menu_button.visible and is_instance_valid(scene) and scene.scene_file_path in [CAMPAIGN,NEXT_CAMPAIGN]:
+		var clear_layout:=SkateReadyHUDLayout.layout(scene)
+		if not clear_layout.is_empty() and str(clear_layout.placement) in ["left","right"]:SkateReadyHUDLayout.apply(main_menu_button,clear_layout.main_rect)
 	if is_instance_valid(dev_badge):
 		dev_badge.visible=DevSession.enabled
 		var top:=4.0 if menu_open or _developer_code_surface() else 70.0

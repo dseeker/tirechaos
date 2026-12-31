@@ -31,6 +31,7 @@ var choice_scroll:ScrollContainer
 var choice_rows:Array[Button]=[]
 var active_choice:FreeExploreChoice
 var heading_font:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
+const SkateReadyHUDLayout=preload("res://scripts/skate_ready_hud_layout.gd")
 const WHITE=Color("#e9f1ed")
 const COPPER=Color("#efb77d")
 const MINT=Color("#a6dac2")
@@ -140,7 +141,15 @@ func _close_choices()->void:
 	choice_overlay.hide();choice_overlay.queue_free();choice_overlay=null;choice_scroll=null;choice_rows.clear();active_choice=null
 	if is_instance_valid(previous) and is_instance_valid(previous.open_button):previous.open_button.grab_focus()
 func _process(_delta:float)->void:
-	if is_instance_valid(toolbar):toolbar.visible=not visible and game.get("state")=="READY"
+	if is_instance_valid(toolbar):
+		toolbar.visible=not visible and game.get("state")=="READY"
+		if toolbar.visible and SkateReadyHUDLayout.enabled():
+			var clear_layout:=SkateReadyHUDLayout.layout(game)
+			if not clear_layout.is_empty() and str(clear_layout.placement) in ["left","right"]:
+				SkateReadyHUDLayout.apply(toolbar,clear_layout.map_rect)
+			elif not is_equal_approx(toolbar.anchor_left,.5):
+				toolbar.set_anchors_preset(Control.PRESET_CENTER_TOP,true)
+				toolbar.offset_left=-105;toolbar.offset_right=105;toolbar.offset_top=166;toolbar.offset_bottom=208
 func open()->void:
 	if not is_inside_tree() or busy or not is_instance_valid(game) or not game.is_inside_tree() or game.get("state")!="READY":return
 	_close_choices()

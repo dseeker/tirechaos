@@ -16,12 +16,15 @@ var pose_epoch:=0
 var trace_file:FileAccess
 var trace_path:=""
 var trace_session:=0
+# Closing a scene-owned evidence session is terminal. Do not truncate
+# the original raw sidecar if late deferred lifecycle callbacks arrive.
+var terminal_closed:=false
 var render_probe:=SphereShape3D.new()
 const ImpactFrame=preload("res://scripts/impact_framing.gd")
 func _v(p:Vector3)->Array:return [p.x,p.y,p.z]
 func _t(t:Transform3D)->Array:return [_v(t.basis.x),_v(t.basis.y),_v(t.basis.z),_v(t.origin)]
 func _trace_open(path:String,session:int)->void:
-	if path.is_empty() or trace_file!=null:return
+	if terminal_closed or path.is_empty() or trace_file!=null:return
 	trace_path=path.get_basename()+".camera-render-order.jsonl"
 	trace_file=FileAccess.open(trace_path,FileAccess.WRITE)
 	if trace_file==null:
@@ -57,6 +60,7 @@ func _bind(owner:DescentCamera,exposure:CameraAttributesPhysical)->void:
 		proxy.attributes=proxy_exposure
 		reset_pose()
 func prime_ready(owner:DescentCamera,exposure:CameraAttributesPhysical,path:String,session:int)->void:
+	if terminal_closed:return
 	# Actual existing scene READY initialization already produced this pose.
 	# Mirror it synchronously before any first render; never advance the rig
 	# or fabricate another physics tick during retry/tire selection.
@@ -65,6 +69,7 @@ func prime_ready(owner:DescentCamera,exposure:CameraAttributesPhysical,path:Stri
 	current=_pose(owner,exposure);previous=current
 	_apply(1.)
 func capture_tick(owner:DescentCamera,exposure:CameraAttributesPhysical,path:String,session:int)->void:
+	if terminal_closed:return
 	_bind(owner,exposure);_trace_open(path,session)
 	var next:=_pose(owner,exposure)
 	previous=current if not current.is_empty() else next
@@ -77,7 +82,8 @@ func _apply(fraction:float)->void:
 	if not is_instance_valid(proxy) or current.is_empty():return
 	var a:=clampf(fraction,0.,1.)
 	var p:Transform3D=previous.transform;var c:Transform3D=current.transform
-	proxy.global_transform=p.interpolate_with(c,a)
+	# Transform3D.interpolate_with decomposes/recomposes Basis even at 0/1.
+	proxy.global_transform=p if a<=0. else (c if a>=1. else p.interpolate_with(c,a))
 	proxy.near=float(current.near);proxy.far=float(current.far)
 	var focal:=lerpf(float(previous.focal_mm),float(current.focal_mm),a)
 	if is_instance_valid(proxy_exposure):
@@ -121,6 +127,7 @@ func _render_close_pair_projection()->Dictionary:
 	var full:bool=tire.full and (not required or bool(pair.get("full",false)))
 	return {"applicable":true,"pair_required":required,"whole_tire_clear":tire.full,"whole_target_clear":bool(pair.get("whole_target_clear",false)) if required else false,"whole_pair_clear":bool(pair.get("full",false)) if required else false,"actual_target_point_count":current.close_pair_points.size(),"full":full}
 func render(fraction:float,world:MountainWorld,subject:Vector3)->void:
+	if terminal_closed:return
 	if not is_instance_valid(proxy) or current.is_empty():return
 	var applied:=clampf(fraction,0.,1.)
 	_apply(applied)
@@ -156,6 +163,8 @@ func release(owner:DescentCamera,detach:bool=true)->void:
 	proxy=null;proxy_exposure=null;exposure_source=null;rig=null
 	reset_pose()
 func close(owner:DescentCamera)->void:
+	if terminal_closed:return
+	terminal_closed=true
 	release(owner,false)
 	if trace_file!=null:
 		trace_file.store_line(JSON.stringify({"event":"session_end","session_index":trace_session,"actual_render_count":render_count,"actual_rig_tick_count":tick_count}))

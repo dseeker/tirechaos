@@ -72,6 +72,8 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"skate_handheld_review","Skate camera • grounded handheld","Optional collision-safe crouching operator with real lag, ground-biased framing and restrained handheld motion. Comfort and saved OFF respected.",false,Support.ANY,["--skate-handheld-review"],["--no-skate-handheld-review"]),
 			Definition.new(&"skate_standoff_review","Skate camera • common operator standoff","Optional 2.35m ordinary-tire physical standoff, only with grounded handheld enabled. Same fixed eye, lens, operator lag and large-carcass safety; no tire/terrain-specific scale.",false,Support.ANY,["--skate-standoff-review"],["--no-skate-standoff-review"]),
 			Definition.new(&"skate_ready_operator_review","Skate camera • ready operator","Optional same grounded handheld operator before ordinary career launch, with actual aim heading and continuous rig handoff. Constant physical eye, original tire physics/score and manual camera controls retained. Requires handheld Skate; restart to change.",false,Support.ANY,["--skate-ready-operator-review"],["--no-skate-ready-operator-review"]),
+			Definition.new(&"skate_ready_hud_clearance_review","Skate camera • clear navigation controls","Optional projected actual tire clearance for Main Menu and Explore Map buttons. Preserves fixed physical camera, same touch/focus targets, and all launch physics. Requires READY operator; restart to change.",false,Support.ANY,["--skate-ready-hud-clearance-review"],["--no-skate-ready-hud-clearance-review"]),
+			Definition.new(&"skate_swept_sidestep_review","Skate camera • swept obstacle sidestep","Optional bounded physical tangent when the ordinary running operator sphere cannot advance around a ramp or bank. Preserves camera eye spring and every collision/ground check; no tire/score changes.",false,Support.ANY,["--skate-swept-sidestep-review"],["--no-skate-swept-sidestep-review"]),
 			Definition.new(&"trial_run_hud_review","Trials • clear-view live telemetry","Optional compact lower-side live speed, peak, objective and camera telemetry; existing aim, result, score and navigation remain.",false,Support.ANY,["--trial-run-hud-review"],["--no-trial-run-hud-review"]),
 			Definition.new(&"ring_compact_loft_hud","Ring Toss • compact loft controls","Reflow existing manual Ring Toss loft controls below the power meter at narrow logical widths; stock controls and score retained.",false,Support.ANY,["--ring-compact-loft-hud"],["--no-ring-compact-loft-hud"]),
 			Definition.new(&"irish_opening_habitat_review","Ireland • whole-map meadow habitat","Source-green metric PBR ground, terrain-responsive moisture and actual exposed soil. Existing geometry, surface physics and scoring unchanged; restart to change.",false,Support.ANY,["--irish-opening-habitat-review","--irish-meadow-habitat-art"],["--no-irish-opening-habitat-review","--no-irish-meadow-habitat-art"],[],["res://assets/irish_meadow_material/grass001_albedo.jpg","res://assets/irish_meadow_material/grass001_normal.jpg","res://assets/irish_meadow_material/grass001_orm.jpg"]),
@@ -125,6 +127,8 @@ static func validate(values:Dictionary)->Dictionary:
 	return result
 
 static func _dependency(id:StringName)->StringName:
+	if id==&"skate_ready_hud_clearance_review":return &"skate_ready_operator_review"
+	if id==&"skate_swept_sidestep_review":return &"skate_handheld_review"
 	if id==&"irish_actual_riparian_margin_review":return &"irish_mapped_field_pattern_review"
 	if id==&"irish_opengrass_rich_near_canopy_review":return &"irish_opengrass_photoleaf_review"
 	if id in [&"irish_meadow_tributary",&"irish_meadow_bank_landforms"]:return &"irish_lower_brook_meander"
@@ -164,6 +168,8 @@ static func _dependencies(id:StringName)->Array[StringName]:
 	return [dep]
 
 static func _dependency_reason(id:StringName)->String:
+	if id==&"skate_ready_hud_clearance_review":return "Enable the READY Skate operator first • saved navigation clearance choice retained"
+	if id==&"skate_swept_sidestep_review":return "Enable grounded handheld Skate camera first • saved swept sidestep choice retained"
 	if id==&"irish_actual_riparian_margin_review":return "Enable Ireland actual mapped working fields first • saved dry riparian choice is retained"
 	if id==&"irish_opengrass_rich_near_canopy_review":return "Enable Ireland actual photoleaf and calibrated OpenGrass art first • saved rich canopy choice is retained"
 	if id==&"irish_meadow_bank_surface_review":return "Enable Ireland actual wetbed sediment and natural banks first • saved bank choice retained"
