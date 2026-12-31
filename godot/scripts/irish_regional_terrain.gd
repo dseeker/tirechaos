@@ -6,6 +6,9 @@ extends RegionalTerrainScale
 const WICKLOW=preload("res://assets/elevation/wicklow_reference.tres")
 const STARTER_REVIEW=preload("res://scripts/irish_starter_terrain_review.gd")
 const MEADOWS=preload("res://scripts/irish_rolling_meadows.gd")
+const FAR_GEOM=preload("res://scripts/irish_far_geomorphology.gd")
+var far_geomorph_active:=false
+var far_geomorph_field:=FAR_GEOM.new()
 var rolling_meadows_active:=false
 var natural_banks_active:=false
 var meadow_pond_sites:Array[Dictionary]=[]
@@ -18,6 +21,9 @@ func configure(_index:int=0)->void:
 	meadow_pond_sites.clear()
 	minimum=Vector2(-160,-480)
 	maximum=Vector2(1280,480)
+	far_geomorph_active=rolling_meadows_active and FAR_GEOM.allowed()
+	far_geomorph_field=FAR_GEOM.new()
+	if far_geomorph_active:far_geomorph_field.prepare(minimum,maximum)
 	finish_x=900.0
 	drop=135.0
 	valley_y=9.0
@@ -67,7 +73,12 @@ func _dry_height(x:float,z:float)->float:
 	if starter_relief_active:
 		var extra:=STARTER_REVIEW.relief(x,z)
 		if extra!=0.0:original+=extra
-	if rolling_meadows_active:original+=MEADOWS.rolling(x,z)
+	if rolling_meadows_active:
+		var rolling:=MEADOWS.rolling(x,z)
+		if far_geomorph_active:
+			var blend:=FAR_GEOM.weight(x,z)
+			if blend>0.:rolling=lerpf(rolling,far_geomorph_field.sample(x,z),blend)
+		original+=rolling
 	return original
 func height(x:float,z:float)->float:
 	var result:=_dry_height(x,z)
