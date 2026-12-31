@@ -1,0 +1,219 @@
+name: Held Irish whole meadow terrain, physical waters and actual render
+on:
+  push:
+    branches:
+      - godot/future-irish-whole-meadows-qa-20261231
+permissions:
+  contents: read
+concurrency:
+  group: held-irish-whole-meadows-20261231
+  cancel-in-progress: false
+env:
+  SOURCE: 2d19f264172f24faf66f3979b6bc5968f81959c5
+  SOURCE_TREE: 081f21d3eb1ea43dc7b736303a34b5ef40447c17
+  QA_SOURCE: d047ff48d21aa684320838b4b29da4f802db929e
+  QA_TREE: 8ec50c7af652728a9ab0b4add63a8c52a120a8f8
+  QA_WORKFLOW: .github/workflows/held-irish-whole-meadows-qa.yml
+jobs:
+  qualification:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-whole-meadows-qa-20261231'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        arm: [stock, positive, negative, native-stock, native-positive, first-route]
+    env:
+      ARM: ${{ matrix.arm }}
+    steps:
+      - name: Raw identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/meadow-$ARM"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\narm=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$ARM" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact runtime and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-whole-meadows-qa-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_whole_meadows_qa.gd godot/tools/verify_irish_whole_meadows.py godot/tools/verify_irish_first_run.py | sort) <(git diff --name-only "$SOURCE" HEAD | sort)
+          test "$(git hash-object godot/scripts/irish_rolling_meadows.gd)" = 34a5c3f776b83a59df6667e7395ea01b3a786e38
+          test "$(git hash-object godot/scripts/irish_regional_terrain.gd)" = 59f0830e7f00ca31f47abc8ef7dbcb3fd9ca8774
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = 703e206e2744bf7fd6d286ae1dcbafa7023e51fe
+          test "$(git hash-object godot/scripts/mountain_world.gd)" = e247c44d6bb0ce6594789d826237709a356175ff
+          test "$(git hash-object godot/shaders/irish_meadow_brook.gdshader)" = 6aca009dcbc1a894620cdec8b511b63e5309fc14
+          test "$(git hash-object godot/docs/IRISH-WHOLE-ROLLING-MEADOWS.md)" = 07c929151094463b44209aa7bc9db603a43e1d85
+          test "$(git hash-object godot/tests/irish_whole_meadows_qa.gd)" = 369d5612258acdb2159fc9cc822d51dc21824ab8
+          test "$(git hash-object godot/tools/verify_irish_whole_meadows.py)" = 87f1eaeca57624ed6d51382328f42ce0544a9e74
+          test "$(git hash-object godot/tools/verify_irish_first_run.py)" = fec31d725c75d210b8b44130f77400fcc44b61d1
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          "$GODOT_CI_BIN/godot" --version | tee "$RAW/godot-version.txt"
+          grep -q '^4.8.stable.official.6b1d9928d' "$RAW/godot-version.txt"
+      - name: Native X11 and independent CPU Vulkan device
+        if: startsWith(matrix.arm, 'native-')
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/plush-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/packages.txt"
+      - name: Actual full source importer and QA script parsers
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          timeout 450 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          for fixture in irish_whole_meadows_qa irish_first_run_route_qa;do
+            timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://tests/$fixture.gd" > "$RAW/parser-$fixture.log" 2>&1
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser-$fixture.log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_whole_meadows.py godot/tools/verify_irish_first_run.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual stage real collider, terrain, water and native PNG qualification
+        if: matrix.arm != 'first-route'
+        shell: bash
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/profile-$ARM"; mkdir -p "$P/data" "$P/config" "$P/cache"
+          export XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache"
+          mode="${ARM#native-}"
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback)
+          case "$mode" in
+            stock) ;;
+            positive) flags+=(--irish-rolling-meadows) ;;
+            negative) flags+=(--irish-rolling-meadows --no-irish-rolling-meadows) ;;
+            *) exit 2 ;;
+          esac
+          printf '%s\n' "${flags[@]}" > "$RAW/flags.txt"
+          if [[ "$ARM" == native-* ]];then
+            cmd=(xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30)
+          else
+            cmd=("$GODOT_CI_BIN/godot" --headless --path godot --audio-driver Dummy --fixed-fps 120)
+          fi
+          set +e
+          timeout --signal=TERM --kill-after=10 1950 "${cmd[@]}" --script res://tests/irish_whole_meadows_qa.gd -- "${flags[@]}" --meadow-arm="$mode" --source-sha="$SOURCE" --capture-dir="$RAW" > "$RAW/actual.log" 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > "$RAW/exit";test "$rc" = 0
+          if [[ "$ARM" == native-* ]];then grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$RAW/actual.log";fi
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:|Shader compilation failed|shader error|^FAIL ' "$RAW/actual.log"
+      - name: Seven actual untouched launch directions with whole-meadow terrain active
+        if: matrix.arm == 'first-route'
+        shell: bash
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-rolling-meadows)
+          printf '%s\n' "${flags[@]}" > "$RAW/flags.txt"
+          failed=0
+          for heading in -45 -25 -10 0 10 25 45;do
+            dir="$RAW/h$heading";P="$RUNNER_TEMP/first-route-$heading"
+            mkdir -p "$dir" "$P/data" "$P/config" "$P/cache"
+            set +e
+            XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 180 "$GODOT_CI_BIN/godot" --headless --path godot --audio-driver Dummy --fixed-fps 120 --script res://tests/irish_first_run_route_qa.gd -- "${flags[@]}" --first-run-heading="$heading" --trace="$dir/trace.jsonl" --trace-stride=12 > "$dir/run.log" 2>&1
+            rc=$?
+            set -e
+            echo "$rc" > "$dir/exit"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:|^FAIL ' "$dir/run.log";then failed=1;fi
+          done
+          test "$failed" = 0
+          python3 godot/tools/verify_irish_first_run.py "$RAW" --output "$RAW/route-report.json" > "$RAW/route-verifier.log"
+      - name: Final exact tracked source
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA";test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch";test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: meadow-${{ matrix.arm }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  independent:
+    if: always()
+    needs: [qualification]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: meadow-*
+          path: ${{ runner.temp }}/download
+      - name: Independent physical metrics, real pixels and strict route replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          R="$RUNNER_TEMP/independent";mkdir -p "$R"
+          for arm in stock positive negative native-stock native-positive first-route;do
+            mv "$RUNNER_TEMP/download/meadow-$arm" "$R/$arm"
+            test "$(grep -Fxc "source=$SOURCE" "$R/$arm/identity.txt")" = 1
+            test "$(grep -Fxc "tree=$SOURCE_TREE" "$R/$arm/identity.txt")" = 1
+            test ! -s "$R/$arm/final-tracked.patch";test ! -s "$R/$arm/final-staged.patch"
+          done
+          sudo apt-get update -q
+          sudo apt-get install -y python3-pil
+          /usr/bin/python3 godot/tools/verify_irish_whole_meadows.py "$R" "$SOURCE" > "$R/independent.log"
+          python3 godot/tools/verify_irish_first_run.py "$R/first-route" --output "$R/independent-route.json" > "$R/independent-route.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: meadow-independent-review
+          path: |
+            ${{ runner.temp }}/independent/independent-review.json
+            ${{ runner.temp }}/independent/independent.log
+            ${{ runner.temp }}/independent/independent-route.json
+            ${{ runner.temp }}/independent/independent-route.log
+          if-no-files-found: warn
+          retention-days: 10
