@@ -29,6 +29,8 @@ uniform vec4 terrain_rect;
 uniform float height_scale = 1.0;
 uniform bool exact_triangle_surface = false;
 uniform bool strict_mask_bounds = false;
+// Optional project-specific short pasture calibration; upstream/default unchanged.
+uniform bool calibrated_short_turf = false;
 uniform float base_height = 0.0;
 uniform vec4 bodies[16]; // xyz position, w radius
 uniform int body_count = 0;
@@ -136,7 +138,9 @@ void vertex() {
 			alive *= 1.0 - smoothstep(radius * 0.8, radius, d);
 		}
 		// a tall stalk right against the lens would fill the screen
-		alive *= smoothstep(0.5, 1.8, distance(root + vec3(0.0, blade_height * 0.8, 0.0), focus));
+		float close_start = calibrated_short_turf ? max(0.08, blade_height * 0.8) : 0.5;
+		float close_end = calibrated_short_turf ? max(0.24, blade_height * 2.6) : 1.8;
+		alive *= smoothstep(close_start, close_end, distance(root + vec3(0.0, blade_height * 0.8, 0.0), focus));
 
 		if (use_mask) {
 			vec2 muv = (root.xz - mask_rect.xy) / mask_rect.zw;
@@ -259,6 +263,10 @@ void fragment() {
 	}
 	vec3 tip = mix(tip_color, dry_color, dry);
 	vec3 c = mix(root_color, tip, smoothstep(0.0, 0.85, t));
+	if (calibrated_short_turf) {
+		// Stable subtle real-root variation, not bright cell stripes.
+		c *= mix(vec3(1.02,0.98,0.95),vec3(0.94,1.04,1.02),hue) * mix(0.90,1.10,hue);
+	}
 	float plume = head * smoothstep(head_shape == 3 ? 0.75 : 0.68, head_shape == 3 ? 0.8 : 0.76, UV.y);
 	c = mix(c, mix(head_color, head_color_2, step(0.6, hue)), plume);
 	// feathery edge on the plumes, only where they are big enough on screen to show it
@@ -276,3 +284,4 @@ void light() {
 	float through = pow(clamp(dot(-VIEW, LIGHT), 0.0, 1.0), 3.0) * backlight * UV.y * UV.y * (1.0 + head);
 	DIFFUSE_LIGHT += (wrap * 0.65 + through * 1.1) * ATTENUATION * LIGHT_COLOR / PI;
 }
+

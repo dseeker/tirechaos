@@ -42,6 +42,8 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"first_career_impact_feedback","First career impact • cinematic feedback","Optional short auto-director close orbit and existing material cue on the first meaningful newly scored direct solver prop hit for the child tire in Irish clean career. Manual camera, comfort, physics and normal scoring unchanged.",false,Support.ANY,["--first-career-impact-feedback"],["--no-first-career-impact-feedback"],[],[]),
 			Definition.new(&"impact_physics_clock_review","Cinematics • physics-tick slow-motion clock","Optional clean-career automatic impact and wildlife slow-motion envelopes owned by the unscaled actual physics tick, with independent interpolated render camera. Original stock clock remains default; restart to change.",false,Support.ANY,["--impact-physics-clock-review"],["--no-impact-physics-clock-review"]),
 			Definition.new(&"irish_living_meadow","Ireland • living meadow habitat","Optional close source grass, natural flower patches, tiny articulated butterflies and high scenic corvids. Existing physical wildlife and scoring stay unchanged.",false,Support.ANY,["--irish-living-meadow"],["--no-irish-living-meadow"],[],["res://assets/irish_surface/grass_medium_01.glb","res://assets/irish_surface/dandelion_01.glb","res://assets/irish_surface/shrub_03.glb","res://assets/models/upland_ground/grass_medium_02-near.glb","res://assets/models/upland_ground/grass_medium_01_padded_color.png","res://assets/models/upland_ground/grass_medium_02_padded_color.png","res://assets/models/hooded-crow.glb"]),
+			Definition.new(&"irish_opengrass_art_calibration","Ireland • soft meadow leaf calibration","Optional broad naturally arched true-size turf blades, quieter seed heads, source-green tonal variation and world-root dither matched to actual OpenGrass density. Requires OpenGrass and Living Meadow; same fixed geometry count, original physics unchanged.",false,Support.ANY,["--irish-opengrass-art-calibration"],["--no-irish-opengrass-art-calibration"]),
+			Definition.new(&"irish_opengrass_contact_calibration","Ireland • calibrated turf load response","Optional visual grass compression distinguishes ordinary support, hard landings and large tire footprint pressure using the same real solver contact. Requires OpenGrass and Living Meadow; original physics unchanged.",false,Support.ANY,["--irish-opengrass-contact-calibration"],["--no-irish-opengrass-contact-calibration"]),
 			Definition.new(&"irish_opengrass_renderer","Ireland • OpenGrass continuous turf","Optional fixed-quality MIT OpenGrass near turf with exact physical terrain support and solver-contact tread; replaces only qualifying visual turf. Requires Living Meadow; original physics and scores unchanged.",false,Support.ANY,["--irish-opengrass-renderer"],["--no-irish-opengrass-renderer"],[],["res://addons/open_grass/grass.gdshader","res://addons/open_grass/open_grass_3d.gd","res://scripts/irish_open_grass_adapter.gd"]),
 			Definition.new(&"irish_lush_pasture","Ireland • true-scale dense pasture","Optional contiguous CC0 source lawn/flowers and real measured visual tread compression. Requires Living Meadow; original physics and scoring unchanged.",false,Support.ANY,["--irish-lush-pasture"],["--no-irish-lush-pasture"],[],["res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod1.glb","res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod2.glb","res://assets/models/irish_mosaic/wildflower-patch/wildflower-patch_lod2.glb","res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb"]),
 			Definition.new(&"irish_pasture_render_detail","Ireland • calibrated close pasture","Optional source-to-ground calibrated leaf shading, actual high-detail source grass nearest camera and natural sparse dry-soil transition. Requires source pasture and Living Meadow; original physics and scores unchanged.",false,Support.ANY,["--irish-pasture-render-detail"],["--no-irish-pasture-render-detail"],[],["res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod0.glb","res://assets/terrain/short_grass_albedo.jpg","res://assets/irish_meadow_material/grass001_albedo.jpg"]),
@@ -109,6 +111,7 @@ static func _dependency(id:StringName)->StringName:
 	if id==&"irish_starter_source_props":return &"irish_yielding_props_review"
 	if id==&"irish_wildlife_pockets":return &"irish_rolling_meadows"
 	if id==&"irish_meadow_pool_riffle":return &"irish_meadow_natural_banks"
+	if id in [&"irish_opengrass_contact_calibration",&"irish_opengrass_art_calibration"]:return &"irish_opengrass_renderer"
 	if id==&"irish_opengrass_renderer":return &"irish_living_meadow"
 	if id==&"skate_standoff_review":return &"skate_handheld_review"
 	return &""
@@ -122,6 +125,8 @@ static func _dependencies(id:StringName)->Array[StringName]:
 static func _dependency_reason(id:StringName)->String:
 	if id==&"material_shard_tier":return "Enable Textured surface and contact effects first • saved fragment choice is retained"
 	if _dependency(id)==&"irish_living_meadow":return "Enable Ireland Living Meadow first • saved habitat choice is retained"
+	if id==&"irish_opengrass_art_calibration":return "Enable Ireland OpenGrass and Living Meadow first • saved meadow art choice is retained"
+	if id==&"irish_opengrass_contact_calibration":return "Enable Ireland OpenGrass and Living Meadow first • saved contact choice is retained"
 	if id==&"irish_wildlife_pockets":return "Enable Ireland rolling meadow landscape first • saved wildlife choice is retained"
 	if id==&"irish_meadow_pool_riffle":return "Enable Ireland natural banks first • saved brook choice is retained"
 	if id==&"irish_meadow_wetbed_review":return "Enable Irish rolling meadow, whole-map habitat and visual terrain LOD first • saved wetbed choice retained"
@@ -264,3 +269,4 @@ static func snapshot(saved:Dictionary)->Dictionary:
 	var result:Dictionary={}
 	for spec in definitions():result[String(spec.id)]=status(spec.id,saved)
 	return result
+

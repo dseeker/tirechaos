@@ -1,0 +1,15 @@
+{
+  "upstream": "https://github.com/javimosch/OpenGrass",
+  "upstream_commit": "b68e4cc9bc8465e8f5e96a14c892b2fa7aeeb094",
+  "license": "MIT; Copyright (c) 2026 javimosch; exact LICENSE retained",
+  "prior_derived_source_audit": "docs/source/opengrass-v0.3.1/SOURCE-AUDIT.json",
+  "optional_patch": "short pasture close-view guard, stable subtle per-root leaf color, optional runtime uniform; original default behavior unchanged",
+  "before_derived_sha256": {
+    "grass.gdshader": "94c796ec597ccd4cc1a84f46912e59776e9e5ee0fef33039065954f4e7421ed1",
+    "open_grass_3d.gd": "c8732f894abf86fde410e1f0fdfcc1f75e7beebea001f61b786ba8f39a2b1e08"
+  },
+  "new_derived_sha256": {
+    "grass.gdshader": "2885901c098be4318eaebfc10e8866739cde78c00146c22d1839296e77a137dd",
+    "open_grass_3d.gd": "9c5095dca9fd680d5409faa65f90cfaba2c7f60bb28628263db713dc13e82a9c"
+  }
+}
