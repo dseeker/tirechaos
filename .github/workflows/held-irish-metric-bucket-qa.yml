@@ -1,0 +1,309 @@
+name: Held actual corrected metric farm bucket source solver
+# Inactive source-only workflow. Unique reviewed activation only.
+on:
+  push:
+    branches:
+      - godot/qa-irish-metric-bucket-20261231
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: held-irish-metric-bucket
+  cancel-in-progress: false
+env:
+  RUNTIME: 70230f5b62e4bf03133e6af6c50d70bcb75188cb
+  RUNTIME_TREE: a9b638636699724850c215e8726df5652a5c105e
+  QA_SOURCE: ab3fe04b9b19c7687157759208077a1f975ceec9
+  QA_TREE: a5a5d08a395f6bd31833da03a43863277c285154
+  QA_WORKFLOW: .github/workflows/held-irish-metric-bucket-qa.yml
+  RUNTIME_HELPER_BLOB: 4804bd00383e8e4e62514fea07639c872466d040
+  RUNTIME_REGISTRY_BLOB: 91f92a21c6792834c076d97b9abe58fb51f9a27e
+  RUNTIME_YIELDING_BLOB: 669a6af982348a11f361833b1bcaa3b69bddce88
+  RUNTIME_PROPS_BLOB: bf0abea6c2dfd915bba9164aaa0452b38ff0626c
+  QA_FIXTURE_BLOB: 665a4cb82056cb4117241dbb7e6a3fb51b8079e6
+  QA_VERIFY_BLOB: 369dd511ed8773dbcd31228b43e21326769bd252
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  arm:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/qa-irish-metric-bucket-20261231' && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [bucket-galvanized_bucket]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ARM: ${{ matrix.arm }}
+    steps:
+      - name: Initialize exact independent arm evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/irish-first-run-matrix-$GITHUB_RUN_ID-$ARM"
+          mkdir -p "$EVIDENCE"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/irish-first-run-editor-$ARM/bin" >> "$GITHUB_ENV"
+          printf '{"run":"%s","attempt":"%s","ref":"%s","workflow":"%s","runtime":"%s","runtime_tree":"%s","qa":"%s","qa_tree":"%s","arm":"%s","native_raster_proven":false,"public_media_eligible":false}\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" "$RUNTIME" "$RUNTIME_TREE" "$QA_SOURCE" "$QA_TREE" "$ARM" > "$EVIDENCE/identity.json"
+      - name: Checkout exact held workflow child
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Verify exact runtime parent and QA-only changes, full tracked source bytes
+        shell: bash
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          exec > >(tee "$EVIDENCE/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/qa-irish-metric-bucket-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse HEAD~2)" = "$RUNTIME"
+          test "$(git rev-parse HEAD~3)" = "2c50f2d779e17457c1279c2a0ce1b58c02a775ac"
+          diff -u <(printf '%s\n' godot/assets/models/irish_authentic_farm_props/metal-bucket/SOURCES.json godot/scripts/irish_starter_source_props.gd | sort) <(git diff --name-only HEAD~3 "$RUNTIME" | sort)
+          test "$(git rev-parse "$RUNTIME^{tree}")" = "$RUNTIME_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          diff -u <(printf '%s\n' godot/tests/irish_authentic_farm_prop_solver_qa.gd godot/tools/verify_irish_metric_bucket_solver.py | sort) <(git diff --name-only "$RUNTIME" "$QA_SOURCE" | sort)
+          for spec in "godot/tests/irish_authentic_farm_prop_solver_qa.gd:$QA_FIXTURE_BLOB" "godot/tools/verify_irish_metric_bucket_solver.py:$QA_VERIFY_BLOB";do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git rev-parse "$QA_SOURCE:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          for spec in "godot/scripts/irish_authentic_farm_props.gd:$RUNTIME_HELPER_BLOB" "godot/scripts/experimental_features.gd:$RUNTIME_REGISTRY_BLOB" "godot/scripts/irish_yielding_prop.gd:$RUNTIME_YIELDING_BLOB" "godot/scripts/irish_starter_source_props.gd:$RUNTIME_PROPS_BLOB";do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git rev-parse "$RUNTIME:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          test -z "$(git status --porcelain --untracked-files=all)"
+          python3 - <<'PY'
+          import ast,pathlib
+          for name in ('verify_irish_metric_bucket_solver.py',):ast.parse((pathlib.Path('godot/tools')/name).read_text())
+          PY
+          cat > "$EVIDENCE/rehash-source.py" <<'PY'
+          import hashlib,json,pathlib,subprocess,sys
+          root=pathlib.Path('.').resolve(); dest=pathlib.Path(sys.argv[1])
+          rows=[];bad=[]
+          for record in subprocess.check_output(['git','ls-tree','-rz','--full-tree','HEAD']).split(b'\0'):
+              if not record:continue
+              meta,raw=record.split(b'\t',1);mode,kind,expected=meta.decode().split();name=raw.decode()
+              path=root/name
+              assert kind=='blob' and mode in ('100644','100755') and path.is_file() and not path.is_symlink(),name
+              size=path.stat().st_size
+              git_hash=hashlib.sha1(b'blob '+str(size).encode()+b'\0');sha=hashlib.sha256()
+              with path.open('rb') as f:
+                  for chunk in iter(lambda:f.read(1024*1024),b''):git_hash.update(chunk);sha.update(chunk)
+              actual=git_hash.hexdigest()
+              rows.append({'path':name,'mode':mode,'expected_git_blob':expected,'actual_git_blob':actual,'bytes':size,'sha256':sha.hexdigest()})
+              if actual!=expected:bad.append(name)
+          dest.write_text(json.dumps(rows,sort_keys=True,separators=(',',':'))+'\n')
+          print('actual tracked source files',len(rows),'bytes',sum(r['bytes'] for r in rows),'mismatches',bad)
+          assert not bad,bad
+          PY
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-pre.json"
+          sha256sum "$EVIDENCE/source-pre.json" | tee "$EVIDENCE/source-pre.sha256"
+      - name: Install exact official pinned Godot editor
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p "$GODOT_CI_BIN"
+          work="$RUNNER_TEMP/irish-first-run-engine-download-$ARM"
+          mkdir -p "$work"
+          cd "$work"
+          archive=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$archive" -o "$archive"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip' | sha256sum -c | tee "$EVIDENCE/editor-archive-sha256.log"
+          unzip -tq "$archive"
+          unzip -q "$archive"
+          install -m755 Godot_v4.8-stable_linux.x86_64 "$GODOT_CI_BIN/godot"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$EVIDENCE/engine-executable-sha256.log"
+          "$GODOT_CI_BIN/godot" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+      - name: Clean exact import, actual root parser and strict source guard
+        id: imported
+        shell: bash
+        timeout-minutes: 14
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/irish-first-run-import-$ARM"
+          mkdir -m 700 "$profile"
+          mkdir -m 700 "$profile"/{home,data,config,cache,runtime,state}
+          export HOME="$profile/home" XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" XDG_STATE_HOME="$profile/state"
+          timeout --kill-after=10 660 "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee "$EVIDENCE/import.log"
+          git diff --binary HEAD -- > "$EVIDENCE/post-import-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/post-import-staged.patch"
+          git status --porcelain --untracked-files=all > "$EVIDENCE/post-import-status.txt"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-post-import.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-post-import.json"
+          test ! -s "$EVIDENCE/post-import-tracked.patch"
+          test ! -s "$EVIDENCE/post-import-staged.patch"
+          if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log";then exit 1;fi
+          for driver in irish_authentic_farm_prop_solver_qa;do
+            timeout --kill-after=5 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://tests/$driver.gd" 2>&1 | tee "$EVIDENCE/parse-$driver.log"
+            if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/parse-$driver.log";then exit 1;fi
+          done
+      - name: Four actual independent fresh solver cases per source recipe
+        if: always() && steps.imported.outcome == 'success'
+        shell: bash
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          fail=0
+          variant="${ARM%%-*}"; recipe="${ARM#*-}"
+          flags=()
+          case "$variant" in positive) flags+=(--irish-metric-bucket-art-review);; negative) flags+=(--no-irish-metric-bucket-art-review);; bucket) flags+=(--irish-galvanized-bucket-review);; stock) :;; *) exit 2;; esac
+          for tire in child_bike adult_bike;do
+            for speed in mid default;do
+              dir="$EVIDENCE/$tire/$speed"
+              profile="$RUNNER_TEMP/irish-yielding-prop-qa-$ARM-$tire-$speed-$GITHUB_RUN_ID"
+              mkdir -p "$dir"
+              test ! -e "$profile"
+              mkdir -m700 "$profile"
+              mkdir -m700 "$profile"/{home,data,config,cache,runtime,state}
+              find "$profile" -type f -print > "$dir/profile-before-files.txt"
+              test ! -s "$dir/profile-before-files.txt"
+              cmd=("$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_authentic_farm_prop_solver_qa.gd -- --irish-yielding-props-review --irish-starter-source-props "${flags[@]}" "--irish-yielding-recipe=$recipe" "--irish-yielding-tire=$tire" "--irish-yielding-speed=$speed")
+              printf '%q ' "${cmd[@]}" > "$dir/command.txt";printf '\n' >> "$dir/command.txt"
+              set +e
+              IRISH_YIELDING_PROP_ISOLATED=1 HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" XDG_STATE_HOME="$profile/state" timeout --signal=INT --kill-after=10 180 "${cmd[@]}" > "$dir/run.log" 2>&1
+              rc=$?
+              set -e
+              printf '%s\n' "$rc" > "$dir/exit"
+              mapfile -d '' -t files < <(find "$profile/data" -type f -name irish-yielding-prop-witness.json -print0)
+              if [[ "${#files[@]}" = 1 ]];then cp -- "${files[0]}" "$dir/irish-yielding-prop-witness.json";else fail=1;fi
+              find "$profile/data" -type f -print0 | sort -z | xargs -0 -r sha256sum > "$dir/profile-after-files.txt"
+              if find "$profile/data" -type f \( -name descent_career_v2.cfg -o -name tirechaos-settings.cfg \) -print -quit | grep -q .;then fail=1;fi
+              if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script|Invalid call\.|Invalid access to property' "$dir/run.log";then fail=1;fi
+              echo "Actual $ARM $tire $speed rc=$rc"
+            done
+          done
+          if [[ "$variant" == bucket ]];then
+            for flag in stock negative;do
+              profile="$RUNNER_TEMP/irish-yielding-prop-qa-bucket-block-$flag-$GITHUB_RUN_ID"
+              mkdir -m700 "$profile";mkdir -m700 "$profile"/{home,data,config,cache,runtime,state}
+              more=();[[ "$flag" == stock ]] || more+=(--no-irish-galvanized-bucket-review)
+              IRISH_YIELDING_PROP_ISOLATED=1 HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" XDG_STATE_HOME="$profile/state" timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_authentic_farm_prop_solver_qa.gd -- --irish-yielding-props-review --irish-starter-source-props "${more[@]}" --irish-yielding-recipe=galvanized_bucket > "$EVIDENCE/bucket-block-$flag.log" 2>&1 || fail=1
+              grep -Fx 'IRISH_AUTHENTIC_RECIPE_BLOCK 2/2' "$EVIDENCE/bucket-block-$flag.log" || fail=1
+            done
+          fi
+          exit "$fail"
+      - name: Strict final source manifest after every route
+        if: always()
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$EVIDENCE/final-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$RUNTIME"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-final.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-final.json"
+          test ! -s "$EVIDENCE/final-tracked.patch"
+          test ! -s "$EVIDENCE/final-staged.patch"
+      - name: Preserve every actual raw solver state and exact source evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: irish-metric-bucket-${{ matrix.arm }}
+          path: ${{ env.EVIDENCE }}/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
+  independent:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/qa-irish-metric-bucket-20261231' && github.run_attempt == 1
+    needs: arm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Initialize independent comparison
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/irish-first-run-aggregate-$GITHUB_RUN_ID"
+          mkdir -p "$base"/{arms,summary}
+          echo "ARTIFACT_ROOT=$base/arms" >> "$GITHUB_ENV"
+          echo "AGGREGATE_SUMMARY=$base/summary" >> "$GITHUB_ENV"
+      - name: Checkout exact trusted verifier source only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Guard actual independent verifier identity
+        id: aggregate_guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$RUNTIME"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$RUNTIME^{tree}")" = "$RUNTIME_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tools/verify_irish_metric_bucket_solver.py)" = "$QA_VERIFY_BLOB"
+      - name: Download exact same-run raw matrix artifacts (not executable source)
+        if: always()
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: irish-metric-bucket-*
+          path: ${{ env.ARTIFACT_ROOT }}
+          merge-multiple: false
+      - name: Independently verify all four exact actual source solver receipts
+        if: always() && steps.aggregate_guard.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$AGGREGATE_SUMMARY/matrix"
+          python3 - "$ARTIFACT_ROOT" "$AGGREGATE_SUMMARY/matrix" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_REF" "$RUNTIME" "$RUNTIME_TREE" "$QA_SOURCE" "$QA_TREE" > "$AGGREGATE_SUMMARY/same-run-identity.log" 2>&1 <<'PY'
+          import json,pathlib,sys,shutil
+          root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2]);manifest=None
+          for key in ('bucket-galvanized_bucket',):
+              arm,recipe=key.split('-',1);b=root/("irish-metric-bucket-"+key)
+              q=json.loads((b/"identity.json").read_text())
+              assert q["arm"]==key and q["workflow"]==sys.argv[3] and q["run"]==sys.argv[4] and q["ref"]==sys.argv[5] and q["attempt"]=="1"
+              assert q["runtime"]==sys.argv[6] and q["runtime_tree"]==sys.argv[7] and q["qa"]==sys.argv[8] and q["qa_tree"]==sys.argv[9]
+              pre=(b/"source-pre.json").read_bytes()
+              assert pre==(b/"source-post-import.json").read_bytes()==(b/"source-final.json").read_bytes()
+              rows=json.loads(pre);assert len(rows)>3000 and len({r["path"] for r in rows})==len(rows) and all(r["expected_git_blob"]==r["actual_git_blob"] for r in rows)
+              if manifest is None:manifest=pre
+              else:assert manifest==pre
+              assert (b/"engine-version.txt").read_text().strip()=="4.8.stable.official.6b1d9928d"
+              assert "OK" in (b/"editor-archive-sha256.log").read_text() and "OK" in (b/"engine-executable-sha256.log").read_text()
+              if arm=="bucket":
+                  for block in ("stock","negative"):
+                      assert "IRISH_AUTHENTIC_RECIPE_BLOCK 2/2" in (b/f"bucket-block-{block}.log").read_text()
+                      shutil.copyfile(b/f"bucket-block-{block}.log",out/f"bucket-block-{block}.log")
+              for tire in ("child_bike","adult_bike"):
+                  for speed in ("mid","default"):
+                      p=b/tire/speed;d=out/tire/speed;d.mkdir(parents=True)
+                      assert (p/"exit").read_text().strip()=="0" and not (p/"profile-before-files.txt").read_text().strip()
+                      assert "SCRIPT ERROR:" not in (p/"run.log").read_text(errors="replace")
+                      shutil.copyfile(p/"irish-yielding-prop-witness.json",d/"irish-yielding-prop-witness.json")
+          print("actual all four fresh source witnesses and exact same-run manifests")
+          PY
+          set +e
+          python3 godot/tools/verify_irish_metric_bucket_solver.py "$AGGREGATE_SUMMARY/matrix" > "$AGGREGATE_SUMMARY/diversity-report.json" 2> "$AGGREGATE_SUMMARY/verifier.stderr.log"
+          rc=$?
+          set -e
+          echo "$rc" > "$AGGREGATE_SUMMARY/verify-exit.txt"
+          cat "$AGGREGATE_SUMMARY/diversity-report.json"
+          test "$rc" = 0
+      - name: Preserve independent actual source material verdict
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: irish-metric-bucket-independent-report
+          path: |
+            ${{ env.AGGREGATE_SUMMARY }}/diversity-report.json
+            ${{ env.AGGREGATE_SUMMARY }}/verifier.stderr.log
+            ${{ env.AGGREGATE_SUMMARY }}/verify-exit.txt
+            ${{ env.AGGREGATE_SUMMARY }}/same-run-identity.log
+          if-no-files-found: error
+          retention-days: 14
