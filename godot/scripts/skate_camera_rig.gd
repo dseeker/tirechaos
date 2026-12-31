@@ -439,13 +439,25 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 	var view_size:=cam.get_viewport().get_visible_rect().size
 	var aspect:=view_size.x/maxf(1.0,view_size.y)
 	var horizontal_half:=atan(tan(vertical_half)*aspect)
-	desired_yaw=subject_yaw+clampf(wrapf(desired_yaw-subject_yaw,-PI,PI),-horizontal_half*.52,horizontal_half*.52)
+	var aim_yaw_limit:=horizontal_half*.52
+	var edge_yaw_limit:=horizontal_half*.75
+	if oversized and subject_radius<=1.45:
+		# Intermediate wide/tall carcasses need physical edge room during
+		# real heading reversal. The 1.20 radius envelope bounds the widest
+		# catalog cylinder (sqrt(r²+(width/2)²)); use actual eye distance,
+		# not a radius-normalized mount. Keep ordinary and original ultra
+		# yaw exactly unchanged. Aim smoothing and bounded correction remain.
+		var angular_extent:=asin(clampf(subject_radius*1.20/maxf(.05,direct.length()),0.,.98))
+		var safe_yaw_limit:=maxf(deg_to_rad(3.),horizontal_half-angular_extent-deg_to_rad(6.))
+		aim_yaw_limit=minf(aim_yaw_limit,safe_yaw_limit*.72)
+		edge_yaw_limit=minf(edge_yaw_limit,safe_yaw_limit)
+	desired_yaw=subject_yaw+clampf(wrapf(desired_yaw-subject_yaw,-PI,PI),-aim_yaw_limit,aim_yaw_limit)
 	handheld_yaw=lerp_angle(handheld_yaw,desired_yaw,1.0-exp(-dt*(7.0 if comfort else 5.2)))
 	var edge_error:=wrapf(subject_yaw-handheld_yaw,-PI,PI)
-	if absf(edge_error)>horizontal_half*.75:
+	if absf(edge_error)>edge_yaw_limit:
 		# Extra bounded yaw only when the tire is leaving the visible edge;
 		# no direct look_at and no abrupt centre-lock.
-		var correction:=clampf(edge_error-signf(edge_error)*horizontal_half*.75,-dt*2.7,dt*2.7)
+		var correction:=clampf(edge_error-signf(edge_error)*edge_yaw_limit,-dt*2.7,dt*2.7)
 		handheld_yaw+=correction
 	var direct_pitch:=atan2(direct.y,Vector2(direct.x,direct.z).length())
 	var aim_pitch:=atan2(aim.y,Vector2(aim.x,aim.z).length())
