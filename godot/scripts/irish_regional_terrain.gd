@@ -5,10 +5,15 @@ extends RegionalTerrainScale
 ## 1 m world units; open fan and naturally varied rolling grass shoulders.
 const WICKLOW=preload("res://assets/elevation/wicklow_reference.tres")
 const STARTER_REVIEW=preload("res://scripts/irish_starter_terrain_review.gd")
+const MEADOWS=preload("res://scripts/irish_rolling_meadows.gd")
+var rolling_meadows_active:=false
+var meadow_pond_sites:Array[Dictionary]=[]
 var starter_relief_active:=false
 func configure(_index:int=0)->void:
 	stage=0
 	starter_relief_active=STARTER_REVIEW.allowed()
+	rolling_meadows_active=MEADOWS.allowed()
+	meadow_pond_sites.clear()
 	minimum=Vector2(-160,-480)
 	maximum=Vector2(1280,480)
 	finish_x=900.0
@@ -21,13 +26,17 @@ func configure(_index:int=0)->void:
 	fine_noise.seed=19328
 	fine_noise.frequency=.085
 	fine_noise.fractal_octaves=2
+	if rolling_meadows_active:
+		for plan in MEADOWS.POND_PLANS:
+			var p:Vector2=plan.center
+			meadow_pond_sites.append({"center":p,"radii":plan.radii,"level":_dry_height(p.x,p.y)-.12})
 func catchment(x:float,branch:int)->float:
 	var t:=clampf((x+12.0)/(finish_x+12.0),0.0,1.3)
 	var fan:=smoothstep(.055,.81,t)
 	if branch==0:return -branch_span*fan+17.0*sin(t*PI*2.7)*fan
 	if branch==1:return 22.0*sin(t*PI*2.3)*fan
 	return branch_span*fan+24.0*sin(t*PI*1.9+1.4)*fan
-func height(x:float,z:float)->float:
+func _dry_height(x:float,z:float)->float:
 	var f:float=(x+12.0)/(finish_x+12.0)
 	var t:=clampf(f,-.20,1.4)
 	var main:=valley_y+drop*(1.0-.82*t-.18*smoothstep(.03,.94,t))
@@ -53,9 +62,37 @@ func height(x:float,z:float)->float:
 	# child's bicycle; no fake rail or speed boost down the easy lines.
 	var fine:=fine_noise.get_noise_2d(x,z)*.105*lerpf(1.0,.24,core)*(.42+.58*fan)
 	var original:float=base+flank+fine+authored_micro_relief(x,z,.024)
-	if not starter_relief_active:return original
-	var extra:=STARTER_REVIEW.relief(x,z)
-	return original if extra==0.0 else original+extra
+	if starter_relief_active:
+		var extra:=STARTER_REVIEW.relief(x,z)
+		if extra!=0.0:original+=extra
+	if rolling_meadows_active:original+=MEADOWS.rolling(x,z)
+	return original
+func height(x:float,z:float)->float:
+	var result:=_dry_height(x,z)
+	if not rolling_meadows_active:return result
+	result=MEADOWS.river_ground(result,x,z)
+	var p:=Vector2(x,z)
+	for site in meadow_pond_sites:result=MEADOWS.pond_ground(result,p,site)
+	return result
+func meadow_water_site_at(x:float,z:float)->int:
+	if not rolling_meadows_active:return -1
+	var p:=Vector2(x,z)
+	for i in meadow_pond_sites.size():
+		var site:Dictionary=meadow_pond_sites[i]
+		var center:Vector2=site.center;var radii:Vector2=site.radii
+		if absf(p.x-center.x)>radii.x*1.2 or absf(p.y-center.y)>radii.y*1.2:continue
+		if MEADOWS.pond_distance(p,site)<1.02 and collision_height(x,z)<float(site.level)-.025:return i
+	if MEADOWS.river_distance(x,z)<1.0 and collision_height(x,z)<MEADOWS.river_level(x)-.025:return meadow_pond_sites.size()
+	return -1
+func meadow_water_level(x:float,z:float)->float:
+	var site:=meadow_water_site_at(x,z)
+	if site<0:return -999.
+	return MEADOWS.river_level(x) if site==meadow_pond_sites.size() else float(meadow_pond_sites[site].level)
+func meadow_water_distance(x:float,z:float)->float:
+	if not rolling_meadows_active:return 999.
+	var d:=MEADOWS.river_distance(x,z)
+	for site in meadow_pond_sites:d=minf(d,MEADOWS.pond_distance(Vector2(x,z),site))
+	return d
 func destination(p:Vector3)->int:
 	if p.x<finish_x-55.0 or p.x>finish_x+190.0 or p.y>height(p.x,p.z)+3.0:return -1
 	for branch in 3:
