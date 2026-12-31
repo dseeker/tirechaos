@@ -141,6 +141,7 @@ var last_impact_kind:="—"
 var fixed_hit_count:=0
 var aerial_hits:=0
 var fixed_hit_clock:=-10.0
+var grouped_woodland_active:Dictionary={}
 var total_path:=0.0
 var last_position:=Vector3.ZERO
 var furthest_stage:=0
@@ -523,6 +524,7 @@ func prepare() -> void:
 	fixed_hit_count=0
 	aerial_hits=0
 	fixed_hit_clock=-10.0
+	grouped_woodland_active.clear()
 	impact_clock=0.0
 	total_path=0.0
 	airborne=0.0
@@ -721,8 +723,48 @@ func variant_armed()->void:
 	campaign_powerups.used_stage+=1
 	event("career_variant_armed",{"variant":effect,"stage_uses":campaign_powerups.used_stage})
 
+func _grouped_woodland_contacts()->void:
+	if not is_instance_valid(tire):return
+	var strongest:Dictionary={}
+	for row:Dictionary in tire.surface_manifolds:
+		var body:=row.collider as StaticBody3D
+		if not is_instance_valid(body) or not body.is_in_group("irish_woodland_grove") or not row.has("collider_shape_index"):continue
+		var shape_index:=int(row.collider_shape_index)
+		var owner:=IrishPhysicalWoodlandCorridors.actual_tree_owner(body,shape_index)
+		if owner.is_empty():continue
+		var id:String=owner.id
+		if strongest.has(id) and float(strongest[id].row.impulse)>=float(row.impulse):continue
+		strongest[id]={"row":row,"owner":owner,"shape_index":shape_index}
+	var next:Dictionary={}
+	for id:String in strongest:
+		var record:Dictionary=strongest[id];var row:Dictionary=record.row;var owner:Dictionary=record.owner
+		var point:Vector3=row.point;var incoming:Vector3=row.incoming;var after:Vector3=row.velocity;var impulse:=float(row.impulse)
+		if not point.is_finite() or not incoming.is_finite() or not after.is_finite() or impulse<=.00001:continue
+		var previous:=bool(grouped_woodland_active.get(id,false))
+		var qualifies:=incoming.length()>=1.2 and impulse/maxf(tire.mass,.0001)>=.25
+		var new_contact:=not grouped_woodland_active.has(id)
+		next[id]=previous or qualifies
+		if not new_contact and (previous or not qualifies):continue
+		var source_node:=owner.node as CollisionShape3D
+		event("woodland_tree_direct_contact",{"tree":id,"grove":str(row.collider.name),"shape_index":record.shape_index,"contact":LabTrace.vec(point),"impulse_ns":impulse,"incoming_speed":incoming.length(),"solver_evidence":true,"qualified":qualifies})
+		if new_contact:event("contact",{"body":id,"grove":str(row.collider.name),"shape_index":record.shape_index,"speed":after.length(),"position":LabTrace.vec(point)})
+		if qualifies and next_gen_career and _career_hit("rigid:"+id,"RIGID SCENERY",incoming.length(),impulse,"solver_manifold"):_bonus(45,"SCENERY IMPACT")
+		if new_contact and time-fixed_hit_clock>.35:
+			fixed_hit_clock=time;fixed_hit_count+=1
+			_record_impact("WOODLAND TRUNK DEFLECTION",incoming.length(),impulse,point)
+			event("terrain_deflection",{"body":id,"grove":str(row.collider.name),"shape_index":record.shape_index,"speed":incoming.length(),"delta_v":LabTrace.vec(after-incoming),"position":LabTrace.vec(point)})
+			challenges.ricochet(self,source_node,incoming,after)
+			if incoming.length()>7.5:
+				_highlight(point,incoming.length(),source_node,id)
+				_dust_cloud.call_deferred(point,true)
+				foley.impact.call_deferred(point,0,incoming.length())
+	grouped_woodland_active=next
+
 func _tire_contact(body: Node) -> void:
 	if state!="RUNNING" or paused: return
+	# Only the optional grouped source woods use actual solver shape owners
+	# below. All legacy body-identity contact/scoring paths unchanged.
+	if body.is_in_group("irish_woodland_grove"):return
 	if is_instance_valid(campaign_powerups.ghost_passed) and body==campaign_powerups.ghost_passed:return
 	event("contact",{"body":str(body.name),"speed":tire.linear_velocity.length(),"position":LabTrace.vec(tire.global_position)})
 	if body==world.surface and special_effect_type()==TireSpec.Type.SPRING: powers.ground_contact.call_deferred(self)
@@ -1694,6 +1736,7 @@ func _physics_process(delta: float) -> void:
 	if world.outside_map(p):
 		_finish("OUT OF MAP")
 		return
+	if ExperimentalFeatures.runtime_requested(&"irish_woodland_grove_bodies"):_grouped_woodland_contacts()
 	world.sync_region(p,v)
 	if world.regional_profile and tick%6==0:_activate_regional_cartons(p,v)
 	_scenery_impacts(v)
@@ -2908,4 +2951,5 @@ func explore_place(point:Vector2,id:String)->Dictionary:
 	exploration_origin=point;exploration_seat=checked.position;prepare()
 	event("exploration_placement",{"stage":biome,"position":LabTrace.vec(tire.position),"ground_y":checked.ground_y,"normal_y":checked.normal_y,"tire_id":id,"career_recorded":false})
 	return checked
+
 

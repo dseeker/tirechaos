@@ -48,6 +48,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_habitat_mosaic","Ireland • contour habitat mosaic","Optional whole-route low flexible source coppice, meadow grasses and actual dry riparian banks. Requires Living Meadow; original physics and scoring unchanged.",false,Support.ANY,["--irish-habitat-mosaic"],["--no-irish-habitat-mosaic"],[],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb","res://assets/models/irish_mosaic/common-reed/common-reed_lod2.glb","res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb"]),
 			Definition.new(&"irish_broad_field_habitat","Ireland • whole-map field silhouettes","Optional globally rooted connected source hedgerows, actual field-scale distant geometry and detailed dry-bank reeds. Requires contour habitat mosaic and Living Meadow; original physical bodies and scoring unchanged.",false,Support.ANY,["--irish-broad-field-habitat"],["--no-irish-broad-field-habitat"],[],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/common-reed/common-reed_lod1.glb","res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb"]),
 			Definition.new(&"irish_dense_habitat_corridors","Ireland • continuous hedge and riparian banks","Optional denser naturally connected short flexible source hazel and actual sedge/reed margins, preserving real dry roots and open gaps. Requires whole-map field silhouettes, mosaic and Living Meadow.",false,Support.ANY,["--irish-dense-habitat-corridors"],["--no-irish-dense-habitat-corridors"],[],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb","res://assets/models/irish_mosaic/common-reed/common-reed_lod1.glb"]),
+			Definition.new(&"irish_woodland_grove_bodies","Ireland • authoritative grove shape groups","Optional full READY source wood shapes grouped into fewer static broadphase bodies; exact per-tree solver shape owner, score identity and focus. Requires physical mature woodland. Original scenery unchanged.",false,Support.ANY,["--irish-woodland-grove-bodies"],["--no-irish-woodland-grove-bodies"]),
 			Definition.new(&"irish_physical_woodland_corridors","Ireland • physical mature woodland","Optional real source mature woodland groups with actual wood colliders registered at READY; source terrain, targets and scoring retained. Restart to change.",false,Support.ANY,["--irish-physical-woodland-corridors"],["--no-irish-physical-woodland-corridors"],[],["res://assets/models/upland_mature/silver-birch/silver-birch_lod1.glb","res://assets/models/upland_mature/silver-birch/silver-birch_lod2.glb"]),
 			Definition.new(&"stable_regional_ground_stream","Stable regional vegetation stream","Prefetches nearby ground ecology and avoids visible grass-root replacement around the tire on supported regional terrain.",false,Support.ANY,["--stable-regional-ground-stream"],["--legacy-ground-stream","--no-stable-regional-ground-stream"]),
 			Definition.new(&"hud_motion_review","Cinematic HUD refinement","Optional compact and higher-contrast HUD, accurate speed readout and restrained motion. Comfort settings still apply.",false,Support.ANY,["--hud-motion-review"],["--no-hud-motion-review"]),
@@ -109,6 +110,7 @@ static func _dependency(id:StringName)->StringName:
 	if id==&"irish_starter_source_props":return &"irish_yielding_props_review"
 	if id==&"irish_wildlife_pockets":return &"irish_rolling_meadows"
 	if id==&"irish_meadow_pool_riffle":return &"irish_meadow_natural_banks"
+	if id==&"irish_woodland_grove_bodies":return &"irish_physical_woodland_corridors"
 	if id==&"irish_opengrass_renderer":return &"irish_living_meadow"
 	if id==&"skate_standoff_review":return &"skate_handheld_review"
 	return &""
@@ -122,6 +124,7 @@ static func _dependencies(id:StringName)->Array[StringName]:
 static func _dependency_reason(id:StringName)->String:
 	if id==&"material_shard_tier":return "Enable Textured surface and contact effects first • saved fragment choice is retained"
 	if _dependency(id)==&"irish_living_meadow":return "Enable Ireland Living Meadow first • saved habitat choice is retained"
+	if id==&"irish_woodland_grove_bodies":return "Enable Ireland physical mature woodland first • saved grove choice is retained"
 	if id==&"irish_wildlife_pockets":return "Enable Ireland rolling meadow landscape first • saved wildlife choice is retained"
 	if id==&"irish_meadow_pool_riffle":return "Enable Ireland natural banks first • saved brook choice is retained"
 	if id==&"irish_meadow_wetbed_review":return "Enable Irish rolling meadow, whole-map habitat and visual terrain LOD first • saved wetbed choice retained"
@@ -264,3 +267,4 @@ static func snapshot(saved:Dictionary)->Dictionary:
 	var result:Dictionary={}
 	for spec in definitions():result[String(spec.id)]=status(spec.id,saved)
 	return result
+

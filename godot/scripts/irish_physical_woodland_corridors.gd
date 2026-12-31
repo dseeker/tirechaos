@@ -5,6 +5,7 @@ extends Node3D
 ## original targets, regional streaming and rolling tire are registered.
 ## No source target identity, old placement, terrain or score change.
 const FEATURE:=&"irish_physical_woodland_corridors"
+const GROUPED_FEATURE:=&"irish_woodland_grove_bodies"
 const MAX_TREES:=48
 const MAX_WOOD_TRIANGLES:=95000
 const SEED:=943827
@@ -23,10 +24,12 @@ var occupied:Array[Vector3]=[]
 var fixed_protection:Array[Vector3]=[]
 var current_groups:Array[Dictionary]=[]
 var source_ok:=false
+var grouped_bodies:=false
 var spawn:=Vector2.ZERO
 
 func configure(land:MountainWorld,landscape:RegionalUplandLandscape,initial_tire:Vector3)->bool:
 	world=land;geo=landscape;spawn=Vector2(initial_tire.x,initial_tire.z)
+	grouped_bodies=ExperimentalFeatures.runtime_requested(GROUPED_FEATURE) and ExperimentalFeatures.unavailable_reason(GROUPED_FEATURE).is_empty()
 	if not ExperimentalFeatures.runtime_requested(FEATURE) or not ExperimentalFeatures.unavailable_reason(FEATURE).is_empty():return false
 	if world.biome!=0 or not world.regional_profile is IrishRegionalTerrain or world.regional_profile is IrishMappedTerrain:return false
 	mesh_near=RegionalMatureTreeArt.mesh_for("silver-birch",1)
@@ -77,7 +80,10 @@ func configure(land:MountainWorld,landscape:RegionalUplandLandscape,initial_tire
 	if roots.size()<12:return false
 	# Register all actual wood first. No visibility-dependent collider
 	# allocation, activation deadline, camera/tire proximity or body pop.
-	for row in roots:_body(row)
+	if grouped_bodies:
+		for group in groves:_grove_body(group)
+	else:
+		for row in roots:_body(row)
 	for group in groves:_batch(group)
 	source_ok=true
 	return true
@@ -145,7 +151,43 @@ func _body(row:Dictionary)->void:
 	for i in verts.size():verts[i]*=float(row.factor)
 	var shape:=ConcavePolygonShape3D.new();shape.set_faces(verts);shape.backface_collision=true
 	var col:=CollisionShape3D.new();col.shape=shape;col.position=row.move;body.add_child(col)
-	row.body=body
+	row.body=body;row.shape_ref=col
+
+func _grove_body(group:Dictionary)->void:
+	# All tree solids exist at ordinary READY; fewer broadphase proxies,
+	# never a visibility-distance collider or a collisionless tall tree.
+	var body:=StaticBody3D.new();body.name="IrishWoodlandGrove_%02d"%int(group.site)
+	body.add_to_group("terrain_obstacle");body.add_to_group("irish_woodland_grove")
+	body.set_meta("upland_ecology_kind","Irish source physical woodland grove")
+	body.collision_layer=1;body.collision_mask=4|8
+	var material:=PhysicsMaterial.new();material.friction=.81;material.bounce=.14;body.physics_material_override=material
+	add_child(body)
+	var center:Vector2=group.center
+	body.position=Vector3(center.x,world.surface_fx_height(center.x,center.y),center.y)
+	for index:int in group.indices:
+		var row:=roots[index]
+		var verts:=faces.duplicate()
+		for i in verts.size():verts[i]*=float(row.factor)
+		var shape:=ConcavePolygonShape3D.new();shape.set_faces(verts);shape.backface_collision=true
+		var col:=CollisionShape3D.new();col.name=row.id;col.shape=shape
+		col.set_meta("irish_woodland_tree_id",row.id)
+		col.set_meta("irish_woodland_tree_origin",row.origin)
+		col.rotation.y=row.yaw
+		col.position=row.origin-body.position+Basis(Vector3.UP,float(row.yaw))*Vector3(row.move)
+		body.add_child(col)
+		row.body=body;row.shape_ref=col
+	# Source shape owners are actual assigned engine shape indices, not
+	# iteration order or a nearest-tree approximation.
+
+static func actual_tree_owner(body:StaticBody3D,shape_index:int)->Dictionary:
+	if not is_instance_valid(body) or not body.is_in_group("irish_woodland_grove") or shape_index<0:return {}
+	var count:=0
+	for owner_id in body.get_shape_owners():count+=body.shape_owner_get_shape_count(owner_id)
+	if shape_index>=count:return {}
+	var owner_id:=body.shape_find_owner(shape_index)
+	var node:=body.shape_owner_get_owner(owner_id) as CollisionShape3D
+	if not is_instance_valid(node) or not node.has_meta("irish_woodland_tree_id"):return {}
+	return {"id":String(node.get_meta("irish_woodland_tree_id")),"node":node,"origin":node.get_meta("irish_woodland_tree_origin")}
 
 func _batch(group:Dictionary)->void:
 	var node:=MultiMeshInstance3D.new();node.name="WoodlandSourceGrove_"+str(group.site)
@@ -172,6 +214,7 @@ func _process(_dt:float)->void:
 
 func snapshot()->Dictionary:
 	var native:Array=[]
-	for d in roots:native.append({"id":d.id,"site":d.site,"root":[d.origin.x,d.origin.y,d.origin.z],"root_offset":d.root_offset,"factor":d.factor,"actual_registered":is_instance_valid(d.get("body"))})
-	return {"source_ok":source_ok,"roots":native,"registered":get_children().filter(func(n):return n is StaticBody3D).size(),"wood_triangles":wood_triangles,"source_near_triangles":near_triangles,"source_far_triangles":far_triangles,"groves":groves.size(),"all_collision_registered_at_ready":source_ok,"native_source_roots":roots.size(),"physics_or_score_writes":0}
+	for d in roots:native.append({"id":d.id,"site":d.site,"root":[d.origin.x,d.origin.y,d.origin.z],"root_offset":d.root_offset,"factor":d.factor,"actual_registered":is_instance_valid(d.get("body")) and is_instance_valid(d.get("shape_ref"))})
+	return {"source_ok":source_ok,"roots":native,"registered":get_children().filter(func(n):return n is StaticBody3D).size(),"registered_shapes":roots.size(),"grouped_bodies":grouped_bodies,"wood_triangles":wood_triangles,"source_near_triangles":near_triangles,"source_far_triangles":far_triangles,"groves":groves.size(),"all_collision_registered_at_ready":source_ok,"native_source_roots":roots.size(),"physics_or_score_writes":0}
+
 
