@@ -22,6 +22,8 @@ var plans:Dictionary={}
 var far_tiles:Dictionary={}
 var far_models:Array[Mesh]=[]
 var far_model_tris:Array[int]=[]
+var allocation_model_tris:Array[int]=[]
+var total_far_allocation_triangles:=0
 var total_far_plants:=0
 var total_far_triangles:=0
 var total_detailed_candidates:=0
@@ -48,8 +50,13 @@ func configure(host:Node3D,land:Node3D,owner:Node3D,small_budget:bool)->bool:
 		if patchwork.configure(world,field):
 			field_patchwork=patchwork
 			max_far_plants=8500;max_far_triangles=1650000
+	if not is_instance_valid(mapped_field):mosaic.hedge_detail_active=false
 	for id in mosaic.models.size():
-		var mesh:=_far_mesh(mosaic.models[id],id)
+		var source_model:Dictionary=mosaic.models[id]
+		var stock_mesh:=_far_mesh(source_model,id,false)
+		if stock_mesh==null:return false
+		allocation_model_tris.append(floori(float(stock_mesh.get_faces().size())/3.0))
+		var mesh:=_far_mesh(source_model,id,true) if mosaic.hedge_detail_active and int(source_model.role)==0 else stock_mesh
 		if mesh==null:return false
 		far_models.append(mesh);far_model_tris.append(floori(float(mesh.get_faces().size())/3.0))
 	# Replace the near mosaic's camera-centred fade by source topology LOD.
@@ -71,7 +78,7 @@ func _far_target(asset:String,node_name:String)->int:
 	if "meadow-grass-patch" in asset:return 78
 	return 200
 
-func _far_mesh(row:Dictionary,id:int)->Mesh:
+func _far_mesh(row:Dictionary,id:int,full_hazel_leaf:bool=false)->Mesh:
 	var source:=load(String(row.source)) as PackedScene
 	if source==null:return null
 	var root:=source.instantiate()
@@ -90,7 +97,7 @@ func _far_mesh(row:Dictionary,id:int)->Mesh:
 			var target:=_far_target(String(row.source),String(mi.name))
 			# Actual Godot importer index sets only, never random triangle
 			# removal or altered source vertex/UV/material positions.
-			if original_idx.size()>target*3:
+			if original_idx.size()>target*3 and not (full_hazel_leaf and "hazel-shrub" in String(row.source) and "leaves" in String(mi.name)):
 				for k in importer.get_surface_lod_count(j):
 					var indices:=importer.get_surface_lod_indices(j,k)
 					if indices.size()>=3 and indices.size()<chosen.size():chosen=indices
@@ -191,7 +198,7 @@ func build_all()->void:
 			if rows.is_empty():continue
 			plans[key]=rows;candidate_cells+=1
 			total_candidates+=rows.size()
-			for row in rows:total_candidate_tris+=far_model_tris[row.id]
+			for row in rows:total_candidate_tris+=allocation_model_tris[row.id]
 	total_detailed_candidates=total_candidates
 	if is_instance_valid(mapped_field):
 		# True mapped centerline roots are the whole-map geometry authority.
@@ -215,13 +222,13 @@ func build_all()->void:
 			spaced.append(rows[index])
 		wanted[key]=spaced
 		selections[key]=[spaced[0]]
-		allocated_count+=1;allocated_tri+=far_model_tris[spaced[0].id]
+		allocated_count+=1;allocated_tri+=allocation_model_tris[spaced[0].id]
 		rounds=maxi(rounds,spaced.size())
 	for i in range(1,rounds):
 		for key:Vector2i in wanted:
 			var spaced:Array=wanted[key]
 			if i>=spaced.size():continue
-			var row:Dictionary=spaced[i];var tri:=far_model_tris[row.id]
+			var row:Dictionary=spaced[i];var tri:=allocation_model_tris[row.id]
 			if allocated_count>=max_far_plants or allocated_tri+tri>max_far_triangles:continue
 			selections[key].append(row);allocated_count+=1;allocated_tri+=tri
 	if dense_corridors:_measure_dense_selection(selections)
@@ -236,7 +243,7 @@ func _build_mapped_selection()->void:
 		selections[key]=[];secondary[key]=[];support[key]=[];riparian[key]=[];dense_wet[key]=[]
 		for row in plans[key]:
 			if row.has("mapped_hedge_cell"):
-				var tri:int=far_model_tris[row.id]
+				var tri:int=allocation_model_tris[row.id]
 				if count>=max_far_plants or triangles+tri>max_far_triangles:continue
 				selections[key].append(row);count+=1;triangles+=tri
 			elif row.has("mapped_hedge_support_cell"):support[key].append(row)
@@ -247,7 +254,7 @@ func _build_mapped_selection()->void:
 	for i in rounds:
 		for key:Vector2i in secondary:
 			if i>=secondary[key].size():continue
-			var row:Dictionary=secondary[key][i];var tri:int=far_model_tris[row.id]
+			var row:Dictionary=secondary[key][i];var tri:int=allocation_model_tris[row.id]
 			if count>=max_far_plants or triangles+tri>max_far_triangles:continue
 			selections[key].append(row);count+=1;triangles+=tri
 	# The original exact core and all other original accepted roots keep
@@ -256,7 +263,7 @@ func _build_mapped_selection()->void:
 	for i in support_rounds:
 		for key:Vector2i in support:
 			if i>=support[key].size():continue
-			var row:Dictionary=support[key][i];var tri:int=far_model_tris[row.id]
+			var row:Dictionary=support[key][i];var tri:int=allocation_model_tris[row.id]
 			if count>=max_far_plants or triangles+tri>max_far_triangles:continue
 			selections[key].append(row);count+=1;triangles+=tri
 	# The generic shore companion rows are final spare-cap additions, after
@@ -264,7 +271,7 @@ func _build_mapped_selection()->void:
 	for i in riparian_rounds:
 		for key:Vector2i in riparian:
 			if i>=riparian[key].size():continue
-			var row:Dictionary=riparian[key][i];var tri:int=far_model_tris[row.id]
+			var row:Dictionary=riparian[key][i];var tri:int=allocation_model_tris[row.id]
 			if count>=max_far_plants or triangles+tri>max_far_triangles:continue
 			selections[key].append(row);count+=1;triangles+=tri
 	# Independent explicit additional whole-map source capacity, only after
@@ -275,7 +282,7 @@ func _build_mapped_selection()->void:
 		for i in dense_wet_rounds:
 			for key:Vector2i in dense_wet:
 				if i>=dense_wet[key].size():continue
-				var row:Dictionary=dense_wet[key][i];var tri:int=far_model_tris[row.id]
+				var row:Dictionary=dense_wet[key][i];var tri:int=allocation_model_tris[row.id]
 				if extra_count>=IrishActualRiparianMargin.DENSE_EXTRA_CAP or extra_tri+tri>IrishActualRiparianMargin.DENSE_EXTRA_TRIANGLES:continue
 				selections[key].append(row);extra_count+=1;extra_tri+=tri
 				var p:Vector2=row.p;dense_wet_allocated[Vector2i(roundi(p.x*1000),roundi(p.y*1000))]=true
@@ -308,9 +315,10 @@ func _measure_dense_selection(selections:Dictionary)->void:
 			if neighbor:allocated_dense_connected_roots+=1
 
 func _make_far_tile(key:Vector2i,rows:Array[Dictionary])->void:
-	var tri:=0
-	for row in rows:tri+=far_model_tris[row.id]
-	if total_far_plants+rows.size()>max_far_plants or total_far_triangles+tri>max_far_triangles:return
+	var tri:=0;var allocation_tri:=0
+	for row in rows:
+		tri+=far_model_tris[row.id];allocation_tri+=allocation_model_tris[row.id]
+	if total_far_plants+rows.size()>max_far_plants or total_far_allocation_triangles+allocation_tri>max_far_triangles:return
 	var root:=Node3D.new();root.name="FieldSourceFar_%d_%d"%[key.x,key.y];add_child(root)
 	var place:=Vector3(key.x*CELL,0,key.y*CELL);root.position=place
 	var groups:Dictionary={}
@@ -335,7 +343,7 @@ func _make_far_tile(key:Vector2i,rows:Array[Dictionary])->void:
 		node.visibility_range_end_margin=40.0
 		root.add_child(node)
 	far_tiles[key]={"node":root,"count":rows.size(),"tris":tri}
-	total_far_plants+=rows.size();total_far_triangles+=tri
+	total_far_plants+=rows.size();total_far_triangles+=tri;total_far_allocation_triangles+=allocation_tri
 
 func dense_wet_selected(p:Vector2)->bool:return dense_wet_allocated.has(Vector2i(roundi(p.x*1000),roundi(p.y*1000)))
 
@@ -347,6 +355,6 @@ func snapshot()->Dictionary:
 	for row in far_tiles.values():
 		if row.node.visible:visible_roots+=int(row.count);visible_tri+=int(row.tris)
 		else:detailed_tiles+=1
-	return {"source_ok":source_ok,"dense_corridors":dense_corridors,"field_patchwork":field_patchwork.snapshot() if is_instance_valid(field_patchwork) else {},"dense_edge_roots":dense_edge_roots,"allocated_dense_corridor_roots":allocated_dense_corridor_roots,"allocated_dense_connected_roots":allocated_dense_connected_roots,"allocated_dense_bank_roots":allocated_dense_bank_roots,"candidate_cells":candidate_cells,"whole_map_far_cells":far_tiles.size(),"all_candidate_roots":total_detailed_candidates,"allocated_far_plants":total_far_plants,"allocated_far_triangles":total_far_triangles,"shown_far_plants":visible_roots,"shown_far_triangles":visible_tri,"near_replaced_tiles":detailed_tiles,"connected_edges":connected_edges,"actual_existing_tree_anchor_ids":anchor_tree_ids.keys(),"real_source_far_triangles":far_model_tris,"physics_or_score_writes":0,"new_solid_trees":0}
+	return {"source_ok":source_ok,"dense_corridors":dense_corridors,"field_patchwork":field_patchwork.snapshot() if is_instance_valid(field_patchwork) else {},"dense_edge_roots":dense_edge_roots,"allocated_dense_corridor_roots":allocated_dense_corridor_roots,"allocated_dense_connected_roots":allocated_dense_connected_roots,"allocated_dense_bank_roots":allocated_dense_bank_roots,"candidate_cells":candidate_cells,"whole_map_far_cells":far_tiles.size(),"all_candidate_roots":total_detailed_candidates,"allocated_far_plants":total_far_plants,"allocated_far_triangles":total_far_triangles,"allocation_far_budget_triangles":total_far_allocation_triangles,"actual_hedge_far_extra_triangles":total_far_triangles-total_far_allocation_triangles,"allocation_source_far_triangles":allocation_model_tris,"shown_far_plants":visible_roots,"shown_far_triangles":visible_tri,"near_replaced_tiles":detailed_tiles,"connected_edges":connected_edges,"actual_existing_tree_anchor_ids":anchor_tree_ids.keys(),"real_source_far_triangles":far_model_tris,"physics_or_score_writes":0,"new_solid_trees":0}
 
 

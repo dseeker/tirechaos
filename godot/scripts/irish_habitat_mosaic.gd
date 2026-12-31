@@ -19,6 +19,12 @@ var empty:Dictionary={}
 var camera_center:=Vector2.INF
 var live_count:=0
 var live_triangles:=0
+var hedge_detail_active:=false
+var hedge_detail_model:Dictionary={}
+var live_hedge_detail_roots:=0
+var live_hedge_detail_triangles:=0
+var live_hedge_detail_extra_triangles:=0
+var peak_actual_render_triangles:=0
 var live_dense_wet_count:=0
 var live_dense_wet_triangles:=0
 var peak_count:=0
@@ -41,6 +47,12 @@ func configure(land:Node3D,owner:Node3D,small_budget:bool)->bool:
 	if not builder._catalog("sedge-tuft",2,1):return false
 	if not builder._catalog("common-reed",2,2):return false
 	if not builder._catalog("meadow-grass-patch",2,3):return false
+	# Exact existing licensed Tevy LOD1 source, including its original leaf
+	# geometry, UV and higher-resolution alpha/normal atlas. The original LOD2
+	# model ID and role remain sole placement/clearance authority.
+	if ExperimentalFeatures.runtime_requested(&"irish_mapped_hedge_source_detail_review") and ExperimentalFeatures.unavailable_reason(&"irish_mapped_hedge_source_detail_review").is_empty():
+		if builder._catalog("hazel-shrub",1,0):
+			hedge_detail_model=models.pop_back();roles[0].pop_back();hedge_detail_active=true
 	for mat in builder.material_rows:
 		mat.set_shader_parameter("lod_near",130.0 if low else 190.0)
 		mat.set_shader_parameter("lod_far",190.0 if low else 250.0)
@@ -197,7 +209,7 @@ func _create(key:Vector2i)->void:
 	if live_count-live_dense_wet_count+rows.size()-dense_count>(1250 if _dense() else (420 if low else 850)) or live_triangles-live_dense_wet_triangles+tri-dense_tri>(980000 if _dense() else (320000 if low else 680000)):return
 	var root:=Node3D.new();root.name="HabitatMosaic_%d_%d"%[key.x,key.y];add_child(root)
 	var place:=Vector3(key.x*CELL,0,key.y*CELL);root.position=place
-	var groups:Dictionary={}
+	var groups:Dictionary={};var hedge_roots:=0;var hedge_triangles:=0;var hedge_extra:=0
 	var wet:=0
 	for row in rows:
 		if not groups.has(row.id):groups[row.id]=[]
@@ -206,6 +218,8 @@ func _create(key:Vector2i)->void:
 	for id:int in groups:
 		var poses:Array=groups[id]
 		var mesh:Mesh=models[id].mesh
+		if hedge_detail_active and int(models[id].role)==0:
+			mesh=hedge_detail_model.mesh;hedge_roots+=poses.size();hedge_triangles+=poses.size()*int(hedge_detail_model.triangles);hedge_extra+=poses.size()*(int(hedge_detail_model.triangles)-int(models[id].triangles))
 		var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.mesh=mesh
 		mm.instance_count=poses.size()
 		var bounds:=AABB()
@@ -218,17 +232,19 @@ func _create(key:Vector2i)->void:
 		var node:=MultiMeshInstance3D.new();node.multimesh=mm;node.name="FlexibleSource_%d"%id
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(node)
-	live[key]={"node":root,"count":rows.size(),"tris":tri,"bank":wet,"records":rows,"dense_wet_count":dense_count,"dense_wet_tri":dense_tri}
+	live[key]={"node":root,"count":rows.size(),"tris":tri,"bank":wet,"records":rows,"dense_wet_count":dense_count,"dense_wet_tri":dense_tri,"hedge_detail_roots":hedge_roots,"hedge_detail_triangles":hedge_triangles,"hedge_detail_extra":hedge_extra}
 	if is_instance_valid(broad):broad.detailed(key,true)
 	live_count+=rows.size();live_triangles+=tri;bank_roots+=wet
 	live_dense_wet_count+=dense_count;live_dense_wet_triangles+=dense_tri
-	peak_count=maxi(peak_count,live_count);peak_triangles=maxi(peak_triangles,live_triangles);peak_banks=maxi(peak_banks,bank_roots)
+	live_hedge_detail_roots+=hedge_roots;live_hedge_detail_triangles+=hedge_triangles;live_hedge_detail_extra_triangles+=hedge_extra
+	peak_count=maxi(peak_count,live_count);peak_triangles=maxi(peak_triangles,live_triangles);peak_actual_render_triangles=maxi(peak_actual_render_triangles,live_triangles+live_hedge_detail_extra_triangles);peak_banks=maxi(peak_banks,bank_roots)
 
 func _drop(key:Vector2i)->void:
 	var row:Dictionary=live[key]
 	remove_child(row.node);row.node.queue_free()
 	live_count-=int(row.count);live_triangles-=int(row.tris);bank_roots-=int(row.bank)
 	live_dense_wet_count-=int(row.get("dense_wet_count",0));live_dense_wet_triangles-=int(row.get("dense_wet_tri",0))
+	live_hedge_detail_roots-=int(row.get("hedge_detail_roots",0));live_hedge_detail_triangles-=int(row.get("hedge_detail_triangles",0));live_hedge_detail_extra_triangles-=int(row.get("hedge_detail_extra",0))
 	live.erase(key)
 	if is_instance_valid(broad):broad.detailed(key,false)
 
@@ -262,6 +278,6 @@ func snapshot()->Dictionary:
 		for row in d.records:
 			var k:=str(models[row.id].source)
 			kinds[k]=int(kinds.get(k,0))+1
-	return {"source_ok":source_ok,"actual_riparian_margin":riparian.snapshot() if is_instance_valid(riparian) else {},"broad_field":broad.snapshot() if is_instance_valid(broad) else {},"live_cells":live.size(),"actual_dense_wet_live_roots":live_dense_wet_count,"actual_dense_wet_live_triangles":live_dense_wet_triangles,"plants":live_count,"triangles":live_triangles,"bank_roots":bank_roots,"peak_banks":peak_banks,"peak_plants":peak_count,"peak_triangles":peak_triangles,"kinds":kinds,"physics_or_score_writes":0,"new_solid_trees":0}
+	return {"source_ok":source_ok,"actual_riparian_margin":riparian.snapshot() if is_instance_valid(riparian) else {},"broad_field":broad.snapshot() if is_instance_valid(broad) else {},"hedge_detail_active":hedge_detail_active,"hedge_detail_source":hedge_detail_model.get("source",""),"actual_hedge_detail_near_roots":live_hedge_detail_roots,"actual_hedge_detail_near_triangles":live_hedge_detail_triangles,"actual_hedge_detail_near_extra_triangles":live_hedge_detail_extra_triangles,"live_cells":live.size(),"actual_dense_wet_live_roots":live_dense_wet_count,"actual_dense_wet_live_triangles":live_dense_wet_triangles,"plants":live_count,"triangles":live_triangles+live_hedge_detail_extra_triangles,"allocation_near_triangles":live_triangles,"bank_roots":bank_roots,"peak_banks":peak_banks,"peak_plants":peak_count,"peak_triangles":peak_actual_render_triangles,"peak_allocation_near_triangles":peak_triangles,"kinds":kinds,"physics_or_score_writes":0,"new_solid_trees":0}
 
 
