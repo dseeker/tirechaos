@@ -1,0 +1,149 @@
+{
+  "provider": "Tevy",
+  "model": "football",
+  "source_page": "https://tevy.dev/models/football",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "role": "small finite inflated ball, farmyard or recreation",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal RGBA32, pngjs 7.0.0. Source dequantization and exact indices/node transforms; original alpha and nontransparent RGB unchanged. Only wholly transparent RGB in masked base-color atlases receives source-edge padding.",
+  "lods": [
+    {
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/football/v1/lod0.glb",
+      "source_sha256": "d1cf0ee12f9327399347e2cf25ca39550b1ec9e931615ee0ab32c0943ebdd11c",
+      "source_bytes": 239412,
+      "textures": [],
+      "source_triangle_count": 11520,
+      "source_meshes": [
+        {
+          "name": "football",
+          "primitives": [
+            {
+              "triangles": 11520,
+              "vertex_count": 6507,
+              "index_sha": "553d525bc471ad4cb545d86ed43c80916f2933dfc2444501de0f6b539a4688cd",
+              "position_sha": "685d2fa6a61bb80310affc4c2c1353336623fceb254f65cbe50f4d46052da2c0",
+              "material": "football"
+            }
+          ]
+        }
+      ],
+      "runtime": false
+    },
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/football/v1/lod1.glb",
+      "source_sha256": "8fc237370a8f61205f90c842e776f6a9720cffbc17d44d6d3388c04c7586d1c7",
+      "source_bytes": 78372,
+      "textures": [
+        {
+          "name": "football_normal_lod1",
+          "width": 256,
+          "height": 128,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "c776f86abf0fb38899107478c24c54b19436eda4824a2493df98a56386fccbc1",
+          "source_ktx2_sha256": "e8a6f53f2f635b27469f967e11e05ca89f4a8a207a311d8de23a4a2c0f670796",
+          "masked_source_color": false
+        },
+        {
+          "name": "football_color_lod1",
+          "width": 512,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "dd0d55801fc648bb535bb8021eb6398241ac165e29532b6facf27c3360d65eda",
+          "source_ktx2_sha256": "8fe16a0f705e879a1a3030b0fb37e9836b6c8bce51b90e22ea78ef57fa1277a6",
+          "masked_source_color": false
+        },
+        {
+          "name": "football_orm_lod1",
+          "width": 128,
+          "height": 64,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "591035a21b1d69f29570a9f9ac01bd42fb96b0df3452287a641028e14bb392a5",
+          "source_ktx2_sha256": "dea8361aae4d26af28693b3d8450ca13faa18530ea467e98992ca37de8f87ecb",
+          "masked_source_color": false
+        }
+      ],
+      "source_triangle_count": 2880,
+      "source_meshes": [
+        {
+          "name": "football_lod1",
+          "primitives": [
+            {
+              "triangles": 2880,
+              "vertex_count": 1827,
+              "index_sha": "6ef4d5dfa3dbca03bda12d69a852e31cbbb8cd0b1baa1a7620da34e2adbcbd24",
+              "position_sha": "6cb20a863550d2ca55a013317fe75d673448571e1d836b2c74caa938c3721f71",
+              "material": "football_lod1"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "197004e8c00474b71d26884ceaa13270c40f46dc3cd82044b5b274fe5e3219cd",
+      "converted_bytes": 156184,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/football/v1/lod2.glb",
+      "source_sha256": "4a89bd092b04f6bcec87812068b44713e6668848e2ecf4c7168c620969c0f924",
+      "source_bytes": 27400,
+      "textures": [
+        {
+          "name": "football_normal_lod2",
+          "width": 128,
+          "height": 64,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "6997d49af9cac7e0fea666570017a3b2247a4005f0437b0dbc49cd0f6698faba",
+          "source_ktx2_sha256": "4e2121da52e2d7c3c2065530d176d2657957c8039c6410928b0e1f942328c59e",
+          "masked_source_color": false
+        },
+        {
+          "name": "football_color_lod2",
+          "width": 256,
+          "height": 128,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "4e391c62a0ddd3a14b08d1199c8b6841670d3ad038e543d87f5c56bd6b81c55f",
+          "source_ktx2_sha256": "da08d7ff3125fc585a1d3c0c3c8f459178c39ff815cd736d7cf3415ce856d41c",
+          "masked_source_color": false
+        },
+        {
+          "name": "football_orm_lod2",
+          "width": 64,
+          "height": 32,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "0d19014e217460277ab891c0479ae74b7dfa0bc45ff9d67998d055383979f8fa",
+          "source_ktx2_sha256": "a63994c5790a25ef0048f06e1a0986fec1b38b8a934a5bc594734f4508e6045c",
+          "masked_source_color": false
+        }
+      ],
+      "source_triangle_count": 720,
+      "source_meshes": [
+        {
+          "name": "football_lod2",
+          "primitives": [
+            {
+              "triangles": 720,
+              "vertex_count": 567,
+              "index_sha": "9ab8ab53b0ad5dfb62e7daf66751d66d5df058c79da6304755cb0389cba1d150",
+              "position_sha": "9ebbf412722e2c0ca0c5f713ba7df2307758c0052a1e458b4ae8eb7ed0826ef9",
+              "material": "football_lod2"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "9f295f5ec73214fabbe1094ea7fee2d6a3084fb9ed15a7591e1e832336dc55dc",
+      "converted_bytes": 48896,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    }
+  ]
+}
