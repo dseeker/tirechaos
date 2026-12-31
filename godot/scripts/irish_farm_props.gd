@@ -249,9 +249,17 @@ func _roof_sheet(length:float,span:float,slope:float)->ArrayMesh:
 	st.generate_normals()
 	return st.commit()
 
+# All source consumers can use the actual stage-specific shelter sites.
+# Original static constants remain unchanged for ordinary/negative profiles.
+func shelter_sites()->Array[Vector2]:
+	var actual:Array[Vector2]=SHELTER_SITES.duplicate()
+	if IrishStarterHardClearance.active(world):actual[0]=IrishStarterHardClearance.SHELTER_FLANK
+	return actual
+
 func build_shelters()->void:
-	for station in SHELTER_SITES.size():
-		var p:Vector2=SHELTER_SITES[station]
+	var actual:=shelter_sites()
+	for station in actual.size():
+		var p:Vector2=actual[station]
 		var base_y:=_height(p.x,p.y)
 		var shed:=_new_body("FarmShelter_%02d"%station,Vector3(p.x,base_y,p.y),"farm_structure")
 		# Four posts and substantial longitudinal rafters form an open-sided

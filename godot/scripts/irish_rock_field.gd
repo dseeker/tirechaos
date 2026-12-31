@@ -46,7 +46,8 @@ func _safe_site(p:Vector2,clearance:float)->bool:
 	if is_instance_valid(world.farm_props):
 		for child in world.farm_props.get_children():
 			if child is StaticBody3D and child.is_in_group("field_wall") and Vector2(child.position.x,child.position.z).distance_to(p)<clearance+1.4:return false
-	for site in IrishFarmProps.SHELTER_SITES:
+	var shelters:Array[Vector2]=world.farm_props.shelter_sites() if is_instance_valid(world.farm_props) else IrishFarmProps.SHELTER_SITES
+	for site in shelters:
 		if p.distance_to(site)<5.0+clearance*.5:return false
 	# Trees and other scanned rigid scenery already exist; do not put a
 	# stone through the rooted trunks.
@@ -73,6 +74,23 @@ func _anchor(p:Vector2,index:int,dimensions:Vector3,protrusion:float,kind:String
 	# Source-axis scale followed by rotation, consistently in both paths.
 	var basis:=Basis.from_euler(Vector3(rng.randf_range(-.25,.25),rng.randf()*TAU,rng.randf_range(-.22,.22)))*Basis.from_scale(scale)
 	var faces:=mesh.get_faces()
+	var original_site:=p
+	var hard_clearance_unresolved:=false
+	# Measure the actual rotated/source-scaled projected mesh. Move only
+	# potentially blocking near-axle relief leaving low stones unchanged.
+	# No source object deletion, no random trajectory tuning.
+	if IrishStarterHardClearance.active(world) and protrusion>=IrishStarterHardClearance.ROCK_HARD_PROTRUSION:
+		var footprint:=0.0
+		for vertex in faces:
+			var q:Vector3=basis*(vertex-center)
+			footprint=maxf(footprint,Vector2(q.x,q.z).length())
+		if IrishStarterHardClearance.hard_rock(protrusion,footprint) and IrishStarterHardClearance.intersects(p,footprint):
+			var clearance:=3.8 if kind=="weathered" else (5.0 if kind=="hazard" else 6.0)
+			var found:=false
+			for candidate in IrishStarterHardClearance.relocation_candidates(p,footprint):
+				if not _safe_site(candidate,clearance):continue
+				p=candidate;found=true;break
+			hard_clearance_unresolved=not found
 	var transformed:=PackedVector3Array()
 	transformed.resize(faces.size())
 	var peak_delta:=-INF
@@ -93,6 +111,9 @@ func _anchor(p:Vector2,index:int,dimensions:Vector3,protrusion:float,kind:String
 	body.set_meta("rock_protrusion_m",protrusion)
 	body.set_meta("rock_peak",pos+top_point)
 	body.set_meta("rock_model_index",index)
+	if p!=original_site or hard_clearance_unresolved:
+		body.set_meta("starter_hard_original_site",original_site)
+		body.set_meta("starter_hard_clearance_unresolved",hard_clearance_unresolved)
 	body.set_meta("rock_buried_depth_m",maxf(0.0,-(lower_delta+pos.y)))
 	if hazard_id>=0:body.add_to_group("terrain_obstacle")
 	else:

@@ -255,7 +255,7 @@ static func clearance_reason(world:MountainWorld,p:Vector2,bounds_cache:Dictiona
 			var span:Vector3=record.mesh.get_aabb().size*record.transform.basis.get_scale()
 			if p.distance_to(Vector2(b.global_position.x,b.global_position.z))<maxf(span.x,span.z)*.5+PROP_RADIUS_M+.4 or not body_clear(b,p,PROP_RADIUS_M+.4,bounds_cache):return "existing authored rock"
 	if is_instance_valid(world.farm_props):
-		for shelter in IrishFarmProps.SHELTER_SITES:
+		for shelter in world.farm_props.shelter_sites():
 			if p.distance_to(shelter)<4.7:return "existing farm shelter"
 		for b in world.farm_props.get_children():
 			if b is StaticBody3D and not body_clear(b,p,PROP_RADIUS_M+.55,bounds_cache):return "existing farm collision"

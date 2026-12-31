@@ -24,8 +24,11 @@ static func build(world:MountainWorld)->Dictionary:
 		var entry:Array=FIELDS[world.biome][index]
 		var kind:int=entry[0]
 		var seed:Vector2=entry[1]
+		# Preserve actual existing animal IDs by reusing with the original
+		# authored seed. Only hard large proxies move to visible flanks.
 		var animal:=_reuse(world,kind,seed)
-		var site:=_find(world,seed,kind,animal,chosen)
+		var search_seed:=IrishStarterHardClearance.wildlife_seed(kind,seed) if IrishStarterHardClearance.active(world) else seed
+		var site:=_find(world,search_seed,kind,animal,chosen)
 		if not site.is_finite():continue
 		if not is_instance_valid(animal):
 			animal=DescentTarget.new()
@@ -80,6 +83,7 @@ static func _find(world:MountainWorld,seed:Vector2,kind:int,ignore:DescentTarget
 	return Vector2.INF
 
 static func _safe(world:MountainWorld,p:Vector2,kind:int,ignore:DescentTarget,chosen:Array[Vector2])->bool:
+	if IrishStarterHardClearance.active(world) and IrishStarterHardClearance.heavy_wildlife(kind) and IrishStarterHardClearance.intersects(p,IrishStarterHardClearance.HEAVY_WILDLIFE_CLEARANCE):return false
 	if p.x<world.START+4.0 or world.outside_map(Vector3(p.x,world.height(p.x,p.y),p.y)) or absf(p.y)<4.0 or world.in_lake(p.x,p.y):return false
 	var surface:=world.surface_kind(p.x,p.y)
 	if surface in ["LAVA","WATER","ICE","BASALT"]:return false
@@ -106,7 +110,7 @@ static func _safe(world:MountainWorld,p:Vector2,kind:int,ignore:DescentTarget,ch
 			var b:Node3D=record.body
 			if p.distance_to(Vector2(b.global_position.x,b.global_position.z))<maxf(span.x,span.z)*.5+1.3:return false
 	if is_instance_valid(world.farm_props):
-		for shelter in IrishFarmProps.SHELTER_SITES:
+		for shelter in world.farm_props.shelter_sites():
 			if p.distance_to(shelter)<4.7:return false
 		for child in world.farm_props.get_children():
 			if child is StaticBody3D and child.is_in_group("field_wall") and p.distance_to(Vector2(child.global_position.x,child.global_position.z))<2.8:return false

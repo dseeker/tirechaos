@@ -47,7 +47,9 @@ static func augment(world:MountainWorld)->Array[Dictionary]:
 				var q:Vector3=rec.body.global_position;var extent:Vector3=rec.mesh.get_aabb().size*rec.transform.basis.get_scale();occupied.append(Vector3(q.x,q.z,maxf(extent.x,extent.z)*.5))
 	var origin:=Vector2(-12,0);var regional:=world.regional_profile!=null
 	for i in Recipes.ids(world.biome).size():
-		var id:String=Recipes.ids(world.biome)[i];var pts:=vertices(C.build(id))
+		var id:String=Recipes.ids(world.biome)[i];var parts:=C.build(id);var pts:=vertices(parts)
+		var physical_mass:=0.0
+		for part in parts:physical_mass+=float(part.mass)
 		if pts.is_empty():continue
 		var rng:=RandomNumberGenerator.new();rng.seed=612039+world.biome*75691+i*92473
 		var desired:=float(55+i*90) if regional else float(34+i*29)
@@ -61,6 +63,9 @@ static func augment(world:MountainWorld)->Array[Dictionary]:
 			var placed:=seat(world,p,pts,rng.randf_range(-PI,PI))
 			if placed.is_empty() or placed.normal_y<.82 or placed.seat_spread>.27:continue
 			var radius:float=placed.radius
+			# The actual authored aggregate and projected footprint, not
+			# recipe name or tire path, qualify an opening hard prop.
+			if IrishStarterHardClearance.active(world) and physical_mass>=2.0 and radius>=.25 and IrishStarterHardClearance.intersects(p,radius):continue
 			if occupied.any(func(q):return p.distance_to(Vector2(q.x,q.y))<radius+q.z+2.3):continue
 			var t:=DescentTarget.new();t.kind=0;t.prop_catalog_id=id
 			t.target_id="B%d-FUN-%02d"%[world.biome,i];t.name=t.target_id

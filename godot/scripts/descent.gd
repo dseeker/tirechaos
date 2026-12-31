@@ -1614,7 +1614,7 @@ func _physics_process(delta: float) -> void:
 		if is_instance_valid(body) and p.distance_squared_to(body.global_position)<pow(body.radius_m*2.0+2.0,2.0):body.observe_manifolds(tire)
 	top_speed=maxf(top_speed,v.length())
 	pre_contact_speed=v.length()
-	if DescentTarget.MovingProp.enabled():tire.set_meta("career_pre_impact_v",v)
+	if DescentTarget.MovingProp.enabled() or IrishYieldingProp.enabled():tire.set_meta("career_pre_impact_v",v)
 	pre_contact_spin=tire.angular_velocity
 	if v.length()>0.4: pre_contact_dir=v.normalized()
 	if exploration_mode:distance=maxf(distance,Vector2(p.x,p.z).distance_to(exploration_run_origin))
