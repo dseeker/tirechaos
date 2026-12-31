@@ -1,0 +1,159 @@
+name: Held Irish actual production bank eligibility source
+on:
+  push:
+    branches:
+      - godot/future-irish-bank-eligibility-actual-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-irish-bank-eligibility-actual
+  cancel-in-progress: false
+env:
+  SOURCE: 61d4cc944b27123e69afa6d109a93e4da59d7865
+  SOURCE_TREE: 2318553b22526f05675f264569e089aa05d5ed3f
+  QA_SOURCE: d086e50c6dd8a29910d6bc070e9dfef1aea6971b
+  QA_TREE: 1c46cb72e754628ae317be0edaaa11954a47823d
+  QA_WORKFLOW: .github/workflows/held-irish-bank-eligibility-actual-qa.yml
+jobs:
+  diagnostic:
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        backend: [forward_plus, gl_compatibility]
+        arm: [stock, positive, negative]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-bank-eligibility-actual-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - name: Initialize diagnostic-only evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-irish-bank-eligibility-actual-$GITHUB_RUN_ID-${{ matrix.backend }}-${{ matrix.arm }}";mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\ndiagnostic_only=true\nsource=%s\ntree=%s\nqa=%s\nhead=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$GITHUB_SHA" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Exact source and diagnostic-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -x
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-bank-eligibility-actual-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$SOURCE^")" = bcfd24e5dfbad832ddabbb294d830ab8c16e22f0
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_bank_eligibility_actual_qa.gd godot/tests/irish_bank_eligibility_actual_mask.gdshader godot/tools/verify_irish_bank_eligibility.py | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/tests/irish_bank_eligibility_actual_qa.gd)" = 27047f5933b62f1a1690f8b6a73f54c905ab1cc8
+          test "$(git hash-object godot/tests/irish_bank_eligibility_actual_mask.gdshader)" = d532f191dbf016a9bbbc44643cf53db1a10da2db
+          test "$(git hash-object godot/tools/verify_irish_bank_eligibility.py)" = 81c982d64cefc5ef5528af22a0a12f9d7b4d02b3
+          test "$(git hash-object godot/shaders/irish_meadow_wetbed.gdshaderinc)" = e2a800eaa80c222cb22a38c49219e8b8bc2ee3d4
+          test "$(git hash-object godot/shaders/irish_meadow_bank_surface.gdshaderinc)" = 7bacac7a5222ef44ad6aba948c692b749f8a0bcc
+          test "$(git hash-object godot/scripts/regional_landcover_art.gd)" = 5f54d58e21ebf95e2c638e55eb0ff038e2288260
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = 102ac7d62340acd5c8e80406846cccc5cccc6496
+          test "$(git hash-object godot/scripts/irish_bank_eligibility_atlas.gd)" = 5d8596f7496d2020ed4f85c1d1efa8eab0739309
+          test "$(git hash-object godot/shaders/irish_field_wetbed.gdshader)" = 1eb9fdcc52faa2d60261ec71ed9426aca6d897a7
+          test "$(git hash-object godot/shaders/irish_field_wetbed_web.gdshader)" = 8926924a993f4d304d5189cf974e3b7b304e2733
+          test "$(git hash-object godot/scripts/irish_lower_brook_plan.gd)" = 1df92bbd35600f686329fffdd038e92084311017
+          test "$(git hash-object godot/scripts/irish_meadow_tributary.gd)" = 14ea145d6f573d1a4729c22ba76c25ae1402c716
+          test "$(git hash-object godot/scripts/irish_regional_terrain.gd)" = e8d287ad1bcd87e5502010ecc786c23f3cbcf092
+          test "$(git hash-object godot/scripts/mountain_world.gd)" = 16ffc5ba012db2abf28e4fdc537a308806e9a7a1
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Native X11 and independent CPU Vulkan device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/plush-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/packages.txt"
+      - name: Exact full Godot source import and QA parser
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee "$RAW/import.log"
+          "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script res://tests/irish_bank_eligibility_actual_qa.gd 2>&1 | tee "$RAW/parser.log"
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser.log"
+      - name: Actual production world atlas and independent raster
+        timeout-minutes: 50
+        shell: bash
+        env:
+          BACKEND: ${{ matrix.backend }}
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          case "$BACKEND" in
+            forward_plus) driver=(--rendering-driver vulkan --gpu-index 0);;
+            gl_compatibility) driver=(--rendering-driver opengl3);;
+            *) exit 2;;
+          esac
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-starter-hard-clearance --irish-rolling-meadows --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-natural-banks --irish-meadow-render-lod-review --irish-meadow-water-art --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-distance-habitat-review --irish-starter-source-props --irish-starter-flat-cartons --irish-starter-ramp-shoulders --irish-far-geomorphology --irish-broad-field-habitat --irish-pasture-render-detail --no-irish-meadow-afternoon-review --irish-meadow-pool-riffle --irish-meadow-wetbed-review --irish-wildlife-pockets --irish-opengrass-renderer --skate-standoff-review --irish-opw-field-relief --irish-dense-habitat-corridors --irish-physical-woodland-corridors --no-impact-physics-clock-review --irish-lower-brook-meander --irish-meadow-water-optics-review --irish-opengrass-art-calibration --irish-opengrass-contact-calibration --irish-ramp-earth-skin-review --irish-mapped-field-pattern-review --irish-field-material-review --irish-dingle-skyline --irish-clear-distance-fog-review --no-irish-field-patchwork-review --impact-fixed-space-gate-review --irish-fixed-camera-presentation-review --skate-ready-operator-review --irish-glacial-meadow-relief --irish-meadow-water-turbidity-review --irish-opengrass-photoleaf-review --irish-meadow-living-fauna-review --first-career-close-pair-review --irish-mapped-hedge-canopy-review --irish-field-material-distance-review --irish-satellite-field-macro-review --irish-meadow-tributary --irish-meadow-bank-landforms --irish-meadow-bank-surface-review --irish-actual-riparian-margin-review --irish-opengrass-rich-near-canopy-review)
+          case "$ARM" in
+            stock) ;;
+            positive) flags+=(--irish-meadow-bank-eligibility-review);;
+            negative) flags+=(--irish-meadow-bank-eligibility-review --no-irish-meadow-bank-eligibility-review);;
+            *) exit 2;;
+          esac
+          OUT="$RAW/mask/$BACKEND/$ARM";P="$RUNNER_TEMP/bank-$BACKEND-$ARM"
+          mkdir -p "$OUT" "$P/data" "$P/config" "$P/cache"
+          printf '%s\n' "${flags[@]}" > "$OUT/flags.txt"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 2400 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT_CI_BIN/godot" --path godot --rendering-method "$BACKEND" "${driver[@]}" --display-driver x11 --audio-driver Dummy --fixed-fps 120 --resolution 1280x720 --script res://tests/irish_bank_eligibility_actual_qa.gd -- --capture-dir="$OUT" --bank-eligibility-arm="$ARM" "${flags[@]}" > "$OUT/run.log" 2>&1;then code=0;else code=$?;fi
+          echo "$code" > "$OUT/exit"
+          test "$code" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$OUT/run.log"
+          grep -F 'ACTUAL NATURAL BANK SOURCE MASK' "$OUT/run.log"
+          if test "$BACKEND" = forward_plus;then grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$OUT/run.log";else grep -Ei 'OpenGL.*(llvmpipe|Mesa)' "$OUT/run.log";fi
+          python3 -m py_compile godot/tools/verify_irish_bank_eligibility.py
+      - name: Final exact tracked source no production modifications
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-bank-eligibility-actual-${{ matrix.backend }}-${{ matrix.arm }}-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
