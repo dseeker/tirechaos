@@ -79,7 +79,10 @@ func _apply(fraction:float)->void:
 	if not is_instance_valid(proxy) or current.is_empty():return
 	var a:=clampf(fraction,0.,1.)
 	var p:Transform3D=previous.transform;var c:Transform3D=current.transform
-	proxy.global_transform=p.interpolate_with(c,a)
+	# Exact endpoints are already authoritative actual rig transforms.
+	# Transform3D.interpolate_with decomposes/recomposes Basis even at 0/1.
+	# Keep that operation strictly inside the open interpolation interval.
+	proxy.global_transform=p if a<=0. else (c if a>=1. else p.interpolate_with(c,a))
 	proxy.near=float(current.near);proxy.far=float(current.far)
 	var focal:=lerpf(float(previous.focal_mm),float(current.focal_mm),a)
 	if is_instance_valid(proxy_exposure):
