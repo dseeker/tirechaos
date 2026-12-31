@@ -9,6 +9,8 @@ const MEADOWS=preload("res://scripts/irish_rolling_meadows.gd")
 const OPW_FIELDS=preload("res://scripts/irish_opw_field_relief.gd")
 const FAR_GEOM=preload("res://scripts/irish_far_geomorphology.gd")
 const DINGLE=preload("res://scripts/irish_dingle_apron.gd")
+const GLACIAL=preload("res://scripts/irish_glacial_meadow_relief.gd")
+var glacial_meadow_active:=false
 var dingle_apron_active:=false
 var dingle_apron_field:=DINGLE.new()
 var far_geomorph_active:=false
@@ -30,6 +32,7 @@ func configure(_index:int=0)->void:
 	opw_field_relief=OPW_FIELDS.new()
 	opw_field_relief_active=rolling_meadows_active and ExperimentalFeatures.runtime_requested(&"irish_opw_field_relief") and ExperimentalFeatures.unavailable_reason(&"irish_opw_field_relief").is_empty() and opw_field_relief.configure()
 	lower_brook_active=pool_riffle_active and opw_field_relief_active and MEADOWS.lower_brook_allowed()
+	glacial_meadow_active=opw_field_relief_active and GLACIAL.allowed()
 	meadow_pond_sites.clear()
 	minimum=Vector2(-160,-480)
 	maximum=Vector2(1280,480)
@@ -98,6 +101,7 @@ func _dry_height(x:float,z:float)->float:
 			if blend>0.:rolling=lerpf(rolling,far_geomorph_field.sample(x,z),blend)
 		original+=rolling
 		if opw_field_relief_active:original+=opw_field_relief.correction(x,z,authored_rolling,lower_brook_active)
+		if glacial_meadow_active:original+=GLACIAL.correction(x,z,opw_field_relief,lower_brook_active)
 	return original
 func height(x:float,z:float)->float:
 	var result:=_dry_height(x,z)

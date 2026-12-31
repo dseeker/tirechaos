@@ -128,6 +128,14 @@ func correction(x:float,z:float,old_rolling:float,lower:bool=false)->float:
 	# In a broad fully covered field replace the old periodic relief with
 	# real source residual; overlapping source fields cross-fade, no seams.
 	return (sum/total-old_rolling)*(1.-uncovered)*m
+func local_source_contour(id:String,q:Vector2)->float:
+	# Measured source-local metre position, independent of protected world
+	# blend/mask. Never clamp or extrapolate an absent source crop.
+	for patch in _patches:
+		if patch.id!=id:continue
+		if q.x<0. or q.y<0. or q.x>patch.extent.x or q.y>patch.extent.y:return NAN
+		return patch.sample(patch.origin+q)
+	return NAN
 func diagnostics()->Dictionary:
 	var rows:Array[Dictionary]=[]
 	var posts:=0

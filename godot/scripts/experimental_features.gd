@@ -71,6 +71,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_lower_brook_meander","Ireland • natural lower brook meander","Optional real-field-following lower reach and shallow terminal marsh; canonical terrain and water, requires natural pools and riffles and verified OPW field relief. Restart to change.",false,Support.ANY,["--irish-lower-brook-meander"],["--no-irish-lower-brook-meander"]),
 			Definition.new(&"irish_meadow_pool_riffle","Ireland • natural brook pools and riffles","Optional varying asymmetric channel widths and shallow inside-bank shelves from actual authored stream bend and grade. Requires natural banks; restart to change.",false,Support.ANY,["--irish-meadow-pool-riffle"],["--no-irish-meadow-pool-riffle"]),
 			Definition.new(&"irish_opw_field_relief","Ireland • real Irish field elevation","Optional 1:1 horizontal OPW bare-earth LiDAR field composite in the central grass landscape, with exact protected opening and water; requires rolling meadows. Restart to change.",false,Support.ANY,["--irish-opw-field-relief"],["--no-irish-opw-field-relief"],[],["res://assets/elevation/irish_opw_fields/suir_a.tres","res://assets/elevation/irish_opw_fields/suir_b.tres","res://assets/elevation/irish_opw_fields/suir_c.tres","res://assets/elevation/irish_opw_fields/west_e.tres","res://assets/elevation/irish_opw_fields/donegal_f.tres"]),
+			Definition.new(&"irish_glacial_meadow_relief","Ireland • rolling glacial-style meadow knolls","Optional three varied native-source-derived knolls and saddles in independent playable dry fields. Shared physical/rendered terrain; requires real OPW fields. Restart to change.",false,Support.ANY,["--irish-glacial-meadow-relief"],["--no-irish-glacial-meadow-relief"]),
 			Definition.new(&"irish_dingle_skyline","Ireland • real Dingle horizon","Optional complete 30m source-derived visual skyline. Exact playable boundary and collision; requires rolling meadows. Restart to change.",false,Support.ANY,["--irish-dingle-skyline"],["--no-irish-dingle-skyline"],[],["res://assets/elevation/irish_dingle_apron/dingle_apron.tres"]),
 			Definition.new(&"irish_far_geomorphology","Ireland • distinct far and flank landscapes","Optional real-source-derived nonperiodic terrain relief and natural authored ridge/hollow regions beyond the starter and hydrography. Requires rolling meadow landscape; restart to change.",false,Support.ANY,["--irish-far-geomorphology"],["--no-irish-far-geomorphology"]),
 			Definition.new(&"irish_meadow_render_lod_review","Ireland • whole-map visual terrain detail","4m playable visual terrain and exact 2m wetland tiles; preserves physical terrain, collision, original apron and visual seams. Restart to change.",false,Support.ANY,["--irish-meadow-render-lod-review"],["--no-irish-meadow-render-lod-review"]),
@@ -101,6 +102,7 @@ static func validate(values:Dictionary)->Dictionary:
 	return result
 
 static func _dependency(id:StringName)->StringName:
+	if id==&"irish_glacial_meadow_relief":return &"irish_opw_field_relief"
 	if id==&"material_shard_tier":return &"surface_fx_textured"
 	if id==&"irish_lush_pasture" or id==&"irish_habitat_mosaic":return &"irish_living_meadow"
 	if id==&"irish_pasture_render_detail":return &"irish_lush_pasture"
@@ -123,6 +125,7 @@ static func _dependencies(id:StringName)->Array[StringName]:
 	return [dep]
 
 static func _dependency_reason(id:StringName)->String:
+	if id==&"irish_glacial_meadow_relief":return "Enable Ireland actual OPW fields first • saved knoll choice is retained"
 	if id==&"irish_lower_brook_meander":return "Enable Ireland natural pools and verified real field elevation first • saved lower creek choice is retained"
 	if id==&"material_shard_tier":return "Enable Textured surface and contact effects first • saved fragment choice is retained"
 	if _dependency(id)==&"irish_living_meadow":return "Enable Ireland Living Meadow first • saved habitat choice is retained"
