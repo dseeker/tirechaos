@@ -1,0 +1,140 @@
+name: Held Irish actual standalone cloud shadow caster diagnostic
+on:
+  push:
+    branches:
+      - godot/future-irish-native-cloud-shadow-diagnostic
+permissions:
+  contents: read
+concurrency:
+  group: held-irish-cloud-shadow-diagnostic
+  cancel-in-progress: false
+env:
+  SOURCE: 125eda7c3a2a2714bc5d83d9ad358c98f3011347
+  SOURCE_TREE: 8370487198e2036510dbfb362b5df50227855b22
+  QA_SOURCE: 64fd080394eeda07d97375d4dcfba90917be7715
+  QA_TREE: 63f781f8ec2f596fb36f75484ff007c3878e15ee
+  QA_WORKFLOW: .github/workflows/held-irish-cloud-shadow-diagnostic.yml
+jobs:
+  diagnostic:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-native-cloud-shadow-diagnostic'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Initialize diagnostic-only evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-irish-cloud-caster-$GITHUB_RUN_ID";mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\ndiagnostic_only=true\nsource=%s\ntree=%s\nqa=%s\nhead=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$GITHUB_SHA" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact source and diagnostic-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-native-cloud-shadow-diagnostic
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_cloud_caster_diagnostic.gd godot/tools/verify_irish_cloud_caster_diagnostic.py | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/tests/irish_cloud_caster_diagnostic.gd)" = faa3f28bf8a0a95b5cee38f0de4ec91575aa8ae5
+          test "$(git hash-object godot/tools/verify_irish_cloud_caster_diagnostic.py)" = ebbea42018241751ef3d45588b8014cef82a18d7
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Native X11 and independent CPU Vulkan device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/plush-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/packages.txt"
+      - name: Separate diagnostic project and actual source optical probe
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          DIAG="$RUNNER_TEMP/cloud-diagnostic";mkdir -p "$DIAG" "$RAW/probe"
+          echo "DIAG=$DIAG" >> "$GITHUB_ENV"
+          cat > "$DIAG/project.godot" <<'GODOT'
+          [application]
+          config/name="Cloud caster diagnostic"
+          [display]
+          window/size/viewport_width=1280
+          window/size/viewport_height=720
+          [rendering]
+          renderer/rendering_method="forward_plus"
+          lights_and_shadows/use_physical_light_units=true
+          GODOT
+          cp godot/tests/irish_cloud_caster_diagnostic.gd "$DIAG/cloud_caster.gd"
+          test "$(git hash-object "$DIAG/cloud_caster.gd")" = faa3f28bf8a0a95b5cee38f0de4ec91575aa8ae5
+          "$GODOT_CI_BIN/godot" --headless --path "$DIAG" --check-only --script res://cloud_caster.gd 2>&1 | tee "$RAW/parser.log"
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser.log"
+          timeout 90 "$GODOT_CI_BIN/godot" --headless --path "$DIAG" --script res://cloud_caster.gd -- --capture-dir="$RAW/probe" --probe-only 2>&1 | tee "$RAW/probe.log"
+          grep -F 'actual source dark/light pair distance' "$RAW/probe.log"
+      - name: Actual CPU Vulkan high-altitude shadow-only caster render
+        timeout-minutes: 6
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RAW/native"
+          timeout --signal=TERM --kill-after=10 300 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail;xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$RAW/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path "$DIAG" --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://cloud_caster.gd -- --capture-dir="$RAW/native" > "$RAW/native.log" 2>&1
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$RAW/native.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/native.log"
+      - name: Actual independent raster proof
+        if: always()
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 godot/tools/verify_irish_cloud_caster_diagnostic.py "$RAW/native" 2>&1 | tee "$RAW/independent.log"
+      - name: Final exact tracked source no production modifications
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-cloud-caster-diagnostic-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
