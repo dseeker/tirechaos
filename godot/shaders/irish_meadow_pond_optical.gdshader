@@ -19,6 +19,7 @@ uniform float sky_energy=.65;
 uniform vec3 sun_direction=vec3(-.25,.67,-.70);
 uniform int impact_count=0;
 uniform vec4 impacts[8]; // world x/z, simulation birth time, strength
+#include "res://shaders/irish_meadow_water_turbidity.gdshaderinc"
 varying vec3 world_p;
 const float PI_F=3.14159265;
 const vec3 ABSORPTION=vec3(1.15,0.33,0.20);
@@ -65,6 +66,7 @@ void fragment() {
 	vec2 wave_slope=vec2(cos(dot(p,vec2(1.52,.76))-t*1.8),cos(dot(p,vec2(-.27,2.68))+t*2.4))*.025;
 	wave_slope+=vec2(cos(dot(p,vec2(9.6,4.2))+t*4.8),sin(dot(p,vec2(-5.3,11.0))-t*3.3))*.014;
 	wave_slope+=vec2(cos(dot(p,vec2(24.4,-12.1))-t*6.8),sin(dot(p,vec2(13.1,18.3))+t*5.3))*.007;
+	if(meadow_turbidity_review)wave_slope=meadow_wave_slope(p,t,false);
 	float ringfoam=0.0;
 	for(int i=0;i<8;i++){
 		if(i>=impact_count)break;
@@ -115,10 +117,10 @@ void fragment() {
 	// meadow, suspended organic sediment makes the pond read as dark water
 	// rather than grass with a faint specular overlay; keep real Fresnel.
 	if(meadow_water_art) path=clamp(bathymetry/max(cos_theta,.25),.015,7.0);
-	vec3 absorption=vec3(1.35,1.90,2.60);
+	vec3 absorption=meadow_turbidity_review?MEADOW_POND_EXTINCTION:vec3(1.35,1.90,2.60);
 	vec3 transmission=exp(-absorption*path);
-	vec3 scene=actual_bed?textureLod(opaque_scene,refr_uv,clamp(path*.45,.0,.65)).rgb:vec3(0.);
-	vec3 scatter=vec3(.030,.042,.022);
+	vec3 scene=actual_bed?textureLod(opaque_scene,refr_uv,meadow_turbidity_review?clamp(path*1.35,.0,1.35):clamp(path*.45,.0,.65)).rgb:vec3(0.);
+	vec3 scatter=meadow_turbidity_review?MEADOW_POND_SCATTER:vec3(.030,.042,.022);
 	vec3 refraction=scene*transmission+scatter*(1.0-transmission);
 
 	vec3 refl=normalize(reflect(camera_ray,normal_v));
@@ -154,7 +156,7 @@ void fragment() {
 	float foam=meadow_water_art?clamp(shoreline*.035+ringfoam*.32*mix(.38,1.0,noise(p*7.1+vec2(t*.3,-t*.16))),0.0,.84):clamp(shoreline*.75+ringfoam*.9,0.0,.9);
 	vec3 water=mix(refraction,reflection,fresnel);
 	// Small water glints, roughness-driven foam, not white geometric dots.
-	float glint=pow(max(0.0,dot(reflected_world,normalize(sun_direction))),160.0);
+	float glint=pow(max(0.0,dot(reflected_world,normalize(sun_direction))),meadow_turbidity_review?95.:160.0);
 	water+=vec3(.42,.52,.56)*glint*(meadow_water_art?.45:1.0);
 	float opacity=actual_bed?1.0:clamp(1.0-(1.0-fresnel)*dot(transmission,vec3(.2126,.7152,.0722)),.02,1.0);
 	if(!actual_bed)water/=max(opacity,.02);

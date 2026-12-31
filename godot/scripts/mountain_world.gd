@@ -922,6 +922,8 @@ func _irish_water_optics_active()->bool:
 	# Positive-only shader variants; original water resources remain exact
 	# for stock, explicit negative, unsupported/no actual wetbed or other maps.
 	return _irish_water_art_active() and regional_landcover_art!=null and regional_landcover_art.wetbed_active and ExperimentalFeatures.runtime_requested(&"irish_meadow_water_optics_review") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_water_optics_review").is_empty()
+func _irish_water_turbidity_active()->bool:
+	return _irish_water_optics_active() and ExperimentalFeatures.runtime_requested(&"irish_meadow_water_turbidity_review") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_water_turbidity_review").is_empty()
 func _lake() -> void:
 	var irish_water:=has_irish_meadow_water()
 	var natural_banks:=irish_water and (regional_profile as IrishRegionalTerrain).natural_banks_active
@@ -954,6 +956,7 @@ func _lake() -> void:
 			mat.shader=preload("res://shaders/irish_meadow_pond_optical_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/irish_meadow_pond_optical.gdshader")
 		else:
 			mat.shader=preload("res://shaders/lake_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/lake.gdshader")
+		if _irish_water_optics_active():mat.set_shader_parameter("meadow_turbidity_review",_irish_water_turbidity_active())
 		mat.render_priority=-2
 		mat.set_shader_parameter("meadow_water_art",_irish_water_art_active())
 		mat.set_shader_parameter("meadow_natural_banks",natural_banks)
@@ -1018,6 +1021,7 @@ func _irish_meadow_brook()->void:
 	water.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat:=ShaderMaterial.new()
 	mat.shader=preload("res://shaders/irish_meadow_brook_optical.gdshader") if _irish_water_optics_active() else preload("res://shaders/irish_meadow_brook.gdshader")
+	if _irish_water_optics_active():mat.set_shader_parameter("meadow_turbidity_review",_irish_water_turbidity_active())
 	mat.render_priority=-2
 	mat.set_shader_parameter("meadow_water_art",_irish_water_art_active())
 	mat.set_shader_parameter("sky_panorama",load(IRISH_AFTERNOON_SKY if irish_meadow_afternoon_active else "res://assets/skies/%s.hdr"%BIOMES[biome].sky_id))
