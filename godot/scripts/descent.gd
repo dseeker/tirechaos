@@ -1407,7 +1407,7 @@ func _start_wildlife_orbit(target: DescentTarget,point: Vector3,incoming: Vector
 	if wildlife_orbit.active:automatic_cinematics_used+=1
 	if slow_time<=0.0: event("slow_motion_enter",{"factor":WildlifeImpactOrbit.SLOW_FACTOR,"impact_speed":incoming.length()})
 	slow_time=WildlifeImpactOrbit.DURATION
-	Engine.time_scale=WildlifeImpactOrbit.SLOW_FACTOR
+	if not _physics_cinematic_clock_enabled():Engine.time_scale=WildlifeImpactOrbit.SLOW_FACTOR
 	event("wildlife_orbit_enter",{"target":target.target_id,"duration_real_s":WildlifeImpactOrbit.DURATION,"factor":WildlifeImpactOrbit.SLOW_FACTOR,"contact":LabTrace.vec(point)})
 
 func _first_career_prop_feedback(target:Node3D,id:String,point:Vector3,data:Dictionary,new_hit:bool,span:float)->bool:
@@ -1593,8 +1593,78 @@ func _scenery_impacts(after:Vector3)->void:
 			_dust_cloud(point,true)
 			if incoming.length()>7.5:_highlight(point,incoming.length(),body)
 
+# Optional clean-career cinematic clock: actual solver tick owns the
+# unscaled envelope, never a render-frame or wall-clock callback.
+# Clean career has no active enhanced power-up clock. Other modes keep
+# their existing behavior until separately qualified.
+func _physics_cinematic_clock_enabled()->bool:
+	return ExperimentalFeatures.runtime_requested(&"impact_physics_clock_review") and next_gen_career and career!=null and int(career.mode)==CareerProgress.Mode.CAREER and not exploration_mode and not practice_mode
+
+func _advance_cinematic_physics_clock(solver_delta:float)->void:
+	var real_step:=1.0/float(Engine.physics_ticks_per_second)
+	var settings:=get_node_or_null("/root/PlayerSettings")
+	var comfort:bool=bool(settings.get("values").get("reduce_motion",false)) if is_instance_valid(settings) else camera.reduce_motion
+	camera.reduce_motion=comfort
+	if camera.manual!=0 or comfort or not slow_enabled:
+		_cancel_impact_cinematic("manual_or_comfort")
+		if wildlife_orbit.active:
+			event("wildlife_orbit_exit",{"duration_real_s":wildlife_orbit.elapsed,"reason":"manual_or_comfort"})
+			wildlife_orbit.finish(camera)
+			impact_cinematic.cooldown=ImpactCinematic.COOLDOWN
+		if slow_time>0.:
+			slow_time=0.
+			event("slow_motion_exit",{"reason":"manual_or_comfort"})
+		cinematic_factor=1.
+	var kind:=""
+	var identity:=""
+	var elapsed:=0.
+	var duration:=0.
+	var completed:=false
+	impact_cinematic.step_physics_clock(real_step)
+	if impact_cinematic.active:
+		kind="impact"
+		identity=impact_cinematic.trigger_id
+		elapsed=impact_cinematic.elapsed;duration=impact_cinematic.sequence_duration
+		slow_time=maxf(0.,duration-elapsed)
+		cinematic_factor=impact_cinematic.time_factor()
+		if elapsed>=duration:
+			completed=true
+			_cancel_impact_cinematic("complete")
+	elif wildlife_orbit.active:
+		kind="wildlife"
+		identity=wildlife_orbit.target.target_id if is_instance_valid(wildlife_orbit.target) else ""
+		wildlife_orbit.step_physics_clock(real_step)
+		elapsed=wildlife_orbit.elapsed;duration=WildlifeImpactOrbit.DURATION
+		slow_time=maxf(0.,duration-elapsed)
+		cinematic_factor=lerpf(.30,1.,smoothstep(3.30,4.0,elapsed))
+		if elapsed>=duration:
+			completed=true
+			event("wildlife_orbit_exit",{"duration_real_s":elapsed,"tire_position":LabTrace.vec(tire.global_position)})
+			event("slow_motion_exit",{"reason":"wildlife_complete"})
+			wildlife_orbit.finish(camera)
+			slow_time=0.;cinematic_factor=1.
+			impact_cinematic.cooldown=ImpactCinematic.COOLDOWN
+			if next_gen_career and camera.manual==0:camera.finish_impact_cinematic()
+	else:
+		if slow_time>0.:
+			kind="legacy"
+			slow_time=maxf(0.,slow_time-real_step)
+			if slow_time==0.:
+				completed=true
+				event("slow_motion_exit")
+		cinematic_factor=.30 if slow_time>0. else 1.
+	var prior_scale:=Engine.time_scale
+	# This is the sole ordinary clock-owner write in flagged clean career.
+	# The current tick's actual delta and previous/new factors are retained
+	# for independent gameplay verification; no score or tire force here.
+	Engine.time_scale=minf(cinematic_factor,campaign_powerups.time_factor())
+	if not kind.is_empty():
+		event("cinematic_physics_clock_sample",{"kind":kind,"id":identity,"real_step_s":real_step,"solver_delta_s":solver_delta,"elapsed_real_s":elapsed,"duration_real_s":duration,
+			"remaining_real_s":slow_time,"prior_scale":prior_scale,"factor":cinematic_factor,"next_engine_scale":Engine.time_scale,"completed":completed,"clock_owner":"physics_tick"})
+
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(tire) or not is_instance_valid(world) or paused or replaying: return
+	if _physics_cinematic_clock_enabled():_advance_cinematic_physics_clock(delta)
 	var motion:=clampf(tire.linear_velocity.length()/8.0,0.0,1.0) if state=="RUNNING" else 0.0
 	if is_instance_valid(world.caldera_lava_geometry):
 		var lava_spec:=effective_spec();world.caldera_lava_geometry.set_subject(tire.position,float(lava_spec.radius),float(lava_spec.width))
@@ -1746,6 +1816,7 @@ func _process(delta: float) -> void:
 	var clock_step:=ImpactCinematic.frame_dt(delta,cinematic_clock_usec)
 	cinematic_clock_usec=clock_step.now
 	var cinematic_dt:float=clock_step.dt
+	var tick_owned:=_physics_cinematic_clock_enabled()
 	impact_clock=maxf(0.0,impact_clock-unscaled)
 	if replaying:
 		foley.update_roll(0.0,false,biome)
@@ -1768,7 +1839,7 @@ func _process(delta: float) -> void:
 	# Read comfort preference before the automatic director advances.
 	var settings:=get_node_or_null("/root/PlayerSettings")
 	if is_instance_valid(settings):camera.reduce_motion=bool(settings.get("values").get("reduce_motion",false))
-	if camera.manual!=0 or camera.reduce_motion or not slow_enabled:
+	if not tick_owned and (camera.manual!=0 or camera.reduce_motion or not slow_enabled):
 		_cancel_impact_cinematic("manual_or_comfort")
 		if wildlife_orbit.active:
 			event("wildlife_orbit_exit",{"duration_real_s":wildlife_orbit.elapsed,"reason":"manual_or_comfort"})
@@ -1780,19 +1851,22 @@ func _process(delta: float) -> void:
 	if state=="READY":
 		camera.last_forward=Vector3(cos(aim),0,sin(aim))
 		challenges.update_ready(unscaled)
-	impact_cinematic.step_clock(cinematic_dt)
+	if not tick_owned:impact_cinematic.step_clock(cinematic_dt)
 	if impact_cinematic.active:
-		camera.update_impact_cinematic(impact_cinematic,cinematic_dt,tire.position,tire.linear_velocity,world,tire.global_basis,float(effective_spec().width))
-		slow_time=maxf(0.0,impact_cinematic.sequence_duration-impact_cinematic.elapsed)
-		cinematic_factor=impact_cinematic.time_factor()
+		var visual_elapsed:float=impact_cinematic.interpolated_elapsed(Engine.get_physics_interpolation_fraction()) if tick_owned else -1.
+		camera.update_impact_cinematic(impact_cinematic,cinematic_dt,tire.position,tire.linear_velocity,world,tire.global_basis,float(effective_spec().width),visual_elapsed)
+		if not tick_owned:
+			slow_time=maxf(0.0,impact_cinematic.sequence_duration-impact_cinematic.elapsed)
+			cinematic_factor=impact_cinematic.time_factor()
 		impact_cinematic.marker_clock-=cinematic_dt
 		if impact_cinematic.marker_clock<=0.0:
 			impact_cinematic.marker_clock=.20
 			event("impact_cinematic_sample",impact_cinematic.snapshot(camera,tire.position))
-		if impact_cinematic.elapsed>=impact_cinematic.sequence_duration:
+		if not tick_owned and impact_cinematic.elapsed>=impact_cinematic.sequence_duration:
 			_cancel_impact_cinematic("complete")
 	elif wildlife_orbit.active:
-		if not wildlife_orbit.update(cinematic_dt,camera,tire.global_position,world):
+		if tick_owned:wildlife_orbit.render_physics_pose(cinematic_dt,camera,tire.global_position,world,Engine.get_physics_interpolation_fraction())
+		elif not wildlife_orbit.update(cinematic_dt,camera,tire.global_position,world):
 			event("wildlife_orbit_exit",{"duration_real_s":wildlife_orbit.elapsed,"tire_position":LabTrace.vec(tire.global_position)})
 			event("slow_motion_exit",{"reason":"wildlife_complete"})
 			slow_time=0.0
@@ -1804,12 +1878,13 @@ func _process(delta: float) -> void:
 			slow_time=maxf(0.0,WildlifeImpactOrbit.DURATION-wildlife_orbit.elapsed)
 			cinematic_factor=lerpf(.30,1.0,smoothstep(3.30,4.0,wildlife_orbit.elapsed))
 	else:
-		if slow_time>0.0:
-			slow_time=maxf(0.0,slow_time-unscaled)
-			if slow_time==0.0:event("slow_motion_exit")
-		cinematic_factor=.30 if slow_time>0.0 else 1.0
+		if not tick_owned:
+			if slow_time>0.0:
+				slow_time=maxf(0.0,slow_time-unscaled)
+				if slow_time==0.0:event("slow_motion_exit")
+			cinematic_factor=.30 if slow_time>0.0 else 1.0
 		camera.update_camera(unscaled,tire.position,tire.linear_velocity,state=="RUNNING",world)
-	Engine.time_scale=minf(cinematic_factor,campaign_powerups.time_factor())
+	if not tick_owned:Engine.time_scale=minf(cinematic_factor,campaign_powerups.time_factor())
 	if int(camera.shot)!=previous_shot:
 		previous_shot=int(camera.shot)
 		event("camera_cut",{"shot":camera.shot,"position":LabTrace.vec(camera.position),"fov":camera.fov,"lens":camera.lens_snapshot(),"director":camera.director_snapshot()})
@@ -2134,6 +2209,9 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _toggle_pause() -> void:
 	paused=not paused
+	# User pause freezes the clock. Restore the exact previous authoritative
+	# factor on resume; UI is not left at a stale slow-motion scale.
+	if _physics_cinematic_clock_enabled():Engine.time_scale=1. if paused else minf(cinematic_factor,campaign_powerups.time_factor())
 	world.freeze_wildlife_impacts(paused)
 	if paused and is_instance_valid(terrain_fx):terrain_fx.stop()
 	_park_light_cartons(paused)
