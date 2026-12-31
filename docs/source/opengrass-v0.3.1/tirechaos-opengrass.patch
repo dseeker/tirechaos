@@ -1,0 +1,241 @@
+diff -ruN addons/open_grass/grass.gdshader prototype/addons/open_grass/grass.gdshader
+--- addons/open_grass/grass.gdshader	2026-12-23 20:19:03.000000000 +0100
++++ prototype/addons/open_grass/grass.gdshader	2026-12-31 18:43:01.180338828 +0100
+@@ -27,6 +27,8 @@
+ uniform sampler2D heightmap : filter_linear, repeat_disable;
+ uniform vec4 terrain_rect;
+ uniform float height_scale = 1.0;
++uniform bool exact_triangle_surface = false;
++uniform bool strict_mask_bounds = false;
+ uniform float base_height = 0.0;
+ uniform vec4 bodies[16]; // xyz position, w radius
+ uniform int body_count = 0;
+@@ -89,6 +91,18 @@
+ 	return vec3(sum.xy / max(sum.z, 0.001), sum.z);
+ }
+ 
++// TireChaos exact collision grid: terrain_rect describes the first/last posts.
++float terrain_height_exact(vec2 at) {
++	ivec2 sz = textureSize(heightmap, 0);
++	vec2 p = clamp((at-terrain_rect.xy)/terrain_rect.zw,vec2(0.0),vec2(1.0))*vec2(sz-ivec2(1));
++	ivec2 i = ivec2(floor(p));
++	ivec2 j = min(i+ivec2(1),sz-ivec2(1));
++	vec2 f = p-vec2(i);
++	float a=texelFetch(heightmap,i,0).r,b=texelFetch(heightmap,ivec2(j.x,i.y),0).r;
++	float c=texelFetch(heightmap,ivec2(i.x,j.y),0).r,d=texelFetch(heightmap,j,0).r;
++	return f.x+f.y<=1.0 ? a+(b-a)*f.x+(c-a)*f.y : d+(c-d)*(1.0-f.x)+(b-d)*(1.0-f.y);
++}
++
+ void vertex() {
+ 	t = UV.y;
+ 	vec3 root = MODEL_MATRIX[3].xyz;
+@@ -110,7 +124,7 @@
+ 		root.xz = mix(root.xz, heart, clumping * 0.8);
+ 		root.y = base_height;
+ 		if (use_heightmap) {
+-			root.y += textureLod(heightmap, (root.xz - terrain_rect.xy) / terrain_rect.zw, 0.0).r * height_scale;
++			root.y += (exact_triangle_surface ? terrain_height_exact(root.xz) : textureLod(heightmap, (root.xz - terrain_rect.xy) / terrain_rect.zw, 0.0).r) * height_scale;
+ 		}
+ 
+ 		float d = distance(root, focus);
+@@ -128,9 +142,10 @@
+ 			vec2 muv = (root.xz - mask_rect.xy) / mask_rect.zw;
+ 			if (muv == clamp(muv, vec2(0.0), vec2(1.0))) {
+ 				float m = textureLod(density_mask, muv, 0.0).r;
++				if (strict_mask_bounds) { ivec2 sz = textureSize(density_mask,0); m=texelFetch(density_mask,ivec2(round(muv*vec2(sz-ivec2(1)))),0).r; }
+ 				// fewer blades toward a bare edge, and shorter ones
+ 				alive *= step(hash(root.xz + 71.0), m * 1.02 - 0.01) * mix(0.55, 1.0, m);
+-			}
++			} else if (strict_mask_bounds) { alive = 0.0; }
+ 		}
+ 
+ 		float tuft = noise(root.xz * 0.8);
+diff -ruN addons/open_grass/open_grass_3d.gd prototype/addons/open_grass/open_grass_3d.gd
+--- addons/open_grass/open_grass_3d.gd	2026-12-23 20:19:03.000000000 +0100
++++ prototype/addons/open_grass/open_grass_3d.gd	2026-12-31 18:49:05.315077911 +0100
+@@ -11,6 +11,11 @@
+ const LOD_FRACTIONS: Array[float] = [1.0, 0.7, 0.5, 0.35, 0.2, 0.13, 0.08]
+ const LOD_PROFILES: Array[int] = [0, 0, 1, 1, 2, 2, 3]
+ const SHADER := preload("grass.gdshader")
++# Explicit local source dependencies allow isolated runtime loading without enabling editor plugin.
++const TRAILS_SOURCE := preload("open_grass_trails.gd")
++const HORIZON_SOURCE := preload("open_grass_horizon.gd")
++const PRESET_SOURCE := preload("open_grass_presets.gd")
++const BODY_SOURCE := preload("open_grass_body_3d.gd")
+ 
+ ## Applies a whole grass type (overwrites the Field and Look values below).
+ @export_enum("custom", "steppe", "feather_grass", "prairie", "meadow", "wildflowers", "lawn", "fescue_tussock", "rye", "reeds", "winter_stubble")
+@@ -63,10 +68,13 @@
+ 
+ @export_group("Trails")
+ @export var trails := true: set = _set_trails
++## TireChaos adapter exclusively stamps existing real solver contacts.
++@export var external_contact_only := false
++var _external_trail_focus := Vector2.INF
+ ## Seconds for flattened grass to stand up again. 0: never.
+ @export_range(0.0, 600.0) var trail_recovery := 40.0: set = _set_trail_recovery
+ ## Metres across the remembered window round the camera. Larger remembers further but coarser.
+-@export_range(32.0, 512.0) var trail_size := 128.0: set = _set_trail_size
++@export_range(8.0, 512.0) var trail_size := 128.0: set = _set_trail_size
+ 
+ @export_group("Terrain")
+ ## Red channel = height. Empty: flat ground at this node's height.
+@@ -74,13 +82,17 @@
+ ## World rectangle (x, z) the heightmap covers.
+ @export var terrain_rect := Rect2(-128, -128, 256, 256): set = _set_terrain_rect
+ @export var height_scale := 1.0: set = _set_height_scale
++## TireChaos adapter: match exact shared collision triangle diagonal, not bilinear samples.
++@export var exact_triangle_surface := false
++## TireChaos adapter: outside world mask has no unsupported grass.
++@export var strict_mask_bounds := false
+ ## Does not draw the tiles hidden behind hills and ridges of the heightmap. Gains nothing on flat ground.
+ @export var horizon_culling := true: set = _set_horizon_culling
+ ## Experimental, off: also collapses single blades behind hills in the shader. It saves no vertex work, and measured slower (see docs/HORIZON.md).
+ @export var blade_horizon_culling := false
+ 
+ var _material: ShaderMaterial
+-var _trails := OpenGrassTrails.new()
++var _trails := TRAILS_SOURCE.new()
+ var _height_image: Image
+ var _upload_wait := 0.0
+ var _meshes: Array[MultiMesh] = []
+@@ -89,7 +101,7 @@
+ var _center := Vector2i(1 << 30, 0)
+ var _dirty := true
+ var _look_dirty := true
+-var _horizon := OpenGrassHorizon.new()
++var _horizon := HORIZON_SOURCE.new()
+ var _ground_data := PackedFloat32Array() # the heightmap's red channel
+ var _ground_size := Vector2i.ZERO
+ var _tile_tops := {} # world tile (Vector2i) -> highest a blade can reach there
+@@ -147,6 +159,13 @@
+ 	_trails.stamp(Vector2(position_.x, position_.z), radius_, Vector2.ZERO, strength)
+ 
+ ## How flat the grass is at a place, 0 to 1 (for sounds, tracking, AI).
++func set_tread_focus(position_: Vector3) -> void:
++	_external_trail_focus=Vector2(position_.x,position_.z)
++	if external_contact_only:_trails.follow(_external_trail_focus)
++
++func flatten_tread_at(position_: Vector3, radius_: float, direction: Vector2, strength := 1.0) -> void:
++	_trails.stamp(Vector2(position_.x, position_.z), radius_, direction.normalized(), strength)
++
+ func flattened_at(position_: Vector3) -> float:
+ 	return _trails.amount_at(Vector2(position_.x, position_.z))
+ 
+@@ -167,9 +186,14 @@
+ 	var i := Vector2i(uv.floor())
+ 	var j := (i + Vector2i.ONE).min(Vector2i(last))
+ 	var f := uv - Vector2(i)
+-	var top := lerpf(_height_image.get_pixel(i.x, i.y).r, _height_image.get_pixel(j.x, i.y).r, f.x)
+-	var bottom := lerpf(_height_image.get_pixel(i.x, j.y).r, _height_image.get_pixel(j.x, j.y).r, f.x)
+-	return y + lerpf(top, bottom, f.y) * height_scale
++	var a := _height_image.get_pixel(i.x, i.y).r
++	var b := _height_image.get_pixel(j.x, i.y).r
++	var c := _height_image.get_pixel(i.x, j.y).r
++	var d := _height_image.get_pixel(j.x, j.y).r
++	if exact_triangle_surface:
++		var h := a + (b - a) * f.x + (c - a) * f.y if f.x + f.y <= 1.0 else d + (c - d) * (1.0 - f.x) + (b - d) * (1.0 - f.y)
++		return y + h * height_scale
++	return y + lerpf(lerpf(a,b,f.x), lerpf(c,d,f.x), f.y) * height_scale
+ 
+ func _set_preset(v: String) -> void:
+ 	preset = v
+@@ -181,20 +205,20 @@
+ 	if is_node_ready():
+ 		apply_quality(v)
+ 
+-## "steppe", "meadow", ... see OpenGrassPresets.GRASSES.
++## "steppe", "meadow", ... see PRESET_SOURCE.GRASSES.
+ func apply_preset(grass: String) -> void:
+-	if not OpenGrassPresets.GRASSES.has(grass):
++	if not PRESET_SOURCE.GRASSES.has(grass):
+ 		return
+-	var values: Array = OpenGrassPresets.GRASSES[grass]
++	var values: Array = PRESET_SOURCE.GRASSES[grass]
+ 	for i in values.size():
+-		if get(OpenGrassPresets.KEYS[i]) != values[i]:
+-			set(OpenGrassPresets.KEYS[i], values[i])
++		if get(PRESET_SOURCE.KEYS[i]) != values[i]:
++			set(PRESET_SOURCE.KEYS[i], values[i])
+ 
+ ## "low", "medium", "high", "ultra".
+ func apply_quality(level: String) -> void:
+-	if not OpenGrassPresets.QUALITY.has(level):
++	if not PRESET_SOURCE.QUALITY.has(level):
+ 		return
+-	var q: Array = OpenGrassPresets.QUALITY[level]
++	var q: Array = PRESET_SOURCE.QUALITY[level]
+ 	density_scale = q[0]
+ 	radius = q[1]
+ 	full_density_distance = q[2]
+@@ -234,9 +258,10 @@
+ 	if not trails:
+ 		return
+ 	_trails.now += delta
+-	_trails.follow(Vector2(focus.x, focus.z))
+-	for node in get_tree().get_nodes_in_group(&"open_grass_body"):
+-		var body := node as OpenGrassBody3D
++	_trails.follow(_external_trail_focus if external_contact_only and _external_trail_focus.is_finite() else Vector2(focus.x, focus.z))
++	var automatic_nodes := [] if external_contact_only else get_tree().get_nodes_in_group(&"open_grass_body")
++	for node in automatic_nodes:
++		var body := node as BODY_SOURCE
+ 		if not body.leaves_trail:
+ 			continue
+ 		var at := body.global_position
+@@ -327,6 +352,7 @@
+ 			[&"heightmap", heightmap], [&"use_heightmap", heightmap != null],
+ 			[&"terrain_rect", Vector4(terrain_rect.position.x, terrain_rect.position.y, terrain_rect.size.x, terrain_rect.size.y)],
+ 			[&"height_scale", height_scale], [&"base_height", global_position.y],
++			[&"exact_triangle_surface", exact_triangle_surface], [&"strict_mask_bounds", strict_mask_bounds],
+ 			[&"density_mask", mask], [&"use_mask", mask != null],
+ 			[&"mask_rect", Vector4(mask_rect.position.x, mask_rect.position.y, mask_rect.size.x, mask_rect.size.y)],
+ 			[&"trail_map", _trails.texture], [&"trail_any", _trails.texture], [&"use_trails", trails], [&"trail_size", trail_size]]:
+@@ -371,7 +397,7 @@
+ 		else:
+ 			_horizon_texture.update(table)
+ 		for kv: Array in [[&"horizon", _horizon_texture], [&"horizon_origin", _horizon.origin], [&"horizon_step", _horizon.step],
+-				[&"horizon_slack", OpenGrassHorizon.RESERVE], [&"horizon_margin", OpenGrassHorizon.MARGIN]]:
++				[&"horizon_slack", HORIZON_SOURCE.RESERVE], [&"horizon_margin", HORIZON_SOURCE.MARGIN]]:
+ 			_material.set_shader_parameter(kv[0], kv[1])
+ 	if _tops_pending:
+ 		var budget := 4
+@@ -434,6 +460,7 @@
+ 
+ # world height of the ground, as the shader's bilinear lookup gives it
+ func _ground(x: float, z: float) -> float:
++	if exact_triangle_surface:return height_at(x,z)
+ 	var w := _ground_size.x
+ 	var h := _ground_size.y
+ 	var u := clampf((x - terrain_rect.position.x) / terrain_rect.size.x * w - 0.5, 0.0, w - 1.0)
+@@ -496,6 +523,9 @@
+ 	return mesh
+ 
+ func _push_bodies(focus: Vector3) -> void:
++	if external_contact_only:
++		_material.set_shader_parameter(&"body_count",0)
++		return
+ 	var bodies := get_tree().get_nodes_in_group(&"open_grass_body")
+ 	if bodies.size() > MAX_BODIES:
+ 		bodies.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+@@ -504,7 +534,7 @@
+ 	data.resize(MAX_BODIES)
+ 	var n := mini(bodies.size(), MAX_BODIES)
+ 	for i in n:
+-		var b := bodies[i] as OpenGrassBody3D
++		var b := bodies[i] as BODY_SOURCE
+ 		var p := b.global_position
+ 		data[i] = Vector4(p.x, p.y, p.z, b.radius)
+ 	_material.set_shader_parameter(&"bodies", data)
+diff -ruN addons/open_grass/open_grass_trails.gd prototype/addons/open_grass/open_grass_trails.gd
+--- addons/open_grass/open_grass_trails.gd	2026-12-23 20:19:03.000000000 +0100
++++ prototype/addons/open_grass/open_grass_trails.gd	2026-12-31 18:43:01.180371957 +0100
+@@ -3,7 +3,8 @@
+ ## Where the grass was trodden: a square window of cells that wraps around the camera. A cell holds the direction the grass lies,
+ ## how flat it is and when it was pressed, so nothing is written while it recovers.
+ 
+-const CELLS := 256
++## TireChaos opt-in trial: 16m / 512 = 3.125cm terrain-tread pixels.
++const CELLS := 512
+ 
+ var size := 128.0 ## metres across
+ var recovery := 40.0 ## seconds to stand up again, 0 = never

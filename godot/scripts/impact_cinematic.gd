@@ -12,6 +12,8 @@ var sequence_factor:float=SLOW_FACTOR
 var first_career_contact:bool=false
 var active:=false
 var elapsed:=0.0
+var physics_previous_elapsed:=0.0
+var physics_elapsed_ticks:=0
 var cooldown:=0.0
 var origin:=Vector3.ZERO
 var contact:=Vector3.ZERO
@@ -48,6 +50,8 @@ static func frame_dt(delta:float,previous_usec:int)->Dictionary:
 func reset()->void:
 	active=false
 	elapsed=0.0
+	physics_previous_elapsed=0.0
+	physics_elapsed_ticks=0
 	cooldown=0.0
 	sequence_duration=DURATION;sequence_factor=SLOW_FACTOR;first_career_contact=false
 	tracked=null
@@ -59,6 +63,8 @@ func begin(cam:Camera3D,p:Vector3,point:Vector3,incoming:Vector3,target:Node3D=n
 	if active or cooldown>0.0 or not p.is_finite() or not point.is_finite():return false
 	active=true
 	elapsed=0.0
+	physics_previous_elapsed=0.0
+	physics_elapsed_ticks=0
 	first_career_contact=first_career
 	sequence_duration=FIRST_CAREER_DURATION if first_career else DURATION
 	sequence_factor=FIRST_CAREER_FACTOR if first_career else SLOW_FACTOR
@@ -91,6 +97,18 @@ func attach_fragments(point:Vector3,fragments:Array)->void:
 func step_clock(dt:float)->void:
 	if active:elapsed=minf(sequence_duration,elapsed+maxf(0.0,dt))
 	else:cooldown=maxf(0.0,cooldown-maxf(0.0,dt))
+
+# Authoritative real-time clock for optional physics-tick owned mode.
+# The render camera may interpolate these values but never mutates them.
+func step_physics_clock(real_step:float)->void:
+	physics_previous_elapsed=elapsed
+	if active:
+		physics_elapsed_ticks+=1
+		elapsed=minf(sequence_duration,float(physics_elapsed_ticks)*real_step)
+	else:cooldown=maxf(0.,cooldown-maxf(0.,real_step))
+
+func interpolated_elapsed(fraction:float)->float:
+	return lerpf(physics_previous_elapsed,elapsed,clampf(fraction,0.,1.))
 
 func stop()->void:
 	active=false
@@ -215,10 +233,10 @@ func _career_handoff(cam:Camera3D,terrain:Node3D,p:Vector3,focus:Vector3,orbit:V
 	handoff_safety={"strategy":strategy,"sphere_clear":sphere_clear,"arc_clear":path.clear,"arc_samples":path.samples,"reason":path.reason,"minimum_subject_radius_m":minimum,"horizontal_m":Vector2(dest.x-p.x,dest.z-p.z).length(),"desired_azimuth_deg":rad_to_deg(azimuth),"destination_error_m":dest.distance_to(target)}
 	return dest
 
-func pose(dt:float,cam:Camera3D,terrain:Node3D,p:Vector3,radius:float,chase_position:Vector3,chase_focus:Vector3,chase_mm:float,polar_handoff:bool=false,tire_width:float=0.0)->Dictionary:
+func pose(dt:float,cam:Camera3D,terrain:Node3D,p:Vector3,radius:float,chase_position:Vector3,chase_focus:Vector3,chase_mm:float,polar_handoff:bool=false,tire_width:float=0.0,render_elapsed:float=-1.0)->Dictionary:
 	last_target=last_target.lerp(_live_target(p),1.0-exp(-maxf(.001,dt)*9.0))
 	var separation:=p.distance_to(last_target)
-	var phase:=phase_elapsed()
+	var phase:=phase_elapsed() if render_elapsed<0. else (render_elapsed*DURATION/sequence_duration if first_career_contact else render_elapsed)
 	var carry:=1.0-smoothstep(maxf(6.0,radius*6.0),maxf(16.0,radius*16.0),separation)
 	var handoff:=smoothstep(2.9,DURATION,phase)
 	paired=carry>.55 and handoff<.85

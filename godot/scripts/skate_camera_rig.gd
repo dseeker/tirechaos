@@ -11,6 +11,9 @@ const HANDHELD_EYE_M:=.68
 const HANDHELD_DISTANCE_M:=3.25
 # Revised held intimate skate framing for all ordinary tires, never radius-scaled.
 const HANDHELD_CLOSE_DISTANCE_M:=2.25
+# Optional common physical operator clearance, not tire/terrain scaling.
+const HANDHELD_STANDOFF_DISTANCE_M:=2.35
+const HANDHELD_STANDOFF_FLAG:=&"skate_standoff_review"
 const HANDHELD_OVERSIZE_RADIUS_M:=.80 # Conservative large carcass clearance class; ordinary catalog radius <= .7025m.
 const HANDHELD_OVERSIZE_FIT:=2.25
 const HANDHELD_OVERSIZE_HEADING_SPEED:=1.6
@@ -36,6 +39,7 @@ var handheld_pitch:=0.0
 var handheld_roll:=0.0
 var handheld_focus:=Vector3.ZERO
 var handheld_range_m:=HANDHELD_DISTANCE_M
+var handheld_ordinary_range_m:=HANDHELD_CLOSE_DISTANCE_M
 
 static func handheld_enabled()->bool:
 	return ExperimentalFeatures.runtime_requested(HANDHELD_FLAG)
@@ -341,7 +345,8 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 		handheld_yaw=atan2(looked.z,looked.x)
 		handheld_pitch=atan2(looked.y,Vector2(looked.x,looked.z).length())
 		handheld_focus=p
-		handheld_range_m=maxf(HANDHELD_DISTANCE_M,subject_radius*HANDHELD_OVERSIZE_FIT) if subject_radius>HANDHELD_OVERSIZE_RADIUS_M else HANDHELD_CLOSE_DISTANCE_M
+		handheld_ordinary_range_m=HANDHELD_STANDOFF_DISTANCE_M if ExperimentalFeatures.runtime_requested(HANDHELD_STANDOFF_FLAG) else HANDHELD_CLOSE_DISTANCE_M
+		handheld_range_m=maxf(HANDHELD_DISTANCE_M,subject_radius*HANDHELD_OVERSIZE_FIT) if subject_radius>HANDHELD_OVERSIZE_RADIUS_M else handheld_ordinary_range_m
 		handheld_initialized=true
 		active=true
 	else:
@@ -358,7 +363,7 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 	# Anticipate only a bounded distance; the critically damped operator
 	# follows with real lag instead of reproducing tire translation/spin.
 	var advance:=minf(flat_v.length()*.23,3.8)
-	var range_m:=HANDHELD_CLOSE_DISTANCE_M
+	var range_m:=handheld_ordinary_range_m
 	if oversized:
 		var fit_range:=handheld_fit_range(cam,terrain,provider,p,subject_radius,forward*advance+side*sway)
 		# Retreat promptly for a real top-edge risk, ease back in gently.

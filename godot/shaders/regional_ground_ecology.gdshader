@@ -19,6 +19,11 @@ uniform vec3 stream_camera=vec3(0.0);
 uniform vec2 core_fade=vec2(58.0,78.0);
 uniform vec2 detail_fade=vec2(18.0,30.0);
 uniform vec2 close_fade=vec2(9.0,17.0);
+uniform bool replacement_eligible=false;
+uniform bool replacement_active=false;
+uniform sampler2D replacement_mask:filter_nearest,repeat_disable;
+uniform vec4 replacement_rect=vec4(0.,0.,1.,1.);
+uniform vec3 replacement_camera=vec3(0.);
 varying float plant_coverage;
 void vertex(){
  vec3 origin=MODEL_MATRIX[3].xyz;
@@ -34,6 +39,15 @@ void vertex(){
   // wide overlap. No screen-space temporal noise or renderer-only HLOD.
   float rank=variation.b*.60;
   plant_coverage=smoothstep(rank,rank+.40,remain);
+ }
+ if(replacement_active && replacement_eligible){
+  vec2 uv=(origin.xz-replacement_rect.xy)/replacement_rect.zw;
+  if(all(greaterThanEqual(uv,vec2(0.))) && all(lessThanEqual(uv,vec2(1.)))){
+   vec2 dims=vec2(textureSize(replacement_mask,0));
+   float mask=textureLod(replacement_mask,(uv*(dims-1.)+.5)/dims,0.).r;
+   float coverage=smoothstep(.35,.68,mask);
+   plant_coverage*=1.-coverage*(1.-smoothstep(10.,19.,length(origin.xz-replacement_camera.xz)));
+  }
  }
  float wind=(sin(origin.x*.21+origin.z*.18-clock*1.5+variation.r*6.28)+.32*sin(origin.z*.51+clock*2.7));
  float near_tire=1.0-smoothstep(.12,1.15,length(origin.xz-tire_position.xz));
@@ -55,3 +69,4 @@ void fragment(){
  NORMAL=normalize(mix(NORMAL,(VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz,.64));
  if(use_normal){NORMAL_MAP=texture(plant_normal,UV).rgb;NORMAL_MAP_DEPTH=.55;}
 }
+

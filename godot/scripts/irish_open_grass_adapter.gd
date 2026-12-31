@@ -1,0 +1,206 @@
+class_name IrishOpenGrassAdapter
+extends Node3D
+## Optional MIT OpenGrass v0.3.1 adapter for actual Irish collision terrain.
+## Exact height grid diagonal, conservative dry density mask, fixed quality
+## across native/Compatibility, and read-only direct solver tread stamps.
+## No automatic source bodies, terrain modifications or physics/score setters.
+const BACKEND:=preload("res://addons/open_grass/open_grass_3d.gd")
+const DENSITY:=300.0
+const DENSITY_SCALE:=.80
+const RADIUS:=28.0
+const FULL_DENSITY:=6.0
+const TILE:=4.0
+const TRAIL_SIZE:=16.0
+const ROOT_EMBED:=.008
+var grass:Node3D
+var world:Node3D
+var meadow:Node3D
+var source_ok:=false
+var grid_size:=Vector2i.ZERO
+var grid_spacing:=2.0
+var grid_min:=Vector2.ZERO
+var grid_max:=Vector2.ZERO
+var density_image:Image
+var mask_nonzero:=0
+var mask_excluded_wet:=0
+var mask_exposed_zero:=0
+var grid_height_min:=0.0
+var grid_height_max:=0.0
+var height_validation_error:=0.0
+var clock:=0.0
+var real_support_frames:=0
+var real_stamp_groups:=0
+var real_stamp_discs:=0
+var unsupported_frames:=0
+var current_support:=false
+var current_point:=Vector3.INF
+var current_impulse:=0.0
+var current_width:=0.0
+var last_stamp:=Vector2.INF
+var last_stamp_clock:=-10.0
+
+func configure(land:Node3D,owner:Node3D)->bool:
+	world=land;meadow=owner
+	if land==null or int(land.get("biome"))!=0:return false
+	var profile:RefCounted=land.get("regional_profile") as RefCounted
+	if profile==null or profile.get_script().resource_path!="res://scripts/irish_regional_terrain.gd":return false
+	grid_spacing=float(profile.get("fine_spacing_m"))
+	if not is_finite(grid_spacing) or grid_spacing<=.0 or grid_spacing>4.0:return false
+	var minimum:Vector2=profile.get("minimum");var maximum:Vector2=profile.get("maximum")
+	grid_min=(minimum/grid_spacing).floor()*grid_spacing
+	grid_max=(maximum/grid_spacing).ceil()*grid_spacing
+	grid_size=Vector2i(((grid_max-grid_min)/grid_spacing).round())+Vector2i.ONE
+	if grid_size.x<2 or grid_size.y<2 or grid_size.x*grid_size.y>1600000:return false
+	var heights:=PackedFloat32Array();heights.resize(grid_size.x*grid_size.y)
+	var mask_bytes:=PackedByteArray();mask_bytes.resize(heights.size())
+	var vigor:=FastNoiseLite.new();vigor.seed=824691;vigor.frequency=.015;vigor.fractal_octaves=3
+	var low:=INF;var high:=-INF
+	for z in grid_size.y:
+		for x in grid_size.x:
+			var p:=grid_min+Vector2(x,z)*grid_spacing
+			var i:=z*grid_size.x+x
+			# Actual physical collision vertices sample the same authoritative
+			# profile height at exact grid posts; shader uses its exact triangle.
+			var h:float=land.height(p.x,p.y)
+			if not is_finite(h):return false
+			heights[i]=h;low=minf(low,h);high=maxf(high,h)
+			var m:=_mask_value(p,minimum,maximum,vigor)
+			mask_bytes[i]=clampi(roundi(m*255.0),0,255)
+			if mask_bytes[i]>0:mask_nonzero+=1
+	grid_height_min=low;grid_height_max=high
+	var hscale:=maxf(.001,high-low)
+	for i in heights.size():heights[i]=(heights[i]-low)/hscale
+	var height_image:=Image.create_from_data(grid_size.x,grid_size.y,false,Image.FORMAT_RF,heights.to_byte_array())
+	var mask_image:=Image.create_from_data(grid_size.x,grid_size.y,false,Image.FORMAT_R8,mask_bytes)
+	grass=BACKEND.new();grass.name="PinnedOpenGrassIrish";add_child(grass)
+	grass.position.y=low-ROOT_EMBED
+	grass.apply_preset("lawn")
+	# Explicit fixed profile, no UA/platform/rendering quality switch:
+	# actual isolated source 295,212 submitted blades / 1,653,636 triangles.
+	grass.quality="custom";grass.radius=RADIUS;grass.density=DENSITY;grass.density_scale=DENSITY_SCALE
+	grass.full_density_distance=FULL_DENSITY;grass.tile_size=TILE;grass.lod_bias=0
+	grass.blade_height=.12;grass.blade_width=.009;grass.clumping=.08;grass.dryness=.08;grass.seed_heads=.012
+	# Source tone anchors sampled from actual existing terrain reference
+	# scans (short_grass and Grass001); modest natural hue variation.
+	grass.root_color=Color8(82,107,39);grass.tip_color=Color8(117,151,51);grass.dry_color=Color8(135,135,66)
+	grass.backlight=.65;grass.flexibility=.32;grass.arch=.30
+	grass.horizon_culling=false;grass.blade_horizon_culling=false
+	grass.exact_triangle_surface=true;grass.strict_mask_bounds=true
+	grass.external_contact_only=true
+	grass.heightmap=ImageTexture.create_from_image(height_image)
+	grass.terrain_rect=Rect2(grid_min,grid_max-grid_min);grass.height_scale=hscale
+	density_image=mask_image
+	grass.mask=ImageTexture.create_from_image(mask_image);grass.mask_rect=grass.terrain_rect
+	grass.trail_size=TRAIL_SIZE;grass.trail_recovery=3.8
+	# Actual in-engine CPU adapter sampling vs authoritative physical mesh.
+	for z in 13:
+		for x in 17:
+			var p:=grid_min+(grid_max-grid_min)*Vector2((float(x)+.37)/17.0,(float(z)+.61)/13.0)
+			var actual:float=land.surface_fx_height(p.x,p.y)-ROOT_EMBED
+			height_validation_error=maxf(height_validation_error,absf(float(grass.height_at(p.x,p.y))-actual))
+	if height_validation_error>.002:
+		remove_child(grass);grass.queue_free();grass=null;return false
+	source_ok=true;return true
+
+func _mask_value(p:Vector2,minimum:Vector2,maximum:Vector2,vigor:FastNoiseLite)->float:
+	var half:=grid_spacing*.5+.03
+	if p.x<minimum.x+half or p.y<minimum.y+half or p.x>maximum.x-half or p.y>maximum.y-half:return 0.0
+	var water_distance:float=world.lake_distance(p.x,p.y)
+	if water_distance<2.8:
+		# Strict nearest mask owns a full grid cell. Conservatively clear
+		# the actual wet bank envelope, preserving soil and the source
+		# riparian mosaic/reeds as their own separate visual feature.
+		if water_distance<1.38 or world.in_lake(p.x,p.y):mask_excluded_wet+=1;return 0.0
+		for i in range(-2,3):
+			for j in range(-2,3):
+				var q:=p+Vector2(float(i),float(j))*half*.5
+				if world.in_lake(q.x,q.y):mask_excluded_wet+=1;return 0.0
+	var kind:String=world.surface_kind(p.x,p.y)
+	var n:=.5+.5*vigor.get_noise_2d(p.x,p.y)
+	var m:=.80+.20*n
+	if kind=="DIRT":
+		var exposure:float=world.earth_exposure(p.x,p.y)
+		if exposure>.71:mask_exposed_zero+=1;return 0.0
+		m=lerpf(.62,.10,smoothstep(.57,.71,exposure))
+	elif kind!="GRASS":return 0.0
+	# Physically substantial scenery thins nearby grass; the underlying
+	# real source rocks/trees and collision plans remain untouched.
+	if is_instance_valid(meadow):
+		var key:=Vector2i(floori(p.x/8.0),floori(p.y/8.0))
+		for record:Vector3 in meadow.clearance.get(key,[]):
+			if record.z<.85:continue
+			if p.distance_to(Vector2(record.x,record.y))<record.z:m=minf(m,.24)
+	return clampf(m,0.0,1.0)
+
+func step(dt:float,tire_position:Vector3,motion:float)->void:
+	if not source_ok or not is_instance_valid(grass):return
+	clock+=dt
+	grass.set_tread_focus(tire_position)
+	current_support=false;current_point=Vector3.INF;current_impulse=0.0;current_width=0.0
+	var game:Node=world.get_parent()
+	if motion<=.005 or not is_instance_valid(game) or not game.has_method("effective_spec"):
+		unsupported_frames+=1;return
+	var actor:=game.get("tire") as RigidBody3D
+	if not is_instance_valid(actor):unsupported_frames+=1;return
+	var spec:Dictionary=game.effective_spec()
+	var radius:=maxf(.04,float(spec.get("radius",.25)))
+	var half_width:=maxf(.008,float(spec.get("width",.05))*.5)
+	var axis:Vector3=actor.global_basis.z.normalized()
+	var axle:=Vector2(axis.x,axis.z).normalized()
+	if axle.length_squared()<.001:axle=Vector2(0,1)
+	var best:Dictionary={}
+	var contacts:Variant=actor.get("surface_manifolds")
+	if contacts is Array:
+		for row:Dictionary in contacts:
+			if not is_instance_valid(row.collider) or row.collider!=world.surface:continue
+			var point:Vector3=row.point
+			if not point.is_finite() or float(row.impulse)<=.00001 or world.outside_map(point):continue
+			var local:=actor.global_basis.inverse()*(point-actor.global_position)
+			var normal:Vector3=world.normal_at(point.x,point.z)
+			if Vector2(local.x,local.y).length()<radius*.66 or absf(local.z)>half_width*1.22 or absf(axis.dot(normal))>.72:continue
+			if absf(point.y-world.surface_fx_height(point.x,point.z))>maxf(.085,minf(.18,radius*.14)):continue
+			if best.is_empty() or float(row.impulse)>float(best.impulse):best=row
+	if best.is_empty():unsupported_frames+=1;return
+	current_support=true;current_point=best.point;current_impulse=float(best.impulse);current_width=half_width*2.0
+	real_support_frames+=1
+	var p:=Vector2(current_point.x,current_point.z)
+	if last_stamp.is_finite() and p.distance_to(last_stamp)<.021 and clock-last_stamp_clock<.08:return
+	var reference:=maxf(.0005,actor.mass*9.81*maxf(.001,float(best.dt)))
+	var strength:=clampf(current_impulse/reference,.35,1.0)
+	var contact_length:=sqrt(maxf(.0004,2.0*radius*lerpf(.016,.038,strength)))
+	var forward:=Vector2(-axle.y,axle.x)
+	var minor:=minf(half_width,contact_length)
+	var major:=maxf(half_width,contact_length)
+	var major_axis:=axle if half_width>contact_length else forward
+	var disc_radius:=maxf(.0156,minor)
+	var stretch:=maxf(0.0,major-minor)
+	var count:=clampi(ceili(stretch/maxf(.012,disc_radius*.8))*2+1,1,9)
+	var movement:=Vector2(actor.linear_velocity.x,actor.linear_velocity.z).normalized()
+	if movement.length_squared()<.001:movement=forward
+	for i in count:
+		var offset:=0.0 if count==1 else lerpf(-stretch,stretch,float(i)/float(count-1))
+		var at:=current_point+Vector3(major_axis.x*offset,0,major_axis.y*offset)
+		# Exact real solver-ground point plus actual measured tire footprint.
+		# Source external-only mode never processes an automatic air/pose trail.
+		grass.flatten_tread_at(at,disc_radius,movement,strength);real_stamp_discs+=1
+	real_stamp_groups+=1;last_stamp=p;last_stamp_clock=clock
+
+func snapshot()->Dictionary:
+	var blades:=0;var triangles:=0;var tiles:=0;var pressure:=0.0
+	if is_instance_valid(grass):
+		blades=grass.blade_count()
+		for tile in grass._tiles:
+			if tile.visible and tile.multimesh!=null:
+				tiles+=1;triangles+=tile.multimesh.instance_count*floori(float(tile.multimesh.mesh.get_faces().size())/3.0)
+		if current_point.is_finite():pressure=grass.flattened_at(current_point)
+	return {"source_ok":source_ok,"grid_size":[grid_size.x,grid_size.y],"actual_collision_spacing_m":grid_spacing,"actual_height_sample_error_m":height_validation_error,"mask_nonzero":mask_nonzero,"mask_excluded_wet":mask_excluded_wet,"mask_exposed_zero":mask_exposed_zero,"submitted_blades":blades,"submitted_triangles":triangles,"source_tiles":tiles,"fixed_density_near":DENSITY*DENSITY_SCALE,"fixed_radius_m":RADIUS,"trail_resolution_m":TRAIL_SIZE/512.0,"actual_solver_support_frames":real_support_frames,"unsupported_frames":unsupported_frames,"actual_stamp_groups":real_stamp_groups,"actual_stamp_discs":real_stamp_discs,"current_solver_support":current_support,"contact_point":[current_point.x,current_point.y,current_point.z] if current_point.is_finite() else [],"contact_width_m":current_width,"contact_impulse_ns":current_impulse,"current_source_trail_pressure":pressure,"physics_or_score_writes":0}
+
+func covers(p:Vector2)->bool:
+	if not source_ok or density_image==null:return false
+	var site:=((p-grid_min)/grid_spacing).round()
+	if site.x<0 or site.y<0 or site.x>=grid_size.x or site.y>=grid_size.y:return false
+	return density_image.get_pixel(int(site.x),int(site.y)).r>=.68
+
+func prime()->void:
+	if source_ok and is_instance_valid(grass):grass._process(0.0)
+

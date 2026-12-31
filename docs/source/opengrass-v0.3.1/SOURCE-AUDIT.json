@@ -1,0 +1,298 @@
+{
+  "upstream_repo": "https://github.com/javimosch/opengrass",
+  "upstream_tag": "v0.3.1",
+  "upstream_commit": "b68e4cc9bc8465e8f5e96a14c892b2fa7aeeb094",
+  "archive_sha256": "139d4e3ab321d12af54d51d242bdfbe679731915c34252f81b2737795341fcd6",
+  "license": "MIT",
+  "files": [
+    {
+      "path": "addons/open_grass/LICENSE",
+      "upstream_sha256": "fdb9a3a9b95eda0c9c358406ddf4ec20af5e0b9b59f46013529e954e034dec01",
+      "derived_sha256": "fdb9a3a9b95eda0c9c358406ddf4ec20af5e0b9b59f46013529e954e034dec01",
+      "upstream_bytes": 1066,
+      "derived_bytes": 1066,
+      "modified": false
+    },
+    {
+      "path": "addons/open_grass/README.md",
+      "upstream_sha256": "7f538f291107f21e9507ab06f51f310415f5b87ac0aaa4b9cc3e95077c16b300",
+      "derived_sha256": "7f538f291107f21e9507ab06f51f310415f5b87ac0aaa4b9cc3e95077c16b300",
+      "upstream_bytes": 2924,
+      "derived_bytes": 2924,
+      "modified": false
+    },
+    {
+      "path": "addons/open_grass/grass.gdshader",
+      "upstream_sha256": "5c7441029b0ccb27e2a2e7fe1292566884179371e04e8f09d132a577785b2e0c",
+      "derived_sha256": "94c796ec597ccd4cc1a84f46912e59776e9e5ee0fef33039065954f4e7421ed1",
+      "upstream_bytes": 11953,
+      "derived_bytes": 12870,
+      "modified": true
+    },
+    {
+      "path": "addons/open_grass/grass.gdshader.uid",
+      "upstream_sha256": "076877da01059640c22a51d45e0eabdfc2d8b524b0fd3df11d8eec1f8e74a836",
+      "derived_sha256": "076877da01059640c22a51d45e0eabdfc2d8b524b0fd3df11d8eec1f8e74a836",
+      "upstream_bytes": 19,
+      "derived_bytes": 19,
+      "modified": false
+    },
+    {
+      "path": "addons/open_grass/open_grass_3d.gd",
+      "upstream_sha256": "1282655453097ec2fe68a7433ade2f56d2085a49c60fdfce06dc267e390f65d0",
+      "derived_sha256": "c8732f894abf86fde410e1f0fdfcc1f75e7beebea001f61b786ba8f39a2b1e08",
+      "upstream_bytes": 21788,
+      "derived_bytes": 23422,
+      "modified": true
+    },
+    {
+      "path": "addons/open_grass/open_grass_3d.gd.uid",
+      "upstream_sha256": "36974b28e05bc12c1ded09e9be7024ada42460644445fd11e3e46fb7377becb9",
+      "derived_sha256": "36974b28e05bc12c1ded09e9be7024ada42460644445fd11e3e46fb7377becb9",
+      "upstream_bytes": 20,
+      "derived_bytes": 20,
+      "modified": false
+    },
+    {
+      "path": "addons/open_grass/open_grass_body_3d.gd",
+      "upstream_sha256": "0d5a4e9b75c3944ec6a3df4570ea674081c2f06fd1b3ab34c0f71d52b925996a",
+      "derived_sha256": "0d5a4e9b75c3944ec6a3df4570ea674081c2f06fd1b3ab34c0f71d52b925996a",
+      "upstream_bytes": 391,
+      "derived_bytes": 391,
+      "modified": false
+    },
+    {
+      "path": "addons/open_grass/open_grass_body_3d.gd.uid",
+      "upstream_sha256": "35dd5a866243981d578a025b43068c48e56ced5425fed53f168b0746d41dc469",
+      "derived_sha256": "35dd5a866243981d578a025b43068c48e56ced5425fed53f168b0746d41dc469",
+      "upstream_bytes": 19,
+      "derived_bytes": 19,
+      "modified": false
+    },
+    {
+      "path": "addons/open_grass/open_grass_horizon.gd",
+      "upstream_sha256": "04e5953c937ef43fc78db168f1cca242652968d18011c002e3c4d7a69f988280",
+      "derived_sha256": "04e5953c937ef43fc78db168f1cca242652968d18011c002e3c4d7a69f988280",
+      "upstream_bytes": 4540,
+      "derived_bytes": 4540,
+      "modified": false
+    },
+    {
+      "path": "addons/open_grass/open_grass_horizon.gd.uid",
+      "upstream_sha256": "7398b9200195041cff1957958f3dbe7a64379209211e11aa275f161ad7df5e5c",
+      "derived_sha256": "7398b9200195041cff1957958f3dbe7a64379209211e11aa275f161ad7df5e5c",
+      "upstream_bytes": 19,
+      "derived_bytes": 19,
+      "modified": false
+    },
+    {
+      "path": "addons/open_grass/open_grass_presets.gd",
+      "upstream_sha256": "76f401eadc2f1f407441cbedad5611ac219524e73b368d1e3117c0cba7aece67",
+      "derived_sha256": "76f401eadc2f1f407441cbedad5611ac219524e73b368d1e3117c0cba7aece67",
+      "upstream_bytes": 2883,
+      "derived_bytes": 2883,
+      "modified": false
+    },
+    {
+      "path": "addons/open_grass/open_grass_presets.gd.uid",
+      "upstream_sha256": "ac8cfdd00a7525b0576bc598649a17773a410ec30bd7664ab979d1af08c512ec",
+      "derived_sha256": "ac8cfdd00a7525b0576bc598649a17773a410ec30bd7664ab979d1af08c512ec",
+      "upstream_bytes": 20,
+      "derived_bytes": 20,
+      "modified": false
+    },
+    {
+      "path": "addons/open_grass/open_grass_trails.gd",
+      "upstream_sha256": "6a7f6e49cb4cec1a70e0853e135109028416a935b0202c0782714d4364eca58e",
+      "derived_sha256": "fcb397f9ef04c60874ba4b8902928c43fca9f30c3d367510c59ac9f9f64bf7a4",
+      "upstream_bytes": 3037,
+      "derived_bytes": 3106,
+      "modified": true
+    },
+    {
+      "path": "addons/open_grass/open_grass_trails.gd.uid",
+      "upstream_sha256": "d9599fd67b2cfa4278b14cbb9187f80a875e41026fd4db316ce58aff107f618b",
+      "derived_sha256": "d9599fd67b2cfa4278b14cbb9187f80a875e41026fd4db316ce58aff107f618b",
+      "upstream_bytes": 20,
+      "derived_bytes": 20,
+      "modified": false
+    },
+    {
+      "path": "addons/open_grass/plugin.cfg",
+      "upstream_sha256": "f12fedbfac2d005c6a76cfd28c616b8c28f608d02346fa2be14028313e3607e6",
+      "derived_sha256": "f12fedbfac2d005c6a76cfd28c616b8c28f608d02346fa2be14028313e3607e6",
+      "upstream_bytes": 147,
+      "derived_bytes": 147,
+      "modified": false
+    },
+    {
+      "path": "addons/open_grass/plugin.gd",
+      "upstream_sha256": "29b69f858d6852a6a669e8e65efdb236d36c20f05c66c1656c9144b5fb817111",
+      "derived_sha256": "29b69f858d6852a6a669e8e65efdb236d36c20f05c66c1656c9144b5fb817111",
+      "upstream_bytes": 110,
+      "derived_bytes": 110,
+      "modified": false
+    },
+    {
+      "path": "addons/open_grass/plugin.gd.uid",
+      "upstream_sha256": "48748566f2ca4949f483a90aa38cd92c0948366c73896a1060fa0a661025a778",
+      "derived_sha256": "48748566f2ca4949f483a90aa38cd92c0948366c73896a1060fa0a661025a778",
+      "upstream_bytes": 20,
+      "derived_bytes": 20,
+      "modified": false
+    }
+  ],
+  "actual_api_headless": {
+    "forward_plus": {
+      "actual_height_samples": 1089,
+      "checks": 8,
+      "display": "headless",
+      "engine": {
+        "build": "official",
+        "hash": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+        "hex": 264192,
+        "major": 4,
+        "minor": 8,
+        "patch": 0,
+        "status": "stable",
+        "string": "4.8-stable (official)",
+        "timestamp": 0
+      },
+      "failures": 0,
+      "max_height_error_m": 0.0,
+      "outside_trail": 0.0,
+      "overlap_tiles": 178,
+      "prefix_mismatches": 0,
+      "raster_qualified": false,
+      "renderer": "forward_plus",
+      "submitted_blades": 295212,
+      "submitted_triangles": 1653636,
+      "tiles": 193,
+      "trail_at": 0.899999976158142,
+      "trail_cell_m": 0.03125
+    },
+    "gl_compatibility": {
+      "actual_height_samples": 1089,
+      "checks": 8,
+      "display": "headless",
+      "engine": {
+        "build": "official",
+        "hash": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+        "hex": 264192,
+        "major": 4,
+        "minor": 8,
+        "patch": 0,
+        "status": "stable",
+        "string": "4.8-stable (official)",
+        "timestamp": 0
+      },
+      "failures": 0,
+      "max_height_error_m": 0.0,
+      "outside_trail": 0.0,
+      "overlap_tiles": 178,
+      "prefix_mismatches": 0,
+      "raster_qualified": false,
+      "renderer": "gl_compatibility",
+      "submitted_blades": 295212,
+      "submitted_triangles": 1653636,
+      "tiles": 193,
+      "trail_at": 0.899999976158142,
+      "trail_cell_m": 0.03125
+    }
+  },
+  "local_baseline_source_blob_ids": {
+    "scripts/mountain_world.gd": "130b3cc3bd2a54372261a7e1c949be623f6a93c8",
+    "scripts/irish_regional_terrain.gd": "59f0830e7f00ca31f47abc8ef7dbcb3fd9ca8774",
+    "scripts/regional_terrain_scale.gd": "4e39c35400d204750d375d6d9d66b8b11e2d374d",
+    "scripts/descent.gd": "6332bf51e8cdcf79151ae22e9c80a4c2895bac7c",
+    "scripts/tire_deformable_body.gd": "dbcec11e4095a37a8b3df551e465e042190e90f9",
+    "scripts/regional_upland_landscape.gd": "8e285e2c74ee58c1adbcf0c13277f4a1e0a6e9f8",
+    "scripts/experimental_features.gd": "eb6728b5307b0efda6143063b004df95c6067b2d",
+    "scripts/irish_living_meadow.gd": "1aaf4a474571c06039d6923bc0c3f16f4357dc09",
+    "scripts/irish_open_grass_adapter.gd": "9e8163ca58344bcd94acd2f4277e349ab97bfdcd",
+    "tests/irish_open_grass_actual_game_qa.gd": "eb4baf6ebcc3f67eb10fd35296231bebe7902cb7"
+  },
+  "actual_game_prototype": {
+    "actual_height_samples": 1000,
+    "actual_source_attach_prototype_only": true,
+    "actual_wet_mask_leak": 0,
+    "actual_wet_samples": 8012,
+    "actual_world_body_count": 461,
+    "checks": 15,
+    "display": "headless",
+    "engine": {
+      "build": "official",
+      "hash": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+      "hex": 264192,
+      "major": 4,
+      "minor": 8,
+      "patch": 0,
+      "status": "stable",
+      "string": "4.8-stable (official)",
+      "timestamp": 0
+    },
+    "failures": 0,
+    "false_support": 0,
+    "full_game_raster_qualified": false,
+    "ledger": {
+      "B0-STARTER-02": {
+        "category": "BROKEN TARGET",
+        "evidence_ns": 0.718703210353851,
+        "launch": 1,
+        "speed_mps": 9.54719066619873
+      },
+      "B0-STARTER-11": {
+        "category": "BROKEN TARGET",
+        "evidence_ns": 0.357280761003494,
+        "launch": 1,
+        "speed_mps": 5.22439098358154
+      }
+    },
+    "matched": 327,
+    "max_actual_ground_error_m": 8.94160606890182e-06,
+    "max_pressure": 1.0,
+    "pressure_count": 325,
+    "renderer": "forward_plus",
+    "sampled_solver_frames": 720,
+    "score": 621,
+    "setup_ms": 5688,
+    "snapshot": {
+      "actual_collision_spacing_m": 2.0,
+      "actual_height_sample_error_m": 8.0003862308331e-06,
+      "actual_solver_support_frames": 327,
+      "actual_stamp_discs": 2925,
+      "actual_stamp_groups": 325,
+      "contact_impulse_ns": 0.00182654906529933,
+      "contact_point": [
+        14.814154624939,
+        139.719604492188,
+        3.78255677223206
+      ],
+      "contact_width_m": 0.055,
+      "current_solver_support": true,
+      "current_source_trail_pressure": 1.0,
+      "fixed_density_near": 240.0,
+      "fixed_radius_m": 28.0,
+      "grid_size": [
+        721,
+        481
+      ],
+      "mask_excluded_wet": 2460,
+      "mask_exposed_zero": 57105,
+      "mask_nonzero": 284836,
+      "physics_or_score_writes": 0,
+      "source_ok": true,
+      "source_tiles": 193,
+      "submitted_blades": 295212,
+      "submitted_triangles": 1653636,
+      "trail_resolution_m": 0.03125,
+      "unsupported_frames": 393
+    },
+    "supported": 327,
+    "unsupported": 393,
+    "unsupported_stamp": 0
+  },
+  "actual_game_raw_log_sha256": "707e9100c934f30593b5a494a95485a880d36fd1bcf75156878e202991c6847d",
+  "actual_game_raw_trace_sha256": "0da02e0ce7f8239fe56459bfe3e04aeab8c73ff817bd3c1a508cabe645cfdeb2",
+  "raster_qualified": false
+}

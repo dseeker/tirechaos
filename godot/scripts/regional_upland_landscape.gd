@@ -87,6 +87,7 @@ func configure(land:MountainWorld,detailed:bool)->bool:
 		var candidate:=IrishLivingMeadow.new();candidate.name="IrishLivingMeadow";add_child(candidate)
 		if candidate.configure(self,world,low_budget):living_meadow=candidate
 		else:remove_child(candidate);candidate.queue_free()
+	if is_instance_valid(ground_ecology) and is_instance_valid(living_meadow):ground_ecology.set_replacement_grass(living_meadow.grass_renderer)
 	setup_ms=float(Time.get_ticks_usec()-start)/1000.0
 	return not plans.is_empty()
 
@@ -728,3 +729,4 @@ func snapshot()->Dictionary:
 	var result:Dictionary={"stage":stage,"base_macro":base_macro_count,"base_layout_digest":base_layout_digest,"shared_landcover":is_instance_valid(landcover),"macro":plans.size(),"bands":Array(band_counts),"sides":Array(side_counts),"kinds":type_counts,"scrub":scrub_instance_count,"macro_batches":batches.size(),"active":active.size(),"active_triangles":physical_triangles,"peak_active":peak_active,"peak_triangles":peak_triangles,"peak_guard_misses":peak_guard_misses,"peak_visual_triangles":peak_visual_triangles,"far_visual_triangles":far_triangles,"peak_scrub_cells":peak_scrub_cells,"peak_scrub_instances":peak_scrub_instances,"setup_ms":setup_ms,"activation_max_ms":activation_ms,"activations":activations}
 	if is_instance_valid(living_meadow):result["living_meadow"]=living_meadow.snapshot()
 	return result
+

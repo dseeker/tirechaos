@@ -403,11 +403,15 @@ func _lighting(detailed: bool) -> void:
 	if ResourceLoader.exists(sky_path) and (regional_profile is DolomiteStrataTerrain or regional_profile is DolomiteSurveyTerrain):
 		sky.sky_material=DolomiteVisuals.horizon_material(load(sky_path))
 	elif ResourceLoader.exists(sky_path) and (IrishRegionalHorizon.active(regional_profile) or irish_meadow_afternoon_active):
-		var horizon_material:=IrishRegionalHorizon.material(load(sky_path))
-		# Measured RGBE median at 7.2–10.8 degrees in this exact photo.
-		# Retain the neutral lower ground/air transition and clip the doubled sun from IBL.
-		if irish_meadow_afternoon_active:horizon_material.set_shader_parameter("horizon_radiance",Vector3(.191406,.351562,.671875))
-		sky.sky_material=horizon_material
+		if irish_meadow_afternoon_active:
+			# Preserve actual near-horizon azimuth variation, not the rejected
+			# constant blue swatch from the higher 7–10 degree source rows.
+			var clear_horizon:=ShaderMaterial.new()
+			clear_horizon.shader=preload("res://shaders/irish_afternoon_horizon.gdshader")
+			clear_horizon.set_shader_parameter("panorama",load(sky_path))
+			sky.sky_material=clear_horizon
+		else:
+			sky.sky_material=IrishRegionalHorizon.material(load(sky_path))
 	elif ResourceLoader.exists(sky_path) and WebProfile.compatibility():
 		var web_sky:=PanoramaSkyMaterial.new()
 		web_sky.panorama=load(sky_path)
@@ -976,6 +980,7 @@ func _lake() -> void:
 func _irish_meadow_brook()->void:
 	var model=IrishRegionalTerrain.MEADOWS
 	var natural_banks:bool=(regional_profile as IrishRegionalTerrain).natural_banks_active
+	var pool_riffle:bool=(regional_profile as IrishRegionalTerrain).pool_riffle_active
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	const CROSS_SEGMENTS:=8
 	var first:float=model.RIVER_START+25.0
@@ -984,8 +989,8 @@ func _irish_meadow_brook()->void:
 	for i in length_steps+1:
 		var x:=lerpf(first,last,float(i)/float(length_steps))
 		var width:float=maxf(.01,model.river_water_width(x))
-		var left_width:float=maxf(.01,model.river_water_width(x,-1.,natural_banks))
-		var right_width:float=maxf(.01,model.river_water_width(x,1.,natural_banks))
+		var left_width:float=maxf(.01,model.river_water_width(x,-1.,natural_banks,pool_riffle))
+		var right_width:float=maxf(.01,model.river_water_width(x,1.,natural_banks,pool_riffle))
 		var level:float=model.river_level(x)
 		for j in CROSS_SEGMENTS+1:
 			var u:=float(j)/float(CROSS_SEGMENTS)

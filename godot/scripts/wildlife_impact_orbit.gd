@@ -7,6 +7,8 @@ const DURATION:=4.0
 const SLOW_FACTOR:=0.30
 var target: DescentTarget
 var elapsed:=0.0
+var physics_previous_elapsed:=0.0
+var physics_elapsed_ticks:=0
 var active:=false
 var center:=Vector3.ZERO
 var contact_point:=Vector3.ZERO
@@ -23,6 +25,8 @@ func start(animal: DescentTarget, point: Vector3, cam: DescentCamera, incoming: 
 	start_angle=atan2(angle_axis.z,angle_axis.x)
 	direction_sign=1.0 if Vector3(cos(start_angle),0,sin(start_angle)).cross(incoming).y>=0 else -1.0
 	elapsed=0.0
+	physics_previous_elapsed=0.0
+	physics_elapsed_ticks=0
 	active=true
 	cam.water_shot=false
 	cam.water_cooldown=0.0
@@ -32,7 +36,24 @@ func start(animal: DescentTarget, point: Vector3, cam: DescentCamera, incoming: 
 func update(dt: float,cam: DescentCamera,tire_position: Vector3,world: MountainWorld) -> bool:
 	if not active: return false
 	elapsed=minf(DURATION,elapsed+maxf(0.0,dt))
-	var phase:=elapsed/DURATION
+	_render_pose(dt,cam,tire_position,world,elapsed)
+	if elapsed>=DURATION:
+		finish(cam)
+		return false
+	return true
+
+func step_physics_clock(real_step:float)->void:
+	if not active:return
+	physics_previous_elapsed=elapsed
+	physics_elapsed_ticks+=1
+	elapsed=minf(DURATION,float(physics_elapsed_ticks)*real_step)
+
+func render_physics_pose(dt:float,cam:DescentCamera,tire_position:Vector3,world:MountainWorld,fraction:float)->void:
+	if not active:return
+	_render_pose(dt,cam,tire_position,world,lerpf(physics_previous_elapsed,elapsed,clampf(fraction,0.,1.)))
+
+func _render_pose(dt:float,cam:DescentCamera,tire_position:Vector3,world:MountainWorld,visual_elapsed:float)->void:
+	var phase:=visual_elapsed/DURATION
 	var live:=center
 	if is_instance_valid(target):
 		live=target.ragdoll.center_world() if is_instance_valid(target.ragdoll) else target.global_position
@@ -73,10 +94,6 @@ func update(dt: float,cam: DescentCamera,tire_position: Vector3,world: MountainW
 	# Composition remains a real orbit. Prioritize the moving subject, then
 	# rack and hand off to the tire before the four-second clock expires.
 	cam.ensure_framed(focus_subject)
-	if elapsed>=DURATION:
-		finish(cam)
-		return false
-	return true
 
 func finish(cam: DescentCamera) -> void:
 	active=false
@@ -92,3 +109,5 @@ func reset() -> void:
 	active=false
 	target=null
 	elapsed=0.0
+	physics_previous_elapsed=0.0
+	physics_elapsed_ticks=0

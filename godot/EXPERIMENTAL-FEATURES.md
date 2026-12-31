@@ -70,3 +70,29 @@ explicit `--no-…` override and respects saved OFF.
 
 See [Ireland experience integration](docs/IRISH-EXPERIENCE-INTEGRATION.md) for
 source provenance, integration gates, and separate editorial acceptance.
+
+### Ireland whole-map visual and physical follow-up (all default OFF)
+These are held review paths, not release claims. The explicit negative option is the
+corresponding flag with the `--no-` prefix and takes precedence over saved choices.
+
+| Review | Positive flag | Actual scope |
+| --- | --- | --- |
+| Pools and riffles | `--irish-meadow-pool-riffle` | Physical brook widths, asymmetric bank profiles, supported water meshes; natural banks required |
+| Source sediment | `--irish-meadow-wetbed-review` | Actual submerged PBR mud/stone, matches active natural/pool mask; whole-map habitat, rolling terrain, visual water LOD required |
+| Wildlife pockets | `--irish-wildlife-pockets` | Six real skeletal species in dry physically reachable habitats; desktop only |
+| OpenGrass | `--irish-opengrass-renderer` | Pinned MIT renderer and terrain-aware real solver contact deformation; Living Meadow required |
+| Common handheld mount | `--skate-standoff-review` | Fixed 2.35 m ordinary-tire physical standoff, same eye height/lens, handheld required |
+| OPW field relief | `--irish-opw-field-relief` | Five native 2 m CC BY 4.0 survey-source field crops, protected starter/water, actual scale; rolling terrain required |
+| Dense habitats | `--irish-dense-habitat-corridors` | Connected source hazel and sedge/reed banks with real open gaps; whole-map field silhouettes, mosaic, Living Meadow required |
+| Mature woodland | `--irish-physical-woodland-corridors` | Actual source tree meshes and grounded registered physical wood colliders |
+| Physics-clock experiment | `--impact-physics-clock-review` | Held diagnostic source; NOT qualified across render cadence. Keep OFF. |
+
+The optional clear-afternoon HDR remains editorially held. Only its new optional HDR
+resource is excluded from normal Web exports; the original cloudy panorama remains
+available at its previous quality and the native optional experiment remains disabled
+by default. Web pack acceptance is measured, not inferred from resource size.
+
+OpenGrass source pin: version 0.3.1, commit b68e4cc9bc8465e8f5e96a14c892b2fa7aeeb094.
+See `../docs/source/opengrass-v0.3.1/` for the audited upstream URL, SHA and license;
+source code remains under its original MIT license. OPW source attribution
+and exact extraction manifest: `assets/elevation/irish_opw_fields/`.

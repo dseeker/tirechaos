@@ -484,7 +484,7 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 	if running and manual==0:
 		ensure_framed(p)
 
-func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vector3,world:MountainWorld,tire_basis:Basis=Basis.IDENTITY,tire_width:float=.25)->void:
+func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vector3,world:MountainWorld,tire_basis:Basis=Basis.IDENTITY,tire_width:float=.25,render_elapsed:float=-1.0)->void:
 	var real_dt:=minf(dt,.12)
 	var horizontal:=Vector3(v.x,0,v.z)
 	if horizontal.length()>1.0:
@@ -497,7 +497,7 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 	if career_scale_framing:
 		var handoff:=GroundEyeCamera.fixed_pose(self,world,p,forward,SkateCameraRig.EYE_M,SkateCameraRig.DISTANCE_M) if manual==0 else GroundEyeCamera.fixed_pose(self,world,p,forward)
 		chase=handoff.position;chase_focus=p
-	var data:=sequence.pose(dt,self,world,p,subject_radius,chase,chase_focus,GroundEyeCamera.FOCAL_MM if career_scale_framing else clampf(29.0-v.length()*.20,24.0,29.0),career_scale_framing and manual==0,tire_width)
+	var data:=sequence.pose(dt,self,world,p,subject_radius,chase,chase_focus,GroundEyeCamera.FOCAL_MM if career_scale_framing else clampf(29.0-v.length()*.20,24.0,29.0),career_scale_framing and manual==0,tire_width,render_elapsed)
 	global_position=data.position
 	ensure_subject_visible(world,p)
 	focal=data.focus
