@@ -1,0 +1,214 @@
+name: Held Irish pool-riffle physical water and matched native reaches
+on:
+  push:
+    branches:
+      - godot/future-irish-native-pool-riffle-qa-20261231
+permissions:
+  contents: read
+concurrency:
+  group: held-irish-native-pool-riffle-20261231
+  cancel-in-progress: false
+env:
+  SOURCE: a00de26238cdc773bcfae140909ca520e09a9c7d
+  SOURCE_TREE: 1ec21ed5579e5ca40e160842d7ed55f4b1d18deb
+  QA_SOURCE: 0c6e979b1f7a0d39faf7b68e28d8b1df2c289496
+  QA_TREE: 34ede5b5125e3a5870df31067430d8b83dfab20e
+  QA_WORKFLOW: .github/workflows/held-irish-native-pool-riffle-qa.yml
+jobs:
+  native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-native-pool-riffle-qa-20261231'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {kind: crossing, site: 0, arm: positive, artifact: pool-crossing-site0}
+          - {kind: crossing, site: 1, arm: positive, artifact: pool-crossing-site1}
+          - {kind: crossing, site: 2, arm: positive, artifact: pool-crossing-site2}
+          - {kind: crossing, site: 3, arm: positive, artifact: pool-crossing-site3}
+          - {kind: views, site: -1, arm: negative, artifact: pool-views-negative}
+          - {kind: views, site: -1, arm: positive, artifact: pool-views-positive}
+    env:
+      SITE: ${{ matrix.site }}
+      KIND: ${{ matrix.kind }}
+      ARM: ${{ matrix.arm }}
+      ARTIFACT: ${{ matrix.artifact }}
+    steps:
+      - name: Raw identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/$ARTIFACT"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\nsite=%s\nkind=%s\narm=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$SITE" "$KIND" "$ARM" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact runtime and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-native-pool-riffle-qa-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_water_free_exploration_qa.gd godot/tests/irish_pool_riffle_matched_views_qa.gd godot/tools/verify_irish_water_free_exploration.py godot/tools/verify_irish_water_native_capture.py | sort) <(git diff --name-only "$SOURCE" HEAD | sort)
+          test "$(git hash-object godot/tests/irish_water_free_exploration_qa.gd)" = 30ab1157a95bd1fef70a8c83fe275ffc22a952fb
+          test "$(git hash-object godot/tests/irish_pool_riffle_matched_views_qa.gd)" = 0f7f05db0e77f14e5da712e516abe37cd8c0f1b8
+          test "$(git hash-object godot/tools/verify_irish_water_free_exploration.py)" = f0bec593509f9118c139947f9942f8dabf8c45de
+          test "$(git hash-object godot/tools/verify_irish_water_native_capture.py)" = 22f21f6fe009e7f075f47c4b477e95ed04148d0f
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/godot-ci/data" "$RUNNER_TEMP/godot-ci/config" "$RUNNER_TEMP/godot-ci/cache"
+          printf 'XDG_DATA_HOME=%s\nXDG_CONFIG_HOME=%s\nXDG_CACHE_HOME=%s\n' "$RUNNER_TEMP/godot-ci/data" "$RUNNER_TEMP/godot-ci/config" "$RUNNER_TEMP/godot-ci/cache" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          "$GODOT_CI_BIN/godot" --version | tee "$RAW/godot-version.txt"
+          grep -q '^4.8.stable.official.6b1d9928d' "$RAW/godot-version.txt"
+      - name: Native X11 and independent CPU Vulkan device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/plush-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/packages.txt"
+      - name: Actual full source importer and QA script parser
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          timeout 450 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          for fixture in irish_water_free_exploration_qa irish_pool_riffle_matched_views_qa;do
+            timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://tests/$fixture.gd" > "$RAW/parser-$fixture.log" 2>&1
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser-$fixture.log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_water_free_exploration.py godot/tools/verify_irish_water_native_capture.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual native Free Exploration dry bank to water to far dry bank
+        if: matrix.kind == 'crossing'
+        shell: bash
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/profile-water-site$SITE"; mkdir -p "$P/data" "$P/config" "$P/cache"
+          export XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache"
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-rolling-meadows --irish-meadow-natural-banks --irish-meadow-pool-riffle --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-water-art --irish-meadow-render-lod-review --surface-fx-textured --native-water-capture)
+          printf '%s\n' "${flags[@]}" > "$RAW/flags.txt"
+          set +e
+          timeout --signal=TERM --kill-after=10 1950 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$RAW/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/irish_water_free_exploration_qa.gd -- "${flags[@]}" --water-site="$SITE" --source-sha="$SOURCE" --capture-dir="$RAW" --trace="$RAW/trace.jsonl" --trace-stride=12 > "$RAW/actual.log" 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > "$RAW/exit";test "$rc" = 0
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$RAW/actual.log"
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:|Shader compilation failed|shader error|^FAIL ' "$RAW/actual.log"
+      - name: Actual native seven matched pool-riffle reach views
+        if: matrix.kind == 'views'
+        shell: bash
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/profile-pool-views-$ARM"; mkdir -p "$P/data" "$P/config" "$P/cache"
+          export XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache"
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-rolling-meadows --irish-meadow-natural-banks --irish-meadow-pool-riffle --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-water-art --irish-meadow-render-lod-review --surface-fx-textured)
+          if test "$ARM" = negative; then flags+=(--no-irish-meadow-pool-riffle);fi
+          printf '%s\n' "${flags[@]}" > "$RAW/flags.txt"
+          set +e
+          timeout --signal=TERM --kill-after=10 1950 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$RAW/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/irish_pool_riffle_matched_views_qa.gd -- "${flags[@]}" --pool-arm="$ARM" --pool-view-dir="$RAW" --source-sha="$SOURCE" > "$RAW/actual.log" 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > "$RAW/exit";test "$rc" = 0
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$RAW/actual.log"
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:|Shader compilation failed|shader error|^FAIL ' "$RAW/actual.log"
+      - name: Final exact tracked source
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA";test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch";test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  independent:
+    if: always()
+    needs: [native]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: pool-*
+          path: ${{ runner.temp }}/download
+      - name: Independent actual solver traces and decoded native gameplay samples
+        shell: bash
+        run: |
+          set -euo pipefail
+          R="$RUNNER_TEMP/independent";mkdir -p "$R"
+          for site in 0 1 2 3;do
+            mv "$RUNNER_TEMP/download/pool-crossing-site$site" "$R/site$site"
+            test "$(grep -Fxc "source=$SOURCE" "$R/site$site/identity.txt")" = 1
+            test "$(grep -Fxc "tree=$SOURCE_TREE" "$R/site$site/identity.txt")" = 1
+            test ! -s "$R/site$site/final-tracked.patch";test ! -s "$R/site$site/final-staged.patch"
+            test "$(cat "$R/site$site/exit")" = 0
+          done
+          for arm in negative positive;do
+            D="$RUNNER_TEMP/download/pool-views-$arm"
+            test "$(grep -Fxc "source=$SOURCE" "$D/identity.txt")" = 1
+            test "$(grep -Fxc "tree=$SOURCE_TREE" "$D/identity.txt")" = 1
+            test ! -s "$D/final-tracked.patch";test ! -s "$D/final-staged.patch"
+            test "$(cat "$D/exit")" = 0
+            mv "$D" "$R/views-$arm"
+          done
+          sudo apt-get update -q
+          sudo apt-get install -y python3-pil
+          /usr/bin/python3 godot/tools/verify_irish_water_native_capture.py "$R" "$SOURCE" > "$R/independent.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: water-native-independent-review
+          path: |
+            ${{ runner.temp }}/independent/water-native-independent.json
+            ${{ runner.temp }}/independent/independent.log
+          if-no-files-found: warn
+          retention-days: 10
