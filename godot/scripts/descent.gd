@@ -554,6 +554,7 @@ func prepare() -> void:
 	var spec: Dictionary=base_tire_spec()
 	tire=TireDeformableBody.new()
 	tire.deformation.configure(spec,tire_index)
+	tire.deformation.deterministic_manifold_order=ExperimentalFeatures.runtime_requested(&"irish_deterministic_tire_deformation_review") and ExperimentalFeatures.unavailable_reason(&"irish_deterministic_tire_deformation_review").is_empty() and _fixed_space_cinematic_gate_enabled()
 	tire.name="RollingTire"
 	tire.carton_solver_queue_enabled=_carton_solver_queue_enabled()
 	tire.freeze=true
