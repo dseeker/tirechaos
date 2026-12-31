@@ -93,13 +93,18 @@ func _tarn_distance(p: Vector2, site: Dictionary) -> float:
 	# Small, non-circular variation in the natural shoreline.
 	return rel.length()/(1.0+0.07*sin(angle*3.0+float(site.level)*0.041)+0.04*cos(angle*5.0-0.8))
 
+func has_irish_meadow_water()->bool:
+	return biome==0 and regional_profile is IrishRegionalTerrain and (regional_profile as IrishRegionalTerrain).rolling_meadows_active
+
 func lake_distance(x: float,z: float) -> float:
+	if has_irish_meadow_water():return (regional_profile as IrishRegionalTerrain).meadow_water_distance(x,z)
 	if biome!=4: return 999.0
 	var d:=999.0
 	for site in TARN_SITES: d=minf(d,_tarn_distance(Vector2(x,z),site))
 	return d
 
 func water_site_at(x: float,z: float) -> int:
+	if has_irish_meadow_water():return (regional_profile as IrishRegionalTerrain).meadow_water_site_at(x,z)
 	if biome!=4: return -1
 	for i in TARN_SITES.size():
 		var site: Dictionary=TARN_SITES[i]
@@ -108,6 +113,7 @@ func water_site_at(x: float,z: float) -> int:
 	return -1
 
 func water_surface_at(x: float,z: float) -> float:
+	if has_irish_meadow_water():return (regional_profile as IrishRegionalTerrain).meadow_water_level(x,z)
 	var site:=water_site_at(x,z)
 	return float(TARN_SITES[site].level) if site>=0 else -999.0
 
@@ -234,6 +240,7 @@ func height(x: float,z: float) -> float:
 	return value
 
 func surface_kind(x: float,z: float) -> String:
+	if has_irish_meadow_water() and in_lake(x,z):return "WATER"
 	if regional_profile is IrishMappedTerrain:return regional_profile.surface_kind(x,z)
 	if regional_profile is CalderaRegion:return "LAVA" if regional_profile.is_lava(x,z) else "BASALT"
 	if biome==3 and absf(z-8.0-2.0*sin(x*0.14))<1.6:
@@ -326,7 +333,7 @@ func build(index: int, detailed: bool = true) -> void:
 			_regional_weather()
 	trail=TireTrail.new()
 	add_child(trail)
-	if biome==4: _lake()
+	if biome==4 or has_irish_meadow_water(): _lake()
 	if biome==3:
 		caldera_vfx=CalderaVFX.new()
 		add_child(caldera_vfx)
@@ -539,6 +546,8 @@ func _lighting(detailed: bool) -> void:
 	# separate calibration, and Compatibility always keeps its original path.
 	if not OutdoorAtmospherePilot.active(self):
 		DesktopVisualQuality.try_outdoor_contact_look(env,biome,detailed)
+	if regional_profile is IrishRegionalTerrain and not regional_profile is IrishMappedTerrain and not OutdoorAtmospherePilot.active(self) and ExperimentalFeatures.runtime_requested(&"irish_meadow_daylight_review"):
+		RegionalLandcoverArt.meadow_daylight(env,sun,WebProfile.compatibility())
 	# All per-biome overrides are now authored. Capture their actual values
 	# before applying the live native quality budget; never change WebGL.
 	DesktopVisualQuality.install_outdoor_budget(self,world,biome)
@@ -569,6 +578,8 @@ func _terrain() -> void:
 	if regional_profile and biome in [0,1]:
 		regional_landcover_art=IrishMappedLandcoverArt.new() if regional_profile is IrishMappedTerrain else RegionalLandcoverArt.new()
 		regional_landcover_art.configure(regional_profile)
+		if regional_profile is IrishRegionalTerrain and WorldPreviewProfile.enabled("--regional-landcover-art") and not "--regional-legacy-material" in OS.get_cmdline_user_args():
+			regional_landcover_art.configure_opening_fan(self)
 	if HighlandHabitat.active(regional_profile):
 		var candidate:=HighlandHabitat.new()
 		if candidate.configure(regional_profile):
@@ -875,8 +886,10 @@ func _regional_weather() -> void:
 	regional_drift.position=Vector3(START,height(START,0)+0.4,0)
 
 func _lake() -> void:
-	for site_index in TARN_SITES.size():
-		var site: Dictionary=TARN_SITES[site_index]
+	var irish_water:=has_irish_meadow_water()
+	var sites:Array=(regional_profile as IrishRegionalTerrain).meadow_pond_sites if irish_water else TARN_SITES
+	for site_index in sites.size():
+		var site: Dictionary=sites[site_index]
 		var center: Vector2=site.center
 		var extent: Vector2=Vector2(site.radii)*1.12
 		var water_level: float=site.level
@@ -915,20 +928,54 @@ func _lake() -> void:
 			for x in resolution:
 				var uv: Vector2=Vector2(x,y)/float(resolution-1)
 				var p: Vector2=center+(uv*2.0-Vector2.ONE)*extent
-				var depth:=water_level-_lake_ground_height(p.x,p.y)
+				var depth:=water_level-(surface_fx_height(p.x,p.y) if irish_water else _lake_ground_height(p.x,p.y))
 				depth_map.set_pixel(x,y,Color(clampf(depth/2.0,0.0,1.0) if WebProfile.compatibility() else depth,0.0,0.0))
 		mat.set_shader_parameter("bed_depth",ImageTexture.create_from_image(depth_map))
 		lake_materials.append(mat)
 		var instance:=MeshInstance3D.new()
-		instance.name="AlpineTarn_%d"%site_index
+		instance.name=("IrishMeadowPond_%d" if irish_water else "AlpineTarn_%d")%site_index
 		instance.mesh=st.commit()
 		instance.material_override=mat
 		instance.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(instance)
-	if is_instance_valid(env) and not WebProfile.compatibility(): env.ssr_enabled=true
+	if irish_water: _irish_meadow_brook()
+	elif is_instance_valid(env) and not WebProfile.compatibility(): env.ssr_enabled=true
+
+func _irish_meadow_brook()->void:
+	var model=IrishRegionalTerrain.MEADOWS
+	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const CROSS_SEGMENTS:=8
+	var first:float=model.RIVER_START+25.0
+	var last:float=model.RIVER_END-32.0
+	var length_steps:=ceili((last-first)/2.0)
+	for i in length_steps+1:
+		var x:=lerpf(first,last,float(i)/float(length_steps))
+		var width:float=maxf(.01,model.river_water_width(x))
+		var level:float=model.river_level(x)
+		for j in CROSS_SEGMENTS+1:
+			var u:=float(j)/float(CROSS_SEGMENTS)
+			var z:float=model.river_center(x)+(u*2.-1.)*width
+			var depth:=clampf(level-surface_fx_height(x,z),0.,1.)
+			st.set_normal(Vector3.UP)
+			st.set_uv(Vector2(x*.1,u))
+			st.set_color(Color(depth,0,0,1))
+			st.add_vertex(Vector3(x,level,z))
+	for i in length_steps:
+		for j in CROSS_SEGMENTS:
+			var a:=i*(CROSS_SEGMENTS+1)+j
+			var b:=a+CROSS_SEGMENTS+1
+			for q in [a,b,a+1,b,b+1,a+1]:st.add_index(q)
+	var water:=MeshInstance3D.new();water.name="IrishMeadowBrook";water.mesh=st.commit()
+	water.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat:=ShaderMaterial.new();mat.shader=preload("res://shaders/irish_meadow_brook.gdshader")
+	mat.render_priority=-2
+	mat.set_shader_parameter("sky_panorama",load("res://assets/skies/%s.hdr"%BIOMES[biome].sky_id))
+	mat.set_shader_parameter("sky_energy",env.background_energy_multiplier if is_instance_valid(env) else 0.65)
+	mat.set_shader_parameter("sun_direction",sky_sun_direction)
+	water.material_override=mat;lake_materials.append(mat);add_child(water)
 
 func add_lake_impulse(p: Vector3,velocity: Vector3,radius: float,skip: bool) -> void:
-	if biome!=4: return
+	if biome!=4 and not has_irish_meadow_water(): return
 	var strength:=clampf(0.40+velocity.length()*0.035,0.45,1.15)*(1.0 if skip else 0.75)
 	lake_impacts.append(Vector4(p.x,p.z,life_clock,strength))
 	lake_records.append({"position":p,"velocity":velocity,"radius":radius,"skip":skip,"born":life_clock})
@@ -941,7 +988,7 @@ func lake_snapshot() -> Dictionary:
 	return {"clock":lake_render_clock,"impacts":lake_impacts.duplicate(),"records":lake_records.duplicate(true)}
 
 func apply_lake_snapshot(frame: Dictionary) -> void:
-	if biome!=4: return
+	if biome!=4 and not has_irish_meadow_water(): return
 	lake_impacts.assign(frame.impacts)
 	lake_records.assign(frame.records)
 	_update_lake_material_at(float(frame.clock))
@@ -1002,7 +1049,7 @@ func _irish_regional_scatter(detailed:bool)->void:
 	for i in 18:
 		var x:=34.0+float(i)*49.0+r.randf_range(-12.0,12.0)
 		var z:=regional_profile.catchment(x,i%3)+(-1.0 if i%2==0 else 1.0)*r.randf_range(42.0,88.0)
-		if normal_at(x,z).y<.82:continue
+		if normal_at(x,z).y<.82 or (has_irish_meadow_water() and lake_distance(x,z)<1.3):continue
 		var sz:=r.randf_range(1.0,1.8)
 		trees.append(Transform3D(Basis(Vector3.UP,r.randf()*TAU).scaled(Vector3.ONE*sz),Vector3(x,surface_fx_height(x,z)-.05,z)))
 	_instances(pine,trees,"TreeCopses")
@@ -1693,7 +1740,21 @@ func _caldera_carton(site:Vector2)->void:
 	regional_cartons.append(t)
 	target_count+=1
 
+func _irish_dry_target_site(p:Vector2)->Vector2:
+	# Keep actual original target identity/count and only move an authored
+	# site whose new physical water would otherwise submerge the prop.
+	if not has_irish_meadow_water() or not in_lake(p.x,p.y):return p
+	for radius in [4.,7.,10.,14.,20.,28.]:
+		for i in 12:
+			var q:Vector2=p+Vector2.from_angle(TAU*float(i)/12.)*radius
+			if outside_map(Vector3(q.x,height(q.x,q.y),q.y)) or lake_distance(q.x,q.y)<1.15 or normal_at(q.x,q.y).y<.85:continue
+			if targets.get_children().any(func(t):return Vector2(t.position.x,t.position.z).distance_to(q)<2.4):continue
+			return q
+	return p
 func _add_site(px: float,pz: float,kind: int,light_mass:float=0.0) -> void:
+	if has_irish_meadow_water():
+		var resolved:=_irish_dry_target_site(Vector2(px,pz))
+		px=resolved.x;pz=resolved.y
 	var target:=DescentTarget.new()
 	target.kind=kind
 	target.career_light_mass=light_mass

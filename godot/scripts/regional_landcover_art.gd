@@ -10,6 +10,127 @@ var image:Image
 var light_normal_image:Image
 var weather:=FastNoiseLite.new()
 var patch:=FastNoiseLite.new()
+const OPENING_MIN:=Vector2(-20.0,-140.0)
+const OPENING_SPAN:=Vector2(220.0,280.0)
+const OPENING_STEP:=2.0
+const OPENING_SIZE:=Vector2i(111,141)
+var opening_atlas:Image
+var opening_origin:=Vector2i.ZERO
+const MEADOW_STEP:=8.0
+var meadow_origin:=Vector2i.ZERO
+var meadow_size:=Vector2i.ZERO
+var meadow_min:=Vector2.ZERO
+var meadow_span:=Vector2.ZERO
+var meadow_source_stats:Dictionary={}
+
+# Whole playable field: actual sampled geometry, physical surface and real
+# water distance when the separately authored meadow hydrology is active.
+# Two different metric green PBR source materials cover grass. The older
+# brown leafy scan was not a neutral wet-grass layer (measured sRGB).
+func habitat_weights(source:Node3D,pos:Vector2,slope:float,trough:float)->Color:
+	var x:=pos.x
+	var z:=pos.y
+	var broad:=weather.get_noise_2dv(pos)*.5+.5
+	var local:=patch.get_noise_2dv(pos)*.5+.5
+	var water_distance:float=source.lake_distance(x,z)
+	var wet_bank:=1.0-smoothstep(1.0,1.8,water_distance)
+	var moisture:=clampf(.20+.35*broad+.20*local+.23*trough+.20*wet_bank-.30*smoothstep(.018,.19,slope),0.0,1.0)
+	var kind:String=source.surface_kind(x,z)
+	var soil:=smoothstep(.57,.84,source.earth_exposure(x,z)) if kind=="DIRT" else 0.0
+	# Only actual submerged beds and physical exposed earth receive the
+	# compact/sparse earth layers; wet grass itself remains real grass.
+	if source.in_lake(x,z):soil=maxf(soil,.48)
+	var gravel:=.42*soil*soil
+	var sparse:=soil*.48*(1.0-.25*moisture)
+	var dense:=(1.0-gravel-sparse)*clampf(.10+.58*moisture+.12*local,.10,.78)
+	var short_grass:=1.0-gravel-sparse-dense
+	return Color(short_grass,dense,sparse,gravel)
+
+func habitat_field(source:Node3D,origin:Vector2,extent:Vector2,size:Vector2i)->Image:
+	# Read each height once, derive a terrain-scale centred grade and
+	# curvature from neighbouring true height posts rather than nine
+	# independent procedural elevations per texel. At map edges the
+	# one-sided derivative remains finite and uses actual sample spacing.
+	var heights:=PackedFloat32Array();heights.resize(size.x*size.y)
+	var step:=extent/Vector2(size-Vector2i.ONE)
+	for j in size.y:
+		for i in size.x:
+			var p:=origin+Vector2(i,j)*step
+			heights[j*size.x+i]=profile.height(p.x,p.y)
+	var out:=Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
+	var grass_count:=0;var dirt_count:=0;var invalid_count:=0
+	var dirt_weight_sum:=0.0;var grass_weight_max:=0.0
+	for j in size.y:
+		for i in size.x:
+			var p:=origin+Vector2(i,j)*step
+			var h:=heights[j*size.x+i]
+			var im:=maxi(0,i-1);var ip:=mini(size.x-1,i+1)
+			var jm:=maxi(0,j-1);var jp:=mini(size.y-1,j+1)
+			var left:=heights[j*size.x+im];var right:=heights[j*size.x+ip]
+			var down:=heights[jm*size.x+i];var up:=heights[jp*size.x+i]
+			var dx:=(right-left)/maxf(.01,float(ip-im)*step.x)
+			var dz:=(up-down)/maxf(.01,float(jp-jm)*step.y)
+			var slope:=1.0-Vector3(-dx,1.0,-dz).normalized().y
+			var around:=(left+right+down+up)*.25
+			var curvature:=(around-h)*16.0/maxf(1.0,step.x*step.y)
+			var trough:=smoothstep(.012,.19,curvature)
+			var w:=habitat_weights(source,p,slope,trough)
+			if not is_finite(w.r+w.g+w.b+w.a) or absf(w.r+w.g+w.b+w.a-1.0)>.001:invalid_count+=1
+			var kind:String=source.surface_kind(p.x,p.y)
+			if kind=="GRASS" and not source.in_lake(p.x,p.y):
+				grass_count+=1;grass_weight_max=maxf(grass_weight_max,w.b+w.a)
+			elif kind=="DIRT":
+				dirt_count+=1;dirt_weight_sum+=w.b+w.a
+			out.set_pixel(i,j,w)
+	meadow_source_stats[str(size)]={"grass":grass_count,"dirt":dirt_count,"invalid":invalid_count,"grass_max_earth":grass_weight_max,"dirt_mean_earth":dirt_weight_sum/maxi(1,dirt_count)}
+	return out
+
+func _copy_padded(dest:Image,src:Image,origin:Vector2i)->void:
+	var size:=src.get_size()
+	dest.blit_rect(src,Rect2i(Vector2i.ZERO,size),origin)
+	# Replicate the texel border explicitly; no linear bleed between fields.
+	for x in range(-1,size.x+1):
+		dest.set_pixelv(origin+Vector2i(x,-1),src.get_pixel(clampi(x,0,size.x-1),0))
+		dest.set_pixelv(origin+Vector2i(x,size.y),src.get_pixel(clampi(x,0,size.x-1),size.y-1))
+	for y in range(size.y):
+		dest.set_pixelv(origin+Vector2i(-1,y),src.get_pixel(0,y))
+		dest.set_pixelv(origin+Vector2i(size.x,y),src.get_pixel(size.x-1,y))
+
+func configure_opening_fan(source:Node3D)->void:
+	if not profile is IrishRegionalTerrain or profile is IrishMappedTerrain or not ExperimentalFeatures.runtime_requested(&"irish_opening_habitat_review"):return
+	# One atlas, same linear non-mipped original weight sampler. Original
+	# apron bytes and both duplicated borders are left intact; new broad
+	# whole-playable and familiar near fields have independent coordinates.
+	meadow_min=profile.minimum;meadow_span=profile.maximum-profile.minimum
+	meadow_size=Vector2i(ceili(meadow_span.x/MEADOW_STEP)+1,ceili(meadow_span.y/MEADOW_STEP)+1)
+	var whole_field:=habitat_field(source,meadow_min,meadow_span,meadow_size)
+	var near_field:=habitat_field(source,OPENING_MIN,OPENING_SPAN,OPENING_SIZE)
+	var base:=image.get_size()
+	meadow_origin=Vector2i(1,base.y+3)
+	opening_origin=Vector2i(1,base.y+meadow_size.y+5)
+	opening_atlas=Image.create(maxi(maxi(base.x,OPENING_SIZE.x),meadow_size.x)+2,base.y+meadow_size.y+OPENING_SIZE.y+6,false,Image.FORMAT_RGBA8)
+	_copy_padded(opening_atlas,image,Vector2i.ONE)
+	_copy_padded(opening_atlas,whole_field,meadow_origin)
+	_copy_padded(opening_atlas,near_field,opening_origin)
+	print("IRISH MEADOW HABITAT source ",meadow_source_stats," atlas ",opening_atlas.get_size())
+
+# Independent visual-only daylight candidate. Preserve the existing
+# source panorama and authored solar direction. A cooler neutral daytime
+# direct light and lower near-field atmospheric extinction are intentional
+# art parameters in physically sensible units, not new measured HDR data.
+static func meadow_daylight(env:Environment,sun:DirectionalLight3D,web:bool)->void:
+	env.fog_density=.00030 if web else .00027
+	env.fog_light_color=Color("#a8b8c2")
+	env.fog_sky_affect=.025
+	env.fog_sun_scatter=0.0 if web else .035
+	env.fog_light_energy=.54 if web else .74
+	if not web:
+		env.volumetric_fog_density=.000055
+		sun.light_temperature=5900.0
+		sun.light_intensity_lux=64000.0
+	else:
+		sun.light_color=Color("#f4f7f8")
+		env.ambient_light_color=Color("#c1cdd4")
 func configure(p:RegionalTerrainScale)->void:
 	profile=p
 	var footprint:=ScenicTerrainApron.bounds(p)
@@ -70,7 +191,18 @@ func _shader(web:bool)->Shader:
 func material(web:bool)->ShaderMaterial:
 	var mat:=ShaderMaterial.new()
 	mat.shader=_shader(web)
-	mat.set_shader_parameter("landcover_weights",ImageTexture.create_from_image(image))
+	mat.set_shader_parameter("landcover_weights",ImageTexture.create_from_image(opening_atlas if opening_atlas!=null else image))
+	if opening_atlas!=null:
+		mat.set_shader_parameter("irish_opening_atlas",true)
+		mat.set_shader_parameter("irish_atlas_size",Vector2(opening_atlas.get_size()))
+		mat.set_shader_parameter("irish_opening_origin",Vector2(opening_origin))
+		mat.set_shader_parameter("irish_opening_size",Vector2(OPENING_SIZE))
+		mat.set_shader_parameter("irish_opening_min",OPENING_MIN)
+		mat.set_shader_parameter("irish_opening_span",OPENING_SPAN)
+		mat.set_shader_parameter("irish_meadow_origin",Vector2(meadow_origin))
+		mat.set_shader_parameter("irish_meadow_size",Vector2(meadow_size))
+		mat.set_shader_parameter("irish_meadow_min",meadow_min)
+		mat.set_shader_parameter("irish_meadow_span",meadow_span)
 	mat.set_shader_parameter("landcover_min",lower)
 	mat.set_shader_parameter("landcover_span",span)
 	mat.set_shader_parameter("landcover_size",Vector2(image.get_size()))
@@ -81,7 +213,14 @@ func material(web:bool)->ShaderMaterial:
 	var i:="res://assets/irish_surface/"
 	var bases:Array=[t+"short_grass",t+"leafy_grass",i+"sparse_grass",i+"grass_path_3"] if profile.stage==0 else [t+"leafy_grass",t+"regional_withered",i+"sparse_grass",t+"rock_ground"]
 	var orm:Array=[t+"short_grass_roughness.jpg",i+"leafy_grass_orm.jpg",i+"sparse_grass_orm.jpg",i+"grass_path_3_orm.jpg"] if profile.stage==0 else [i+"leafy_grass_orm.jpg",t+"regional_withered_orm.jpg",i+"sparse_grass_orm.jpg",t+"rock_ground_roughness.jpg"]
-	mat.set_shader_parameter("metric_scale",Vector4(1.35,2.0,2.0,1.0) if profile.stage==0 else Vector4(2.0,2.0,2.0,1.5))
+	var scale:=Vector4(1.35,2.0,2.0,1.0) if profile.stage==0 else Vector4(2.0,2.0,2.0,1.5)
+	if opening_atlas!=null:
+		# Official ambientCG Grass001 dimensions are 1.4m × 1.4m.
+		# Keep original source albedo/GL normal/AO&roughness semantics.
+		bases[1]="res://assets/irish_meadow_material/grass001"
+		orm[1]="res://assets/irish_meadow_material/grass001_orm.jpg"
+		scale.y=1.4
+	mat.set_shader_parameter("metric_scale",scale)
 	for k in 4:
 		mat.set_shader_parameter("color_"+str(k),load(bases[k]+"_albedo.jpg"))
 		if not web:

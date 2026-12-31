@@ -5,6 +5,16 @@ uniform vec2 landcover_min;
 uniform vec2 landcover_span;
 uniform vec2 landcover_size;
 uniform bool highland=false;
+uniform bool irish_opening_atlas=false;
+uniform vec2 irish_atlas_size=vec2(1.0);
+uniform vec2 irish_opening_origin=vec2(0.0);
+uniform vec2 irish_opening_size=vec2(1.0);
+uniform vec2 irish_opening_min=vec2(0.0);
+uniform vec2 irish_opening_span=vec2(1.0);
+uniform vec2 irish_meadow_origin=vec2(0.0);
+uniform vec2 irish_meadow_size=vec2(1.0);
+uniform vec2 irish_meadow_min=vec2(0.0);
+uniform vec2 irish_meadow_span=vec2(1.0);
 uniform bool distant_backdrop=false;
 uniform float wind_clock=0.0;
 uniform vec4 metric_scale=vec4(1.35,2.0,2.0,1.0);
@@ -21,7 +31,30 @@ vec2 cover_field_uv(vec3 p){
  return (uv*(landcover_size-1.0)+.5)/landcover_size;
 }
 vec4 cover_weights(vec3 p){
- vec4 w=texture(landcover_weights,cover_field_uv(p));
+ vec4 w;
+ if(irish_opening_atlas){
+  // Original texture posts remain byte-identical in the padded atlas.
+  vec2 u=clamp((p.xz-landcover_min)/landcover_span,vec2(0),vec2(1));
+  w=texture(landcover_weights,(u*(landcover_size-1.0)+vec2(1.5))/irish_atlas_size);
+  // Inside the whole playable region this is the actual sampled terrain
+  // habitat. Outside it, blend naturally back to the original apron over
+  // a soft 160m margin. No painted roadway or geometric changes.
+  vec2 meadow_max=irish_meadow_min+irish_meadow_span;
+  vec2 outside=max(max(irish_meadow_min-p.xz,p.xz-meadow_max),vec2(0.0));
+  float meadow_mix=1.0-smoothstep(0.0,160.0,length(outside));
+  vec2 meadow_uv=clamp((p.xz-irish_meadow_min)/irish_meadow_span,vec2(0),vec2(1));
+  vec4 meadow=texture(landcover_weights,(irish_meadow_origin+meadow_uv*(irish_meadow_size-1.0)+.5)/irish_atlas_size);
+  w=mix(w/max(.01,dot(w,vec4(1.0))),meadow/max(.01,dot(meadow,vec4(1.0))),meadow_mix);
+  float wet_field=smoothstep(-20.0,-12.0,p.x)*(1.0-smoothstep(135.0,200.0,p.x))*(1.0-smoothstep(95.0,140.0,abs(p.z)));
+  if(wet_field>0.0){
+   vec2 f=clamp((p.xz-irish_opening_min)/irish_opening_span,vec2(0),vec2(1));
+   vec4 local_cover=texture(landcover_weights,(irish_opening_origin+f*(irish_opening_size-1.0)+.5)/irish_atlas_size);
+   // Normalize both byte fields independently before their smooth blend.
+   w=mix(w/max(.01,dot(w,vec4(1.0))),local_cover/max(.01,dot(local_cover,vec4(1.0))),wet_field);
+  }
+ }else{
+  w=texture(landcover_weights,cover_field_uv(p));
+ }
  return w/max(.01,dot(w,vec4(1.0)));
 }
 vec3 cover_light_normal(vec3 p,vec3 source_normal,float distance_m){
@@ -55,6 +88,10 @@ vec3 macro_grade(vec3 base,vec3 p,float distance_m,bool web){
  float influence=mix(.17,.43,smoothstep(12.0,160.0,distance_m));
  vec3 c=base*(1.0+(.50*small+.50*broad)*influence);
  float lum=dot(c,vec3(.2126,.7152,.0722));
+ // Preserve the actual new green PBR sources rather than applying a
+ // whole-screen green tint. Macro scans contribute measured luminance,
+ // not brown albedo; maintain neutral renderer brightness calibration.
+ if(irish_opening_atlas){return mix(c,vec3(lum),web?.10:.06)*(web?.76:1.0);}
  // Irish low sunlight irradiance is still too strong in Compatibility;
  // retain neutral existing turf calibration, with no separate far-ring hue.
  if(web){

@@ -315,7 +315,10 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 		focal=skate.focal
 		near=.08
 		apply_cinematic_lens(real_dt,world,SkateCameraRig.FOCAL_MM,9.0,p,true,"SKATE_CAM",not initialized)
-		ensure_framed(p)
+		# The handheld rig owns pitch and horizon; the legacy direct-to-hub
+		# re-aim would defeat its ground composition after the lens update.
+		if SkateCameraRig.handheld_enabled():skate.refresh_handheld_frame(self,p)
+		else:ensure_framed(p)
 		initialized=true
 		return
 	if skate.active:skate.reset()

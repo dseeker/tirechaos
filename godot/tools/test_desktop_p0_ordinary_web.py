@@ -137,7 +137,7 @@ with tempfile.TemporaryDirectory() as tmp:
             d=wait('s.scene==="res://scenes/ring_toss.tscn" && s.qa_desktop_p0.state===0 && s.qa_desktop_p0.controls.timing_set_button.fully_visible',"ring-ready")
             # Narrow CSS is not synonymous with a narrow logical viewport.
             page.set_viewport_size({"width":800,"height":450})
-            d=after(d,'s.qa_desktop_p0.state===0',"ring-resize")
+            d=after(d,'s.qa_desktop_p0.state===0 && s.qa_desktop_p0.viewport[2]===800 && s.qa_desktop_p0.viewport[3]===450 && s.qa_desktop_p0.ring_reflow===true',"ring-resize")
             q=qa(d);v=q["viewport"]
             rows["ring-logical-narrow-qualified"]=(v[2]<900 and q["ring_reflow"]);persist()
             require(q["ring_reflow"]==(v[2]<900),"actual Ring reflow follows logical viewport")
@@ -177,13 +177,13 @@ with tempfile.TemporaryDirectory() as tmp:
             d=close(d,"instrument-off-pending")
             d=boot("instrument-off-compact-stock");policy(d,partial,partial)
             require(not qa(d)["instrument_active"],"saved OFF instrument remains OFF")
-            page.set_viewport_size({"width":960,"height":540});d=after(d,'s.state==="READY"',"compact-stock-resize")
+            page.set_viewport_size({"width":960,"height":540});d=after(d,'s.state==="READY" && s.qa_desktop_p0.viewport[2]===960 && s.qa_desktop_p0.viewport[3]===540 && s.qa_desktop_p0.stock_reflow===true',"compact-stock-resize")
             rows["compact-logical-qualified"]=(qa(d)["viewport"][2]<1160 and qa(d)["stock_reflow"]);persist()
             if qa(d)["viewport"][2]<1160:
                 require(qa(d)["stock_reflow"],"actual stock compact ownership")
                 for k in ("aim_slider","power_slider","launch_button"):require(controls(d)[k]["fully_visible"],"original compact control "+k)
             snap("05-stock-compact")
-            page.set_viewport_size({"width":1600,"height":900});d=after(d,'s.state==="READY"',"stock-wide-restored")
+            page.set_viewport_size({"width":1600,"height":900});d=after(d,'s.state==="READY" && s.qa_desktop_p0.viewport[2]===1600 && s.qa_desktop_p0.viewport[3]===900 && s.qa_desktop_p0.stock_reflow===false',"stock-wide-restored")
             d=menu(d,"disable-rest")
             for k in KEYS[1:]:d=choose(d,k,False)
             policy(d,off,partial);d=close(d,"all-off-pending")

@@ -12,8 +12,7 @@ const ROCK_HARD_PROTRUSION:=.18
 const ROCK_HARD_FOOTPRINT:=.25
 
 static func active(world:Node)->bool:
-	var args:=OS.get_cmdline_user_args()
-	if OS.has_feature("web") or OS.has_feature("mobile") or FLAG not in args or NEGATIVE in args:return false
+	if OS.has_feature("web") or OS.has_feature("mobile") or not ExperimentalFeatures.runtime_requested(&"irish_starter_hard_clearance") or not ExperimentalFeatures.unavailable_reason(&"irish_starter_hard_clearance").is_empty():return false
 	if not is_instance_valid(world) or not "biome" in world or int(world.get("biome"))!=0 or not "regional_profile" in world:return false
 	var profile:Variant=world.get("regional_profile")
 	if not profile is IrishRegionalTerrain or profile is IrishMappedTerrain:return false

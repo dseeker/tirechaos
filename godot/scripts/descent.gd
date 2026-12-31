@@ -1955,7 +1955,7 @@ func _record_sample() -> void:
 	var sample: Dictionary={"tire":tire.transform,"camera":camera.transform,"fov":camera.fov,"lens":camera.lens_snapshot(),"shot":camera.shot,"targets":{},"light_cartons":{},"fragments":{},"birds":{},"animals":{},"payload_count":powers.scraps.size(),"deformation":tire.deformation.snapshot(),"surface_transfer":tire_finish.snapshot()}
 	sample["route_rings"]=challenges.snapshot()
 	if is_instance_valid(world.scenery):sample["scenery"]=world.scenery.snapshot()
-	if biome==4: sample["lake"]=world.lake_snapshot()
+	if biome==4 or world.has_irish_meadow_water(): sample["lake"]=world.lake_snapshot()
 	if is_instance_valid(world.caldera_vfx):sample["thermal"]=[world.caldera_vfx.char_damage,world.caldera_vfx.heat_level]
 	if is_instance_valid(world.farm_props): sample["farm_sections"]=world.farm_props.snapshot()
 	for target in world.targets.get_children():
