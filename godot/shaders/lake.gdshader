@@ -73,8 +73,23 @@ void fragment() {
 		vec2 radial=p-hit.xy;
 		float r=length(radial);
 		float envelope=exp(-pow((r-age*2.9)/(.25+age*.5),2.0))*exp(-age*.90)*hit.w;
-		wave_slope+=normalize(radial+vec2(.0001))*sin((r-age*2.9)*14.0)*envelope*.26;
-		ringfoam=max(ringfoam, envelope*(.42+.58*sin(r*18.0-age*7.0))*exp(-age*.45));
+		if(meadow_water_art){
+			// Actual contact record creates a traveling normal wave, not a bright
+			// target painted on the water. Subtle refraction irregularity and
+			// a short-lived aerated splash center leave downstream ripples.
+			float az=atan(radial.y,radial.x);
+			float rr=r+.034*sin(az*5.0+age*2.3)+.018*sin(az*9.0-age*1.7);
+			float front=rr-age*2.9;
+			float swell=exp(-pow(front/(.24+age*.48),2.0))*exp(-age*.90)*hit.w;
+			float breakup=mix(.72,1.0,noise(p*5.2+vec2(age*.15,-age*.12)));
+			wave_slope+=normalize(radial+vec2(.0001))*sin(front*14.0)*swell*.20*breakup;
+			float aerated=exp(-r*r/((.16+age*.32)*(.16+age*.32)))*exp(-age*5.0)*hit.w;
+			float broken_crest=swell*max(0.0,sin(front*14.0))*.15*exp(-age*2.8)*breakup;
+			ringfoam=max(ringfoam,aerated*.55+broken_crest);
+		}else{
+			wave_slope+=normalize(radial+vec2(.0001))*sin((r-age*2.9)*14.0)*envelope*.26;
+			ringfoam=max(ringfoam, envelope*(.42+.58*sin(r*18.0-age*7.0))*exp(-age*.45));
+		}
 	}
 	float rough_noise=noise(p*3.2);
 	vec3 normal_w=normalize(vec3(wave_slope.x,1.0,wave_slope.y));
@@ -132,7 +147,7 @@ void fragment() {
 	float shoreline=(1.0-smoothstep(.04,.18,bathymetry))*smoothstep(.40,.68,noise(p*6.5+vec2(t*.06,-t*.04)));
 	// Quiet inland ponds do not carry a persistent bright surf ring.
 	// Actual tire contact waves keep their source-driven foam.
-	float foam=meadow_water_art?clamp(shoreline*.035+ringfoam*.38*mix(.45,1.0,noise(p*7.1+vec2(t*.3,-t*.16))),0.0,.84):clamp(shoreline*.75+ringfoam*.9,0.0,.9);
+	float foam=meadow_water_art?clamp(shoreline*.035+ringfoam*.32*mix(.38,1.0,noise(p*7.1+vec2(t*.3,-t*.16))),0.0,.84):clamp(shoreline*.75+ringfoam*.9,0.0,.9);
 	vec3 water=mix(refraction,reflection,fresnel);
 	// Small water glints, roughness-driven foam, not white geometric dots.
 	float glint=pow(max(0.0,dot(reflected_world,normalize(sun_direction))),160.0);

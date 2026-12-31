@@ -39,8 +39,19 @@ void fragment(){
   float d=length(p-impacts[i].xy);
   float r=d-age*2.7;
   float ring=exp(-r*r*11.0)*exp(-max(age,0.0)*1.5);
-  foam+=ring*(meadow_water_art?.24:.56);
-  n.xz+=normalize(p-impacts[i].xy+vec2(.001))*ring*.13;
+  if(meadow_water_art){
+   vec2 radial=p-impacts[i].xy;
+   float az=atan(radial.y,radial.x);
+   float rr=r+.034*sin(az*5.0+age*2.3)+.018*sin(az*9.0-age*1.7);
+   float swell=exp(-rr*rr*11.0)*exp(-max(age,0.0)*1.5);
+   float breakup=.85+.15*sin(p.x*7.1+p.y*5.7+age*2.);
+   float aerated=exp(-d*d/((.16+age*.32)*(.16+age*.32)))*exp(-age*5.);
+   foam+=aerated*.16+swell*max(0.0,sin(rr*14.))*breakup*.045*exp(-age*2.8);
+   n.xz+=normalize(radial+vec2(.001))*sin(rr*14.)*swell*.19*breakup;
+  }else{
+   foam+=ring*.56;
+   n.xz+=normalize(p-impacts[i].xy+vec2(.001))*ring*.13;
+  }
  }
  vec3 eye_world=normalize(CAMERA_POSITION_WORLD-wp);
  vec3 refl=reflect(-eye_world,normalize(n));
