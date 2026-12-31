@@ -2,6 +2,7 @@ class_name IrishYieldingProp
 extends CareerMovableProp
 ## Independent optional early Irish finite low yielding props.
 ## Existing stock cartons and generic moving props are untouched.
+const SourceProps=preload("res://scripts/irish_starter_source_props.gd")
 const REVIEW_FLAG:="--irish-yielding-props-review"
 const REVIEW_NEGATIVE:="--no-irish-yielding-props-review"
 const ROCK_PATH:="res://assets/models/photogrammetry_detail/rock_09.glb"
@@ -19,14 +20,14 @@ var foley_kind:=0
 var source_visual_hash:=""
 static func enabled()->bool:
 	return OS.get_name() in ["Windows","macOS","Linux"] and ExperimentalFeatures.runtime_requested(&"irish_yielding_props_review") and ExperimentalFeatures.unavailable_reason(&"irish_yielding_props_review").is_empty()
-static func recipe_allowed(id:String)->bool:return RECIPES.has(id)
+static func recipe_allowed(id:String)->bool:return RECIPES.has(id) or (SourceProps.enabled() and SourceProps.RECIPES.has(id))
 static func target_allowed(target:Node3D,id:String)->bool:
 	if not enabled() or not recipe_allowed(id) or not is_instance_valid(target):return false
 	var world:=target.get_parent().get_parent()
 	if not is_instance_valid(world) or not ("biome" in world) or int(world.get("biome"))!=0 or not world.get("regional_profile") is IrishRegionalTerrain:return false
 	var game:=world.get_parent()
 	return is_instance_valid(game) and "next_gen_career" in game and bool(game.next_gen_career)
-func label()->String:return str(RECIPES.get(recipe_id,{}).get("label","IRISH PROP"))
+func label()->String:return str(RECIPES.get(recipe_id,SourceProps.RECIPES.get(recipe_id,{})).get("label","IRISH PROP"))
 func _visual(mesh:Mesh,mat:Material,where:Vector3=Vector3.ZERO,scale_value:Vector3=Vector3.ONE)->MeshInstance3D:
 	var m:=MeshInstance3D.new();m.mesh=mesh;m.material_override=mat;m.position=where;m.scale=scale_value;add_child(m);return m
 func _plastic()->StandardMaterial3D:
@@ -71,7 +72,7 @@ func _bucket_wall()->ArrayMesh:
 func setup_recipe(id:String)->bool:
 	if not recipe_allowed(id):return false
 	recipe_id=id
-	var spec:Dictionary=RECIPES[id]
+	var spec:Dictionary=RECIPES.get(id,SourceProps.RECIPES.get(id,{}))
 	physical_size=spec.size;material_role=spec.material_role;foley_kind=spec.foley_kind
 	is_barrel=false;mass=spec.mass
 	center_of_mass_mode=RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM;center_of_mass=Vector3.ZERO
@@ -127,6 +128,12 @@ func setup_recipe(id:String)->bool:
 			asset.free()
 			source_visual_hash=ROCK_SHA
 			inertia=CareerMovableProp.box_inertia(mass,physical_size)
+		_:
+			var sourced:=SourceProps.make_visual_and_shape(id,self)
+			if sourced.is_empty():return false
+			shape=sourced.shape;physical_size=sourced.size;source_visual_hash=sourced.source_visual_hash
+			if id=="football":inertia=Vector3.ONE*(2.0/3.0*mass*pow(physical_size.x*.5,2.0))
+			else:inertia=CareerMovableProp.box_inertia(mass,physical_size)
 	if shape==null:return false
 	var c:=CollisionShape3D.new();c.shape=shape;add_child(c)
 	# Keep exact old light target source seat bottom = -.08 in parent local.
