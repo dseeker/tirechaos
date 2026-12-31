@@ -208,7 +208,7 @@
         }
       ],
       "metric_center": [
-        0.0,
+        0,
         0.149193212389946,
         0.00995078682899475
       ],
@@ -219,7 +219,7 @@
       ],
       "metric_min": [
         -0.171598300337791,
-        -7.9721212387085e-06,
+        -0.0000079721212387085,
         -0.158697217702866
       ],
       "metric_size": [
@@ -253,7 +253,7 @@
         }
       ],
       "metric_center": [
-        0.0,
+        0,
         0.14900167286396,
         0.00982950627803802
       ],
@@ -264,7 +264,7 @@
       ],
       "metric_min": [
         -0.17125092446804,
-        -5.28991222381592e-06,
+        -0.00000528991222381592,
         -0.157100006937981
       ],
       "metric_size": [
@@ -316,5 +316,41 @@
       "bytes": 33712,
       "sha256": "e7636a55596595dadc10a9d7537f9ecb55ceece271966ea04962b4dff03cf663"
     }
-  ]
+  ],
+  "actual_collision_vertex_audit": {
+    "engine": "Godot 4.8.stable.official.6b1d9928d",
+    "source_lod": 1,
+    "source_vertices": 3285,
+    "actual_side_rotation_radians": "PI/2 about X",
+    "side_rest_vertex_min_m": [
+      -0.171598300337791,
+      -0.173863425850868,
+      -0.00000797716984379804
+    ],
+    "side_rest_vertex_max_m": [
+      0.171598300337791,
+      0.158697202801704,
+      0.298394381999969
+    ],
+    "side_rest_vertex_center_m": [
+      0,
+      -0.00758311152458191,
+      0.149193197488785
+    ],
+    "side_rest_vertex_size_m": [
+      0.343196600675583,
+      0.332560628652573,
+      0.298402369022369
+    ],
+    "conservative_transformed_aabb_side_rest_size_m": [
+      0.343196600675583,
+      0.337296009063721,
+      0.298402369022369
+    ],
+    "aabb_overestimate_y_m": 0.00473538041114807,
+    "reason": "The angled handle's per-mesh AABB corners are not mesh vertices. Exact transformed vertex union controls the unchanged 3mm provenance gate and real convex solid envelope.",
+    "prior_actual_failed_run": 53035914714,
+    "source_geometry_rescaled": false,
+    "actual_source_geometry_sha256": "e2309672a42604e1b45bd4c9827ec58738dad4bbd706821d60032531f246343a"
+  }
 }
