@@ -1,0 +1,163 @@
+name: Held Irish inland water turbidity matched native and Compatibility
+on:
+  push:
+    branches:
+      - godot/future-irish-water-turbidity-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-irish-water-turbidity
+  cancel-in-progress: false
+env:
+  SOURCE: dbed33e389272d3764e73bd8b3ca452f2a203a46
+  SOURCE_TREE: 36fe02c92ca3aef9b41fd2da00f28c140f5cb654
+  QA_SOURCE: 311bf76d235836b52e5020301e39584179483124
+  QA_TREE: d248c6be6aa87bdd17d0d63407128ac086bcff26
+  QA_WORKFLOW: .github/workflows/held-irish-water-turbidity-qa.yml
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        arm: [stock, positive, negative]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-water-turbidity-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - name: Initialize exact held evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-irish-water-turbidity-$GITHUB_RUN_ID-${{ matrix.arm }}"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact source and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-water-turbidity-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$SOURCE^")" = 136e5366c567ebd2eca520925ed8165976100d95
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_meadow_water_turbidity_qa.gd godot/tools/verify_irish_meadow_water_turbidity.py | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/tests/irish_meadow_water_turbidity_qa.gd)" = 10672af6f6abc070fc6a655205dd7646a3f45e8f
+          test "$(git hash-object godot/tools/verify_irish_meadow_water_turbidity.py)" = d3adc755aa43a4b16662587ed2dd5aa74fa9c361
+          test "$(git hash-object godot/scripts/mountain_world.gd)" = 6350715789b4c57e5bde4c5d822319af002a7753
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = 0a3d49f3e317c36c4fb16351a2a6d8c58f210ee5
+          test "$(git hash-object godot/shaders/irish_meadow_brook_optical.gdshader)" = 2fc94c6290d1f317a9b06e8c4288df8b577baca2
+          test "$(git hash-object godot/shaders/irish_meadow_pond_optical.gdshader)" = f0fa9b137057688a1902c6be3fcc81476e9375fe
+          test "$(git hash-object godot/shaders/irish_meadow_pond_optical_web.gdshader)" = 09348763f5897ec4651588aabd395419b486983e
+          test "$(git hash-object godot/shaders/irish_meadow_water_turbidity.gdshaderinc)" = 4512568bfdfa0d86705ec912653354b0be5b4519
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Native X11 and independent CPU Vulkan device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/plush-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/packages.txt"
+      - name: Clean exact full source import and QA parsers
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          for f in tests/irish_meadow_water_turbidity_qa.gd scripts/mountain_world.gd scripts/experimental_features.gd;do
+            log="$RAW/parser-$(basename "$f").log"
+            if timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://$f" > "$log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" >> "$RAW/parser-exit.txt";test "$rc" = 0
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_meadow_water_turbidity.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual exact physical source route and native plus Compatibility optical cameras
+        timeout-minutes: 55
+        shell: bash
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          test "$ARM" = stock || test "$ARM" = positive || test "$ARM" = negative
+          flags=(--v04-world-preview --irish-rolling-meadows --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-living-meadow --skate-handheld-review --irish-meadow-water-art --irish-meadow-render-lod-review --irish-meadow-distance-habitat-review --irish-meadow-natural-banks --irish-meadow-pool-riffle --irish-meadow-wetbed-review --irish-meadow-water-optics-review --no-irish-meadow-afternoon-review --no-impact-physics-clock-review)
+          case "$ARM" in
+            positive) flags+=(--irish-meadow-water-turbidity-review);;
+            negative) flags+=(--irish-meadow-water-turbidity-review --no-irish-meadow-water-turbidity-review);;
+          esac
+          failed=0
+          for kind in headless native compatibility;do
+            P="$RUNNER_TEMP/water-turbidity-$kind-$ARM";D="$RAW/$kind/$ARM";mkdir -p "$P/data" "$P/config" "$P/cache" "$D"
+            printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+            cmd=("$GODOT_CI_BIN/godot" --path godot --audio-driver Dummy --fixed-fps 120 --script res://tests/irish_meadow_water_turbidity_qa.gd -- "${flags[@]}" --capture-dir="$D" --source-sha="$SOURCE" --turbidity-arm="$ARM")
+            if [[ "$kind" = headless ]];then
+              if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 300 "${cmd[0]}" --headless "${cmd[@]:1}" > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+            else
+              if [[ "$kind" = native ]];then renderer=(--rendering-method forward_plus --rendering-driver vulkan --gpu-index 0);else renderer=(--rendering-method gl_compatibility --rendering-driver opengl3);fi
+              if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 1360 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$D/xdpyinfo.log" "${cmd[0]}" "${renderer[@]}" --display-driver x11 --audio-driver Dummy --resolution 1280x720 "${cmd[@]:1}" > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+              if [[ "$kind" = native ]] && ! grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$D/run.log";then failed=1;fi
+              if [[ "$kind" = compatibility ]] && ! grep -Ei 'OpenGL.*(llvmpipe|Mesa)' "$D/run.log";then failed=1;fi
+            fi
+            echo "$rc" > "$D/exit"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:|^FAIL ' "$D/run.log";then failed=1;fi
+          done
+          test "$failed" = 0
+      - name: Final exact tracked source, even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-water-turbidity-${{ matrix.arm }}-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
