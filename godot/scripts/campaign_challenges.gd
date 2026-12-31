@@ -273,11 +273,17 @@ func _ramp_local_ground(game:Node3D,lx:float,lz:float)->float:
 	var h:float=game.world.surface_fx_height(q.x,q.z)
 	return ramp.to_local(Vector3(q.x,h,q.z)).y
 
+func _ramp_wing_width(lx:float,length:float,rear_width:float)->float:
+	# Modest approach footprint; broaden smoothly only where the authored
+	# central wedge actually rises toward its fixed rear crest.
+	return lerpf(2.4,rear_width,smoothstep(-length*.5,length*.5,lx))
+
 func _ramp_side_top(game:Node3D,lx:float,lz:float,length:float,half:float,crest:float,wing:float)->float:
+	var local_wing:=_ramp_wing_width(lx,length,wing)
 	var core:=lerpf(.04,crest,clampf((lx+length*.5)/length,0.,1.))
 	if absf(lz)<=half+.0001:return core
-	var t:=clampf((absf(lz)-half)/wing,0.,1.)
-	var edge:=signf(lz)*(half+wing)
+	var t:=clampf((absf(lz)-half)/local_wing,0.,1.)
+	var edge:=signf(lz)*(half+local_wing)
 	var lip:=_ramp_local_ground(game,lx,edge)+.008
 	if t>=.9999:return lip
 	# Match central top at its edge and taper to the real outer ground,
@@ -287,7 +293,7 @@ func _ramp_side_top(game:Node3D,lx:float,lz:float,length:float,half:float,crest:
 func _ramp_point(game:Node3D,lx:float,lz:float,length:float,half:float,crest:float,wing:float,apron:float)->Vector3:
 	var front:=-length*.5
 	var y:=0.
-	if absf(lz)>=half+wing-.0001:y=_ramp_local_ground(game,lx,lz)+.008
+	if absf(lz)>=half+_ramp_wing_width(lx,length,wing)-.0001:y=_ramp_local_ground(game,lx,lz)+.008
 	elif lx>=front-.0001:y=_ramp_side_top(game,lx,lz,length,half,crest,wing)
 	else:
 		var t:=clampf((lx-front+apron)/apron,0.,1.)
@@ -306,7 +312,7 @@ func _ramp_shoulder_plan(game:Node3D,length:float,width:float,crest:float,wing:f
 	var boundary:=PackedVector3Array()
 	var half:=width*.5
 	var front:=-length*.5
-	var outer:=half+wing
+	var front_outer:=half+_ramp_wing_width(front,length,wing)
 	# Side flanks, subdivided to seat to actual physical terrain. No
 	# duplicated central ramp triangles and no concealed collision walls.
 	for side in [-1,1]:
@@ -314,24 +320,29 @@ func _ramp_shoulder_plan(game:Node3D,length:float,width:float,crest:float,wing:f
 			var x0:=lerpf(front,length*.5,float(i)/6.)
 			var x1:=lerpf(front,length*.5,float(i+1)/6.)
 			for j in 4:
-				var z0:float=side*lerpf(half,outer,float(j)/4.)
-				var z1:float=side*lerpf(half,outer,float(j+1)/4.)
-				var lo:=minf(z0,z1);var hi:=maxf(z0,z1)
-				faces.append_array(_ramp_quad(_ramp_point(game,x0,lo,length,half,crest,wing,apron),_ramp_point(game,x1,lo,length,half,crest,wing,apron),_ramp_point(game,x0,hi,length,half,crest,wing,apron),_ramp_point(game,x1,hi,length,half,crest,wing,apron)))
-		for i in 7:boundary.append(_ramp_point(game,lerpf(front,length*.5,float(i)/6.),side*outer,length,half,crest,wing,apron))
+				var outer0:=half+_ramp_wing_width(x0,length,wing)
+				var outer1:=half+_ramp_wing_width(x1,length,wing)
+				var za0:float=side*lerpf(half,outer0,float(j)/4.)
+				var za1:float=side*lerpf(half,outer0,float(j+1)/4.)
+				var zb0:float=side*lerpf(half,outer1,float(j)/4.)
+				var zb1:float=side*lerpf(half,outer1,float(j+1)/4.)
+				faces.append_array(_ramp_quad(_ramp_point(game,x0,minf(za0,za1),length,half,crest,wing,apron),_ramp_point(game,x1,minf(zb0,zb1),length,half,crest,wing,apron),_ramp_point(game,x0,maxf(za0,za1),length,half,crest,wing,apron),_ramp_point(game,x1,maxf(zb0,zb1),length,half,crest,wing,apron)))
+		for i in 7:
+			var bx:=lerpf(front,length*.5,float(i)/6.)
+			boundary.append(_ramp_point(game,bx,side*(half+_ramp_wing_width(bx,length,wing)),length,half,crest,wing,apron))
 	# Short terrain-seated nose apron spans central width plus the side
 	# shoulders, explicitly easing the oblique front/side edge.
 	var zs:Array[float]=[]
-	for j in range(4,-1,-1):zs.append(-lerpf(half,outer,float(j)/4.))
+	for j in range(4,-1,-1):zs.append(-lerpf(half,front_outer,float(j)/4.))
 	zs.append_array([-half*.5,0.,half*.5,half])
-	for j in range(1,5):zs.append(lerpf(half,outer,float(j)/4.))
+	for j in range(1,5):zs.append(lerpf(half,front_outer,float(j)/4.))
 	for i in 2:
 		var x0:=lerpf(front-apron,front,float(i)/2.)
 		var x1:=lerpf(front-apron,front,float(i+1)/2.)
 		for j in range(zs.size()-1):
 			faces.append_array(_ramp_quad(_ramp_point(game,x0,zs[j],length,half,crest,wing,apron),_ramp_point(game,x1,zs[j],length,half,crest,wing,apron),_ramp_point(game,x0,zs[j+1],length,half,crest,wing,apron),_ramp_point(game,x1,zs[j+1],length,half,crest,wing,apron)))
 	for z in zs:boundary.append(_ramp_point(game,front-apron,z,length,half,crest,wing,apron))
-	for side in [-1,1]:boundary.append(_ramp_point(game,front-apron*.5,side*outer,length,half,crest,wing,apron))
+	for side in [-1,1]:boundary.append(_ramp_point(game,front-apron*.5,side*front_outer,length,half,crest,wing,apron))
 	var min_normal:=1.
 	var worst:Array=[]
 	var unsafe_count:=0
@@ -359,7 +370,7 @@ func _ramp_shoulder_plan(game:Node3D,length:float,width:float,crest:float,wing:f
 	if unsafe_count>0:reasons.append("invalid_actual_site")
 	if min_normal<.78:reasons.append("top_normal_below_.78")
 	if gap>.020:reasons.append("outer_lip_above_.02m")
-	var diagnostic:Dictionary={"wing_width_m":wing,"apron_length_m":apron,"triangle_count":faces.size()/3,
+	var diagnostic:Dictionary={"front_wing_width_m":2.4,"rear_wing_width_m":wing,"apron_length_m":apron,"triangle_count":faces.size()/3,
 		"actual_min_top_normal_y":min_normal,"worst_world_triangle":worst,"actual_max_lip_gap_m":gap,"worst_lip":worst_lip,
 		"unsafe_vertex_count":unsafe_count,"first_unsafe_world_point":first_unsafe,"reasons":reasons}
 	if not reasons.is_empty():return {"valid":false,"diagnostic":diagnostic}
@@ -371,7 +382,7 @@ func _add_irish_ramp_shoulders(game:Node3D,length:float,width:float,crest:float)
 	# genuinely shallow, safe, terrain-seated complete shoulder.
 	var plan:Dictionary={}
 	var diagnostics:Array[Dictionary]=[]
-	for wing in [2.4,3.2,4.0]:
+	for wing in [4.4,4.8,5.2,5.6]:
 		for apron in [1.6,2.4]:
 			var candidate:=_ramp_shoulder_plan(game,length,width,crest,wing,apron)
 			diagnostics.append(candidate.diagnostic)
@@ -395,7 +406,7 @@ func _add_irish_ramp_shoulders(game:Node3D,length:float,width:float,crest:float)
 	visual.mesh=mesh
 	visual.material_override=LabArena.material(Color("#647378"),.55,.72)
 	ramp.add_child(visual)
-	var receipt:Dictionary={"actual_wing_width_m":plan.wing_width,"actual_apron_length_m":plan.apron,"actual_triangles":plan.faces.size()/3,
+	var receipt:Dictionary={"actual_front_wing_width_m":2.4,"actual_wing_width_m":plan.wing_width,"actual_apron_length_m":plan.apron,"actual_triangles":plan.faces.size()/3,
 		"actual_min_top_normal_y":plan.min_top_normal_y,"actual_max_lip_gap_m":plan.max_lip_gap_m,
 		"actual_boundary_points":plan.boundary,"central_geometry_unchanged":true,"physical_shape":"ConcavePolygonShape3D","visual_collision_same_triangles":true}
 	ramp.set_meta("irish_starter_ramp_shoulders",receipt)
