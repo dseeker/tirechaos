@@ -29,6 +29,46 @@ var distance_damping_active:=false
 var mosaic_meadow_origin:=Vector2i.ZERO
 var mosaic_opening_origin:=Vector2i.ZERO
 var mosaic_aux_stats:Dictionary={}
+# Separate source-backed material field adapter. Existing habitat and
+# wetland weights/sampler remain unchanged. Two padded auxiliary atlas
+# bands carry actual shared field types and physical moisture.
+var field_material_active:=false
+var field_material_plan:RefCounted
+var field_material_source:=""
+var field_material_meadow_origin:=Vector2i.ZERO
+var field_material_opening_origin:=Vector2i.ZERO
+var field_material_stats:Dictionary={}
+func field_type_atlas(source:Node3D,actual_field:IrishHabitatMosaicField,origin:Vector2,extent:Vector2,size:Vector2i)->Image:
+	var out:=Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
+	var step:=extent/Vector2(size-Vector2i.ONE)
+	var type_counts:=Vector3i.ZERO
+	var grass_count:=0;var dirt_protected:=0;var wet_protected:=0;var no_field:=0
+	var moisture_min:=1.;var moisture_max:=0.
+	for j in size.y:
+		for i in size.x:
+			var p:=origin+Vector2(i,j)*step
+			if source.in_lake(p.x,p.y):wet_protected+=1;out.set_pixel(i,j,Color(0,0,0,0));continue
+			if source.surface_kind(p.x,p.y)!="GRASS":dirt_protected+=1;out.set_pixel(i,j,Color(0,0,0,0));continue
+			var types:Vector3=field_material_plan.call("sample_field_type",p)
+			var sum:float=types.x+types.y+types.z
+			if not is_finite(sum) or sum<.01:no_field+=1;out.set_pixel(i,j,Color(0,0,0,0));continue
+			types/=sum
+			# Actual terrain concavity and slope, dry bank distance, and
+			# the same shared broad turf vigor. Not colour-painted roads.
+			var h:float=profile.height(p.x,p.y)
+			var around:float=(profile.height(p.x-4.,p.y)+profile.height(p.x+4.,p.y)+profile.height(p.x,p.y-4.)+profile.height(p.x,p.y+4.))*.25
+			var trough:=smoothstep(.025,.27,around-h)
+			var grade:float=1.-source.normal_at(p.x,p.y).y
+			var wet_bank:=1.-smoothstep(1.,1.8,source.lake_distance(p.x,p.y))
+			var shared:Color=actual_field.sample(p,false)
+			var moisture:=clampf(.20+.43*shared.r+.25*trough+.20*wet_bank-.30*smoothstep(.018,.19,grade),0.,1.)
+			moisture_min=minf(moisture_min,moisture);moisture_max=maxf(moisture_max,moisture)
+			var winner:=0 if types.x>=types.y and types.x>=types.z else (1 if types.y>=types.z else 2)
+			type_counts[winner]+=1;grass_count+=1
+			out.set_pixel(i,j,Color(types.x,types.y,types.z,moisture))
+	field_material_stats[str(size)]={"grass":grass_count,"dirt_protected":dirt_protected,"wet_protected":wet_protected,"no_field":no_field,"grazed":type_counts.x,"rough":type_counts.y,"lush":type_counts.z,"moisture_min":moisture_min,"moisture_max":moisture_max}
+	return out
+
 # Physical wet substrate only, optional shader variant (stock samplers unchanged).
 var wetbed_active:=false
 var wetbed_sites:Array[Dictionary]=[]
@@ -142,7 +182,7 @@ func _copy_padded(dest:Image,src:Image,origin:Vector2i)->void:
 		dest.set_pixelv(origin+Vector2i(size.x,y),src.get_pixel(size.x-1,y))
 
 func configure_opening_fan(source:Node3D)->void:
-	wetbed_active=false;wetbed_sites.clear()
+	wetbed_active=false;wetbed_sites.clear();field_material_active=false;field_material_plan=null;field_material_source="";field_material_stats.clear()
 	if not profile is IrishRegionalTerrain or profile is IrishMappedTerrain or not ExperimentalFeatures.runtime_requested(&"irish_opening_habitat_review"):return
 	# One atlas, same linear non-mipped original weight sampler. Original
 	# apron bytes and both duplicated borders are left intact; new broad
@@ -168,6 +208,36 @@ func configure_opening_fan(source:Node3D)->void:
 			mosaic_opening_origin=Vector2i(1,base_height+meadow_size.y+3)
 			atlas_height+=meadow_size.y+OPENING_SIZE.y+4
 			distance_damping_active=true
+	var field_broad:Image
+	var field_near:Image
+	if ExperimentalFeatures.runtime_requested(&"irish_field_material_review") and ExperimentalFeatures.unavailable_reason(&"irish_field_material_review").is_empty():
+		var actual_field:IrishHabitatMosaicField=mosaic_field
+		if actual_field==null:
+			actual_field=IrishHabitatMosaicField.new()
+			if not actual_field.configure(source):actual_field=null
+		if actual_field!=null:
+			# Same source precedence as ecology. A mapped source only
+			# replaces procedural fields when actually available and valid;
+			# independently effective authored patchwork remains separate A/B.
+			var candidate:RefCounted
+			if ExperimentalFeatures.runtime_requested(&"irish_mapped_field_pattern_review") and ExperimentalFeatures.unavailable_reason(&"irish_mapped_field_pattern_review").is_empty() and ResourceLoader.exists("res://scripts/irish_mapped_field_pattern.gd"):
+				var mapped_script:=load("res://scripts/irish_mapped_field_pattern.gd") as Script
+				if mapped_script!=null:
+					var mapped:RefCounted=mapped_script.new()
+					if bool(mapped.call("configure",source,actual_field,false)):
+						candidate=mapped;field_material_source="mapped_wicklow_actual"
+			if candidate==null and ExperimentalFeatures.runtime_requested(&"irish_field_patchwork_review") and ExperimentalFeatures.unavailable_reason(&"irish_field_patchwork_review").is_empty():
+				var authored:=IrishFieldPatchwork.new()
+				if authored.configure(source,actual_field,false):
+					candidate=authored;field_material_source="authored_shared_patchwork"
+			if candidate!=null:
+				field_material_plan=candidate
+				field_broad=field_type_atlas(source,actual_field,meadow_min,meadow_span,meadow_size)
+				field_near=field_type_atlas(source,actual_field,OPENING_MIN,OPENING_SPAN,OPENING_SIZE)
+				field_material_meadow_origin=Vector2i(1,atlas_height+1)
+				field_material_opening_origin=Vector2i(1,atlas_height+meadow_size.y+3)
+				atlas_height+=meadow_size.y+OPENING_SIZE.y+4
+				field_material_active=true
 	opening_atlas=Image.create(maxi(maxi(base.x,OPENING_SIZE.x),meadow_size.x)+2,atlas_height,false,Image.FORMAT_RGBA8)
 	_copy_padded(opening_atlas,image,Vector2i.ONE)
 	_copy_padded(opening_atlas,whole_field,meadow_origin)
@@ -176,6 +246,10 @@ func configure_opening_fan(source:Node3D)->void:
 		_copy_padded(opening_atlas,broad_aux,mosaic_meadow_origin)
 		_copy_padded(opening_atlas,near_aux,mosaic_opening_origin)
 		print("IRISH MEADOW DISTANCE HABITAT auxiliary source ",mosaic_aux_stats)
+	if field_material_active:
+		_copy_padded(opening_atlas,field_broad,field_material_meadow_origin)
+		_copy_padded(opening_atlas,field_near,field_material_opening_origin)
+		print("IRISH FIELD MATERIAL actual source ",field_material_source," atlas ",field_material_stats)
 	if source.has_irish_meadow_water() and ExperimentalFeatures.runtime_requested(&"irish_meadow_wetbed_review") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_wetbed_review").is_empty():
 		var pond_rows:Array=source.regional_profile.meadow_pond_sites
 		# Three current authored pond sites; use the actual computed levels.
@@ -258,6 +332,9 @@ func weights(loc:Vector2,h:float,n:Vector3)->Color:
 	w/=w.x+w.y+w.z+w.w
 	return Color(w.x,w.y,w.z,w.w)
 func _shader(web:bool)->Shader:
+	if field_material_active:
+		if wetbed_active:return preload("res://shaders/irish_field_wetbed_web.gdshader") if web else preload("res://shaders/irish_field_wetbed.gdshader")
+		return preload("res://shaders/irish_field_landcover_web.gdshader") if web else preload("res://shaders/irish_field_landcover.gdshader")
 	if wetbed_active:return preload("res://shaders/irish_meadow_wetbed_web.gdshader") if web else preload("res://shaders/irish_meadow_wetbed.gdshader")
 	return preload("res://shaders/regional_landcover_web.gdshader") if web else preload("res://shaders/regional_landcover.gdshader")
 func material(web:bool)->ShaderMaterial:
@@ -302,6 +379,16 @@ func material(web:bool)->ShaderMaterial:
 		if not web:
 			mat.set_shader_parameter("normal_"+str(k),load(bases[k]+"_normal.jpg"))
 			mat.set_shader_parameter("orm_"+str(k),load(orm[k]))
+	if field_material_active:
+		mat.set_shader_parameter("irish_field_meadow_origin",Vector2(field_material_meadow_origin))
+		mat.set_shader_parameter("irish_field_opening_origin",Vector2(field_material_opening_origin))
+		if web:
+			# Existing actual PBR source maps already present in Web pack.
+			# Two true dry turf normals + roughness/AO, no new assets.
+			mat.set_shader_parameter("field_normal_0",load(bases[0]+"_normal.jpg"))
+			mat.set_shader_parameter("field_normal_1",load(bases[1]+"_normal.jpg"))
+			mat.set_shader_parameter("field_orm_0",load(orm[0]))
+			mat.set_shader_parameter("field_orm_1",load(orm[1]))
 	mat.set_shader_parameter("macro_15",load(t+"regional_aerial_15m_albedo.jpg"))
 	mat.set_shader_parameter("macro_90",load(t+"regional_aerial_90m_albedo.jpg"))
 	if wetbed_active:
