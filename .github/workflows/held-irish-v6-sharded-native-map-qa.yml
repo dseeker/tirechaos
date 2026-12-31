@@ -1,0 +1,251 @@
+name: Held Irish V6 exact native four-shard matched geography and tight current source
+on:
+  push:
+    branches:
+      - godot/future-irish-v6-sharded-native-map-20261231
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: held-irish-v6-sharded-native-map
+  cancel-in-progress: false
+env:
+  SOURCE: 9243cc6ec0f303fc1f1d193326f774a48c72cd5f
+  SOURCE_TREE: d9e58a3cd19f3aef60e408b78fc1b7de29e235c4
+  QA_SOURCE: 45a6c1f9780e344d55c7f564dd3f57b62aa73681
+  QA_TREE: b6107932964b5aa47fee3333c482620190704639
+  QA_WORKFLOW: .github/workflows/held-irish-v6-sharded-native-map-qa.yml
+jobs:
+  native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-v6-sharded-native-map-20261231'
+    name: native-${{ matrix.shard }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [opening, middle, far, new]
+    env:
+      SHARD: ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 42
+    steps:
+      - name: Initialize held raw and identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/irish-v6-map-$GITHUB_RUN_ID-$SHARD"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+          printf 'shard=%s\n' "$SHARD" >> "$RAW/identity.txt"
+          printf 'Held V6; V5 actual whole-map strict GREEN but editorial HOLD; near heading, swept bypass and tributary mask strict RED plus prior route/woodland parity RED remain unwaived.\n' > "$RAW/known-hold.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact runtime source and QA-only additions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-v6-sharded-native-map-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_v6_native_map_shard_qa.gd godot/tools/verify_irish_v6_native_map_sharded.py godot/tools/assemble_irish_v6_native_map_shards.py godot/tools/verify_irish_v6_native_map_shard.py godot/docs/IRISH-V6-NATIVE-MAP-SHARDS-QA.md godot/docs/IRISH-V6-NATIVE-MAP-REFERENCE.sha256 | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/tests/irish_v6_native_map_shard_qa.gd)" = b3abdfd657b7ff36b3ef536228a869bebda17535
+          test "$(git hash-object godot/tools/verify_irish_v6_native_map_sharded.py)" = c897434270d421171ea1075beeb295316a827630
+          test "$(git hash-object godot/tools/assemble_irish_v6_native_map_shards.py)" = 271a9f77b1309e8e59025321517f9df9be0c79fe
+          test "$(git hash-object godot/tools/verify_irish_v6_native_map_shard.py)" = b9c2051cd4eda7e0c011eeb7305ce5e007189064
+          test "$(git hash-object godot/docs/IRISH-V6-NATIVE-MAP-SHARDS-QA.md)" = 7a2637012a93de36e322abd5b1463d140ad19fe1
+          test "$(git hash-object godot/docs/IRISH-V6-NATIVE-MAP-REFERENCE.sha256)" = c6bc27dd4d48222fc4b34771b3074d10a9f5dfb7
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Download exact prior official native V5 reference
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: held-irish-v5-native-aggregate-raw
+          run-id: 53026473128
+          repository: dseeker/tirechaos
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/irish-v6-reference
+      - name: Independently verify immutable original native reference poses and pixels
+        shell: bash
+        run: |
+          set -euo pipefail
+          PRIOR="$RUNNER_TEMP/irish-v6-reference"
+          (cd "$PRIOR";sha256sum -c "$GITHUB_WORKSPACE/godot/docs/IRISH-V6-NATIVE-MAP-REFERENCE.sha256") | tee "$RAW/prior-sha256.log"
+          grep -Fx "source=ee978ee600d97f8a1b1b3482320bda0009437f78" "$PRIOR/identity.txt"
+          grep -Fx "head=015358c5082fe98004830fdce4491bad520503f4" "$PRIOR/identity.txt"
+          grep -Fx "run=53026473128" "$PRIOR/identity.txt"
+          cp -a "$PRIOR/v5" "$RAW/v5"
+          cp "$PRIOR/identity.txt" "$RAW/prior-identity.txt"
+      - name: Pinned Godot installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Native X11 and independent CPU Vulkan device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/plush-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/packages.txt"
+      - name: Clean exact full source import and actual QA parsers
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 480 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          if timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script res://tests/irish_v6_native_map_shard_qa.gd > "$RAW/parser.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/parser.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser.log"
+          python3 -m py_compile godot/tools/verify_irish_v6_native_map_sharded.py godot/tools/assemble_irish_v6_native_map_shards.py godot/tools/verify_irish_v6_native_map_shard.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual native geographic shard from current exact source
+        timeout-minutes: 28
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-starter-hard-clearance --irish-rolling-meadows --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-natural-banks --irish-meadow-render-lod-review --irish-meadow-water-art --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-distance-habitat-review --irish-starter-source-props --irish-starter-flat-cartons --irish-starter-ramp-shoulders --irish-far-geomorphology --irish-broad-field-habitat --irish-pasture-render-detail --no-irish-meadow-afternoon-review --irish-meadow-pool-riffle --irish-meadow-wetbed-review --irish-wildlife-pockets --irish-opengrass-renderer --skate-standoff-review --irish-opw-field-relief --irish-dense-habitat-corridors --irish-physical-woodland-corridors --no-impact-physics-clock-review --irish-opengrass-art-calibration --irish-opengrass-contact-calibration --irish-lower-brook-meander --irish-meadow-water-optics-review --irish-ramp-earth-skin-review --irish-field-patchwork-review --irish-clear-distance-fog-review --irish-mapped-field-pattern-review --irish-field-material-review --irish-dingle-skyline --impact-fixed-space-gate-review --irish-fixed-camera-presentation-review --skate-ready-operator-review --first-career-close-pair-review --irish-meadow-living-fauna-review --irish-opengrass-photoleaf-review --irish-opengrass-rich-near-canopy-review --irish-mapped-hedge-canopy-review --irish-actual-riparian-margin-review --irish-satellite-field-macro-review --irish-field-material-distance-review --skate-ready-hud-clearance-review --skate-swept-sidestep-review --irish-meadow-bank-surface-review --irish-meadow-bank-landforms --irish-meadow-tributary --irish-near-meadow-landforms --irish-glacial-meadow-relief --irish-meadow-water-turbidity-review)
+          P="$RUNNER_TEMP/irish-v6-map-native-$SHARD"
+          mkdir -p "$P/data" "$P/config" "$P/cache" "$RAW/v6"
+          printf '%s\n' "${flags[@]}" > "$RAW/v6/flags.txt"
+          if IRISH_MEADOW_VIEWS_ISOLATED=1 XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 1560 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$RAW/v6/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/irish_v6_native_map_shard_qa.gd -- "${flags[@]}" --meadow-view-reference="$RAW/v5/views.json" --meadow-view-dir="$RAW/v6" --meadow-view-arm=v6 --meadow-view-shard="$SHARD" --source-sha="$SOURCE" --trace="$RAW/v6/actual.jsonl" > "$RAW/v6/native.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/v6/native.exit";test "$rc" = 0
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$RAW/v6/native.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:|^FAIL ' "$RAW/v6/native.log"
+      - name: Independent actual shard original pixels and geographic scope
+        if: always()
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 godot/tools/verify_irish_v6_native_map_shard.py "$RAW" "$SOURCE" "$SHARD" 2>&1 | tee "$RAW/independent.log"
+      - name: Final exact tracked source, even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+          PRIOR="$RUNNER_TEMP/irish-v6-reference"
+          (cd "$PRIOR";sha256sum -c "$GITHUB_WORKSPACE/godot/docs/IRISH-V6-NATIVE-MAP-REFERENCE.sha256") > "$RAW/prior-final-sha256.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-v6-native-${{ matrix.shard }}-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  aggregate:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-v6-sharded-native-map-20261231'
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      MATRIX_RESULT: ${{ needs.native.result }}
+    steps:
+      - name: Initialize exact complete aggregation
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/irish-v6-map-aggregate-$GITHUB_RUN_ID"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\nmatrix_result=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$MATRIX_RESULT" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact source and independent aggregate tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tools/assemble_irish_v6_native_map_shards.py)" = 271a9f77b1309e8e59025321517f9df9be0c79fe
+          test "$(git hash-object godot/tools/verify_irish_v6_native_map_sharded.py)" = c897434270d421171ea1075beeb295316a827630
+          test "$(git hash-object godot/docs/IRISH-V6-NATIVE-MAP-REFERENCE.sha256)" = c6bc27dd4d48222fc4b34771b3074d10a9f5dfb7
+          sudo apt-get update -q
+          sudo apt-get install -y python3-pil
+          python3 -m py_compile godot/tools/assemble_irish_v6_native_map_shards.py godot/tools/verify_irish_v6_native_map_sharded.py
+      - name: Download all current native original shard artifacts separately
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: held-irish-v6-native-*-raw
+          path: ${{ runner.temp }}/irish-v6-shards
+          merge-multiple: false
+      - name: Mandatory independent complete original-pixel and runtime proof
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          python3 godot/tools/assemble_irish_v6_native_map_shards.py "$RUNNER_TEMP/irish-v6-shards" "$RAW" "$SOURCE" "$SOURCE_TREE" "$GITHUB_SHA" "$GITHUB_RUN_ID" godot/docs/IRISH-V6-NATIVE-MAP-REFERENCE.sha256 2>&1 | tee "$RAW/assembly.log"
+          asm=${PIPESTATUS[0]}
+          python3 godot/tools/verify_irish_v6_native_map_sharded.py "$RAW" "$SOURCE" "irish_starter_terrain_review,irish_starter_playfield,irish_yielding_props_review,first_career_impact_feedback,irish_starter_hard_clearance,irish_rolling_meadows,skate_handheld_review,irish_living_meadow,irish_opening_habitat_review,irish_meadow_daylight_review,irish_meadow_natural_banks,irish_meadow_render_lod_review,irish_meadow_water_art,irish_lush_pasture,irish_habitat_mosaic,irish_meadow_distance_habitat_review,irish_starter_source_props,irish_starter_flat_cartons,irish_starter_ramp_shoulders,irish_far_geomorphology,irish_broad_field_habitat,irish_pasture_render_detail,irish_meadow_pool_riffle,irish_meadow_wetbed_review,irish_wildlife_pockets,irish_opengrass_renderer,skate_standoff_review,irish_opw_field_relief,irish_dense_habitat_corridors,irish_physical_woodland_corridors,irish_opengrass_art_calibration,irish_opengrass_contact_calibration,irish_lower_brook_meander,irish_meadow_water_optics_review,irish_ramp_earth_skin_review,irish_field_patchwork_review,irish_clear_distance_fog_review,irish_mapped_field_pattern_review,irish_field_material_review,irish_dingle_skyline,impact_fixed_space_gate_review,irish_fixed_camera_presentation_review,skate_ready_operator_review,first_career_close_pair_review,irish_meadow_living_fauna_review,irish_opengrass_photoleaf_review,irish_opengrass_rich_near_canopy_review,irish_mapped_hedge_canopy_review,irish_actual_riparian_margin_review,irish_satellite_field_macro_review,irish_field_material_distance_review,skate_ready_hud_clearance_review,skate_swept_sidestep_review,irish_meadow_bank_surface_review,irish_meadow_bank_landforms,irish_meadow_tributary,irish_near_meadow_landforms,irish_glacial_meadow_relief,irish_meadow_water_turbidity_review" "80" 2>&1 | tee "$RAW/independent.log"
+          strict=${PIPESTATUS[0]}
+          printf 'matrix=%s\nassembly=%s\nstrict=%s\n' "$MATRIX_RESULT" "$asm" "$strict" > "$RAW/aggregate-status.txt"
+          test "$MATRIX_RESULT" = success && test "$asm" = 0 && test "$strict" = 0
+      - name: Final exact tracked source, even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-v6-native-aggregate-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+
