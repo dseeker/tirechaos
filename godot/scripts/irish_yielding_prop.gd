@@ -154,7 +154,7 @@ func _integrate_forces(state:PhysicsDirectBodyState3D)->void:
 		if not _is_actor(actor):continue
 		var imp:=state.get_contact_impulse(i);var j:=imp.length()
 		if not imp.is_finite() or j<.045 or j<=float(strongest.get("impulse_ns",0.0)):continue
-		var now:=Engine.get_physics_frames();var aid:=actor.get_instance_id()
+		var now:=_source_contact_clock_frame();var aid:=actor.get_instance_id()
 		if now-int(last_actor_ticks.get(aid,-999))<12:continue
 		var p:=state.get_contact_local_position(i);var other:=state.get_contact_collider_position(i);var normal:=state.get_contact_local_normal(i)
 		if not p.is_finite() or not other.is_finite() or not normal.is_finite() or absf(normal.length()-1.0)>.001:continue
@@ -164,10 +164,11 @@ func _integrate_forces(state:PhysicsDirectBodyState3D)->void:
 		var relative:=incoming-prev_v
 		if not incoming.is_finite() or relative.length()<1.2:continue
 		var e:=.5*(mass*actor.mass/(mass+actor.mass))*relative.length_squared()
-		strongest={"actor":actor,"direct":actor==source,"impulse_ns":j,"relative_energy_j":e,"relative_speed":relative.length(),"incoming":incoming,"contact":p,"local_contact":state.transform.affine_inverse()*p,"body_before":prev_v,"body_after":state.linear_velocity,"body_spin":state.angular_velocity,"pose":state.transform,"signed_gap_m":gap,"actual_physics_frame":now,"shape_index":state.get_contact_local_shape(i),"other_shape_index":state.get_contact_collider_shape(i),"evidence_type":"solver_manifold"}
+		strongest={"actor":actor,"direct":actor==source,"impulse_ns":j,"relative_energy_j":e,"relative_speed":relative.length(),"incoming":incoming,"contact":p,"local_contact":state.transform.affine_inverse()*p,"body_before":prev_v,"body_after":state.linear_velocity,"body_spin":state.angular_velocity,"pose":state.transform,"signed_gap_m":gap,"actual_physics_frame":Engine.get_physics_frames(),"shape_index":state.get_contact_local_shape(i),"other_shape_index":state.get_contact_collider_shape(i),"evidence_type":"solver_manifold"}
 	prev_v=state.linear_velocity;prev_w=state.angular_velocity
 	if is_instance_valid(source):prior_source_velocity=source.linear_velocity
 	if not strongest.is_empty():
-		last_actor_ticks[strongest.actor.get_instance_id()]=Engine.get_physics_frames()
+		last_actor_ticks[strongest.actor.get_instance_id()]=_source_contact_clock_frame()
+		if is_instance_valid(source) and source.has_meta("irish_fixed_space_active_step"):strongest["actual_simulation_step"]=_source_contact_clock_frame()
 		physical_contact_count+=1
 		_deliver.call_deferred(strongest)
