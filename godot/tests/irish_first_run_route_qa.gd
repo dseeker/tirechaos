@@ -14,9 +14,10 @@ func check(ok:bool,label:String)->void:
 	if not ok:failures+=1
 
 func options()->Dictionary:
-	var result:Dictionary={"heading":0,"expected_default_speed":12.0}
+	var result:Dictionary={"heading":0,"expected_default_speed":12.0,"flat_matrix_arm":"local"}
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--first-run-heading="):result.heading=arg.trim_prefix("--first-run-heading=").to_int()
+		if arg.begins_with("--flat-matrix-arm="):result.flat_matrix_arm=arg.trim_prefix("--flat-matrix-arm=")
 	return result
 
 func vec(v:Vector3)->Array:return [v.x,v.y,v.z]
@@ -33,12 +34,19 @@ func run()->void:
 	check(initial_digest=="absent","isolated fresh profile; no preexisting career file")
 	check(not FileAccess.file_exists("user://descent_career_v2.cfg.previous"),"no recovered profile")
 	check(not FileAccess.file_exists("user://descent_scores.cfg"),"no legacy entitlement profile")
+	if opts.flat_matrix_arm!="local":
+		check(opts.flat_matrix_arm in ["stock","positive","negative"] and "irish-flat-first-qa" in OS.get_environment("XDG_DATA_HOME") and not FileAccess.file_exists("user://tirechaos-settings.cfg"),"explicit isolated flat matrix arm and no saved settings")
 	game=load("res://scenes/descent_next_gen.tscn").instantiate()
 	root.add_child(game)
 	for i in 5:await physics_frame
 	if not is_instance_valid(game.world) or not is_instance_valid(game.tire):
 		check(false,"actual stage and physical tire failed to initialize");quit(1);return
 	check(game.next_gen_career and game.biome==0 and game.state=="READY","actual fresh Ireland career ready")
+	var p:Variant=game.world.regional_profile
+	var policy:Dictionary={"actual_rolling":p.rolling_meadows_active if p is IrishRegionalTerrain else false,"actual_flat":ExperimentalFeatures.runtime_requested(&"irish_starter_flat_cartons"),"rolling_cli":ExperimentalFeatures.cli_decision(&"irish_rolling_meadows"),"flat_cli":ExperimentalFeatures.cli_decision(&"irish_starter_flat_cartons")}
+	if opts.flat_matrix_arm!="local":
+		var expect:bool=opts.flat_matrix_arm=="positive"
+		check(policy.actual_rolling==expect and policy.actual_flat==expect and (policy.rolling_cli==null and policy.flat_cli==null if opts.flat_matrix_arm=="stock" else policy.rolling_cli==expect and policy.flat_cli==expect),"actual flat-and-rolling startup policy")
 	check(game.career.mode==0 and game.career.selected_id=="child_bike" and not game.career.progress.developer_sandbox,"actual clean child tire; no sandbox")
 	check(game.career.progress.available_tires()==["child_bike"],"only genuinely earned starter")
 	check(game.career_hits.hits.is_empty() and game.stage_score==0,"zero pre-launch hit ledger / score")
@@ -69,7 +77,8 @@ func run()->void:
 	for id in hits:
 		var hit:Dictionary=hits[id]
 		check(hit.speed_mps>=1.2 and hit.evidence_ns>0.0 and hit.launch==1,"physical credit %s"%id)
-	var out:Dictionary={"heading":opts.heading,"profile":str(game.world.regional_profile.get_script().resource_path) if game.world.regional_profile!=null else "compact","default_power_mps":initial_power,"launch_physics_tick":begin_tick,"physics_hz":Engine.physics_ticks_per_second,"start_position":vec(start),"observations":observations,"ledger":hits,"score":game.stage_score,"state":game.state,"save_before":initial_digest,"save_after":save_digest(),"checks":checks,"failures":failures}
+	if opts.flat_matrix_arm!="local":check(not FileAccess.file_exists("user://tirechaos-settings.cfg"),"route does not rewrite settings")
+	var out:Dictionary={"flat_matrix_arm":opts.flat_matrix_arm,"actual_flat_matrix_policy":policy,"heading":opts.heading,"profile":str(game.world.regional_profile.get_script().resource_path) if game.world.regional_profile!=null else "compact","default_power_mps":initial_power,"launch_physics_tick":begin_tick,"physics_hz":Engine.physics_ticks_per_second,"start_position":vec(start),"observations":observations,"ledger":hits,"score":game.stage_score,"state":game.state,"save_before":initial_digest,"save_after":save_digest(),"checks":checks,"failures":failures}
 	print("IRISH_FIRST_RUN_ROUTE "+JSON.stringify(out))
 	game.trace.close()
 	Engine.time_scale=1.0
