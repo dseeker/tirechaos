@@ -40,3 +40,6 @@ Explicit negatives override positives, saved choices and Web HUD review query. T
 
 ### Irish true-scale source pasture (held, default OFF)
 `--irish-lush-pasture` / `--no-irish-lush-pasture` requires `--irish-living-meadow`. Exact Tevy CC0 one-metre lawn patches, native LOD1 and compatibility LOD2, source flowers/side meadow vegetation and real visual tread contact. No new physics bodies or score writes. Source data/rights/import receipts: `docs/source/irish-mosaic-tevy-v1/`. Native actual editorial and gameplay qualification are separate; not a release claim. Saved OFF and explicit negative remain authoritative.
+
+### Irish contour habitat mosaic (held, default OFF)
+`--irish-habitat-mosaic` / `--no-irish-habitat-mosaic` also requires Living Meadow but is independent of the source pasture flag. The deterministic world-metre field R/G/B/A supplies irregular grass vigor, optional actual broken hedge corridor, dry river/pond bank and flower potential. Low flexible source hazel coppice follows terrain contour with accessible gaps; sedge/reed and meadow grass roots remain on actual dry ground. Rowan mature assets are not instantiated; no new solid tree or physics body. Native visual budget bounded850/680k; compatibility420/320k. Exact gameplay/source and editorial render qualification remain separate. Existing solid tree/collision and score authority unchanged.

@@ -39,6 +39,7 @@ var flocks_key:=Vector2i(-9999,-9999)
 var bird_anim_clock:=0.0
 var source_ok:=false
 var pasture:RefCounted
+var mosaic:Node3D
 
 static func allowed(land:Node3D)->bool:
 	return ExperimentalFeatures.runtime_requested(ID) and ExperimentalFeatures.unavailable_reason(ID).is_empty() and land.biome==0 and land.regional_profile is IrishRegionalTerrain and not land.regional_profile is IrishMappedTerrain
@@ -63,6 +64,11 @@ func configure(owner:Node3D,land:Node3D,low_budget:bool)->bool:
 	wing_meshes=[IrishMeadowButterfly.build_wing(0),IrishMeadowButterfly.build_wing(1)]
 	butterfly_body=IrishMeadowButterfly.build_body()
 	_build_clearance()
+	if ExperimentalFeatures.runtime_requested(&"irish_habitat_mosaic"):
+		var candidate:=preload("res://scripts/irish_habitat_mosaic.gd").new()
+		add_child(candidate)
+		if candidate.configure(world,self,low):mosaic=candidate
+		else:remove_child(candidate);candidate.free()
 	source_ok=true
 	_sync(Vector2(-12.0,0.0),true)
 	return true
@@ -302,6 +308,7 @@ func _sync(center:Vector2,force:bool)->void:
 	peak_count=maxi(peak_count,live_count);peak_triangles=maxi(peak_triangles,live_triangles)
 	peak_butterflies=maxi(peak_butterflies,live_butterflies)
 	_sync_scenic_birds(center)
+	if is_instance_valid(mosaic):mosaic.sync(center,force)
 
 func _sync_scenic_birds(center:Vector2)->void:
 	# Extra high corvids are explicitly scenic; the original swept physical
@@ -326,6 +333,7 @@ func step(dt:float,tire:Vector3,motion:float)->void:
 	if not source_ok:return
 	clock+=dt;sync_clock+=dt
 	if is_instance_valid(pasture):pasture.step(dt,tire,motion)
+	if is_instance_valid(mosaic):mosaic.step(dt,tire,motion)
 	var camera:=get_viewport().get_camera_3d()
 	var center:=Vector2(camera.global_position.x,camera.global_position.z) if is_instance_valid(camera) else Vector2(tire.x,tire.z)
 	if sync_clock>=.20 or camera_center.distance_to(center)>CELL:
@@ -349,4 +357,4 @@ func snapshot()->Dictionary:
 			var k:String=KINDS[int(models[row.id].role)]
 			kinds[k]=int(kinds.get(k,0))+1
 			if row.bank:wet+=1
-	return {"source_ok":source_ok,"lush_pasture":is_instance_valid(pasture),"live_cells":live.size(),"plants":live_count,"triangles":live_triangles,"kinds":kinds,"shore_plants":wet,"peak_plants":peak_count,"peak_triangles":peak_triangles,"roots_built":roots_built,"butterflies":live_butterflies,"wing_span_m":[.054,.04698],"peak_butterflies":peak_butterflies,"scenic_birds":birds.size(),"physical_birds":world.birds.size(),"world_wildlife":world.wildlife.size(),"physics_or_score_writes":0}
+	return {"source_ok":source_ok,"lush_pasture":is_instance_valid(pasture),"mosaic":mosaic.snapshot() if is_instance_valid(mosaic) else {},"live_cells":live.size(),"plants":live_count,"triangles":live_triangles,"kinds":kinds,"shore_plants":wet,"peak_plants":peak_count,"peak_triangles":peak_triangles,"roots_built":roots_built,"butterflies":live_butterflies,"wing_span_m":[.054,.04698],"peak_butterflies":peak_butterflies,"scenic_birds":birds.size(),"physical_birds":world.birds.size(),"world_wildlife":world.wildlife.size(),"physics_or_score_writes":0}
