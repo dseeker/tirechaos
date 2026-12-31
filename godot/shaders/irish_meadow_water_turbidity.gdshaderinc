@@ -7,6 +7,16 @@ const vec3 MEADOW_POND_EXTINCTION=vec3(5.2,3.8,5.6);
 const vec3 MEADOW_BROOK_EXTINCTION=vec3(4.5,3.15,4.7);
 const vec3 MEADOW_POND_SCATTER=vec3(.023,.055,.046);
 const vec3 MEADOW_BROOK_SCATTER=vec3(.024,.050,.043);
+// Actual staged GL lighting exposes much brighter diffuse sediment than
+// Forward+ at the same physical depth. Artist calibration of the same
+// positive turbid water only; native constants remain byte-identical.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+const vec3 MEADOW_COMPAT_POND_EXTINCTION=vec3(7.9,6.1,8.7);
+const vec3 MEADOW_COMPAT_BROOK_EXTINCTION=vec3(7.2,5.4,7.4);
+const vec3 MEADOW_COMPAT_POND_SCATTER=vec3(.008,.018,.016);
+const vec3 MEADOW_COMPAT_BROOK_SCATTER=vec3(.010,.020,.017);
+#endif
+
 float meadow_wave_hash(vec2 p){
  return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);
 }

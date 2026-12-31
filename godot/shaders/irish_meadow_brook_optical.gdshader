@@ -69,6 +69,9 @@ void fragment(){
 	float reflectance=.02037+.97963*pow(1.-cos_theta,5.);
 	vec3 absorption=meadow_turbidity_review?MEADOW_BROOK_EXTINCTION:vec3(1.10,1.65,2.40);
 	vec3 scatter=meadow_turbidity_review?MEADOW_BROOK_SCATTER:vec3(.025,.038,.023);
+	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	if(meadow_turbidity_review){absorption=MEADOW_COMPAT_BROOK_EXTINCTION;scatter=MEADOW_COMPAT_BROOK_SCATTER;}
+	#endif
 	vec4 underwater=meadow_actual_bed(SCREEN_UV,VERTEX,normal_w,bed,cos_theta,VIEW_MATRIX,INV_PROJECTION_MATRIX,INV_VIEW_MATRIX,absorption,scatter);
 	vec3 water=mix(underwater.rgb,sky*sky_energy,reflectance);
 	water+=vec3(.65,.56,.40)*pow(max(dot(refl,normalize(sun_direction)),0.),meadow_turbidity_review?52.:70.)*.12;
