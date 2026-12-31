@@ -30,15 +30,26 @@ static func rolling(x:float,z:float)->float:
 	# A riparian floodplain softens the field crests instead of making
 	# the water run on an isolated raised or deeply cut artificial shelf.
 	return envelope*(wave+hill+heave+small+hollows)*(1.-.86*valley_blend)
-static func pond_distance(p:Vector2,site:Dictionary)->float:
+static func natural_banks_allowed()->bool:
+	return allowed() and ExperimentalFeatures.runtime_requested(&"irish_meadow_natural_banks") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_natural_banks").is_empty()
+static func pond_distance(p:Vector2,site:Dictionary,natural:bool=false)->float:
 	var rel:Vector2=(p-Vector2(site.center))/Vector2(site.radii)
 	var angle:=atan2(rel.y,rel.x)
+	if natural:
+		# Individual broad bay, inward shoulder and lower lobe. Angles vary
+		# by site; no regular repeated teeth or trajectory-conditioned edits.
+		# The maximum boundary radius is <1.33; the same signed contour
+		# defines the bed, playable water query and canonical render mask.
+		var phase:=float(site.level)*.041+float(Vector2(site.center).x)*.013
+		var outline:=1.+.18*exp(8.*(cos(angle-phase)-1.))-.16*exp(10.*(cos(angle-phase-1.6)-1.))+.11*exp(6.*(cos(angle-phase-3.05)-1.))+.025*sin(angle*5.+.4)
+		return rel.length()/outline
 	# Match MountainWorld's actual existing water shader shoreline.
 	return rel.length()/(1.+.07*sin(angle*3.+float(site.level)*.041)+.04*cos(angle*5.-.8))
-static func pond_ground(original:float,p:Vector2,site:Dictionary)->float:
+static func pond_ground(original:float,p:Vector2,site:Dictionary,natural:bool=false)->float:
 	var center:Vector2=site.center;var radii:Vector2=site.radii
-	if absf(p.x-center.x)>radii.x*3.65 or absf(p.y-center.y)>radii.y*3.65:return original
-	var d:=pond_distance(p,site)
+	var cutoff:=4.4 if natural else 3.65
+	if absf(p.x-center.x)>radii.x*cutoff or absf(p.y-center.y)>radii.y*cutoff:return original
+	var d:=pond_distance(p,site,natural)
 	if d>=3.2:return original
 	var level:float=site.level
 	# Shallow physical basin, no invisible walls. Smooth shoulders blend
@@ -50,8 +61,14 @@ static func pond_ground(original:float,p:Vector2,site:Dictionary)->float:
 	return lerpf(bed,original,smoothstep(1.15,3.2,d))
 static func river_center(x:float)->float:
 	return 67.+22.*sin(x*.011+.7)+15.*sin(x*.024+.5)
-static func river_width(x:float)->float:
-	return 3.8+.65*sin(x*.022)+.35*cos(x*.039)
+static func river_width(x:float,side:float=0.,natural:bool=false)->float:
+	var base:=3.8+.65*sin(x*.022)+.35*cos(x*.039)
+	if not natural:return base
+	# Meandering pool/riffle pattern. Broad alternating bank pockets
+	# rather than parallel ribbons; grade and central stream bed retained.
+	var pools:=.64*sin(x*.015+1.2)+.36*cos(x*.027-.7)
+	var flank:=side*(.56*sin(x*.019+.5)+.22*cos(x*.039+1.2))
+	return clampf(base+pools+flank,2.4,6.1)
 static func river_envelope(x:float)->float:
 	return smoothstep(RIVER_START,RIVER_START+25.,x)*(1.-smoothstep(RIVER_END-32.,RIVER_END,x))
 static func river_level(x:float)->float:
@@ -59,17 +76,17 @@ static func river_level(x:float)->float:
 	# Existing broad descent datum decreases continuously across this brook.
 	# Locally varying stream gradient, never an uphill flowing water sheet.
 	return 9.+135.*(1.-.82*t-.18*smoothstep(.03,.94,t))-2.3
-static func river_water_width(x:float)->float:
-	return river_width(x)*smoothstep(RIVER_START+25.,RIVER_START+42.,x)*(1.-smoothstep(RIVER_END-48.,RIVER_END-32.,x))
-static func river_distance(x:float,z:float)->float:
-	var width:=river_water_width(x)
+static func river_water_width(x:float,side:float=0.,natural:bool=false)->float:
+	return river_width(x,side,natural)*smoothstep(RIVER_START+25.,RIVER_START+42.,x)*(1.-smoothstep(RIVER_END-48.,RIVER_END-32.,x))
+static func river_distance(x:float,z:float,natural:bool=false)->float:
+	var width:=river_water_width(x,signf(z-river_center(x)),natural)
 	if width<.25:return 999.
 	return absf(z-river_center(x))/width
-static func river_ground(original:float,x:float,z:float)->float:
+static func river_ground(original:float,x:float,z:float,natural:bool=false)->float:
 	if x<=RIVER_START or x>=RIVER_END:return original
 	var offset:=absf(z-river_center(x))
 	if offset>=RIVER_HALF_BANK:return original
-	var level:=river_level(x);var width:=river_width(x)
+	var level:=river_level(x);var width:=river_width(x,signf(z-river_center(x)),natural)
 	# Shallow centre .22m; broad grassy shoulders; actual geometry and collision
 	# height share these analytic values. Never alter tire force/velocity.
 	var bed:=level-.22*(1.-smoothstep(0.,width,offset))+.48*smoothstep(width,width+4.0,offset)

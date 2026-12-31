@@ -1,0 +1,149 @@
+{
+  "provider": "Tevy",
+  "model": "green-plastic-watering-can",
+  "source_page": "https://tevy.dev/models/green-plastic-watering-can",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "role": "finite empty watering can, side-resting",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal RGBA32, pngjs 7.0.0. Source dequantization and exact indices/node transforms; original alpha and nontransparent RGB unchanged. Only wholly transparent RGB in masked base-color atlases receives source-edge padding.",
+  "lods": [
+    {
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/green-plastic-watering-can/v1/lod0.glb",
+      "source_sha256": "4baa8eea3ee92f0daf94f2862e28851527d88b5870022011e4c7f4b0c5a0ae76",
+      "source_bytes": 63756,
+      "textures": [],
+      "source_triangle_count": 1054,
+      "source_meshes": [
+        {
+          "name": "watering_can",
+          "primitives": [
+            {
+              "triangles": 1054,
+              "vertex_count": 774,
+              "index_sha": "1f87ba13b49f8349b09da2a7a2d9317a5a18606c0eddc1e224b96df7818bcebc",
+              "position_sha": "7a9f5860418e668e9c71e09dee15396677607e60893a2c0a1e09bdc337a63544",
+              "material": "alley_pots"
+            }
+          ]
+        }
+      ],
+      "runtime": false
+    },
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/green-plastic-watering-can/v1/lod1.glb",
+      "source_sha256": "8b0ec009ed66c64303fd9f6b456aff304f743eb94441ef06b77ffef43b11d625",
+      "source_bytes": 28404,
+      "textures": [
+        {
+          "name": "alley_pots_normal_lod1",
+          "width": 192,
+          "height": 96,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "2e91d23ea83088a57b5ff025d0fc9fc6208c88d8aaf53ec5efe8edd024109505",
+          "source_ktx2_sha256": "83ac61d9637495e2132ca505d2699629076e04684649ab6f6c3b124b72087cb2",
+          "masked_source_color": false
+        },
+        {
+          "name": "alley_pots_color_lod1",
+          "width": 192,
+          "height": 96,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "8a28d0daa220063cc385ff7859441f3655e281dd81b25078aea8dfcf9e9c5726",
+          "source_ktx2_sha256": "c9d1f274c9565f6b82e533e8a1730af7dbc4a03f286bfd5f5d3a53f2eea5f0f0",
+          "masked_source_color": false
+        },
+        {
+          "name": "alley_pots_orm_lod1",
+          "width": 96,
+          "height": 48,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "9e6c7c37eaf2dd2d1b68ef0f3a17c409f83a991d4e165480aa55d7470c03d8f0",
+          "source_ktx2_sha256": "abc6d2833f8fdb2ff10b22d7c2d95d006e048eebf47eea0268737b69b5ce9434",
+          "masked_source_color": false
+        }
+      ],
+      "source_triangle_count": 520,
+      "source_meshes": [
+        {
+          "name": "watering_can",
+          "primitives": [
+            {
+              "triangles": 520,
+              "vertex_count": 515,
+              "index_sha": "7fb2ade7ec661cd91e3b27515f50962d258666823396b8700dc9a4f771b49473",
+              "position_sha": "919a8eefd29f3ef926ab1318a98eba29d6a6de3db62466a6ac553729c9e48f84",
+              "material": "alley_pots"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "b48f87b1b321d6b18cd237b8680a4078da82bf6e03644dc100ae412061446a6e",
+      "converted_bytes": 42260,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/green-plastic-watering-can/v1/lod2.glb",
+      "source_sha256": "52786b756003ed72a34a7515edae20ce03fa1831d7f3cfe2b1cb10d39d755a69",
+      "source_bytes": 13832,
+      "textures": [
+        {
+          "name": "alley_pots_normal_lod2",
+          "width": 96,
+          "height": 64,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "3b2e6ec1a5e08759eba13aa8c1f631b93d9688b44a2e8f0b6cd78eea9c331cdc",
+          "source_ktx2_sha256": "830e212bb1cd05d0644ad23a8a827254fe62e898ea873865aa6c383f9db1f3ba",
+          "masked_source_color": false
+        },
+        {
+          "name": "alley_pots_color_lod2",
+          "width": 96,
+          "height": 64,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "f341e680f944697e009bb57f89dfa466a6063dcb1c11dc52d31bcc7231f885d1",
+          "source_ktx2_sha256": "94dbd366c401ce088ba58c5bb58232eb35cdd117ed7034027a8c0fac99bfd07d",
+          "masked_source_color": false
+        },
+        {
+          "name": "alley_pots_orm_lod2",
+          "width": 48,
+          "height": 32,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "304bb9546e65f44302bad299883fc4514ffc34d8377b0467b61dbf115bbed4a0",
+          "source_ktx2_sha256": "2ceb902139865826bd530d9211a02f71311de3f6c04e7140ef4db103d66e3638",
+          "masked_source_color": false
+        }
+      ],
+      "source_triangle_count": 266,
+      "source_meshes": [
+        {
+          "name": "watering_can",
+          "primitives": [
+            {
+              "triangles": 266,
+              "vertex_count": 289,
+              "index_sha": "c7f1127141e901f3e82316582f5f9b3c266515e3ae81653903fcac20ec320b9b",
+              "position_sha": "9352891a71888e490c5e4d815c38805dc0040f605cd3ce9b4b5d7eaf95ea8d9a",
+              "material": "alley_pots"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "40791890741f910dd412011f22a03b204d8b2166aa3a2488a12795826937b41b",
+      "converted_bytes": 19684,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    }
+  ]
+}

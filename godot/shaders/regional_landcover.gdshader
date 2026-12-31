@@ -15,6 +15,7 @@ void fragment(){
  vec4 w=cover_weights(world_p);vec2 p=cover_domain(world_p.xz);
  vec2 a=terrain_uv(p,metric_scale.x,.17),b=terrain_uv(p,metric_scale.y,-.61),c=terrain_uv(p,metric_scale.z,1.17),d=terrain_uv(p,metric_scale.w,-.31);
  float dist=length(VERTEX);
+ w=meadow_distance_weights(w,world_p,dist);
  if(use_highland_light_field)NORMAL=normalize(mat3(VIEW_MATRIX)*cover_light_normal(world_p,world_n,dist));
  float fade=smoothstep(32.0,115.0,dist);
  float foot=1.0+8.0*smoothstep(12.0,85.0,dist);

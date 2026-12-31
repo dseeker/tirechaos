@@ -22,6 +22,13 @@ var meadow_size:=Vector2i.ZERO
 var meadow_min:=Vector2.ZERO
 var meadow_span:=Vector2.ZERO
 var meadow_source_stats:Dictionary={}
+# Optional shared, deterministic landscape habitat field. Ecology can use
+# the same instance, or instantiate the same source when art is disabled.
+var mosaic_field:IrishHabitatMosaicField
+var distance_damping_active:=false
+var mosaic_meadow_origin:=Vector2i.ZERO
+var mosaic_opening_origin:=Vector2i.ZERO
+var mosaic_aux_stats:Dictionary={}
 
 # Whole playable field: actual sampled geometry, physical surface and real
 # water distance when the separately authored meadow hydrology is active.
@@ -85,6 +92,41 @@ func habitat_field(source:Node3D,origin:Vector2,extent:Vector2,size:Vector2i)->I
 	meadow_source_stats[str(size)]={"grass":grass_count,"dirt":dirt_count,"invalid":invalid_count,"grass_max_earth":grass_weight_max,"dirt_mean_earth":dirt_weight_sum/maxi(1,dirt_count)}
 	return out
 
+# Actual auxiliary art mask in the existing weight atlas, no extra sampler.
+# R is the identical shared turf-vigor channel; G is deliberately zero
+# (never paint a proposed hedge). B protects the actual wet bank and bed,
+# extending ecology's dry-bank B with an actual distance-derived halo.
+func mosaic_aux_field(source:Node3D,origin:Vector2,extent:Vector2,size:Vector2i)->Image:
+	var out:=Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
+	var step:=extent/Vector2(size-Vector2i.ONE)
+	var pad:=maxf(step.x,step.y)+2.0
+	var probe_step:=2.0 if maxf(step.x,step.y)>=4.0 else 1.0
+	var radius:=ceili(pad/probe_step)
+	var model=IrishRegionalTerrain.MEADOWS
+	var wet_count:=0;var submerged_count:=0;var invalid:=0
+	for j in size.y:
+		for i in size.x:
+			var p:=origin+Vector2(i,j)*step
+			var shared:=mosaic_field.sample(p,false)
+			var d:float=source.lake_distance(p.x,p.y)
+			# Conservatively max-protect a full source visual cell around
+			# actual wet locations, including all four corners of a sampled
+			# brook texel. Only potential real shoreline posts need the
+			# extra source read; never extrapolate a fictional wet ribbon.
+			var river_end_margin:bool=source.has_irish_meadow_water() and d>=999.0 and p.x>=model.RIVER_START-pad and p.x<=model.RIVER_END+pad and absf(p.y-model.river_center(clampf(p.x,model.RIVER_START,model.RIVER_END)))<=model.RIVER_HALF_BANK+pad
+			if d<6.0 or river_end_margin:
+				for ix in range(-radius,radius+1):
+					for iz in range(-radius,radius+1):
+						d=minf(d,source.lake_distance(p.x+ix*probe_step,p.y+iz*probe_step))
+			var wet:=maxf(shared.b,1.0-smoothstep(1.35,2.1,d))
+			if source.in_lake(p.x,p.y):
+				wet=1.0;submerged_count+=1
+			if wet>.001:wet_count+=1
+			if not is_finite(shared.r+shared.a+wet):invalid+=1
+			out.set_pixel(i,j,Color(shared.r,0.0,wet,shared.a))
+	mosaic_aux_stats[str(size)]={"wet_protected_posts":wet_count,"submerged_posts":submerged_count,"invalid":invalid}
+	return out
+
 func _copy_padded(dest:Image,src:Image,origin:Vector2i)->void:
 	var size:=src.get_size()
 	dest.blit_rect(src,Rect2i(Vector2i.ZERO,size),origin)
@@ -108,10 +150,28 @@ func configure_opening_fan(source:Node3D)->void:
 	var base:=image.get_size()
 	meadow_origin=Vector2i(1,base.y+3)
 	opening_origin=Vector2i(1,base.y+meadow_size.y+5)
-	opening_atlas=Image.create(maxi(maxi(base.x,OPENING_SIZE.x),meadow_size.x)+2,base.y+meadow_size.y+OPENING_SIZE.y+6,false,Image.FORMAT_RGBA8)
+	var base_height:=base.y+meadow_size.y+OPENING_SIZE.y+6
+	var atlas_height:=base_height
+	var broad_aux:Image
+	var near_aux:Image
+	if ExperimentalFeatures.runtime_requested(&"irish_meadow_distance_habitat_review") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_distance_habitat_review").is_empty():
+		var candidate:=IrishHabitatMosaicField.new()
+		if candidate.configure(source):
+			mosaic_field=candidate
+			broad_aux=mosaic_aux_field(source,meadow_min,meadow_span,meadow_size)
+			near_aux=mosaic_aux_field(source,OPENING_MIN,OPENING_SPAN,OPENING_SIZE)
+			mosaic_meadow_origin=Vector2i(1,base_height+1)
+			mosaic_opening_origin=Vector2i(1,base_height+meadow_size.y+3)
+			atlas_height+=meadow_size.y+OPENING_SIZE.y+4
+			distance_damping_active=true
+	opening_atlas=Image.create(maxi(maxi(base.x,OPENING_SIZE.x),meadow_size.x)+2,atlas_height,false,Image.FORMAT_RGBA8)
 	_copy_padded(opening_atlas,image,Vector2i.ONE)
 	_copy_padded(opening_atlas,whole_field,meadow_origin)
 	_copy_padded(opening_atlas,near_field,opening_origin)
+	if distance_damping_active:
+		_copy_padded(opening_atlas,broad_aux,mosaic_meadow_origin)
+		_copy_padded(opening_atlas,near_aux,mosaic_opening_origin)
+		print("IRISH MEADOW DISTANCE HABITAT auxiliary source ",mosaic_aux_stats)
 	print("IRISH MEADOW HABITAT source ",meadow_source_stats," atlas ",opening_atlas.get_size())
 
 # Independent visual-only daylight candidate. Preserve the existing
@@ -203,6 +263,10 @@ func material(web:bool)->ShaderMaterial:
 		mat.set_shader_parameter("irish_meadow_size",Vector2(meadow_size))
 		mat.set_shader_parameter("irish_meadow_min",meadow_min)
 		mat.set_shader_parameter("irish_meadow_span",meadow_span)
+		if distance_damping_active:
+			mat.set_shader_parameter("irish_distance_earth_damping",true)
+			mat.set_shader_parameter("irish_mosaic_meadow_origin",Vector2(mosaic_meadow_origin))
+			mat.set_shader_parameter("irish_mosaic_opening_origin",Vector2(mosaic_opening_origin))
 	mat.set_shader_parameter("landcover_min",lower)
 	mat.set_shader_parameter("landcover_span",span)
 	mat.set_shader_parameter("landcover_size",Vector2(image.get_size()))

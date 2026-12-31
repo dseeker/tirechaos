@@ -52,13 +52,17 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"trial_run_hud_review","Trials • clear-view live telemetry","Optional compact lower-side live speed, peak, objective and camera telemetry; existing aim, result, score and navigation remain.",false,Support.ANY,["--trial-run-hud-review"],["--no-trial-run-hud-review"]),
 			Definition.new(&"ring_compact_loft_hud","Ring Toss • compact loft controls","Reflow existing manual Ring Toss loft controls below the power meter at narrow logical widths; stock controls and score retained.",false,Support.ANY,["--ring-compact-loft-hud"],["--no-ring-compact-loft-hud"]),
 			Definition.new(&"irish_opening_habitat_review","Ireland • whole-map meadow habitat","Source-green metric PBR ground, terrain-responsive moisture and actual exposed soil. Existing geometry, surface physics and scoring unchanged; restart to change.",false,Support.ANY,["--irish-opening-habitat-review","--irish-meadow-habitat-art"],["--no-irish-opening-habitat-review","--no-irish-meadow-habitat-art"],[],["res://assets/irish_meadow_material/grass001_albedo.jpg","res://assets/irish_meadow_material/grass001_normal.jpg","res://assets/irish_meadow_material/grass001_orm.jpg"]),
+			Definition.new(&"irish_meadow_distance_habitat_review","Ireland • natural distant pasture","Continuously reduce far periodic exposed-earth contrast using the shared natural habitat field. Exact close physical dirt and actual wet beds/banks retained. Requires whole-map meadow habitat; restart to change.",false,Support.ANY,["--irish-meadow-distance-habitat-review"],["--no-irish-meadow-distance-habitat-review"]),
 			Definition.new(&"irish_meadow_daylight_review","Ireland • meadow daylight","Separate neutral daylight and lighter natural aerial haze, retaining actual HDR panorama and solar direction. Restart to change.",false,Support.ANY,["--irish-meadow-daylight-review"],["--no-irish-meadow-daylight-review"]),
 			Definition.new(&"irish_starter_terrain_review","Ireland • rolling starter terrain","Optional desktop physical opening relief: gentle branching grass swales, asymmetric banks and natural knolls. Existing tire physics and score rules retained; restart to change.",false,Support.DESKTOP,["--irish-starter-terrain-review"],["--no-irish-starter-terrain-review"]),
 			Definition.new(&"irish_yielding_props_review","Irish Meadows • yielding starter props","Use distinct low finite wood, pail, fruit and stone recipes in approved starter sites. Existing tire physics and score rules retained; restart to change.",false,Support.DESKTOP,["--irish-yielding-props-review"],["--no-irish-yielding-props-review"],[],["res://assets/models/photogrammetry_detail/rock_09.glb"]),
+			Definition.new(&"irish_starter_source_props","Ireland • varied scanned yard objects","Optional actual CC0 source empty enamel cups and side-resting watering cans in peripheral starter pockets; requires yielding props review. Restart to change.",false,Support.DESKTOP,["--irish-starter-source-props"],["--no-irish-starter-source-props"],[],["res://assets/models/irish_starter_source_props/football/football_lod1.glb","res://assets/models/irish_starter_source_props/enamel-tin-cup/enamel-tin-cup_lod1.glb","res://assets/models/irish_starter_source_props/takeaway-coffee-cup/takeaway-coffee-cup_lod1.glb","res://assets/models/irish_starter_source_props/green-plastic-watering-can/green-plastic-watering-can_lod1.glb"]),
 			Definition.new(&"irish_rolling_meadows","Ireland • rolling meadow landscape","Optional whole-map physical hills, asymmetric contours and shallow streams/ponds through the regional Irish descent. Existing starter terrain and score rules retained; restart to change.",false,Support.ANY,["--irish-rolling-meadows"],["--no-irish-rolling-meadows"]),
+			Definition.new(&"irish_meadow_natural_banks","Ireland • natural irregular banks","Optional physically aligned pond bays, asymmetric brook pools and shallow irregular wetland edges. Requires rolling meadow landscape; restart to change.",false,Support.ANY,["--irish-meadow-natural-banks"],["--no-irish-meadow-natural-banks"]),
 			Definition.new(&"irish_meadow_render_lod_review","Ireland • whole-map visual terrain detail","4m playable visual terrain and exact 2m wetland tiles; preserves physical terrain, collision, original apron and visual seams. Restart to change.",false,Support.ANY,["--irish-meadow-render-lod-review"],["--no-irish-meadow-render-lod-review"]),
 			Definition.new(&"irish_meadow_water_art","Ireland • natural shallow water","Opt-in subdued freshwater reflections, shallow bed transmission and actual impact rings; no constant white foam on still pond banks. Water geometry, contacts and spray remain unchanged.",false,Support.ANY,["--irish-meadow-water-art"],["--no-irish-meadow-water-art"]),
 			Definition.new(&"irish_starter_hard_clearance","Ireland • approachable opening obstacles","Keep initial starter routes open by moving hard barriers and heavy wildlife onto adjacent flanks. Requires the starter playfield; normal collision and scoring stay unchanged.",false,Support.DESKTOP,["--irish-starter-hard-clearance"],["--no-irish-starter-hard-clearance"]),
+			Definition.new(&"irish_starter_flat_cartons","Ireland • low folded starter packs","Optional lower and lighter physical cardboard packs in the early Irish field. Real solver contacts and fragment mass remain authoritative; later cartons are unchanged.",false,Support.ANY,["--irish-starter-flat-cartons"],["--no-irish-starter-flat-cartons"]),
 			Definition.new(&"irish_starter_playfield","Irish Meadows • approachable starter field","Adds separate authored reachable light-prop pockets near the first ordinary career descent. Existing route, tire physics, terrain and scoring stay authoritative.",false,Support.ANY,["--irish-starter-playfield"],["--no-irish-starter-playfield"])
 		]
 	return _items
@@ -83,11 +87,15 @@ static func validate(values:Dictionary)->Dictionary:
 static func _dependency(id:StringName)->StringName:
 	if id==&"material_shard_tier":return &"surface_fx_textured"
 	if id==&"irish_lush_pasture" or id==&"irish_habitat_mosaic":return &"irish_living_meadow"
+	if id==&"irish_meadow_distance_habitat_review":return &"irish_opening_habitat_review"
+	if id==&"irish_starter_source_props":return &"irish_yielding_props_review"
 	return &""
 
 static func _dependency_reason(id:StringName)->String:
 	if id==&"material_shard_tier":return "Enable Textured surface and contact effects first • saved fragment choice is retained"
 	if _dependency(id)==&"irish_living_meadow":return "Enable Ireland Living Meadow first • saved habitat choice is retained"
+	if _dependency(id)==&"irish_opening_habitat_review":return "Enable Ireland whole-map meadow habitat first • saved distance art choice is retained"
+	if _dependency(id)==&"irish_yielding_props_review":return "Enable Irish yielding starter props first • saved source-object choice is retained"
 	return ""
 
 static func begin_session(values:Dictionary)->void:
@@ -130,7 +138,7 @@ static func unavailable_reason(id:StringName)->String:
 	var spec:=find(id)
 	if spec==null:return "Unknown feature"
 	var web:=OS.has_feature("web")
-	if id in [&"irish_starter_terrain_review",&"irish_yielding_props_review",&"irish_starter_hard_clearance"] and OS.has_feature("mobile"):return "Desktop-only terrain review • mobile keeps the existing world"
+	if id in [&"irish_starter_terrain_review",&"irish_yielding_props_review",&"irish_starter_source_props",&"irish_starter_hard_clearance"] and OS.has_feature("mobile"):return "Desktop-only terrain review • mobile keeps the existing world"
 	var renderer:=RenderingServer.get_current_rendering_method()
 	var forward:=renderer=="forward_plus" or DisplayServer.get_name()=="headless"
 	if spec.support in [Support.DESKTOP,Support.FORWARD_PLUS,Support.TERRAIN3D,Support.VOXEL] and web:

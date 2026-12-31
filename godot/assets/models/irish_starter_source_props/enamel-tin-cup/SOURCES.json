@@ -1,0 +1,149 @@
+{
+  "provider": "Tevy",
+  "model": "enamel-tin-cup",
+  "source_page": "https://tevy.dev/models/enamel-tin-cup",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "role": "small empty enamel vessel",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal RGBA32, pngjs 7.0.0. Source dequantization and exact indices/node transforms; original alpha and nontransparent RGB unchanged. Only wholly transparent RGB in masked base-color atlases receives source-edge padding.",
+  "lods": [
+    {
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/enamel-tin-cup/v1/lod0.glb",
+      "source_sha256": "4a9e61a3babb464312e81f22bd54c09d320aaa8341984823fab0b34f09629223",
+      "source_bytes": 42608,
+      "textures": [],
+      "source_triangle_count": 1212,
+      "source_meshes": [
+        {
+          "name": "tin_cup",
+          "primitives": [
+            {
+              "triangles": 1212,
+              "vertex_count": 771,
+              "index_sha": "1a021d66f8ccaa1f6afcfaac5cb3ba0876e5b76ea2b794bccbd44b6a3a5b21ec",
+              "position_sha": "43897dd47e55cd26f29aa40f0c500eeef133b00e37a05be39f576be2e4f4e8c2",
+              "material": "food_tin_cup_0"
+            }
+          ]
+        }
+      ],
+      "runtime": false
+    },
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/enamel-tin-cup/v1/lod1.glb",
+      "source_sha256": "9d2bd9fa9f1d477dea0c8e83a39320ba7cf617b00f76aead495f120f44a74196",
+      "source_bytes": 19812,
+      "textures": [
+        {
+          "name": "food_tin_cup1_normal",
+          "width": 128,
+          "height": 128,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "835ff6e3afe178e99539f9b40b1c40bc1efb780bc8cea84e96c07c40c746876a",
+          "source_ktx2_sha256": "9795934d3e9b9e87edacada0456571b8ecef97c7a0c3de9a5dc50fe126e12dc6",
+          "masked_source_color": false
+        },
+        {
+          "name": "food_tin_cup1_orm",
+          "width": 64,
+          "height": 64,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "4c67421eada5bf10ad2547182db3345d60bedf4ab314096e2b5707b39ae04c19",
+          "source_ktx2_sha256": "98b3671422d5606d734aa138797d2b1386e90ddbe5af600d96dd5357253527b5",
+          "masked_source_color": false
+        },
+        {
+          "name": "food_tin_cup1_color",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "b97a0dd4c29b6765a676a3b7dd8a8361460ee20305ea5c3b1b56032c7e43c984",
+          "source_ktx2_sha256": "101178f5f78f464e8c5055f9f35811cb273a94ac3ae47e0336f2009e47244566",
+          "masked_source_color": false
+        }
+      ],
+      "source_triangle_count": 608,
+      "source_meshes": [
+        {
+          "name": "tin_cup",
+          "primitives": [
+            {
+              "triangles": 608,
+              "vertex_count": 403,
+              "index_sha": "2b259d3244dfed47ecdb0b93f37ef68f83bd8df3ecd50bbb71d01934598b7cbb",
+              "position_sha": "3f8da6a93cc0020005bda789ab23a474a9bf7216f56007ba1f56a6d1e41907bd",
+              "material": "food_tin_cup_1"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "08ad451126aaf39bc0bba59491cb05042b1220b62e6ab38086a9db0f4f7d9a6b",
+      "converted_bytes": 47256,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/enamel-tin-cup/v1/lod2.glb",
+      "source_sha256": "b5ce16ba955544bbe3bf050957210ad80dec0620027a8e90861d13e1590dd574",
+      "source_bytes": 11288,
+      "textures": [
+        {
+          "name": "food_tin_cup2_normal",
+          "width": 64,
+          "height": 64,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "33b0291702ea3ad79fce5290dc67e7addaaeb199b2bfa8f189f2f3e72d8538e7",
+          "source_ktx2_sha256": "9258c2c131fbd4bd2f743b14ac4874dd867bb99792728e840c604d92836a9170",
+          "masked_source_color": false
+        },
+        {
+          "name": "food_tin_cup2_orm",
+          "width": 32,
+          "height": 32,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "4b2a729ec8da58bf3622f4ecf37c36a0b5f74087fda62a3f978e3e4a3a03d076",
+          "source_ktx2_sha256": "aea416adf4c10029b15b37ea8c01089acf6acb778a538dc5bcd3cbb0956e1bb1",
+          "masked_source_color": false
+        },
+        {
+          "name": "food_tin_cup2_color",
+          "width": 128,
+          "height": 128,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "21dca7c7bde58c7a1d87839a2d300310d2ec959e835c6bb5c3a4fb086e897ab3",
+          "source_ktx2_sha256": "ae6ddda4793bae6636f9257373e9ff648722b332596e6b1e2796f2a9630b8305",
+          "masked_source_color": false
+        }
+      ],
+      "source_triangle_count": 336,
+      "source_meshes": [
+        {
+          "name": "tin_cup",
+          "primitives": [
+            {
+              "triangles": 336,
+              "vertex_count": 234,
+              "index_sha": "71747c455ab6cd2adc52e181aca7d4891ec103134907f9fcb06d4646f116641e",
+              "position_sha": "a1d0ce27fa4eb40994322b40490e8f4f23e0cc7761cc0ab78d76475c5ab9a4b6",
+              "material": "food_tin_cup_2"
+            }
+          ]
+        }
+      ],
+      "converted_sha256": "4a6a0477540027c353f0c21b4424a96290191c7d117b997ce6dc0bac0ac4f8c0",
+      "converted_bytes": 19972,
+      "runtime": true,
+      "geometry_and_nodes_match": true
+    }
+  ]
+}

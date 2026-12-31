@@ -3,6 +3,7 @@ extends RefCounted
 ## Optional authored early field of genuine light targets. Stable locations
 ## independent of the selected tire, launch heading, trajectory and score.
 ## No barriers, rails, guided motion, guaranteed contacts or altered ground.
+const SourceProps=preload("res://scripts/irish_starter_source_props.gd")
 const PROP_RADIUS_M:=.43
 const GROUP_CAPS:=[7,6,6,9]
 # Separate irregular approachable pockets, with clear open gaps. Coordinates
@@ -181,7 +182,8 @@ static func build(world:MountainWorld,protected_rings:Array[Vector3])->Dictionar
 			t.target_id=id;t.name=id
 			# Recipe is merely a pre-add design label. Separate independently
 			# qualified physics flag owns whether it remains a real carton.
-			t.set_meta("irish_yielding_recipe",str(recipe[1]))
+			var actual_recipe:=SourceProps.replacement(str(recipe[1]),p,index-1,false)
+			t.set_meta("irish_yielding_recipe",actual_recipe)
 			t.set_meta("irish_starter_group",group)
 			t.position=Vector3(p.x,world.surface_fx_height(p.x,p.y)+DescentTarget.LIGHT_SIZE.y*.5+.015,p.y)
 			var n:=world.normal_at(p.x,p.y)
@@ -192,7 +194,7 @@ static func build(world:MountainWorld,protected_rings:Array[Vector3])->Dictionar
 			world.regional_cartons.append(t)
 			world.target_count+=1
 			report.group_counts[group]=int(report.group_counts[group])+1
-			report.accepted.append({"id":id,"site":[p.x,p.y],"recipe":str(recipe[1]),"yaw_deg":recipe[2],"normal_y":n.y,"group":group,"actual_position":LabTrace.vec(t.global_position)})
+			report.accepted.append({"id":id,"site":[p.x,p.y],"recipe":actual_recipe,"yaw_deg":recipe[2],"normal_y":n.y,"group":group,"actual_position":LabTrace.vec(t.global_position)})
 	# The original source loop, caps, placements and report remain exact.
 	# New deterministic field is strictly appended afterwards.
 	var fan_index:=0
@@ -210,7 +212,8 @@ static func build(world:MountainWorld,protected_rings:Array[Vector3])->Dictionar
 				report.fan_rejected.append({"id":id,"site":[p.x,p.y],"reason":why});continue
 			var t:=DescentTarget.new();t.kind=0;t.career_light_mass=CareerLightCarton.MASS
 			t.target_id=id;t.name=id
-			t.set_meta("irish_yielding_recipe",str(recipe[1]))
+			var actual_recipe:=SourceProps.replacement(str(recipe[1]),p,fan_index-1,true)
+			t.set_meta("irish_yielding_recipe",actual_recipe)
 			t.set_meta("irish_starter_group",4+group)
 			t.set_meta("irish_starter_fan_group",str(FAN_NAMES[group]))
 			t.position=Vector3(p.x,world.surface_fx_height(p.x,p.y)+DescentTarget.LIGHT_SIZE.y*.5+.015,p.y)
@@ -222,7 +225,7 @@ static func build(world:MountainWorld,protected_rings:Array[Vector3])->Dictionar
 			world.regional_cartons.append(t)
 			world.target_count+=1
 			report.fan_group_counts[group]=int(report.fan_group_counts[group])+1
-			report.fan_accepted.append({"id":id,"site":[p.x,p.y],"recipe":str(recipe[1]),"yaw_deg":recipe[2],"normal_y":n.y,"group":group,"group_name":FAN_NAMES[group],"actual_position":LabTrace.vec(t.global_position)})
+			report.fan_accepted.append({"id":id,"site":[p.x,p.y],"recipe":actual_recipe,"yaw_deg":recipe[2],"normal_y":n.y,"group":group,"group_name":FAN_NAMES[group],"actual_position":LabTrace.vec(t.global_position)})
 	report["total_accepted_count"]=report.accepted.size()+report.fan_accepted.size()
 	return report
 

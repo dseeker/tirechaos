@@ -10,6 +10,8 @@ uniform vec2 tarn_radii;
 uniform float water_level=0.0;
 uniform float lake_clock=0.0;
 uniform bool meadow_water_art=false;
+// CPU canonical mask is baked into actual bathymetry for natural-banks review.
+uniform bool meadow_natural_banks=false;
 uniform float sky_energy=.82;
 uniform vec3 sun_direction=vec3(0,1,0);
 uniform int impact_count=0;
@@ -26,7 +28,7 @@ void fragment(){
  float bed=max(0.0,texture(bed_depth,UV).r*2.0);
  vec2 rel=(p-tarn_center)/tarn_radii;
  float ang=atan(rel.y,rel.x);
- float shore=length(rel)/(1.0+.07*sin(ang*3.0+water_level*.041)+.04*cos(ang*5.0-.8));
+ float shore=meadow_natural_banks?0.0:length(rel)/(1.0+.07*sin(ang*3.0+water_level*.041)+.04*cos(ang*5.0-.8));
  if(shore>1.025||bed<=.005){discard;}
  float wave=sin(p.x*.80+p.y*.33+lake_clock*1.7)+sin(p.y*1.2-p.x*.30-lake_clock*1.3);
  vec3 n=normalize(vec3(.028*wave,1.0,.035*cos(p.x+lake_clock*1.2)));
@@ -37,7 +39,7 @@ void fragment(){
   float d=length(p-impacts[i].xy);
   float r=d-age*2.7;
   float ring=exp(-r*r*11.0)*exp(-max(age,0.0)*1.5);
-  foam+=ring*.56;
+  foam+=ring*(meadow_water_art?.24:.56);
   n.xz+=normalize(p-impacts[i].xy+vec2(.001))*ring*.13;
  }
  vec3 eye_world=normalize(CAMERA_POSITION_WORLD-wp);
@@ -46,7 +48,7 @@ void fragment(){
  vec3 sky=texture(sky_panorama,uv_sky).rgb;
  sky=sky/(sky+vec3(1.0))*1.65;
  float f=.04+.96*pow(1.0-max(dot(eye_world,n),0.0),5.0);
- vec3 bed_col=meadow_water_art?mix(vec3(.17,.18,.09),vec3(.055,.105,.065),clamp(bed*2.7,0.0,1.0)):mix(vec3(.24,.38,.42),vec3(.025,.16,.22),clamp(bed*.7,0.0,1.0));
+ vec3 bed_col=meadow_water_art?mix(vec3(.17,.20,.10),vec3(.026,.068,.054),1.0-exp(-bed*7.0)):mix(vec3(.24,.38,.42),vec3(.025,.16,.22),clamp(bed*.7,0.0,1.0));
  float reflectance=meadow_water_art?.02037+.97963*pow(1.0-max(dot(eye_world,normalize(n)),0.0),5.0):clamp(f+.17,0.0,.85);
  vec3 water=mix(bed_col,sky*sky_energy,reflectance);
  water+=vec3(.65,.56,.40)*pow(max(dot(refl,normalize(sun_direction)),0.0),70.0)*(meadow_water_art?.12:.35);

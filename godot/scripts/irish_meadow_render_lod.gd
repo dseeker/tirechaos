@@ -17,7 +17,7 @@ static func water_near(profile:IrishRegionalTerrain,area:Rect2)->bool:
 		# Actual pond distance denominator <= 1.11, water cutoff 1.02.
 		# 1.14 safely encloses all actual irregular shoreline; add one
 		# 4m visual cell to keep wet edges away from adaptive seam.
-		var pad:Vector2=Vector2(site.radii)*1.14+Vector2.ONE*WATER_PAD_M
+		var pad:Vector2=Vector2(site.radii)*(1.36 if profile.natural_banks_active else 1.14)+Vector2.ONE*WATER_PAD_M
 		var extent:=Rect2(Vector2(site.center)-pad,pad*2.)
 		if area.intersects(extent,true):return true
 	var model=IrishRegionalTerrain.MEADOWS
@@ -29,10 +29,11 @@ static func water_near(profile:IrishRegionalTerrain,area:Rect2)->bool:
 	# 4m pad covers neighbouring cells and between-post movement.
 	for i in ceili((hi-lo)/2.)+1:
 		var x:=minf(hi,lo+float(i)*2.)
-		var width:float=model.river_water_width(x)
-		if width<.25:continue
+		var left:float=model.river_water_width(x,-1.,profile.natural_banks_active)
+		var right:float=model.river_water_width(x,1.,profile.natural_banks_active)
+		if maxf(left,right)<.25:continue
 		var center:float=model.river_center(x)
-		if center+width+WATER_PAD_M>=area.position.y and center-width-WATER_PAD_M<=area.end.y:return true
+		if center+right+WATER_PAD_M>=area.position.y and center-left-WATER_PAD_M<=area.end.y:return true
 	return false
 
 static func spacings(profile:IrishRegionalTerrain)->Dictionary:
