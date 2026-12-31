@@ -406,11 +406,66 @@ func _add_irish_ramp_shoulders(game:Node3D,length:float,width:float,crest:float)
 	visual.mesh=mesh
 	visual.material_override=LabArena.material(Color("#647378"),.55,.72)
 	ramp.add_child(visual)
-	var receipt:Dictionary={"actual_front_wing_width_m":2.4,"actual_wing_width_m":plan.wing_width,"actual_apron_length_m":plan.apron,"actual_triangles":plan.faces.size()/3,
+	var reseat:=_reseat_irish_ramp_carton(game)
+	if not bool(reseat.ok):
+		ramp.remove_child(collision);collision.queue_free()
+		ramp.remove_child(visual);visual.queue_free()
+		game.event("irish_starter_ramp_shoulders_unavailable",{"reason":"No safe physical prop clearance","prop":reseat})
+		return
+	var receipt:Dictionary={"clearance_reseat":reseat,"actual_front_wing_width_m":2.4,"actual_wing_width_m":plan.wing_width,"actual_apron_length_m":plan.apron,"actual_triangles":plan.faces.size()/3,
 		"actual_min_top_normal_y":plan.min_top_normal_y,"actual_max_lip_gap_m":plan.max_lip_gap_m,
 		"actual_boundary_points":plan.boundary,"central_geometry_unchanged":true,"physical_shape":"ConcavePolygonShape3D","visual_collision_same_triangles":true}
 	ramp.set_meta("irish_starter_ramp_shoulders",receipt)
 	game.event("irish_starter_ramp_shoulders",{"ramp":LabTrace.vec(ramp.global_position),"width":receipt.actual_wing_width_m,"apron":receipt.actual_apron_length_m,"triangles":receipt.actual_triangles,"min_top_normal_y":receipt.actual_min_top_normal_y,"max_lip_gap_m":receipt.actual_max_lip_gap_m,"central_geometry_unchanged":true})
+
+
+# The unchanged authored original B0-SITE-05 carton was geometrically
+# under the new side shoulder. Keep its actual node, ID, recipe/physics
+# resource intact; relocate only if it currently intersects the new
+# physical footprint, before all additional starter pocket placements.
+func _reseat_irish_ramp_carton(game:Node3D)->Dictionary:
+	var world:MountainWorld=game.world
+	var target:=world.targets.get_node_or_null("B0-SITE-05") as DescentTarget
+	if target==null:return {"ok":true,"moved":false,"reason":"original carton absent"}
+	var site:=Vector2(target.global_position.x,target.global_position.z)
+	var bounds:Dictionary={}
+	if IrishStarterPlayfield.body_clear(ramp,site,IrishStarterPlayfield.PROP_RADIUS_M+.65,bounds):
+		return {"ok":true,"moved":false,"reason":"original carton already physically clear"}
+	if not is_instance_valid(target.light_body) or not target.light_body.freeze or target.broken:
+		return {"ok":false,"moved":false,"reason":"expected unchanged original frozen carton"}
+	var local:=ramp.to_local(target.global_position)
+	var direction:float=signf(local.z)
+	if is_zero_approx(direction):direction=1.
+	var protected_rings:Array[Vector3]=[]
+	protected_rings.append_array(ground_centers);protected_rings.append_array(air_centers)
+	var obstacles:Array[Node]=world.get_tree().get_nodes_in_group("terrain_obstacle")
+	var ramps:Array[Node]=world.get_tree().get_nodes_in_group("trick_ramp")
+	var rejected:Array[Dictionary]=[]
+	var old_position:=target.global_position
+	var seat_offset:float=old_position.y-world.surface_fx_height(site.x,site.y)
+	# Search only small outward offsets from the original authored site
+	# relative to the actual ramp, independent of player aim or tire.
+	for extra in [2.4,3.2,4.0,4.8,5.6]:
+		for longitudinal in [0.,1.0,-1.0,2.0,-2.0]:
+			var q:Vector3=ramp.to_global(Vector3(local.x+longitudinal,local.y,local.z+direction*extra))
+			var point:=Vector2(q.x,q.z)
+			var why:=IrishStarterPlayfield.clearance_reason(world,point,bounds,obstacles,protected_rings,ramps,false,target)
+			if not why.is_empty():
+				rejected.append({"site":[point.x,point.y],"reason":why});continue
+			var normal:Vector3=world.normal_at(point.x,point.y)
+			var axis:Vector3=target.global_basis.x.slide(normal).normalized()
+			if axis.length_squared()<.9:continue
+			var new_basis:=Basis(axis,normal,axis.cross(normal))
+			target.global_transform=Transform3D(new_basis,Vector3(point.x,world.surface_fx_height(point.x,point.y)+seat_offset,point.y))
+			target.force_update_transform();target.light_body.force_update_transform()
+			var receipt:Dictionary={"ok":true,"moved":true,"id":target.target_id,"original":LabTrace.vec(old_position),"new":LabTrace.vec(target.global_position),
+				"actual_ground_y":world.surface_fx_height(point.x,point.y),"seat_offset_m":seat_offset,"normal_y":normal.y,
+				"actual_mass_kg":target.light_body.mass,"actual_recipe":target.light_body.physical_recipe,"physical_dimensions":LabTrace.vec(target.light_body.physical_dimensions),
+				"candidate_rejections":rejected}
+			target.set_meta("irish_starter_ramp_carton_reseated",receipt)
+			game.event("irish_starter_ramp_carton_reseated",receipt)
+			return receipt
+	return {"ok":false,"moved":false,"id":target.target_id,"candidate_rejections":rejected}
 
 func step(game:Node3D,previous:Vector3,p:Vector3,v:Vector3) -> void:
 	if game.surface_name=="LAVA" and game.heat>0.0: lava_seen=true
