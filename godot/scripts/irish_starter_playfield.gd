@@ -229,7 +229,7 @@ static func build(world:MountainWorld,protected_rings:Array[Vector3])->Dictionar
 	report["total_accepted_count"]=report.accepted.size()+report.fan_accepted.size()
 	return report
 
-static func clearance_reason(world:MountainWorld,p:Vector2,bounds_cache:Dictionary,obstacles:Array[Node],protected_rings:Array[Vector3],ramps:Array[Node],fan_cluster:bool=false)->String:
+static func clearance_reason(world:MountainWorld,p:Vector2,bounds_cache:Dictionary,obstacles:Array[Node],protected_rings:Array[Vector3],ramps:Array[Node],fan_cluster:bool=false,excluded_target:DescentTarget=null)->String:
 	if p.distance_to(Vector2(world.START,0.))<4.2:return "clear original launch aperture"
 	# Preserve actual existing optional route layout and ramp access. The
 	# original challenge planner runs first, and never sees these additions.
@@ -243,7 +243,7 @@ static func clearance_reason(world:MountainWorld,p:Vector2,bounds_cache:Dictiona
 		if not is_finite(h) or world.outside_map(Vector3(q.x,h,q.y)) or world.in_lake(q.x,q.y):return "invalid playable ground"
 		if world.surface_kind(q.x,q.y) in ["WATER","LAVA","ICE","BASALT"] or world.normal_at(q.x,q.y).y<.85:return "unsafe physical source ground"
 	for t in world.targets.get_children():
-		if not t is DescentTarget:continue
+		if not t is DescentTarget or t==excluded_target:continue
 		var other:=Vector2(t.global_position.x,t.global_position.z)
 		var gap:=3.2 if t.kind>=3 else ((1.20 if fan_cluster else 1.75) if t.career_light_mass>0. else 2.6)
 		if p.distance_to(other)<gap or not body_clear(t,p,PROP_RADIUS_M+.25,bounds_cache):return "existing target "+t.target_id

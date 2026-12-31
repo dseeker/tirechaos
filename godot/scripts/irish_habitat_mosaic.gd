@@ -24,6 +24,7 @@ var peak_triangles:=0
 var source_ok:=false
 var bank_roots:=0
 var peak_banks:=0
+var broad:Node3D
 
 func configure(land:Node3D,owner:Node3D,small_budget:bool)->bool:
 	world=land;meadow=owner;low=small_budget
@@ -42,16 +43,26 @@ func configure(land:Node3D,owner:Node3D,small_budget:bool)->bool:
 		mat.set_shader_parameter("lod_far",190.0 if low else 250.0)
 		mat.set_shader_parameter("bend_response",.72)
 	source_ok=true
+	if ExperimentalFeatures.runtime_requested(&"irish_broad_field_habitat") and ExperimentalFeatures.unavailable_reason(&"irish_broad_field_habitat").is_empty():
+		# Detailed real reed source is an additional role variant. Base OFF
+		# still selects original provider LOD2 and its exact original layout.
+		if builder._catalog("common-reed",1,2):
+			var candidate:=preload("res://scripts/irish_broad_field_habitat.gd").new()
+			add_child(candidate)
+			if candidate.configure(self,world,meadow,low):
+				broad=candidate;candidate.build_all()
+			else:remove_child(candidate);candidate.free()
 	return true
 
 func _key(p:Vector2)->Vector2i:return Vector2i(floori(p.x/CELL),floori(p.y/CELL))
 func _mid(key:Vector2i)->Vector2:return (Vector2(key)+Vector2.ONE*.5)*CELL
 func _contains(key:Vector2i,p:Vector2)->bool:return _key(p)==key
 
-func _safe(p:Vector2,radius:float,wet_bank:bool)->bool:
+func _safe(p:Vector2,radius:float,wet_bank:bool,allow_dirt:bool=false)->bool:
 	if not field._dry(p) or (field._protected(p) and not wet_bank) or (wet_bank and p.x<35.0):return false
 	if world.normal_at(p.x,p.y).y<(.74 if wet_bank else .83):return false
-	if not wet_bank and world.surface_kind(p.x,p.y)!="GRASS":return false
+	if not wet_bank and world.surface_kind(p.x,p.y)!="GRASS":
+		if not allow_dirt or world.surface_kind(p.x,p.y)!="DIRT" or world.earth_exposure(p.x,p.y)>.78:return false
 	if wet_bank and world.lake_distance(p.x,p.y)>1.65:return false
 	for sign_v in [Vector2(-1,-1),Vector2(-1,1),Vector2(1,-1),Vector2(1,1)]:
 		var q:Vector2=p+sign_v*radius*.55
@@ -66,11 +77,11 @@ func _safe(p:Vector2,radius:float,wet_bank:bool)->bool:
 				if p.distance_squared_to(Vector2(v.x,v.y))<clearance_radius*clearance_radius:return false
 	return is_finite(world.height(p.x,p.y))
 
-func _append(rows:Array[Dictionary],p:Vector2,role:int,scale:float,yaw:float,wet:bool)->void:
-	var id:int=roles[role][0]
+func _append(rows:Array[Dictionary],p:Vector2,role:int,scale:float,yaw:float,wet:bool,allow_dirt:bool=false)->void:
+	var id:int=roles[role][-1] if is_instance_valid(broad) and role==2 else roles[role][0]
 	var footprint:Vector2=models[id].footprint_m
 	var radius:=maxf(footprint.x,footprint.y)*scale*.5
-	if not _safe(p,radius,wet):return
+	if not _safe(p,radius,wet,allow_dirt):return
 	# Keep natural patches rather than a repeating continuous artificial wall.
 	for row in rows:
 		var previous:Vector2=row.p
@@ -88,14 +99,17 @@ func _bank_rows(key:Vector2i,rows:Array[Dictionary],rng:RandomNumberGenerator)->
 		var center:Vector2=site.center;var radii:Vector2=site.radii
 		if center.distance_to(_mid(key))>CELL*.8+maxf(radii.x,radii.y)*1.6:continue
 		var circumference:=TAU*maxf(radii.x,radii.y)
-		var count:=clampi(floori(circumference/2.5),12,48)
+		var count:=clampi(floori(circumference/(1.35 if is_instance_valid(broad) else 2.5)),12,80 if is_instance_valid(broad) else 48)
 		for j in count:
 			var a:=float(j)*TAU/float(count)
 			var direction:=Vector2.from_angle(a)*radii
+			if is_instance_valid(broad):
+				var group:=sin(a*3.0+center.x*.041)+.42*sin(a*5.0+center.y*.08)
+				if group<-.35 or (group<.25 and rng.randf()<.64):continue
 			var p:=center+direction*rng.randf_range(1.05,1.35)
 			if not _contains(key,p):continue
-			var role:=2 if rng.randf()<.38 else 1
-			var scale:=rng.randf_range(.42,.68) if role==2 else rng.randf_range(.72,1.12)
+			var role:=2 if rng.randf()<(.46 if is_instance_valid(broad) else .38) else 1
+			var scale:=rng.randf_range(.48,.78) if role==2 and is_instance_valid(broad) else (rng.randf_range(.42,.68) if role==2 else rng.randf_range(.72,1.12))
 			_append(rows,p,role,scale,rng.randf()*TAU,true)
 	var origin:=Vector2(key)*CELL
 	var begin:=maxf(origin.x,IrishRegionalTerrain.MEADOWS.RIVER_START)
@@ -108,10 +122,13 @@ func _bank_rows(key:Vector2i,rows:Array[Dictionary],rng:RandomNumberGenerator)->
 		for side in [-1.0,1.0]:
 			var p:=Vector2(x,middle+float(side)*water_width*rng.randf_range(1.08,1.42))
 			if not _contains(key,p) or rng.randf()<.28:continue
-			var role:=2 if rng.randf()<.27 else 1
-			var scale:=rng.randf_range(.40,.64) if role==2 else rng.randf_range(.66,1.1)
+			if is_instance_valid(broad):
+				var group:=sin(x*.067+float(side)*1.7)+.42*sin(x*.13+float(side))
+				if group<-.35 or (group<.18 and rng.randf()<.62):continue
+			var role:=2 if rng.randf()<(.44 if is_instance_valid(broad) else .27) else 1
+			var scale:=rng.randf_range(.46,.72) if role==2 and is_instance_valid(broad) else (rng.randf_range(.40,.64) if role==2 else rng.randf_range(.66,1.1))
 			_append(rows,p,role,scale,rng.randf()*TAU,true)
-		x+=rng.randf_range(3.0,6.0)
+		x+=rng.randf_range(1.8,3.8) if is_instance_valid(broad) else rng.randf_range(3.0,6.0)
 
 func _cell_plan(key:Vector2i)->Array[Dictionary]:
 	var rows:Array[Dictionary]=[]
@@ -133,15 +150,16 @@ func _cell_plan(key:Vector2i)->Array[Dictionary]:
 				var p:=start+delta*u+lateral*rng.randf_range(-.65,.65)*float(ribbon.width)*.45
 				# True young coppice (sub-metre to about 1.15m flexible
 				# shrub) not full-size rigid trees masquerading as scenery.
-				_append(rows,p,0,rng.randf_range(.13,.25),rng.randf()*TAU,false)
+				_append(rows,p,0,rng.randf_range(.20,.38) if is_instance_valid(broad) else rng.randf_range(.13,.25),rng.randf()*TAU,false,is_instance_valid(broad))
 				if rng.randf()<.55:
 					var q:=p+lateral*rng.randf_range(1.0,2.4)*(1.0 if rng.randf()<.5 else -1.0)
-					_append(rows,q,3,rng.randf_range(.56,.94),rng.randf()*TAU,false)
+					_append(rows,q,3,rng.randf_range(.56,.94),rng.randf()*TAU,false,is_instance_valid(broad))
 	_bank_rows(key,rows,rng)
+	if is_instance_valid(broad):broad.extend(key,rows)
 	return rows
 
 func _create(key:Vector2i)->void:
-	var rows:=_cell_plan(key)
+	var rows:Array[Dictionary]=broad.plans[key] if is_instance_valid(broad) and broad.plans.has(key) else _cell_plan(key)
 	if rows.is_empty():empty[key]=true;return
 	var tri:=0
 	for d in rows:tri+=int(models[d.id].triangles)
@@ -170,6 +188,7 @@ func _create(key:Vector2i)->void:
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(node)
 	live[key]={"node":root,"count":rows.size(),"tris":tri,"bank":wet,"records":rows}
+	if is_instance_valid(broad):broad.detailed(key,true)
 	live_count+=rows.size();live_triangles+=tri;bank_roots+=wet
 	peak_count=maxi(peak_count,live_count);peak_triangles=maxi(peak_triangles,live_triangles);peak_banks=maxi(peak_banks,bank_roots)
 
@@ -178,6 +197,7 @@ func _drop(key:Vector2i)->void:
 	remove_child(row.node);row.node.queue_free()
 	live_count-=int(row.count);live_triangles-=int(row.tris);bank_roots-=int(row.bank)
 	live.erase(key)
+	if is_instance_valid(broad):broad.detailed(key,false)
 
 func sync(center:Vector2,force:bool)->void:
 	if not source_ok:return
@@ -209,4 +229,4 @@ func snapshot()->Dictionary:
 		for row in d.records:
 			var k:=str(models[row.id].source)
 			kinds[k]=int(kinds.get(k,0))+1
-	return {"source_ok":source_ok,"live_cells":live.size(),"plants":live_count,"triangles":live_triangles,"bank_roots":bank_roots,"peak_banks":peak_banks,"peak_plants":peak_count,"peak_triangles":peak_triangles,"kinds":kinds,"physics_or_score_writes":0,"new_solid_trees":0}
+	return {"source_ok":source_ok,"broad_field":broad.snapshot() if is_instance_valid(broad) else {},"live_cells":live.size(),"plants":live_count,"triangles":live_triangles,"bank_roots":bank_roots,"peak_banks":peak_banks,"peak_plants":peak_count,"peak_triangles":peak_triangles,"kinds":kinds,"physics_or_score_writes":0,"new_solid_trees":0}

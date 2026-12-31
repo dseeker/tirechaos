@@ -15,8 +15,9 @@ uniform vec2 tread_axis=vec2(0.0,1.0);
 uniform float tread_half_width=.025;
 uniform float tread_half_length=.08;
 uniform float supported=0.0;
-uniform vec4 tread_history[8]; // x,z, half_width, age weight
-uniform vec4 tread_directions[8]; // axle x,z, half contact length, valid
+uniform vec4 tread_history[24]; // segment endpoints x,z,x,z
+uniform vec4 tread_directions[24]; // measured width, age weight, unused, valid
+uniform vec4 tread_bounds=vec4(-999.0);
 varying float blade_weight;
 varying float variation;
 float footprint(vec2 p,vec2 axle,float half_width,float half_length){
@@ -33,11 +34,16 @@ void vertex(){
  float wind=.66*sin(wp.x*.37+wp.z*.24-wind_clock*1.7)+.23*sin(wp.x*1.2-wp.z*.51-wind_clock*3.2)+.11*sin(wind_clock*5.2+wp.z*1.6);
  vec3 displacement=vec3(.023,0.0,.030)*wind*bend_response*blade_weight*blade_weight;
  float press=0.0;
- if(length(wp.xz-tire_center.xz)<3.8){
+ if(length(wp.xz-tire_center.xz)<4.0){
   press=footprint(wp.xz-tire_center.xz,tread_axis,tread_half_width,tread_half_length)*supported;
-  for(int i=0;i<8;i++){
+ }
+ if(all(greaterThanEqual(wp.xz,tread_bounds.xy))&&all(lessThanEqual(wp.xz,tread_bounds.zw))){
+  for(int i=0;i<24;i++){
    vec4 h=tread_history[i];vec4 d=tread_directions[i];
-   press=max(press,footprint(wp.xz-h.xy,d.xy,h.z,d.z)*h.w*d.w);
+   vec2 segment=h.zw-h.xy;
+   float t=clamp(dot(wp.xz-h.xy,segment)/max(dot(segment,segment),.00001),0.0,1.0);
+   float path_distance=length(wp.xz-(h.xy+t*segment));
+   press=max(press,(1.0-smoothstep(d.x,d.x+.025,path_distance))*d.y*d.w);
   }
  }
  VERTEX+=inverse(mat3(MODEL_MATRIX))*displacement*(1.0-press);

@@ -43,3 +43,30 @@ Explicit negatives override positives, saved choices and Web HUD review query. T
 
 ### Irish contour habitat mosaic (held, default OFF)
 `--irish-habitat-mosaic` / `--no-irish-habitat-mosaic` also requires Living Meadow but is independent of the source pasture flag. The deterministic world-metre field R/G/B/A supplies irregular grass vigor, optional actual broken hedge corridor, dry river/pond bank and flower potential. Low flexible source hazel coppice follows terrain contour with accessible gaps; sedge/reed and meadow grass roots remain on actual dry ground. Rowan mature assets are not instantiated; no new solid tree or physics body. Native visual budget bounded850/680k; compatibility420/320k. Exact gameplay/source and editorial render qualification remain separate. Existing solid tree/collision and score authority unchanged.
+
+#### Actual solver tread memory (held refinement)
+The source pasture's visual flattening now uses the existing real TireDeformableBody ground manifold (collider exactly world.surface), radial tread position/axle and true collision height. A supported solver point can create or extend one of 24 bounded short trail segments; airborne gaps never connect. Ground contact impulse and actual tire width determine the visual footprint; history recovers gradually. No simulation setter/score writes. `solver_tread_snapshot()` exposes source support count, actual point/width/impulse and active segment count. Source parser passes; moving/native qualification is separate.
+
+### Irish whole-map field silhouettes (held, default OFF)
+`--irish-broad-field-habitat` / `--no-irish-broad-field-habitat` requires contour habitat mosaic and transitively Living Meadow. Entire playable regional domain gets deterministic source-root field plans, connected contour edges with wide natural openings and actual low understorey around original physically responsive tree plan anchors. Actual topology-preserving Godot importer index sets (Hazel 86 leaf +128 stems +10 stool, source meadow/sedge/reed) form bounded global far geometry; same root transforms switch to detailed source near tiles. Far budget 5,600 roots/900k actual source triangles native, compatibility2,400/320k, representative roots distributed to every authored nonempty tile before optional density. Mature Rowan sources still not introduced as near solid ghost objects. Actual old physical trunks/colliders and score remain unchanged. No source gameplay or visual acceptance claim yet.
+
+### Calibrated source close pasture (held, default OFF)
+`--irish-pasture-render-detail` / `--no-irish-pasture-render-detail` requires true-scale source pasture and transitively Living Meadow. Real source lawn leaf atlas and exact world short grass/Grass001 PBR colors sampled at their original metric rotations/warp are softly blended; upward vegetation normals avoid harsh black-card clumps. Source opacity/mips preserved. Sparse smaller grass patch roots only on transitional physical DIRT earth exposure .57–.71; deep bare soil remains legible and actual surface friction unchanged. Native closest tiles switch the same exact root transforms to verified provider lawn LOD0 (4096 source triangles) with real generated importer LOD sets, hysteresis and unchanged native source1.48M triangle cap. Compatibility remains low source LOD2 under the existing profile. Independent older source flag OFF fallback unchanged. Actual artwork acceptance requires fresh native comparison, not source counts.
+
+### Ireland whole-experience integration (held, default OFF)
+These are independent review switches. The rolling landscape owns physical terrain;
+the natural banks and far relief only operate with rolling terrain. Each option has an
+explicit `--no-…` override and respects saved OFF.
+
+| Review | Positive flag | Actual change |
+| --- | --- | --- |
+| Natural banks | `--irish-meadow-natural-banks` | Shared authored pond outline and asymmetric brook geometry, physical surface and render mask |
+| Far relief | `--irish-far-geomorphology` | Adapted real-source relief and authored flank regions beyond the starter; not survey-exact Ireland |
+| Approachable ramps | `--irish-starter-ramp-shoulders` | Seated physical tapered side/front approaches; original central ramp and rings retained |
+| Flat carton | `--irish-starter-flat-cartons` | Lower, lighter physical cardboard packing; real contact and scoring remain authoritative |
+| Scanned yard props | `--irish-starter-source-props` | Additional CC0 source finite shapes; requires yielding starter props |
+| Natural distant pasture | `--irish-meadow-distance-habitat-review` | Metric habitat field moderates distant exposed earth while retaining actual soil and wet banks |
+| Clear afternoon | `--irish-meadow-afternoon-review` | Original licensed 2K HDR, matching low sun and water reflection direction |
+
+See [Ireland experience integration](docs/IRISH-EXPERIENCE-INTEGRATION.md) for
+source provenance, integration gates, and separate editorial acceptance.
