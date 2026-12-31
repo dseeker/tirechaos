@@ -78,6 +78,7 @@ var tick:=0
 var run_id:=0
 var trace:=LabTrace.new()
 var carton_cadence_trace:CartonCadenceTrace
+var carton_solver_queue:IrishCartonSolverQueue
 var debris_id:=0
 var event_label: Label
 var heading: Label
@@ -488,6 +489,7 @@ func _remove_tire() -> void:
 		tire=null
 
 func prepare() -> void:
+	if carton_solver_queue!=null:carton_solver_queue.clear()
 	fixed_camera_presentation.reset_pose()
 	fixed_space_cinematic_gate.restore(true)
 	auto_return_remaining=-1.0
@@ -553,6 +555,7 @@ func prepare() -> void:
 	tire=TireDeformableBody.new()
 	tire.deformation.configure(spec,tire_index)
 	tire.name="RollingTire"
+	tire.carton_solver_queue_enabled=_carton_solver_queue_enabled()
 	tire.freeze=true
 	tire.mass=spec.mass
 	if next_gen_career:
@@ -1221,6 +1224,69 @@ func _moving_prop_contact(data:Dictionary,target:DescentTarget)->void:
 	_emit_impact_spectacle(point,data.body_after,material_kind,data.relative_energy_j,data.impulse_ns,first_cue)
 	_update_hud()
 
+func _carton_solver_queue_enabled()->bool:
+	return ExperimentalFeatures.runtime_requested(&"irish_carton_solver_queue_review") and ExperimentalFeatures.unavailable_reason(&"irish_carton_solver_queue_review").is_empty() and _fixed_space_cinematic_gate_enabled()
+
+func _offer_carton_solver_record(body:CareerLightCarton,record:Dictionary)->void:
+	if not body.solver_queue_enabled or not _carton_solver_queue_enabled() or state!="RUNNING" or paused or not is_instance_valid(body.target):return
+	var target:=body.target as DescentTarget
+	# Source registration and actual actor identity: never score a guessed
+	# target or an approach proxy. All original game carton IDs stay intact.
+	if target==null or target.broken or target.light_body!=body or target.get_parent()!=world.targets:return
+	var actor:=record.get("actor") as RigidBody3D
+	if not is_instance_valid(actor):return
+	if bool(record.get("direct",false)):
+		if actor!=tire:return
+	elif actor.get_parent()!=world.debris:return
+	if carton_solver_queue==null:carton_solver_queue=IrishCartonSolverQueue.new()
+	var step:=fixed_space_cinematic_gate.active_step
+	carton_solver_queue.offer(step,body,record)
+	if body.cadence_forensic:
+		var receipt:Dictionary={"source":record.source,"kind":record.kind,"direct":record.direct,"source_active_step":step,"actor":str(actor.name),"incoming":LabTrace.vec(record.incoming)}
+		if record.kind=="manifold":
+			receipt["point"]=LabTrace.vec(record.point);receipt["other_contact"]=LabTrace.vec(record.other_contact);receipt["normal"]=LabTrace.vec(record.normal);receipt["impulse"]=LabTrace.vec(record.impulse)
+		else:
+			receipt["before"]=LabTrace.vec(record.before);receipt["before_spin"]=LabTrace.vec(record.before_spin)
+		_carton_cadence_event(target,"queue_actual_offer",receipt)
+
+func _schedule_carton_solver_queue()->void:
+	if carton_solver_queue==null:return
+	for step in carton_solver_queue.schedule_due(fixed_space_cinematic_gate.active_step):
+		# Exactly one drain request per actual source active step from the
+		# fixed physics owner, after solver callbacks and before the next
+		# real step. No render/wall clock, no per-body deferred winner.
+		_drain_carton_solver_queue.call_deferred(step)
+
+func _drain_carton_solver_queue(step:int)->void:
+	if carton_solver_queue==null:return
+	var batch:Dictionary=carton_solver_queue.take(step)
+	if not _carton_solver_queue_enabled() or state!="RUNNING" or paused or replaying:return
+	var ids:Array=batch.keys()
+	ids.sort()
+	for id in ids:
+		var entry:Dictionary=batch[id]
+		var body:=entry.body as CareerLightCarton
+		if not is_instance_valid(body) or body.reported or not is_instance_valid(body.target):continue
+		var target:=body.target as DescentTarget
+		if target==null or target.broken or target.light_body!=body or target.get_parent()!=world.targets:continue
+		var selected:Dictionary=IrishCartonSolverQueue.select(body,step,entry.records)
+		if not selected.is_empty():
+			var data:Dictionary=selected.data
+			body.reported=true
+			var receipt:Dictionary={"target":target.target_id,"source_active_step":step,"source_side":selected.source,"direct":data.direct,"evidence_type":"solver_manifold","impulse_ns":data.impulse_ns,"relative_speed_mps":data.relative_speed,"relative_energy_j":data.relative_energy_j,"contact":LabTrace.vec(data.contact),"other_contact":LabTrace.vec(selected.other_contact),"normal":LabTrace.vec(selected.raw_normal),"impulse":LabTrace.vec(selected.raw_impulse),"body_before":LabTrace.vec(data.body_before),"body_after":LabTrace.vec(data.body_velocity),"body_spin_before":LabTrace.vec(data.body_spin_before),"body_spin_after":LabTrace.vec(data.body_spin)}
+			# Canonical selected real evidence, not raw callback arrival order.
+			# Raw offers remain in the independent optional source sidecar.
+			event("irish_carton_solver_queue",receipt)
+			if body.cadence_forensic:_carton_cadence_event(target,"queue_actual_selected",receipt)
+			_light_carton_contact(target,data)
+		else:
+			var legacy:Dictionary=IrishCartonSolverQueue.fallback(entry.records)
+			if not legacy.is_empty():
+				# Original genuine body-enter fallback, still a separate
+				# solver_body_delta (never relabel as a solver manifold).
+				if body.cadence_forensic:_carton_cadence_event(target,"queue_actual_original_fallback",{"source_active_step":step,"direct":legacy.direct,"actor":str(legacy.actor.name)})
+				body._contact_fallback(legacy.actor,legacy.incoming,bool(legacy.direct),legacy.before,legacy.before_spin)
+
 func _carton_cadence_event(target:Node3D,kind:String,data:Dictionary)->void:
 	if not OS.get_cmdline_user_args().has("--irish-carton-cadence-forensic") or not is_instance_valid(target):return
 	if carton_cadence_trace==null:carton_cadence_trace=CartonCadenceTrace.new()
@@ -1759,8 +1825,10 @@ func _step_fixed_camera()->void:
 
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(tire) or not is_instance_valid(world) or paused or replaying:
+		if carton_solver_queue!=null:carton_solver_queue.clear()
 		fixed_space_cinematic_gate.restore()
 		return
+	if _carton_solver_queue_enabled():_schedule_carton_solver_queue()
 	var allow_step:=true
 	if _physics_cinematic_clock_enabled():
 		# On withheld ticks the entire ordinary gameplay, AI, water,
@@ -2028,6 +2096,7 @@ func _update_lens_fx(dt: float) -> void:
 
 func _finish(reason: String) -> void:
 	if state!="RUNNING": return
+	if carton_solver_queue!=null:carton_solver_queue.clear()
 	fixed_space_cinematic_gate.restore(true)
 	var final_motion:=run_rest.snapshot()
 	final_motion["linear_mps"]=tire.linear_velocity.length()
