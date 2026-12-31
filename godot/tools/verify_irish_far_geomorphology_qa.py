@@ -8,17 +8,34 @@ def check(ok,label):
 def read_json(p): return json.loads(p.read_text())
 def valid_vec(v): return len(v)==3 and all(math.isfinite(x) for x in v)
 def near(a,b,t=.0002): return abs(a-b)<=t
+def meaningful(path,excursion): return path>=10. and excursion>=5.
+def seat_valid(placement,start,expected):
+    return valid_vec(placement) and valid_vec(start) and math.isfinite(expected) and placement[0]==start[0] and placement[2]==start[2] and abs(start[1]-expected)<.00005
+def motion_valid(a,b,dt):
+    return dt>0 and math.dist(a["position"],b["position"])<=(max(math.hypot(*a["velocity"]),math.hypot(*b["velocity"]))+25.)*dt+1.
+def negative_controls():
+    # Keep objective meaning: genuine cumulative path plus actually
+    # visited radius, not just endpoint on a natural looping route.
+    check(not meaningful(0.,0.) and not meaningful(12.,0.) and not meaningful(2.,6.),"stationary/false path or too little path rejected")
+    check(meaningful(68.33,32.424),"genuine looping route can be meaningful")
+    check(seat_valid([1.,2.,3.],[1.,2.002,3.],2.002),"actual source-derived vertical reseat accepted")
+    check(not seat_valid([1.,2.,3.],[1.01,2.002,3.],2.002) and not seat_valid([1.,2.,3.],[1.,2.01,3.],2.002),"invalid horizontal or non-source seat rejected")
+    a={"position":[0.,0.,0.],"velocity":[12.,0.,0.]}
+    b={"position":[100.,0.,0.],"velocity":[12.,0.,0.]}
+    check(not motion_valid(a,b,.1),"teleported sample rejected")
 def arm_route(root,source,arm,site):
     d=root/f"route-{arm}"/f"site{site}"
     r=read_json(d/"far-route.json")
     trace=[json.loads(line) for line in (d/"trace.jsonl").read_text().splitlines() if line.strip()]
     check(r["source_sha"]==source and r["arm"]==arm and r["site"]==site and r["site_name"]==SITE_NAMES[site] and r["far_active"] is (arm=="positive"),f"{arm}/{site} exact source and flag")
     check(r["cache_posts"]==(21901 if arm=="positive" else 0),f"{arm}/{site} exact startup source-cache presence")
-    check(r["checks"]>=10 and r["failures"]==0 and r["save_before"]==r["save_after"]=="absent" and r["finite"],f"{arm}/{site} actual QA and untouched save")
-    check(r["aim_deg"]==HEADINGS[site] and r["legal_power_mps"]==12. and r["path_m"]>=10. and r["displacement_m"]>=5.,f"{arm}/{site} meaningful real motion")
+    check(r["checks"]>=13 and r["failures"]==0 and r["save_before"]==r["save_after"]=="absent" and r["finite"],f"{arm}/{site} actual QA and untouched save")
+    check(r["aim_deg"]==HEADINGS[site] and r["legal_power_mps"]==12. and meaningful(r["path_m"],r["max_excursion_m"]),f"{arm}/{site} meaningful real motion")
     placements=[x for x in trace if x["event"]=="exploration_placement"]
     launches=[x for x in trace if x["event"]=="launch"]
     check(len(placements)==1 and placements[0]["data"]["career_recorded"] is False and placements[0]["data"]["tire_id"]=="child_bike",f"{arm}/{site} legal map placement")
+    check(r["placement_position"]==placements[0]["data"]["position"] and r["seat_xz_exact"] and r["seat_exact"] and seat_valid(r["placement_position"],r["start_position"],r["expected_seat_y"]),f"{arm}/{site} actual legal placement and exact ordinary post-aim source seat")
+    check(near(r["seat_adjustment_m"],r["start_position"][1]-r["placement_position"][1],.000001),f"{arm}/{site} actual vertical-only seat readback")
     check(len(launches)==1 and launches[0]["data"]["career_tire_id"]=="child_bike" and near(launches[0]["data"]["speed"],12.,.02),f"{arm}/{site} one ordinary launch")
     actual_aim=launches[0]["data"]["aim"]
     check(abs(math.atan2(math.sin(actual_aim-math.radians(HEADINGS[site])),math.cos(actual_aim-math.radians(HEADINGS[site]))))<.035,f"{arm}/{site} exact launch heading")
@@ -42,7 +59,7 @@ def arm_route(root,source,arm,site):
         check(near(x["horizontal_mps"],math.hypot(x["velocity"][0],x["velocity"][2]),.002),f"{arm}/{site} actual raw velocity norm")
         if i:
             a=rows[i-1];dt=x["solver_s"]-a["solver_s"];dist=math.dist(x["position"],a["position"]);summed+=dist
-            check(0<=x["game_s"]-a["game_s"]<=dt+.025 and dist<=(max(math.hypot(*x["velocity"]),math.hypot(*a["velocity"]))+25.)*dt+1.,f"{arm}/{site} no time or motion discontinuity")
+            check(0<=x["game_s"]-a["game_s"]<=dt+.025 and motion_valid(a,x,dt),f"{arm}/{site} no time or motion discontinuity")
         n=x["physical_normal"]
         if x["physical_ground_y"] is not None:
             check(valid_vec(n) and n[1]>.01 and near(math.hypot(*n),1.,.002),f"{arm}/{site} actual ground collider normal")
@@ -57,13 +74,16 @@ def arm_route(root,source,arm,site):
                     if sign:last=sign
             else:check(x["physical_grade_along_travel"] is None,f"{arm}/{site} stationary grade absent")
         else:check(n is None and x["physical_grade_along_travel"] is None,f"{arm}/{site} no manufactured ray")
+    excursion=max(math.hypot(x["position"][0]-r["start_position"][0],x["position"][2]-r["start_position"][2]) for x in rows)
+    terminal_displacement=math.hypot(rows[-1]["position"][0]-r["start_position"][0],rows[-1]["position"][2]-r["start_position"][2])
+    check(near(r["max_excursion_m"],excursion,.002) and near(r["displacement_m"],terminal_displacement,.002) and meaningful(summed,excursion),f"{arm}/{site} independently reconstructed actual cumulative path, excursion and terminal displacement")
     check(qualified and errors and min(errors)<.03,f"{arm}/{site} actual supported terrain and source parity")
     for a,b in zip(qualified,qualified[1:]):
         if b["step"]-a["step"]!=12 or a["score"]!=b["score"] or a["surface"]!=b["surface"]:continue
         delta=b["horizontal_mps"]-a["horizontal_mps"]
         if a["physical_grade_along_travel"]>.04 and b["physical_grade_along_travel"]>.04 and delta<-.02:up+=1
         if a["physical_grade_along_travel"]<-.04 and b["physical_grade_along_travel"]<-.04 and delta>.02:down+=1
-    return {"site":site,"site_name":r["site_name"],"placement":r["actual_placement"],"start":r["start_position"],"end":rows[-1]["position"],"steps":end,"path_m":r["path_m"],"sampled_path_m":summed,"displacement_m":r["displacement_m"],"state":r["state"],"actual_ground_rays":len(errors),"qualified_supported_rows":len(qualified),"signed_grade_switches":switches,"observed_uphill_decelerations":up,"observed_downhill_accelerations":down,"ground_error_m_max":max(errors)}
+    return {"site":site,"site_name":r["site_name"],"placement":r["actual_placement"],"start":r["start_position"],"end":rows[-1]["position"],"steps":end,"path_m":r["path_m"],"sampled_path_m":summed,"displacement_m":r["displacement_m"],"max_excursion_m":excursion,"seat_adjustment_m":r["seat_adjustment_m"],"state":r["state"],"actual_ground_rays":len(errors),"qualified_supported_rows":len(qualified),"signed_grade_switches":switches,"observed_uphill_decelerations":up,"observed_downhill_accelerations":down,"ground_error_m_max":max(errors)}
 def matched_views(root,source):
     arms=[]
     for arm in ("negative","positive"):
@@ -91,6 +111,7 @@ def matched_views(root,source):
     return reports
 if __name__=="__main__":
     root=pathlib.Path(sys.argv[1]);source=sys.argv[2]
+    negative_controls()
     arms={arm:[arm_route(root,source,arm,i) for i in range(10)] for arm in ("negative","positive")}
     pairs=[]
     for a,b in zip(arms["negative"],arms["positive"]):
@@ -100,6 +121,6 @@ if __name__=="__main__":
     check(sum(p["exact_same_actual_xz"] for p in pairs)>=6,"at least six identical legal geographic starts across arms")
     check(sum(p["exact_same_actual_xz"] and p["endpoint_horizontal_delta_m"]>1. for p in pairs)>=3,"actual same-start trajectory variation in three different sectors")
     views=matched_views(root,source)
-    out={"source_sha":source,"qualified_real_routes":20,"arms":arms,"pairs":pairs,"native_actual_cpu_vulkan":True,"native_matched_inspection_views":views,"editorial_accepted":False,"physical_user_gpu_verified":False,"grade_response_causality_isolated":False}
+    out={"source_sha":source,"qualified_real_routes":20,"negative_controls":"stationary, teleport, invalid reseat rejected","arms":arms,"pairs":pairs,"native_actual_cpu_vulkan":True,"native_matched_inspection_views":views,"editorial_accepted":False,"physical_user_gpu_verified":False,"grade_response_causality_isolated":False}
     (root/"far-independent.json").write_text(json.dumps(out,indent=2)+"\n")
     print(json.dumps(out))

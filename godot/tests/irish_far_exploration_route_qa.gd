@@ -82,15 +82,25 @@ func run()->void:
 	var placed:=await place(Vector2(float(site[1]),float(site[2])))
 	check(not placed.is_empty() and game.career.selected_id=="child_bike","actual approved map placement of stock child tire")
 	if placed.is_empty():quit(2);return
-	var start:Vector3=game.tire.global_position
-	check(not world.outside_map(start) and not world.in_lake(start.x,start.z),"real dry terrain placement")
+	var placement_pose:Vector3=game.tire.global_position
+	check(not world.outside_map(placement_pose) and not world.in_lake(placement_pose.x,placement_pose.z),"real dry terrain placement")
 	game.aim_slider.value=float(site[3]);game.power_slider.value=12.
 	await process_frame
 	check(absf(wrapf(game.aim-deg_to_rad(float(site[3])),-PI,PI))<.035 and absf(game.speed-12.)<.01 and game.launch_button.visible and not game.launch_button.disabled,"actual normal aim and legal power control")
+	# The ordinary visible aim action legitimately re-seats the frozen tire
+	# vertically via FreeExplorePlacement.seat_y. Record the true post-aim
+	# pre-launch position separately from the original approved map placement.
+	var start:Vector3=game.tire.global_position
+	var expected_seat:float=FreeExplorePlacement.seat_y(world,Vector2(start.x,start.z),game.base_tire_spec(),game.aim)
+	var seat_xz_exact:bool=start.x==placement_pose.x and start.z==placement_pose.z
+	var seat_exact:bool=game.state=="READY" and game.tire.freeze and start.is_finite() and seat_xz_exact and absf(start.y-expected_seat)<.00005
+	check(seat_exact,"actual ordinary post-aim frozen physical seat, exact XZ and source seat_y within float32 precision")
 	game.launch_button.pressed.emit()
 	check(game.state=="RUNNING" and not game.tire.freeze and absf(game.tire.linear_velocity.length()-12.)<.02,"one ordinary UI launch with actual velocity")
 	if game.state!="RUNNING":quit(2);return
-	var rows:Array[Dictionary]=[sample(0)];var max_ticks:=MAX_SECONDS*Engine.physics_ticks_per_second
+	var rows:Array[Dictionary]=[sample(0)]
+	check(rows[0].position==vec(start),"actual launch exactly uses observed post-aim pre-launch pose")
+	var max_ticks:=MAX_SECONDS*Engine.physics_ticks_per_second
 	var end_step:=0
 	for i in range(1,max_ticks+1):
 		await physics_frame;end_step=i
@@ -98,8 +108,10 @@ func run()->void:
 		if game.state!="RUNNING":break
 	var path_m:=float(game.total_path)
 	var displacement:=Vector2(game.tire.global_position.x-start.x,game.tire.global_position.z-start.z).length()
-	var finite:=true;var supported:=0;var actual_rays:=0;var clean_rays:=0
+	var finite:=true;var supported:=0;var actual_rays:=0;var clean_rays:=0;var max_excursion:=0.
 	for r in rows:
+		var sampled_pos:Array=r.position
+		max_excursion=maxf(max_excursion,Vector2(float(sampled_pos[0])-start.x,float(sampled_pos[2])-start.z).length())
 		for key in ["position","velocity","angular"]:
 			for q in r[key]:
 				if not is_finite(float(q)):finite=false
@@ -108,10 +120,12 @@ func run()->void:
 			actual_rays+=1
 			if absf(float(r.physical_ground_y)-float(r.profile_ground_y))<.03:clean_rays+=1
 	check(finite and rows.size()>=2,"actual finite sampled physical trajectory")
-	check(path_m>=10. and displacement>=5.,"actual meaningful motion through selected terrain")
+	# A returning/looping run can travel far despite a small terminal
+	# displacement. Keep minimum real path and require max actual excursion.
+	check(path_m>=10. and max_excursion>=5.,"actual meaningful path and maximum geographic excursion through selected terrain")
 	check(actual_rays>=1 and supported>=1 and clean_rays>=1,"actual physical ground and supported samples, exact profile general parity")
 	check(save_digest()==before and not FileAccess.file_exists(SETTINGS),"Free Exploration does not change career or settings")
-	var result:Dictionary={"source_sha":arg("--source-sha"),"arm":arm,"site":requested,"site_name":site[0],"requested_xz":[site[1],site[2]],"actual_placement":placed,"attempts":attempts,"aim_deg":site[3],"legal_power_mps":12.,"far_active":profile.far_geomorph_active,"cache_posts":profile.far_geomorph_field.field.size(),"start_position":vec(start),"path_m":path_m,"displacement_m":displacement,"steps":end_step,"max_steps":max_ticks,"physics_hz":Engine.physics_ticks_per_second,"duration_s":float(end_step)/Engine.physics_ticks_per_second,"state":game.state,"finite":finite,"actual_rays":actual_rays,"supported_samples":supported,"clean_ray_samples":clean_rays,"save_before":before,"save_after":save_digest(),"checks":checks,"failures":failures,"observations":rows}
+	var result:Dictionary={"source_sha":arg("--source-sha"),"arm":arm,"site":requested,"site_name":site[0],"requested_xz":[site[1],site[2]],"actual_placement":placed,"attempts":attempts,"aim_deg":site[3],"legal_power_mps":12.,"far_active":profile.far_geomorph_active,"cache_posts":profile.far_geomorph_field.field.size(),"placement_position":vec(placement_pose),"start_position":vec(start),"expected_seat_y":expected_seat,"seat_xz_exact":seat_xz_exact,"seat_exact":seat_exact,"seat_adjustment_m":start.y-placement_pose.y,"path_m":path_m,"displacement_m":displacement,"max_excursion_m":max_excursion,"steps":end_step,"max_steps":max_ticks,"physics_hz":Engine.physics_ticks_per_second,"duration_s":float(end_step)/Engine.physics_ticks_per_second,"state":game.state,"finite":finite,"actual_rays":actual_rays,"supported_samples":supported,"clean_ray_samples":clean_rays,"save_before":before,"save_after":save_digest(),"checks":checks,"failures":failures,"observations":rows}
 	var f:=FileAccess.open(output.path_join("far-route.json"),FileAccess.WRITE)
 	if f==null:quit(2);return
 	f.store_string(JSON.stringify(result));f.close()
