@@ -46,7 +46,7 @@ void fragment(){
  vec3 sky=texture(sky_panorama,uv_sky).rgb;
  sky=sky/(sky+vec3(1.0))*1.65;
  float f=.04+.96*pow(1.0-max(dot(eye_world,n),0.0),5.0);
- vec3 bed_col=meadow_water_art?mix(vec3(.17,.18,.09),vec3(.055,.105,.065),clamp(bed*2.7,0.0,1.0)):mix(vec3(.24,.38,.42),vec3(.025,.16,.22),clamp(bed*.7,0.0,1.0));
+ vec3 bed_col=meadow_water_art?mix(vec3(.17,.20,.10),vec3(.026,.068,.054),1.0-exp(-bed*7.0)):mix(vec3(.24,.38,.42),vec3(.025,.16,.22),clamp(bed*.7,0.0,1.0));
  float reflectance=meadow_water_art?.02037+.97963*pow(1.0-max(dot(eye_world,normalize(n)),0.0),5.0):clamp(f+.17,0.0,.85);
  vec3 water=mix(bed_col,sky*sky_energy,reflectance);
  water+=vec3(.65,.56,.40)*pow(max(dot(refl,normalize(sun_direction)),0.0),70.0)*(meadow_water_art?.12:.35);
