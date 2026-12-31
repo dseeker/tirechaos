@@ -21,6 +21,7 @@ void fragment(){
 	float phase=UV.x*19.0-lake_clock*3.1;
 	float wave=sin(phase+p.y*1.1)+sin(p.x*.8-p.y*1.35-lake_clock*2.7);
 	vec3 n=normalize(vec3(.045*wave,1.,.026*cos(phase+p.y*.6)));
+	if(meadow_water_art) n=normalize(n+vec3(.022*sin(p.x*17.1+p.y*8.6-lake_clock*4.4),0.,.019*cos(p.x*8.3-p.y*13.9+lake_clock*3.6)));
 	float edge=1.-abs(UV.y*2.-1.);
 	float foam=(1.-smoothstep(.02,.11,bed))*(meadow_water_art?.035:.28)*max(.15,sin(phase+p.y));
 	for(int i=0;i<8;i++){
@@ -37,7 +38,7 @@ void fragment(){
 	vec3 sky=texture(sky_panorama,uv_sky).rgb;
 	sky=sky/(sky+vec3(1.))*1.65;
 	float fresnel=.04+.96*pow(1.-max(dot(eye,n),0.),5.);
-	vec3 bed_col=meadow_water_art?mix(vec3(.17,.18,.085),vec3(.055,.115,.066),clamp(bed*4.,0.,1.)):mix(vec3(.22,.29,.15),vec3(.04,.16,.12),clamp(bed*4.,0.,1.));
+	vec3 bed_col=meadow_water_art?mix(vec3(.17,.19,.09),vec3(.035,.075,.060),1.-exp(-bed*8.)):mix(vec3(.22,.29,.15),vec3(.04,.16,.12),clamp(bed*4.,0.,1.));
 	float reflectance=meadow_water_art?.02037+.97963*pow(1.-max(dot(eye,normalize(n)),0.),5.):clamp(fresnel+.13,0.,.86);
 	vec3 water=mix(bed_col,sky*sky_energy,reflectance);
 	water+=vec3(.65,.56,.40)*pow(max(dot(refl,normalize(sun_direction)),0.),70.)*(meadow_water_art?.12:.32);

@@ -92,11 +92,14 @@ void fragment() {
 	vec3 refr_hit=reconstruct(refr_uv,INV_PROJECTION_MATRIX);
 	if(refr_hit.z>VERTEX.z-.015) refr_uv=SCREEN_UV;
 	float path=clamp(min(optical_depth,bathymetry/max(cos_theta,.20)),.015,7.0);
-	// Shallow freshwater transmits a subtle amber/green tannin colour.
-	vec3 absorption=meadow_water_art?vec3(.30,.64,1.10):ABSORPTION;
+	// Actual shallow bathymetry is the optical water column. In the Irish
+	// meadow, suspended organic sediment makes the pond read as dark water
+	// rather than grass with a faint specular overlay; keep real Fresnel.
+	if(meadow_water_art) path=clamp(bathymetry/max(cos_theta,.25),.015,7.0);
+	vec3 absorption=meadow_water_art?vec3(3.2,2.4,2.1):ABSORPTION;
 	vec3 transmission=exp(-absorption*path);
-	vec3 scene=textureLod(opaque_scene,refr_uv,clamp(path*.45,.0,1.3)).rgb;
-	vec3 scatter=meadow_water_art?vec3(.13,.14,.075):vec3(.035,.145,.16);
+	vec3 scene=textureLod(opaque_scene,refr_uv,clamp(path*(meadow_water_art?2.8:.45),.0,1.3)).rgb;
+	vec3 scatter=meadow_water_art?vec3(.035,.075,.060):vec3(.035,.145,.16);
 	vec3 refraction=scene*transmission+scatter*(1.0-transmission);
 
 	vec3 refl=normalize(reflect(camera_ray,normal_v));
