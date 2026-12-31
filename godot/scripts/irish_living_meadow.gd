@@ -38,6 +38,7 @@ var butterfly_body:Mesh
 var flocks_key:=Vector2i(-9999,-9999)
 var bird_anim_clock:=0.0
 var source_ok:=false
+var pasture:RefCounted
 
 static func allowed(land:Node3D)->bool:
 	return ExperimentalFeatures.runtime_requested(ID) and ExperimentalFeatures.unavailable_reason(ID).is_empty() and land.biome==0 and land.regional_profile is IrishRegionalTerrain and not land.regional_profile is IrishMappedTerrain
@@ -48,10 +49,17 @@ func configure(owner:Node3D,land:Node3D,low_budget:bool)->bool:
 	habitat.seed=783619;habitat.frequency=.055;habitat.fractal_octaves=3
 	# Local source-only meshes and textures, prepared from already verified
 	# CC0 Poly Haven imports. No external runtime asset or copied image.
-	if not _catalog(ROOT+"grass_medium_01.glb","grass_medium_01",TURF_VARIANTS,0):return false
-	if not _catalog("res://assets/models/upland_ground/grass_medium_02-near.glb","grass_medium_02",["c"],1):return false
-	if not _catalog(ROOT+"dandelion_01.glb","dandelion_01",["c"],2):return false
-	if not _catalog(ROOT+"shrub_03.glb","shrub_03",["c"],3):return false
+	var proposed:=preload("res://scripts/irish_lush_pasture.gd").new()
+	if proposed.configure(self,world,low):
+		pasture=proposed
+	else:
+		# Invalid/unavailable or explicit saved OFF never replaces the existing
+		# stock habitat. Clear any partial asset catalog before fallback.
+		models.clear();materials.clear();roles=[[],[],[],[]]
+		if not _catalog(ROOT+"grass_medium_01.glb","grass_medium_01",TURF_VARIANTS,0):return false
+		if not _catalog("res://assets/models/upland_ground/grass_medium_02-near.glb","grass_medium_02",["c"],1):return false
+		if not _catalog(ROOT+"dandelion_01.glb","dandelion_01",["c"],2):return false
+		if not _catalog(ROOT+"shrub_03.glb","shrub_03",["c"],3):return false
 	wing_meshes=[IrishMeadowButterfly.build_wing(0),IrishMeadowButterfly.build_wing(1)]
 	butterfly_body=IrishMeadowButterfly.build_body()
 	_build_clearance()
@@ -157,6 +165,7 @@ func _bank(p:Vector2)->bool:
 	return false
 
 func _cell_plan(key:Vector2i)->Dictionary:
+	if is_instance_valid(pasture):return pasture.plan(key)
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=341528+key.x*73856093+key.y*19349663
 	var origin:=Vector2(key)*CELL
@@ -274,11 +283,11 @@ func _sync(center:Vector2,force:bool)->void:
 	if not blocked_center.is_finite() or blocked_center.distance_to(center)>4.0:
 		blocked_center=center;blocked.clear()
 	var cell:=_key(center,CELL)
-	var range_m:=15.0 if low else 23.0
+	var range_m:=((19.0 if low else 22.0) if is_instance_valid(pasture) else (15.0 if low else 23.0))
 	# Existing shader has reached zero size before this eviction guard
 	# including full cell diagonal. No visible tile replacement/popping.
 	for k:Vector2i in live.keys():
-		if _mid(k).distance_to(center)>(22.0 if low else 31.0):_drop(k)
+		if _mid(k).distance_to(center)>((20.0 if low else 23.5) if is_instance_valid(pasture) else (22.0 if low else 31.0)):_drop(k)
 	for k:Vector2i in dry_cells.keys():
 		if _mid(k).distance_to(center)>48.0:dry_cells.erase(k)
 	var wanted:Array[Vector2i]=[]
@@ -316,6 +325,7 @@ func _sync_scenic_birds(center:Vector2)->void:
 func step(dt:float,tire:Vector3,motion:float)->void:
 	if not source_ok:return
 	clock+=dt;sync_clock+=dt
+	if is_instance_valid(pasture):pasture.step(dt,tire,motion)
 	var camera:=get_viewport().get_camera_3d()
 	var center:=Vector2(camera.global_position.x,camera.global_position.z) if is_instance_valid(camera) else Vector2(tire.x,tire.z)
 	if sync_clock>=.20 or camera_center.distance_to(center)>CELL:
@@ -339,4 +349,4 @@ func snapshot()->Dictionary:
 			var k:String=KINDS[int(models[row.id].role)]
 			kinds[k]=int(kinds.get(k,0))+1
 			if row.bank:wet+=1
-	return {"source_ok":source_ok,"live_cells":live.size(),"plants":live_count,"triangles":live_triangles,"kinds":kinds,"shore_plants":wet,"peak_plants":peak_count,"peak_triangles":peak_triangles,"roots_built":roots_built,"butterflies":live_butterflies,"wing_span_m":[.054,.04698],"peak_butterflies":peak_butterflies,"scenic_birds":birds.size(),"physical_birds":world.birds.size(),"world_wildlife":world.wildlife.size(),"physics_or_score_writes":0}
+	return {"source_ok":source_ok,"lush_pasture":is_instance_valid(pasture),"live_cells":live.size(),"plants":live_count,"triangles":live_triangles,"kinds":kinds,"shore_plants":wet,"peak_plants":peak_count,"peak_triangles":peak_triangles,"roots_built":roots_built,"butterflies":live_butterflies,"wing_span_m":[.054,.04698],"peak_butterflies":peak_butterflies,"scenic_birds":birds.size(),"physical_birds":world.birds.size(),"world_wildlife":world.wildlife.size(),"physics_or_score_writes":0}
