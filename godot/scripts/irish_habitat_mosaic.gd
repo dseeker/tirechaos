@@ -78,10 +78,12 @@ func _safe(p:Vector2,radius:float,wet_bank:bool,allow_dirt:bool=false)->bool:
 	return is_finite(world.height(p.x,p.y))
 
 func _dense()->bool:return is_instance_valid(broad) and broad.dense_corridors
+func _patchwork()->bool:return is_instance_valid(broad) and is_instance_valid(broad.field_patchwork)
 
 func _append(rows:Array[Dictionary],p:Vector2,role:int,scale:float,yaw:float,wet:bool,allow_dirt:bool=false)->void:
 	var id:int=roles[role][-1] if is_instance_valid(broad) and role==2 else roles[role][0]
 	if _dense() and role==0:scale=minf(scale,1.38/maxf(float(models[id].height),.01))
+	if _patchwork() and role==2:scale=minf(scale,1.42/maxf(float(models[id].height),.01))
 	var footprint:Vector2=models[id].footprint_m
 	var radius:=maxf(footprint.x,footprint.y)*scale*.5
 	if not _safe(p,radius,wet,allow_dirt):return
@@ -111,8 +113,9 @@ func _bank_rows(key:Vector2i,rows:Array[Dictionary],rng:RandomNumberGenerator)->
 				if group<(-.72 if _dense() else -.35) or (group<.25 and rng.randf()<(.20 if _dense() else .64)):continue
 			var p:=center+direction*(rng.randf_range(1.04,1.28) if _dense() else rng.randf_range(1.05,1.35))
 			if not _contains(key,p):continue
-			var role:=2 if rng.randf()<(.26 if _dense() else (.46 if is_instance_valid(broad) else .38)) else 1
+			var role:=2 if rng.randf()<(.14 if _patchwork() else (.26 if _dense() else (.46 if is_instance_valid(broad) else .38))) else 1
 			var scale:=rng.randf_range(.48,.78) if role==2 and is_instance_valid(broad) else (rng.randf_range(.42,.68) if role==2 else rng.randf_range(.72,1.12))
+			if _patchwork() and role==1:scale=rng.randf_range(.88,1.35)
 			_append(rows,p,role,scale,rng.randf()*TAU,true)
 	var origin:=Vector2(key)*CELL
 	var begin:=maxf(origin.x,IrishRegionalTerrain.MEADOWS.RIVER_START)
@@ -128,8 +131,9 @@ func _bank_rows(key:Vector2i,rows:Array[Dictionary],rng:RandomNumberGenerator)->
 			if is_instance_valid(broad):
 				var group:=sin(x*.067+float(side)*1.7)+.42*sin(x*.13+float(side))
 				if group<(-.75 if _dense() else -.35) or (group<.18 and rng.randf()<(.17 if _dense() else .62)):continue
-			var role:=2 if rng.randf()<(.26 if _dense() else (.44 if is_instance_valid(broad) else .27)) else 1
+			var role:=2 if rng.randf()<(.14 if _patchwork() else (.26 if _dense() else (.44 if is_instance_valid(broad) else .27))) else 1
 			var scale:=rng.randf_range(.46,.72) if role==2 and is_instance_valid(broad) else (rng.randf_range(.40,.64) if role==2 else rng.randf_range(.66,1.1))
+			if _patchwork() and role==1:scale=rng.randf_range(.88,1.35)
 			_append(rows,p,role,scale,rng.randf()*TAU,true)
 		x+=rng.randf_range(.75,1.35) if _dense() else (rng.randf_range(1.8,3.8) if is_instance_valid(broad) else rng.randf_range(3.0,6.0))
 
@@ -137,7 +141,7 @@ func _cell_plan(key:Vector2i)->Array[Dictionary]:
 	var rows:Array[Dictionary]=[]
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=123973+key.x*73856093+key.y*19349663
-	var ribbon:Dictionary=field.ribbon(key)
+	var ribbon:Dictionary={} if _patchwork() else field.ribbon(key)
 	if not ribbon.is_empty():
 		var points:PackedVector2Array=ribbon.points
 		var global_t:=0.0
@@ -235,4 +239,5 @@ func snapshot()->Dictionary:
 			var k:=str(models[row.id].source)
 			kinds[k]=int(kinds.get(k,0))+1
 	return {"source_ok":source_ok,"broad_field":broad.snapshot() if is_instance_valid(broad) else {},"live_cells":live.size(),"plants":live_count,"triangles":live_triangles,"bank_roots":bank_roots,"peak_banks":peak_banks,"peak_plants":peak_count,"peak_triangles":peak_triangles,"kinds":kinds,"physics_or_score_writes":0,"new_solid_trees":0}
+
 

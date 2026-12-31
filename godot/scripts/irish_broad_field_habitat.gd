@@ -12,6 +12,7 @@ var field:RefCounted
 var low:=false
 var source_ok:=false
 var dense_corridors:=false
+var field_patchwork:RefCounted
 var dense_edge_roots:=0
 var allocated_dense_corridor_roots:=0
 var allocated_dense_connected_roots:=0
@@ -35,6 +36,11 @@ func configure(host:Node3D,land:Node3D,owner:Node3D,small_budget:bool)->bool:
 	dense_corridors=ExperimentalFeatures.runtime_requested(&"irish_dense_habitat_corridors") and ExperimentalFeatures.unavailable_reason(&"irish_dense_habitat_corridors").is_empty()
 	max_far_plants=7200 if dense_corridors else (2400 if low else 5600)
 	max_far_triangles=1350000 if dense_corridors else (320000 if low else 900000)
+	if ExperimentalFeatures.runtime_requested(&"irish_field_patchwork_review"):
+		var patchwork:=IrishFieldPatchwork.new()
+		if patchwork.configure(world,field):
+			field_patchwork=patchwork
+			max_far_plants=8500;max_far_triangles=1650000
 	for id in mosaic.models.size():
 		var mesh:=_far_mesh(mosaic.models[id],id)
 		if mesh==null:return false
@@ -160,7 +166,8 @@ func extend(key:Vector2i,rows:Array[Dictionary])->void:
 	# Called by the exact current mosaic cell planner. Source field, wet
 	# terrain and original occupancy remain the placement authority.
 	var rng:=RandomNumberGenerator.new();rng.seed=572291+key.x*73856093+key.y*19349663
-	_edge_extension(key,rows,rng)
+	if is_instance_valid(field_patchwork):field_patchwork.append(key,rows,mosaic)
+	else:_edge_extension(key,rows,rng)
 	_existing_tree_understorey(key,rows,rng)
 
 func build_all()->void:
@@ -204,6 +211,7 @@ func build_all()->void:
 			if allocated_count>=max_far_plants or allocated_tri+tri>max_far_triangles:continue
 			selections[key].append(row);allocated_count+=1;allocated_tri+=tri
 	if dense_corridors:_measure_dense_selection(selections)
+	if is_instance_valid(field_patchwork):field_patchwork.measure_selected(selections)
 	for key:Vector2i in selections:
 		var selected:Array[Dictionary]=[]
 		selected.assign(selections[key]);_make_far_tile(key,selected)
@@ -267,5 +275,6 @@ func snapshot()->Dictionary:
 	for row in far_tiles.values():
 		if row.node.visible:visible_roots+=int(row.count);visible_tri+=int(row.tris)
 		else:detailed_tiles+=1
-	return {"source_ok":source_ok,"dense_corridors":dense_corridors,"dense_edge_roots":dense_edge_roots,"allocated_dense_corridor_roots":allocated_dense_corridor_roots,"allocated_dense_connected_roots":allocated_dense_connected_roots,"allocated_dense_bank_roots":allocated_dense_bank_roots,"candidate_cells":candidate_cells,"whole_map_far_cells":far_tiles.size(),"all_candidate_roots":total_detailed_candidates,"allocated_far_plants":total_far_plants,"allocated_far_triangles":total_far_triangles,"shown_far_plants":visible_roots,"shown_far_triangles":visible_tri,"near_replaced_tiles":detailed_tiles,"connected_edges":connected_edges,"actual_existing_tree_anchor_ids":anchor_tree_ids.keys(),"real_source_far_triangles":far_model_tris,"physics_or_score_writes":0,"new_solid_trees":0}
+	return {"source_ok":source_ok,"dense_corridors":dense_corridors,"field_patchwork":field_patchwork.snapshot() if is_instance_valid(field_patchwork) else {},"dense_edge_roots":dense_edge_roots,"allocated_dense_corridor_roots":allocated_dense_corridor_roots,"allocated_dense_connected_roots":allocated_dense_connected_roots,"allocated_dense_bank_roots":allocated_dense_bank_roots,"candidate_cells":candidate_cells,"whole_map_far_cells":far_tiles.size(),"all_candidate_roots":total_detailed_candidates,"allocated_far_plants":total_far_plants,"allocated_far_triangles":total_far_triangles,"shown_far_plants":visible_roots,"shown_far_triangles":visible_tri,"near_replaced_tiles":detailed_tiles,"connected_edges":connected_edges,"actual_existing_tree_anchor_ids":anchor_tree_ids.keys(),"real_source_far_triangles":far_model_tris,"physics_or_score_writes":0,"new_solid_trees":0}
+
 
