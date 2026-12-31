@@ -26,6 +26,11 @@ EXACT_DATA_TEXTURES = (
     "assets/career_tires/source_art/rubber_class_photo_residual.png",
     "assets/elevation/everest/everest_survey_relief.png",
 )
+EXACT_SOURCE_WETBED = (
+    "assets/terrain/highland_survey/wet_mud_albedo.jpg",
+    "assets/terrain/highland_survey/wet_mud_normal.jpg",
+    "assets/terrain/highland_survey/wet_mud_orm.jpg",
+)
 EXACT_ALPHA_SPRITES = (
     "assets/surface_fx/contact_atlas.png",
     "assets/impact_fx/contact_chips.png",
@@ -139,8 +144,28 @@ def configure_texture_imports(stage: Path):
     for path in exact_sidecars | alpha_sidecars:
         if not path.is_file() or not path.with_suffix("").is_file():
             raise RuntimeError(f"Missing exact shader data / import policy: {path}")
+    wetbed_sidecars = {stage / (name + ".import") for name in EXACT_SOURCE_WETBED}
+    for path in wetbed_sidecars:
+        if not path.is_file() or not path.with_suffix("").is_file():
+            raise RuntimeError(f"Missing exact CC0 wetbed PBR source / import policy: {path}")
     for path in (stage/"assets").rglob("*.import"):
-        adjust_import(path, exact_data=path in exact_sidecars, exact_alpha=path in alpha_sidecars)
+        if path in wetbed_sidecars:
+            # Only these existing source PBRs are newly made Web-visible.
+            # Preserve authored 2K pixel data, mip chain and normal/ORM
+            # semantics; prevent automatic GPU re-encoding.
+            s = path.read_text()
+            expected = {"compress/mode": "0", "mipmaps/generate": "true",
+                        "process/size_limit": "0", "process/normal_map_invert_y": "false",
+                        "compress/normal_map": "1" if "_normal." in path.name else "0"}
+            for key, value in expected.items():
+                if len(re.findall(rf"(?m)^{re.escape(key)}={re.escape(value)}$", s)) != 1:
+                    raise RuntimeError(f"Invalid exact wetbed source policy {key}: {path}")
+            s, count = re.subn(r"(?m)^detect_3d/compress_to=.*$", "detect_3d/compress_to=0", s)
+            if count != 1:
+                raise RuntimeError(f"Missing or ambiguous wetbed detect policy: {path}")
+            path.write_text(s)
+        else:
+            adjust_import(path, exact_data=path in exact_sidecars, exact_alpha=path in alpha_sidecars)
 
 def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: bool = False):
     if stage == ROOT.resolve() or ROOT.resolve() in stage.parents:
