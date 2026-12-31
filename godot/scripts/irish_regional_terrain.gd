@@ -7,6 +7,9 @@ const WICKLOW=preload("res://assets/elevation/wicklow_reference.tres")
 const STARTER_REVIEW=preload("res://scripts/irish_starter_terrain_review.gd")
 const MEADOWS=preload("res://scripts/irish_rolling_meadows.gd")
 const OPW_FIELDS=preload("res://scripts/irish_opw_field_relief.gd")
+const FAR_GEOM=preload("res://scripts/irish_far_geomorphology.gd")
+var far_geomorph_active:=false
+var far_geomorph_field:=FAR_GEOM.new()
 var opw_field_relief=OPW_FIELDS.new()
 var opw_field_relief_active:=false
 var rolling_meadows_active:=false
@@ -27,6 +30,12 @@ func configure(_index:int=0)->void:
 	meadow_pond_sites.clear()
 	minimum=Vector2(-160,-480)
 	maximum=Vector2(1280,480)
+	# Reconnect the previously qualified far source, whose v4 registry and
+	# resource survived while the actual profile caller was lost. Its exact
+	# mask is disjoint from the OPW central fields and all existing water.
+	far_geomorph_active=rolling_meadows_active and FAR_GEOM.allowed()
+	far_geomorph_field=FAR_GEOM.new()
+	if far_geomorph_active:far_geomorph_field.prepare(minimum,maximum)
 	finish_x=900.0
 	drop=135.0
 	valley_y=9.0
@@ -78,7 +87,11 @@ func _dry_height(x:float,z:float)->float:
 		if extra!=0.0:original+=extra
 	if rolling_meadows_active:
 		var authored_rolling:=MEADOWS.rolling(x,z,lower_brook_active)
-		original+=authored_rolling
+		var rolling:=authored_rolling
+		if far_geomorph_active:
+			var blend:=FAR_GEOM.weight(x,z)
+			if blend>0.:rolling=lerpf(rolling,far_geomorph_field.sample(x,z),blend)
+		original+=rolling
 		if opw_field_relief_active:original+=opw_field_relief.correction(x,z,authored_rolling,lower_brook_active)
 	return original
 func height(x:float,z:float)->float:
