@@ -10,6 +10,8 @@ const OPW_FIELDS=preload("res://scripts/irish_opw_field_relief.gd")
 const FAR_GEOM=preload("res://scripts/irish_far_geomorphology.gd")
 const DINGLE=preload("res://scripts/irish_dingle_apron.gd")
 const GLACIAL=preload("res://scripts/irish_glacial_meadow_relief.gd")
+const NEAR_LANDFORMS=preload("res://scripts/irish_near_meadow_landforms.gd")
+var near_landforms_active:=false
 const TRIBUTARY=preload("res://scripts/irish_meadow_tributary.gd")
 const BANK_LANDFORMS=preload("res://scripts/irish_meadow_bank_landforms.gd")
 var bank_landforms_active:=false
@@ -37,6 +39,7 @@ func configure(_index:int=0)->void:
 	opw_field_relief_active=rolling_meadows_active and ExperimentalFeatures.runtime_requested(&"irish_opw_field_relief") and ExperimentalFeatures.unavailable_reason(&"irish_opw_field_relief").is_empty() and opw_field_relief.configure()
 	lower_brook_active=pool_riffle_active and opw_field_relief_active and MEADOWS.lower_brook_allowed()
 	glacial_meadow_active=opw_field_relief_active and GLACIAL.allowed()
+	near_landforms_active=starter_relief_active and opw_field_relief_active and NEAR_LANDFORMS.allowed()
 	tributary_active=lower_brook_active and TRIBUTARY.allowed()
 	bank_landforms_active=lower_brook_active and BANK_LANDFORMS.allowed()
 	meadow_pond_sites.clear()
@@ -108,6 +111,7 @@ func _dry_height(x:float,z:float)->float:
 		original+=rolling
 		if opw_field_relief_active:original+=opw_field_relief.correction(x,z,authored_rolling,lower_brook_active)
 		if glacial_meadow_active:original+=GLACIAL.correction(x,z,opw_field_relief,lower_brook_active)
+		if near_landforms_active:original+=NEAR_LANDFORMS.correction(x,z,opw_field_relief,lower_brook_active)
 	return original
 func height(x:float,z:float)->float:
 	var result:=_dry_height(x,z)
