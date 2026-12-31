@@ -8,6 +8,8 @@ const OUTER_STEP_M:=80.0
 const TRANSITION_M:=1040.0
 static func dingle_active(profile:RegionalTerrainScale)->bool:
 	return profile is IrishRegionalTerrain and profile.dingle_apron_active
+static func dingle_layered_active(profile:RegionalTerrainScale)->bool:
+	return dingle_active(profile) and profile.dingle_layered_apron_active
 static func clamped_point(p:Vector2,profile:RegionalTerrainScale)->Vector2:
 	return p.clamp(profile.minimum,profile.maximum)
 static func distal_height(p:Vector2,profile:RegionalTerrainScale)->float:
@@ -21,6 +23,22 @@ static func distal_height(p:Vector2,profile:RegionalTerrainScale)->float:
 		2:return clampf(profile.valley_y+50.0+125.0*hills+22.0*wave,30.0,250.0)
 		3:return clampf(profile.valley_y+45.0+180.0*hills+17.0*wave,30.0,230.0)
 		_:return clampf(profile.valley_y+25.0+80.0*hills+12.0*wave,12.0,180.0)
+# Only the wider visual source uses a tangential diffusion of the exact
+# measured playable edge into the outer apron. It is not a physical height
+# edit. Increasing source footprint along the boundary prevents extruded
+# inherited edge bumps becoming distant ribbons/artificial walls.
+static func _layered_apron_continuation(q:Vector2,inward:Vector2,d:float,profile:RegionalTerrainScale,original:float)->float:
+	var mix:=smoothstep(0.,64.,d)*(1.-smoothstep(300.,720.,d))
+	if mix<=0.:return original
+	var tangent:=inward.orthogonal();var radius:=minf(d*1.1,128.)
+	var total:=0.;const W=[1.,4.,6.,4.,1.]
+	for k in range(-2,3):
+		var edge_q:=clamped_point(q+tangent*(float(k)*radius*.5),profile)
+		var y:=profile.height(edge_q.x,edge_q.y)
+		var inside:=clamped_point(edge_q+inward*12.,profile)
+		var slope:=clampf((y-profile.height(inside.x,inside.y))/maxf(edge_q.distance_to(inside),.1),-.22,.22)
+		total+=float(W[k+2])*(y+slope*minf(d,90.)*exp(-d/180.))
+	return lerpf(original,total/16.,mix)
 static func height(p:Vector2,profile:RegionalTerrainScale)->float:
 	# A geographic pilot already covers the complete real apron. Unlike
 	# fictional profiles, do not synthesize or blend terrain outside play.
@@ -35,13 +53,15 @@ static func height(p:Vector2,profile:RegionalTerrainScale)->float:
 	var inside:=clamped_point(q+inward*12.0,profile)
 	var slope:=clampf((edge-profile.height(inside.x,inside.y))/maxf(q.distance_to(inside),.1),-.22,.22)
 	var apron:=edge+slope*minf(d,90.0)*exp(-d/180.0)
+	if dingle_layered_active(profile):apron=_layered_apron_continuation(q,inward,d,profile,apron)
 	if dingle_active(profile):
-		var dingle_height:float=profile.dingle_apron_field.height(p)
+		var dingle_height:float=profile.dingle_layered_apron_field.transition_height(p,d) if dingle_layered_active(profile) else profile.dingle_apron_field.height(p)
 		# Every valid visual ring post has complete source coverage. Finite
 		# fallback is fail-safe outside that declared ring, never a fake DEM.
 		if is_finite(dingle_height):
-			if d>=IrishDingleApron.TRANSITION:return dingle_height
-			return lerpf(apron,dingle_height,smoothstep(0.,IrishDingleApron.TRANSITION,d))
+			var transition:float=IrishDingleLayeredUplands.TRANSITION_M if dingle_layered_active(profile) else IrishDingleApron.TRANSITION
+			if d>=transition:return dingle_height
+			return lerpf(apron,dingle_height,smoothstep(0.,transition,d))
 	var blend:=smoothstep(0.0,TRANSITION_M,d)
 	return lerpf(apron,distal_height(p,profile),blend)
 static func _boundary_normal(q:Vector2,profile:RegionalTerrainScale)->Vector3:
@@ -64,7 +84,8 @@ static func normal(p:Vector2,profile:RegionalTerrainScale)->Vector3:
 # define its measured rectangular extent rather than invent outside data.
 static func bounds(profile:RegionalTerrainScale)->Rect2:
 	if profile.has_method("surveyed_apron_bounds"):return profile.call("surveyed_apron_bounds")
-	return Rect2(profile.minimum-Vector2.ONE*EXTRA_M,profile.dimensions()+Vector2.ONE*EXTRA_M*2.0)
+	var extra:float=IrishDingleLayeredUplands.EXTRA_M if dingle_layered_active(profile) else EXTRA_M
+	return Rect2(profile.minimum-Vector2.ONE*extra,profile.dimensions()+Vector2.ONE*extra*2.0)
 static func axis(lo:float,hi:float,inner_step:float,outer_step:float=OUTER_STEP_M,outer_lo:float=NAN,outer_hi:float=NAN)->Dictionary:
 	var outside_low:=PackedFloat32Array();var inside:=PackedFloat32Array();var outside_high:=PackedFloat32Array()
 	if not is_finite(outer_lo):outer_lo=lo-EXTRA_M

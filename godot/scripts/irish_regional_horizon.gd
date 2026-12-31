@@ -9,6 +9,7 @@ static func active(profile:RegionalTerrainScale)->bool:
 static func far_plane(profile:RegionalTerrainScale)->float:
 	# Maximum vector from any legal playable location to any corner of its
 	# real visual-only apron, plus safe camera elevation/offset margin.
+	if ScenicTerrainApron.dingle_layered_active(profile):return (profile.dimensions()+Vector2.ONE*IrishDingleLayeredUplands.EXTRA_M).length()+180.0
 	return (profile.dimensions()+Vector2.ONE*ScenicTerrainApron.EXTRA_M).length()+180.0
 static func material(panorama:Texture2D)->ShaderMaterial:
 	var m:=ShaderMaterial.new()

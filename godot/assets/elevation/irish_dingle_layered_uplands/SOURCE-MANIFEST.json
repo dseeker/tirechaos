@@ -1,0 +1,85 @@
+{
+  "attribution": "produced using Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+  "crop_mask_valid": 52891,
+  "crop_min_max_m": [
+    20.401147842407227,
+    833.4375610351562
+  ],
+  "crop_missing": 0,
+  "crop_native_posts": 52891,
+  "crop_source_xywh": [
+    1720,
+    2787,
+    233,
+    227
+  ],
+  "crop_top_left_pixel_center_lon_lat": [
+    -10.283333333333333,
+    52.225833333333334
+  ],
+  "dataset": "Copernicus WorldDEM-30 GLO-30 public 2021 release, edited DSM (not bare earth DTM)",
+  "disclaimer": "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+  "game_world_center_xz": [
+    560,
+    0
+  ],
+  "game_world_source_axes_rotation_deg": 180,
+  "gzip_sha256": "dfdc7a8439faab7132aabfa4c4a31f8e0406c32ded9c8342b7718bba443db065",
+  "horizontal_scale": "1:1 local affine WGS84 tangent-plane approximation with 180 degree geographic orientation; no upsampled posts treated as original data",
+  "license_url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+  "local_enu_metres_per_degree_lat_lon": [
+    111270.6758715427,
+    68409.89003473327
+  ],
+  "native_local_spacing_m": [
+    28.504120847805527,
+    30.908521075428528
+  ],
+  "outer_extra_m": 2624,
+  "raw_float32_le_sha256": "0b50a4df4ccda1042d3acd63b95399e51d8480a77437775efd96687bdeb10a64",
+  "resource_sha256": "ee663e6845f51e540988bd312c55f9bec561024b1c11003f0067cf1d6e9f2936",
+  "schema": 1,
+  "source_bytes": 2368063,
+  "source_center_crop_pixel": [
+    116,
+    113
+  ],
+  "source_center_lat_lon": [
+    52.19444444444445,
+    -10.235
+  ],
+  "source_center_pixel": [
+    1836,
+    2900
+  ],
+  "source_dtype": "Float32",
+  "source_geotransform": [
+    -11.000208333333333,
+    0.00041666666666666664,
+    0.0,
+    53.00013888888889,
+    0.0,
+    -0.0002777777777777778
+  ],
+  "source_nodata": null,
+  "source_peak_crop_yx": [
+    34,
+    112
+  ],
+  "source_peak_edge_posts": 34,
+  "source_projection_epsg": 4326,
+  "source_raster_size": [
+    2400,
+    3600
+  ],
+  "source_sha256": "7437dfedda4c3d1cfa39f628316daba2449bff69781fe2fe3cdf122ee209e3ec",
+  "source_url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N52_00_W011_00_DEM/Copernicus_DSM_COG_10_N52_00_W011_00_DEM.tif",
+  "source_vertical_reference": "EGM2008 geoid heights, metre",
+  "vertical_gain": 0.55,
+  "vertical_offset_m": 8.0,
+  "visual_only": true,
+  "visual_rect_m": [
+    6688,
+    6208
+  ]
+}
