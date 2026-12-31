@@ -1,0 +1,274 @@
+name: Held Irish broad source actual opening geography native QA
+on:
+  push:
+    branches:
+      - godot/future-irish-broad-actual-20261231
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: held-irish-broad-source-actual
+  cancel-in-progress: false
+env:
+  SOURCE: 526cbdc9715bdc4479d0aaabe135886a6933ce7c
+  SOURCE_TREE: 3c7fe5e3f26dd61f2ad8926f37112160b94864b2
+  QA_SOURCE: bc89490accbf2ca8250abcbd496db806e9db9c33
+  QA_TREE: cc0b1259e3b90b8abe8db8a1462776ace7813733
+  QA_WORKFLOW: .github/workflows/held-irish-broad-source-actual-qa.yml
+jobs:
+  actual:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-broad-actual-20261231'
+    name: ${{ matrix.kind }}-${{ matrix.key }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {kind: tiles, key: all}
+          - {kind: opening, key: '0'}
+          - {kind: opening, key: '-25'}
+          - {kind: opening, key: '25'}
+          - {kind: first, key: '-45'}
+          - {kind: first, key: '-25'}
+          - {kind: first, key: '-10'}
+          - {kind: first, key: '0'}
+          - {kind: first, key: '10'}
+          - {kind: first, key: '25'}
+          - {kind: first, key: '45'}
+          - {kind: route, key: '0'}
+          - {kind: route, key: '1'}
+          - {kind: route, key: '2'}
+          - {kind: route, key: '3'}
+          - {kind: route, key: '4'}
+          - {kind: route, key: '5'}
+          - {kind: route, key: '6'}
+          - {kind: native, key: positive}
+          - {kind: native, key: negative}
+    env:
+      KIND: ${{ matrix.kind }}
+      KEY: ${{ matrix.key }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 42
+    steps:
+      - name: Initialize held raw and identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-irish-broad-$GITHUB_RUN_ID-$KIND-$KEY"
+          META="$RAW/meta/$KIND-$KEY"
+          mkdir -p "$META"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          echo "META=$META" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\nkind=%s\nkey=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$KIND" "$KEY" > "$META/identity.txt"
+          printf 'No publish or deploy. Near feature explicit OFF because actual original default route RED. Current visual source editorial HOLD; existing swept camera, wetbed precision, and other independent release gates remain unwaived.\n' > "$META/known-hold.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Immutable runtime source and exact QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-broad-actual-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$META/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_broad_tile_faces_qa.gd godot/tests/irish_broad_opening_tile_qa.gd godot/tests/irish_broad_landforms_route_qa.gd godot/tests/irish_broad_landforms_replay_qa.gd godot/tests/irish_broad_native_views_qa.gd godot/tools/verify_irish_broad_candidate.py godot/docs/IRISH-BROAD-ACTUAL-VALIDATION.md godot/docs/IRISH-BROAD-COMMON-FLAGS.txt | sort) <(sort "$META/overlay.txt")
+          test "$(git hash-object godot/tests/irish_broad_tile_faces_qa.gd)" = dbfadac7d47d1c5c86279ab1509bc97714222803
+          test "$(git hash-object godot/tests/irish_broad_opening_tile_qa.gd)" = a2450bd2f9ff209399776240265f0626e42b0060
+          test "$(git hash-object godot/tests/irish_broad_landforms_route_qa.gd)" = dc21b086674a30ec3a5ae68d00b47ce07bf2351f
+          test "$(git hash-object godot/tests/irish_broad_landforms_replay_qa.gd)" = 09ff2419a6b80452e19b8b8b6ce85ec69134fe21
+          test "$(git hash-object godot/tests/irish_broad_native_views_qa.gd)" = 3a58cad2a18fce23b62cba7082d3b61938bae6d2
+          test "$(git hash-object godot/tools/verify_irish_broad_candidate.py)" = 5c5222971fcb05f85ebc189b4cbe83e09d0b190e
+          test "$(git hash-object godot/docs/IRISH-BROAD-ACTUAL-VALIDATION.md)" = b2728a2c9b000b6e968d513b568db6ca08514aaa
+          test "$(git hash-object godot/docs/IRISH-BROAD-COMMON-FLAGS.txt)" = ffd49b3032fb86ae4cf646ed5723ad56388169ee
+          test "$(git hash-object godot/scripts/irish_broad_meadow_landforms.gd)" = 64ef1fc79a373261657f4905a4263524cef89034
+          test "$(git hash-object godot/tests/irish_broad_meadow_profile_qa.gd)" = b19752a5bda028171b3d322a530acdb9e03b21f5
+          test "$(git hash-object godot/tests/irish_first_run_route_qa.gd)" = 6889d73730a1d5ce7a5554ee03532fa5c3e263bc
+          test "$(git hash-object godot/tools/verify_irish_first_run.py)" = fec31d725c75d210b8b44130f77400fcc44b61d1
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          printf '%s  %s\n' 688b8bb628ec4984f171236b194a7b35d5e610f2e2897474fbe86e5a65d5dfaa godot/docs/IRISH-BROAD-COMMON-FLAGS.txt | sha256sum -c -
+          test "$(wc -l < godot/docs/IRISH-BROAD-COMMON-FLAGS.txt)" = 65
+          grep -Fx -- --no-irish-near-meadow-landforms godot/docs/IRISH-BROAD-COMMON-FLAGS.txt
+          grep -Fx -- --no-irish-opengrass-actual-leaf-geometry-review godot/docs/IRISH-BROAD-COMMON-FLAGS.txt
+          grep -Fx -- --no-irish-meadow-bank-eligibility-review godot/docs/IRISH-BROAD-COMMON-FLAGS.txt
+          ! grep -Fx -- --irish-broad-meadow-landforms godot/docs/IRISH-BROAD-COMMON-FLAGS.txt
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$META/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$META/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$META/godot-version.txt"
+      - name: Native X11 and independent physical CPU Vulkan device
+        if: matrix.kind == 'native'
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/plush-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$META/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$META/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$META/packages.txt"
+      - name: Clean exact full source import and actual QA parsers
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 480 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$META/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$META/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$META/import.log"
+          for script in irish_broad_meadow_profile_qa irish_broad_tile_faces_qa irish_broad_opening_tile_qa irish_broad_landforms_route_qa irish_broad_landforms_replay_qa irish_broad_native_views_qa irish_first_run_route_qa;do
+            if timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://tests/$script.gd" > "$META/$script-parser.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$META/$script-parser.exit";test "$rc" = 0
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$META/$script-parser.log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_broad_candidate.py godot/tools/verify_irish_first_run.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual production shape or legal headless gameplay pairs
+        if: matrix.kind != 'native'
+        timeout-minutes: 28
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t common < godot/docs/IRISH-BROAD-COMMON-FLAGS.txt
+          bad=0
+          for arm in positive negative;do
+            flags=("${common[@]}" --irish-broad-meadow-landforms)
+            if [[ "$arm" == negative ]];then flags+=(--no-irish-broad-meadow-landforms);fi
+            P="$RUNNER_TEMP/held-broad-profile-$KIND-$KEY-$arm"
+            mkdir -p "$P/data" "$P/config" "$P/cache"
+            export XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache"
+            case "$KIND" in
+              tiles)
+                O="$RAW/tiles/$arm";mkdir -p "$O"
+                printf '%s\n' "${flags[@]}" > "$O/flags.txt"
+                if timeout --signal=TERM --kill-after=10 360 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_broad_meadow_profile_qa.gd -- "${flags[@]}" > "$O/profile.log" 2>&1;then rc=0;else rc=$?;fi
+                echo "$rc" > "$O/profile.exit";if [[ "$rc" != 0 ]];then bad=1;fi
+                if timeout --signal=TERM --kill-after=10 360 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_broad_tile_faces_qa.gd -- "${flags[@]}" --broad-arm="$arm" --source-sha="$SOURCE" --capture-dir="$O" > "$O/run.log" 2>&1;then rc=0;else rc=$?;fi
+                ;;
+              opening)
+                O="$RAW/opening/$arm/h$KEY";mkdir -p "$O"
+                printf '%s\n' "${flags[@]}" > "$O/flags.txt"
+                if timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_broad_opening_tile_qa.gd -- "${flags[@]}" --first-run-heading="$KEY" --broad-arm="$arm" --source-sha="$SOURCE" --trace="$O/trace.jsonl" --trace-stride=12 > "$O/run.log" 2>&1;then rc=0;else rc=$?;fi
+                ;;
+              first)
+                O="$RAW/first-run/$arm/h$KEY";mkdir -p "$O"
+                printf '%s\n' "${flags[@]}" > "$O/flags.txt"
+                if timeout --signal=TERM --kill-after=10 480 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_first_run_route_qa.gd -- "${flags[@]}" --first-run-heading="$KEY" --trace="$O/trace.jsonl" --trace-stride=12 > "$O/run.log" 2>&1;then rc=0;else rc=$?;fi
+                ;;
+              route)
+                O="$RAW/routes/$arm/site$KEY";mkdir -p "$O"
+                printf '%s\n' "${flags[@]}" > "$O/flags.txt"
+                if timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_broad_landforms_route_qa.gd -- "${flags[@]}" --broad-site="$KEY" --broad-arm="$arm" --broad-output="$O" --source-sha="$SOURCE" --trace="$O/trace.jsonl" --trace-stride=12 > "$O/run.log" 2>&1;then rc=0;else rc=$?;fi
+                echo "$rc" > "$O/exit";if [[ "$rc" != 0 ]];then bad=1;continue;fi
+                if timeout --signal=TERM --kill-after=10 240 "$GODOT_CI_BIN/godot" --headless --path godot --script res://tests/irish_broad_landforms_replay_qa.gd -- "${flags[@]}" --route-json="$O/broad-route.json" > "$O/replay.log" 2>&1;then rc=0;else rc=$?;fi
+                echo "$rc" > "$O/replay.exit";if [[ "$rc" != 0 ]];then bad=1;fi
+                ;;
+              *) exit 2;;
+            esac
+            if [[ "$KIND" != route ]];then echo "$rc" > "$O/exit";if [[ "$rc" != 0 ]];then bad=1;fi;fi
+            if grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$O"/*.log;then bad=1;fi
+          done
+          test -z "$(git diff --name-only HEAD)"
+          exit "$bad"
+      - name: Actual native Forward+ original paired geography frames
+        if: matrix.kind == 'native'
+        timeout-minutes: 28
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t common < godot/docs/IRISH-BROAD-COMMON-FLAGS.txt
+          flags=("${common[@]}" --irish-broad-meadow-landforms)
+          if [[ "$KEY" == negative ]];then flags+=(--no-irish-broad-meadow-landforms);fi
+          P="$RUNNER_TEMP/held-broad-profile-native-$KEY"
+          O="$RAW/native/$KEY";mkdir -p "$O" "$P/data" "$P/config" "$P/cache"
+          printf '%s\n' "${flags[@]}" > "$O/flags.txt"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 1560 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$O/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/irish_broad_native_views_qa.gd -- "${flags[@]}" --broad-arm="$KEY" --source-sha="$SOURCE" --capture-dir="$O" --trace="$O/actual.jsonl" > "$O/run.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$O/exit";test "$rc" = 0
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$O/run.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$O/run.log"
+          test -z "$(git diff --name-only HEAD)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-broad-${{ matrix.kind }}-${{ matrix.key }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  aggregate:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-broad-actual-20261231'
+    needs: actual
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact aggregate runtime and verifier identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tools/verify_irish_broad_candidate.py)" = 5c5222971fcb05f85ebc189b4cbe83e09d0b190e
+          test "$(git hash-object godot/tools/verify_irish_first_run.py)" = fec31d725c75d210b8b44130f77400fcc44b61d1
+          mkdir -p "$RUNNER_TEMP/broad-aggregate/raw" "$RUNNER_TEMP/broad-aggregate/report"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: held-broad-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/broad-aggregate/raw
+      - name: Independent actual protected tile, route, native and original first-run gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/broad-aggregate/raw";REPORT="$RUNNER_TEMP/broad-aggregate/report"
+          bad=0
+          count="$(find "$RAW/meta" -name identity.txt | wc -l)"
+          printf 'actual_jobs=%s\nsource=%s\ntree=%s\nhead=%s\nrun=%s\n' "$count" "$SOURCE" "$SOURCE_TREE" "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$REPORT/identity.txt"
+          if [[ "$count" != 20 ]];then bad=1;fi
+          while IFS= read -r -d '' f;do grep -Fx "source=$SOURCE" "$f" && grep -Fx "tree=$SOURCE_TREE" "$f" && grep -Fx "head=$GITHUB_SHA" "$f" && grep -Fx "run=$GITHUB_RUN_ID" "$f" || bad=1;done < <(find "$RAW/meta" -name identity.txt -print0)
+          if python3 godot/tools/verify_irish_broad_candidate.py "$RAW" --source-sha="$SOURCE" --output="$REPORT/broad-strict.json" > "$REPORT/broad-strict.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$REPORT/broad-strict.exit";if [[ "$rc" != 0 ]];then bad=1;fi
+          for arm in positive negative;do
+            if python3 godot/tools/verify_irish_first_run.py "$RAW/first-run/$arm" --output "$REPORT/first-$arm-strict.json" > "$REPORT/first-$arm-strict.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$REPORT/first-$arm-strict.exit";if [[ "$rc" != 0 ]];then bad=1;fi
+            cp "$RAW/tiles/$arm/profile.log" "$REPORT/profile-$arm.log" || bad=1
+            test "$(cat "$RAW/tiles/$arm/profile.exit")" = 0 || bad=1
+          done
+          (cd "$RAW";find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$REPORT/raw.sha256"
+          printf 'editorial_pass=false\nno_main_or_deploy=true\nindependent_other_release_gates_unwaived=true\n' > "$REPORT/release-hold.txt"
+          exit "$bad"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-broad-aggregate-report
+          path: ${{ runner.temp }}/broad-aggregate/report
+          if-no-files-found: error
+          retention-days: 10
