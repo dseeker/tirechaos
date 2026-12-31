@@ -36,10 +36,10 @@ with tempfile.TemporaryDirectory() as tmp:
    click(s['settings_experimental_button_center']);return wait('()=>window.__tireChaosStatus?.experimental_page_visible && !!window.__tireChaosStatus?.experimental_feature_centers',label+'-experiments')
   try:
    d=boot('default');assert d['actual_meadow_backend']['baked'],d
-   a=menu(d,'fresh');assert len(a['experimental_features'])==30
+   a=menu(d,'fresh');assert len(a['experimental_features'])==31
    for key in ('terrain3d_swiss','terrain3d_caldera','voxel_native','photogrammetry_detail','everest_survey_relief','surveyed_cinema_lighting','standalone_daylight','outdoor_contact_grade','irish_starter_terrain_review','irish_yielding_props_review','irish_starter_hard_clearance'):
     x=a['experimental_features'][key];assert not x['available'] and x['reason'] and a['experimental_control_disabled'][key],(key,x)
-   for key in ('irish_starter_playfield','first_career_impact_feedback','irish_rolling_meadows','skate_handheld_review','irish_living_meadow','irish_opening_habitat_review','irish_meadow_daylight_review','irish_meadow_water_art'):
+   for key in ('irish_starter_playfield','first_career_impact_feedback','irish_rolling_meadows','skate_handheld_review','irish_living_meadow','irish_opening_habitat_review','irish_meadow_daylight_review','irish_meadow_water_art','irish_meadow_render_lod_review'):
     x=a['experimental_features'][key];assert x['available'] and not x['default_on'] and not x['session_requested'],(key,x)
    assert a['experimental_features']['proton_scatter_bake']['available'] and a['experimental_features']['avalanche_summit']['available']
    snap('01-web-experiments-default')
