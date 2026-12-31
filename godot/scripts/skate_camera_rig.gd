@@ -20,6 +20,7 @@ const HANDHELD_OVERSIZE_HEADING_SPEED:=1.6
 const HANDHELD_SPHERE_M:=.22
 const HANDHELD_MARGIN_M:=.32
 const HANDHELD_FLAG:=&"skate_handheld_review"
+const SWEPT_BYPASS_FLAG:=&"skate_swept_sidestep_review"
 const AIRBORNE_FRAME_FLAG:=&"skate_airborne_frame_review"
 const REACHABLE_RETURN_FLAG:=&"skate_reachable_return_review"
 const READY_FLAG:=&"skate_ready_operator_review"
@@ -44,6 +45,10 @@ var handheld_focus:=Vector3.ZERO
 var handheld_range_m:=HANDHELD_DISTANCE_M
 var handheld_ordinary_range_m:=HANDHELD_CLOSE_DISTANCE_M
 var ready_primed:=false
+var handheld_bypass_side:=0.
+var handheld_bypass_steps:=0
+var handheld_bypass_direction:=Vector3.ZERO
+var handheld_bypass_clear_steps:=0
 var retained_return_pending:=false
 var retained_return_active:=false
 var retained_return_turn_deg:=0.
@@ -59,12 +64,12 @@ static func comfort(cam:Camera3D)->bool:
 	return is_instance_valid(settings) and bool(settings.values.get("reduce_motion",false))
 
 func reset()->void:
-	ready_primed=false;retained_return_pending=false;retained_return_active=false;retained_return_turn_deg=0.
+	ready_primed=false;handheld_bypass_side=0.;handheld_bypass_steps=0;handheld_bypass_direction=Vector3.ZERO;handheld_bypass_clear_steps=0;retained_return_pending=false;retained_return_active=false;retained_return_turn_deg=0.
 	active=false;first_step=true;motion=Vector3.ZERO;sway=0.0;last.clear();safety_count=0;emergency_cuts=0
 	handheld_initialized=false;handheld_age=0.0;handheld_roll=0.0;handheld_range_m=HANDHELD_DISTANCE_M
 
 func resume(cam:Camera3D)->void:
-	ready_primed=false;retained_return_pending=false;retained_return_active=false;retained_return_turn_deg=0.
+	ready_primed=false;handheld_bypass_side=0.;handheld_bypass_steps=0;handheld_bypass_direction=Vector3.ZERO;handheld_bypass_clear_steps=0;retained_return_pending=false;retained_return_active=false;retained_return_turn_deg=0.
 	position=cam.global_position;motion=Vector3.ZERO
 	focal=position-cam.global_basis.z*DISTANCE_M
 	active=true;first_step=true
@@ -349,6 +354,51 @@ func handheld_path(cam:Camera3D,terrain:Node3D,provider:Callable,reference:Vecto
 	if not handheld_clear(cam,terrain,provider,candidate,reference):return {"clear":true,"position":old,"limited":true}
 	return {"clear":true,"position":candidate,"limited":limited}
 
+# A sphere cast that repeatedly stops against a ramp shoulder is not
+# a useful handheld path. Search a small physical tangent step, keeping
+# the same eye spring and actual geometry checks. No target teleport or
+# camera height scaling; keep a consistent side while sliding around it.
+func handheld_swept_bypass(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,old:Vector3,goal:Vector3,blocked:Vector3,dt:float,speed:float,radius:float,bob:float)->Dictionary:
+	var direction:=Vector3(goal.x-old.x,0.,goal.z-old.z)
+	if direction.length_squared()<.0009:return {"clear":false,"position":blocked}
+	direction=direction.normalized()
+	var bound:=clampf((speed+3.)*dt,.025,.18)
+	var step_m:=bound*.82
+	var minimum:=maxf(1.7,radius+.46)
+	var old_range:=Vector2(old.x-p.x,old.z-p.z).length()
+	var best:=blocked
+	var best_score:=INF
+	var best_side:=handheld_bypass_side
+	var base_movement:=blocked.distance_to(old)
+	for turn:float in [0.,25.,-25.,50.,-50.,75.,-75.,100.,-100.,125.,-125.,150.,-150.,180.]:
+		var move:=direction.rotated(Vector3.UP,deg_to_rad(turn))*step_m
+		var candidate:=old+move
+		var floor:=handheld_floor(cam,terrain,provider,candidate,p)
+		var expected_eye:=terrain_y(cam,terrain,provider,candidate,p)+HANDHELD_EYE_M+bob
+		candidate.y=maxf(floor,move_toward(old.y,expected_eye,bound*.55))
+		if candidate.distance_to(old)>bound+.0001:continue
+		if Vector2(candidate.x-p.x,candidate.z-p.z).length()<minf(old_range,minimum)-.001:continue
+		var swept:=handheld_path(cam,terrain,provider,p,old,candidate)
+		if not swept.clear:continue
+		var q:Vector3=swept.position
+		# Only take measurable progress beyond the blocked spring step.
+		if q.distance_to(old)<maxf(step_m*.45,base_movement+.006):continue
+		if not visible(cam,terrain,provider,p,q):continue
+		var side:=signf(turn)
+		var switch_cost:=.065 if side!=0. and handheld_bypass_side!=0. and side!=handheld_bypass_side else 0.
+		var travel:=Vector3(q.x-old.x,0.,q.z-old.z).normalized()
+		var continuity_cost:=.18*(1.-travel.dot(handheld_bypass_direction)) if handheld_bypass_direction.length_squared()>.5 else 0.
+		var score:=q.distance_to(goal)+absf(turn)*.0003+switch_cost+continuity_cost+absf(q.y-expected_eye)*.25
+		if score<best_score:best_score=score;best=q;best_side=side if side!=0. else handheld_bypass_side
+	if is_finite(best_score):
+		handheld_bypass_side=best_side
+		var travel:=Vector3(best.x-old.x,0.,best.z-old.z).normalized()
+		handheld_bypass_direction=handheld_bypass_direction.lerp(travel,.35).normalized() if handheld_bypass_direction.length_squared()>.5 else travel
+		handheld_bypass_clear_steps=0
+		handheld_bypass_steps+=1
+		return {"clear":true,"position":best,"side":best_side}
+	return {"clear":false,"position":blocked}
+
 func handheld_recover(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,old:Vector3,distance_m:float=HANDHELD_DISTANCE_M)->Dictionary:
 	# Called only when the current eye itself became unsafe, e.g. a rigid
 	# object swept over it or a streaming tile arrived under it. Recover
@@ -534,7 +584,18 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 	var path:=handheld_path(cam,terrain,provider,p,old_pos,candidate)
 	if path.clear:
 		candidate=path.position
-		if path.limited:strategy="handheld_swept_hold";safety=true;motion*=.35
+		if path.limited:
+			strategy="handheld_swept_hold";safety=true;motion*=.35
+			if not oversized and not ready_mode and ExperimentalFeatures.runtime_requested(SWEPT_BYPASS_FLAG):
+				var bypass:=handheld_swept_bypass(cam,terrain,provider,p,old_pos,desired,candidate,dt,flat_v.length(),subject_radius,bob)
+				if bypass.clear:
+					candidate=bypass.position
+					strategy="handheld_swept_bypass"
+					motion=motion.lerp((candidate-old_pos)/dt,.7)
+		elif handheld_bypass_side!=0. and ExperimentalFeatures.runtime_requested(SWEPT_BYPASS_FLAG):
+			handheld_bypass_clear_steps+=1
+			if handheld_bypass_clear_steps>=12:
+				handheld_bypass_side=0.;handheld_bypass_direction=Vector3.ZERO;handheld_bypass_clear_steps=0
 		var actual_range_m:=Vector2(candidate.x-p.x,candidate.z-p.z).length()
 		if actual_range_m>12.0 or actual_range_m<maxf(1.7,subject_radius+.46) or not visible(cam,terrain,provider,p,candidate):
 			# A blocked view is not reason for a cut. Try a nearby safe
@@ -622,6 +683,9 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 	var eye_floor:=terrain_y(cam,terrain,provider,position,p)
 	var envelope_floor:=handheld_floor(cam,terrain,provider,position,p)
 	last={"active":true,"handheld":true,"position":LabTrace.vec(position),"ground_eye_m":position.y-eye_floor,"desired_ground_eye_m":HANDHELD_EYE_M,"horizontal_m":Vector2(position.x-p.x,position.z-p.z).length(),"ground_feed_m":feed,"camera_vertical_delta_m":position.y-old_pos.y,"camera_vertical_speed_mps":motion.y,"tire_vertical_speed_mps":v.y,"sway_m":sway,"strategy":strategy,"safety":safety,"safety_count":safety_count,"emergency_cuts":emergency_cuts,"camera_step_m":position.distance_to(old_pos),"camera_sphere_clear":handheld_clear(cam,terrain,provider,position,p),"ground_envelope_clear":position.y>=envelope_floor-.001,"ground_envelope_margin_m":position.y-envelope_floor,"subject_los":visible(cam,terrain,provider,p,position),"pitch_deg":rad_to_deg(handheld_pitch),"roll_deg":rad_to_deg(handheld_roll),"comfort":comfort,"lookahead_m":Vector2(ahead.x-p.x,ahead.z-p.z).length(),"subject_pitch_deg":rad_to_deg(direct_pitch)}
+	if ExperimentalFeatures.runtime_requested(SWEPT_BYPASS_FLAG):
+		last["swept_bypass_steps"]=handheld_bypass_steps
+		last["swept_bypass_side"]=handheld_bypass_side
 	if ExperimentalFeatures.runtime_requested(REACHABLE_RETURN_FLAG):
 		last["retained_return_active"]=retained_return_active
 		last["retained_return_turn_deg"]=retained_return_turn_deg
