@@ -13,6 +13,8 @@ uniform vec2 tarn_center=vec2(139.0,-0.6);
 uniform vec2 tarn_radii=vec2(10.0,8.5);
 uniform float lake_clock=0.0;
 uniform bool meadow_water_art=false;
+// CPU canonical mask is baked into actual bathymetry for natural-banks review.
+uniform bool meadow_natural_banks=false;
 uniform float sky_energy=.65;
 uniform vec3 sun_direction=vec3(-.25,.67,-.70);
 uniform int impact_count=0;
@@ -55,7 +57,7 @@ void vertex() {
 }
 void fragment() {
 	vec2 p=world_p.xz;
-	float shore=shore_distance(p);
+	float shore=meadow_natural_banks?0.0:shore_distance(p);
 	float bathymetry=texture(bed_depth,UV).r;
 	if (shore>1.025 || bathymetry<0.014) {discard;}
 

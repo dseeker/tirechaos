@@ -10,6 +10,8 @@ uniform vec2 tarn_radii;
 uniform float water_level=0.0;
 uniform float lake_clock=0.0;
 uniform bool meadow_water_art=false;
+// CPU canonical mask is baked into actual bathymetry for natural-banks review.
+uniform bool meadow_natural_banks=false;
 uniform float sky_energy=.82;
 uniform vec3 sun_direction=vec3(0,1,0);
 uniform int impact_count=0;
@@ -26,7 +28,7 @@ void fragment(){
  float bed=max(0.0,texture(bed_depth,UV).r*2.0);
  vec2 rel=(p-tarn_center)/tarn_radii;
  float ang=atan(rel.y,rel.x);
- float shore=length(rel)/(1.0+.07*sin(ang*3.0+water_level*.041)+.04*cos(ang*5.0-.8));
+ float shore=meadow_natural_banks?0.0:length(rel)/(1.0+.07*sin(ang*3.0+water_level*.041)+.04*cos(ang*5.0-.8));
  if(shore>1.025||bed<=.005){discard;}
  float wave=sin(p.x*.80+p.y*.33+lake_clock*1.7)+sin(p.y*1.2-p.x*.30-lake_clock*1.3);
  vec3 n=normalize(vec3(.028*wave,1.0,.035*cos(p.x+lake_clock*1.2)));

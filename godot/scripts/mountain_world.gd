@@ -890,11 +890,12 @@ func _irish_water_art_active()->bool:
 
 func _lake() -> void:
 	var irish_water:=has_irish_meadow_water()
+	var natural_banks:=irish_water and (regional_profile as IrishRegionalTerrain).natural_banks_active
 	var sites:Array=(regional_profile as IrishRegionalTerrain).meadow_pond_sites if irish_water else TARN_SITES
 	for site_index in sites.size():
 		var site: Dictionary=sites[site_index]
 		var center: Vector2=site.center
-		var extent: Vector2=Vector2(site.radii)*1.12
+		var extent: Vector2=Vector2(site.radii)*(1.36 if natural_banks else 1.12)
 		var water_level: float=site.level
 		var st:=SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -918,6 +919,7 @@ func _lake() -> void:
 		mat.shader=preload("res://shaders/lake_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/lake.gdshader")
 		mat.render_priority=-2
 		mat.set_shader_parameter("meadow_water_art",_irish_water_art_active())
+		mat.set_shader_parameter("meadow_natural_banks",natural_banks)
 		mat.set_shader_parameter("lake_clock",life_clock)
 		mat.set_shader_parameter("water_level",water_level)
 		mat.set_shader_parameter("tarn_center",center)
@@ -933,6 +935,7 @@ func _lake() -> void:
 				var uv: Vector2=Vector2(x,y)/float(resolution-1)
 				var p: Vector2=center+(uv*2.0-Vector2.ONE)*extent
 				var depth:=water_level-(surface_fx_height(p.x,p.y) if irish_water else _lake_ground_height(p.x,p.y))
+				if natural_banks:depth=(regional_profile as IrishRegionalTerrain).meadow_pond_canonical_depth(p.x,p.y,site)
 				depth_map.set_pixel(x,y,Color(clampf(depth/2.0,0.0,1.0) if WebProfile.compatibility() else depth,0.0,0.0))
 		mat.set_shader_parameter("bed_depth",ImageTexture.create_from_image(depth_map))
 		lake_materials.append(mat)
@@ -947,6 +950,7 @@ func _lake() -> void:
 
 func _irish_meadow_brook()->void:
 	var model=IrishRegionalTerrain.MEADOWS
+	var natural_banks:bool=(regional_profile as IrishRegionalTerrain).natural_banks_active
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	const CROSS_SEGMENTS:=8
 	var first:float=model.RIVER_START+25.0
@@ -955,10 +959,13 @@ func _irish_meadow_brook()->void:
 	for i in length_steps+1:
 		var x:=lerpf(first,last,float(i)/float(length_steps))
 		var width:float=maxf(.01,model.river_water_width(x))
+		var left_width:float=maxf(.01,model.river_water_width(x,-1.,natural_banks))
+		var right_width:float=maxf(.01,model.river_water_width(x,1.,natural_banks))
 		var level:float=model.river_level(x)
 		for j in CROSS_SEGMENTS+1:
 			var u:=float(j)/float(CROSS_SEGMENTS)
-			var z:float=model.river_center(x)+(u*2.-1.)*width
+			var offset:=u*2.-1.
+			var z:float=model.river_center(x)+offset*(left_width if offset<0. else right_width) if natural_banks else model.river_center(x)+offset*width
 			var depth:=clampf(level-surface_fx_height(x,z),0.,1.)
 			st.set_normal(Vector3.UP)
 			st.set_uv(Vector2(x*.1,u))
