@@ -539,6 +539,8 @@ func _lighting(detailed: bool) -> void:
 	# separate calibration, and Compatibility always keeps its original path.
 	if not OutdoorAtmospherePilot.active(self):
 		DesktopVisualQuality.try_outdoor_contact_look(env,biome,detailed)
+	if regional_profile is IrishRegionalTerrain and not regional_profile is IrishMappedTerrain and not OutdoorAtmospherePilot.active(self) and ExperimentalFeatures.runtime_requested(&"irish_meadow_daylight_review"):
+		RegionalLandcoverArt.meadow_daylight(env,sun,WebProfile.compatibility())
 	# All per-biome overrides are now authored. Capture their actual values
 	# before applying the live native quality budget; never change WebGL.
 	DesktopVisualQuality.install_outdoor_budget(self,world,biome)
