@@ -1,0 +1,67 @@
+{
+  "attribution": "produced using Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+  "crop_min_max_m": [
+    15.543256759643555,
+    443.46612548828125
+  ],
+  "crop_missing": 0,
+  "crop_native_posts": 23707,
+  "crop_source_xywh": [
+    1617,
+    2892,
+    151,
+    157
+  ],
+  "crop_top_left_pixel_center_lon_lat": [
+    -10.32625,
+    52.196666666666665
+  ],
+  "dataset": "Copernicus WorldDEM-30 GLO-30 public 2021 release, edited DSM (not bare earth DTM)",
+  "disclaimer": "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+  "game_world_center_xz": [
+    560,
+    0
+  ],
+  "game_world_x_positive": "south",
+  "game_world_z_positive": "east",
+  "gzip_sha256": "cb8b9b335510de65d2d4997f58bf6151882e6214843febb8fb3a6a9951d3b3e6",
+  "horizontal_scale": "1:1 local affine WGS84 tangent-plane approximation; no upsampled posts treated as original data",
+  "license_url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+  "local_enu_metres_per_degree_lat_lon": [
+    111270.6758715427,
+    68409.89003473327
+  ],
+  "native_local_spacing_m": [
+    28.504120847805527,
+    30.908521075428528
+  ],
+  "raw_float32_le_sha256": "fa4d80fd0acdd8b0db75038909ac3d88e01b69aa3133bf3cbdaf1489aeee3ffa",
+  "resource_sha256": "f6aec0a92073b774f5aea2b6c5fe352b0f67a30510b17b3305fb060ad68ba7e7",
+  "schema": 1,
+  "source_bytes": 2368063,
+  "source_center_lat_lon": [
+    52.175,
+    -10.295
+  ],
+  "source_dtype": "Float32",
+  "source_geotransform": [
+    -11.000208333333333,
+    0.00041666666666666664,
+    0.0,
+    53.00013888888889,
+    0.0,
+    -0.0002777777777777778
+  ],
+  "source_nodata": null,
+  "source_projection_epsg": 4326,
+  "source_raster_size": [
+    2400,
+    3600
+  ],
+  "source_sha256": "7437dfedda4c3d1cfa39f628316daba2449bff69781fe2fe3cdf122ee209e3ec",
+  "source_url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N52_00_W011_00_DEM/Copernicus_DSM_COG_10_N52_00_W011_00_DEM.tif",
+  "source_vertical_reference": "EGM2008 geoid heights, metre",
+  "vertical_gain": 0.55,
+  "vertical_offset_m": 8.0,
+  "visual_only": true
+}

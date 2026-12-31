@@ -50,6 +50,8 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_habitat_mosaic","Ireland • contour habitat mosaic","Optional whole-route low flexible source coppice, meadow grasses and actual dry riparian banks. Requires Living Meadow; original physics and scoring unchanged.",false,Support.ANY,["--irish-habitat-mosaic"],["--no-irish-habitat-mosaic"],[],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb","res://assets/models/irish_mosaic/common-reed/common-reed_lod2.glb","res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb"]),
 			Definition.new(&"irish_broad_field_habitat","Ireland • whole-map field silhouettes","Optional globally rooted connected source hedgerows, actual field-scale distant geometry and detailed dry-bank reeds. Requires contour habitat mosaic and Living Meadow; original physical bodies and scoring unchanged.",false,Support.ANY,["--irish-broad-field-habitat"],["--no-irish-broad-field-habitat"],[],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/common-reed/common-reed_lod1.glb","res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb"]),
 			Definition.new(&"irish_field_patchwork_review","Ireland • connected working meadow field patchwork","Optional actual dry terrain-driven shared irregular field polygons and source low hedge junctions/openings, field-interior low meadow patches and greener dry banks. Requires dense habitat, broad mosaic and Living Meadow; original physics unchanged.",false,Support.ANY,["--irish-field-patchwork-review"],["--no-irish-field-patchwork-review"],[],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb"]),
+			Definition.new(&"irish_mapped_field_pattern_review","Ireland • actual mapped working meadow fields","Optional real classified Wicklow field/hedge pattern translated 1:1, actual dry rooted source foliage, independent of physical map. Requires dense habitat, broad mosaic and Living Meadow; original physics unchanged.",false,Support.ANY,["--irish-mapped-field-pattern-review"],["--no-irish-mapped-field-pattern-review"],["res://assets/irish_field_patchwork/classes.bin","res://assets/irish_field_patchwork/hedge_roots.bin"],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb"]),
+			Definition.new(&"irish_field_material_review","Ireland • source field-scale turf materials","Optional actual mapped or authored meadow type blend with real metric turf normal and roughness. Requires whole-map meadow habitat and at least one active field pattern; leaves terrain and physical surfaces unchanged.",false,Support.ANY,["--irish-field-material-review"],["--no-irish-field-material-review"],[],["res://assets/irish_meadow_material/grass001_albedo.jpg","res://assets/irish_meadow_material/grass001_normal.jpg","res://assets/irish_meadow_material/grass001_orm.jpg"]),
 			Definition.new(&"irish_dense_habitat_corridors","Ireland • continuous hedge and riparian banks","Optional denser naturally connected short flexible source hazel and actual sedge/reed margins, preserving real dry roots and open gaps. Requires whole-map field silhouettes, mosaic and Living Meadow.",false,Support.ANY,["--irish-dense-habitat-corridors"],["--no-irish-dense-habitat-corridors"],[],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb","res://assets/models/irish_mosaic/common-reed/common-reed_lod1.glb"]),
 			Definition.new(&"irish_physical_woodland_corridors","Ireland • physical mature woodland","Optional real source mature woodland groups with actual wood colliders registered at READY; source terrain, targets and scoring retained. Restart to change.",false,Support.ANY,["--irish-physical-woodland-corridors"],["--no-irish-physical-woodland-corridors"],[],["res://assets/models/upland_mature/silver-birch/silver-birch_lod1.glb","res://assets/models/upland_mature/silver-birch/silver-birch_lod2.glb"]),
 			Definition.new(&"stable_regional_ground_stream","Stable regional vegetation stream","Prefetches nearby ground ecology and avoids visible grass-root replacement around the tire on supported regional terrain.",false,Support.ANY,["--stable-regional-ground-stream"],["--legacy-ground-stream","--no-stable-regional-ground-stream"]),
@@ -76,6 +78,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_meadow_pool_riffle","Ireland • natural brook pools and riffles","Optional varying asymmetric channel widths and shallow inside-bank shelves from actual authored stream bend and grade. Requires natural banks; restart to change.",false,Support.ANY,["--irish-meadow-pool-riffle"],["--no-irish-meadow-pool-riffle"]),
 			Definition.new(&"irish_opw_field_relief","Ireland • real Irish field elevation","Optional 1:1 horizontal OPW bare-earth LiDAR field composite in the central grass landscape, with exact protected opening and water; requires rolling meadows. Restart to change.",false,Support.ANY,["--irish-opw-field-relief"],["--no-irish-opw-field-relief"],[],["res://assets/elevation/irish_opw_fields/suir_a.tres","res://assets/elevation/irish_opw_fields/suir_b.tres","res://assets/elevation/irish_opw_fields/suir_c.tres","res://assets/elevation/irish_opw_fields/west_e.tres","res://assets/elevation/irish_opw_fields/donegal_f.tres"]),
 			Definition.new(&"irish_far_geomorphology","Ireland • distinct far and flank landscapes","Optional real-source-derived nonperiodic terrain relief and natural authored ridge/hollow regions beyond the starter and hydrography. Requires rolling meadow landscape; restart to change.",false,Support.ANY,["--irish-far-geomorphology"],["--no-irish-far-geomorphology"]),
+			Definition.new(&"irish_dingle_skyline","Ireland • real Dingle horizon","Optional complete 30m source-derived visual skyline. Exact playable boundary and collision; requires rolling meadows. Restart to change.",false,Support.ANY,["--irish-dingle-skyline"],["--no-irish-dingle-skyline"],[],["res://assets/elevation/irish_dingle_apron/dingle_apron.tres"]),
 			Definition.new(&"irish_meadow_render_lod_review","Ireland • whole-map visual terrain detail","4m playable visual terrain and exact 2m wetland tiles; preserves physical terrain, collision, original apron and visual seams. Restart to change.",false,Support.ANY,["--irish-meadow-render-lod-review"],["--no-irish-meadow-render-lod-review"]),
 			Definition.new(&"irish_meadow_water_art","Ireland • natural shallow water","Opt-in subdued freshwater reflections, shallow bed transmission and actual impact rings; no constant white foam on still pond banks. Water geometry, contacts and spray remain unchanged.",false,Support.ANY,["--irish-meadow-water-art"],["--no-irish-meadow-water-art"]),
 			Definition.new(&"irish_meadow_water_optics_review","Ireland • actual submerged water optics","Use the rendered real sediment bed, shallow optical absorption and reflected HDR source, with existing water contact ripples. Requires natural shallow water and physical wetbed sediment; restart to change.",false,Support.ANY,["--irish-meadow-water-optics-review"],["--no-irish-meadow-water-optics-review"]),
@@ -110,10 +113,10 @@ static func _dependency(id:StringName)->StringName:
 	if id==&"irish_lush_pasture" or id==&"irish_habitat_mosaic":return &"irish_living_meadow"
 	if id==&"irish_pasture_render_detail":return &"irish_lush_pasture"
 	if id==&"irish_broad_field_habitat":return &"irish_habitat_mosaic"
-	if id==&"irish_field_patchwork_review":return &"irish_dense_habitat_corridors"
+	if id in [&"irish_field_patchwork_review",&"irish_mapped_field_pattern_review"]:return &"irish_dense_habitat_corridors"
 	if id==&"irish_dense_habitat_corridors":return &"irish_broad_field_habitat"
-	if id==&"irish_opw_field_relief" or id==&"irish_far_geomorphology":return &"irish_rolling_meadows"
-	if id==&"irish_meadow_distance_habitat_review":return &"irish_opening_habitat_review"
+	if id==&"irish_opw_field_relief" or id==&"irish_far_geomorphology" or id==&"irish_dingle_skyline":return &"irish_rolling_meadows"
+	if id in [&"irish_meadow_distance_habitat_review",&"irish_field_material_review"]:return &"irish_opening_habitat_review"
 	if id==&"irish_starter_source_props":return &"irish_yielding_props_review"
 	if id==&"irish_wildlife_pockets":return &"irish_rolling_meadows"
 	if id==&"irish_meadow_pool_riffle":return &"irish_meadow_natural_banks"
@@ -145,10 +148,12 @@ static func _dependency_reason(id:StringName)->String:
 	if id==&"irish_clear_distance_fog_review":return "Enable Ireland meadow daylight first • saved distance haze choice is retained"
 	if id==&"irish_pasture_render_detail":return "Enable Ireland true-scale dense pasture and Living Meadow first • saved detail choice is retained"
 	if id==&"irish_broad_field_habitat":return "Enable Ireland contour habitat mosaic and Living Meadow first • saved field choice is retained"
-	if id==&"irish_field_patchwork_review":return "Enable Ireland dense habitat corridors, whole-map field mosaic and Living Meadow first • saved field patchwork choice is retained"
+	if id in [&"irish_field_patchwork_review",&"irish_mapped_field_pattern_review"]:return "Enable Ireland dense habitat corridors, whole-map field mosaic and Living Meadow first • saved field pattern choice is retained"
+	if id==&"irish_field_material_review":return "Enable Ireland whole-map meadow habitat and either mapped or authored field pattern • saved material choice retained"
 	if id==&"irish_dense_habitat_corridors":return "Enable Ireland whole-map field silhouettes, contour habitat mosaic and Living Meadow first • saved corridor choice is retained"
 	if id==&"irish_opw_field_relief":return "Enable Ireland rolling meadow first • saved real field elevation choice is retained"
 	if id==&"irish_far_geomorphology":return "Enable Ireland rolling meadow first • saved far terrain choice is retained"
+	if id==&"irish_dingle_skyline":return "Enable Ireland rolling meadow first • saved Dingle skyline choice is retained"
 	if _dependency(id)==&"irish_opening_habitat_review":return "Enable Ireland whole-map meadow habitat first • saved distance art choice is retained"
 	if _dependency(id)==&"irish_yielding_props_review":return "Enable Irish yielding starter props first • saved source-object choice is retained"
 	return ""
@@ -157,6 +162,8 @@ static func _active_with_dependencies(id:StringName,depth:int=0)->bool:
 	if depth>=8 or not bool(_active.get(id,false)):return false
 	for dep in _dependencies(id):
 		if not _active_with_dependencies(dep,depth+1):return false
+	if id==&"irish_field_material_review":
+		return _active_with_dependencies(&"irish_mapped_field_pattern_review",depth+1) or _active_with_dependencies(&"irish_field_patchwork_review",depth+1)
 	return true
 
 static func begin_session(values:Dictionary)->void:
@@ -248,6 +255,8 @@ static func _effective_requested_from(id:StringName,args:PackedStringArray,prefe
 	if depth>=8 or not _requested_from(id,args,preferences,values):return false
 	for dep in _dependencies(id):
 		if not _effective_requested_from(dep,args,preferences,values,depth+1):return false
+	if id==&"irish_field_material_review":
+		return _effective_requested_from(&"irish_mapped_field_pattern_review",args,preferences,values,depth+1) or _effective_requested_from(&"irish_field_patchwork_review",args,preferences,values,depth+1)
 	return true
 
 static func effective_requested(id:StringName,args:PackedStringArray=OS.get_cmdline_user_args(),preferences:=true)->bool:
@@ -273,6 +282,8 @@ static func status(id:StringName,saved:Dictionary)->Dictionary:
 	var dependency_blocked:=false
 	for dep in _dependencies(id):
 		if not _effective_requested_from(dep,args,true,saved):dependency_blocked=true;break
+	if id==&"irish_field_material_review" and not (_effective_requested_from(&"irish_mapped_field_pattern_review",args,true,saved) or _effective_requested_from(&"irish_field_patchwork_review",args,true,saved)):
+		dependency_blocked=true
 	var next_effective:bool=next_requested and not dependency_blocked
 	var locked:bool=override is bool or _qa_baseline(args)
 	var base_available:=reason.is_empty()

@@ -113,3 +113,10 @@ These source reviews default OFF. They have not been approved for publication. E
 - `--irish-field-patchwork-review` / `--no-irish-field-patchwork-review`: connected terrain-shaped field boundaries and diverse meadow interior. Requires dense habitat, broad habitat, mosaic and Living Meadow. Native actual MultiMesh readback and matched visual review pending.
 - `--irish-clear-distance-fog-review` / `--no-irish-clear-distance-fog-review`: optional Forward+ lighter distant haze, requires meadow daylight. Actual isolated native contrast check passed; no physical world changes. Not available on Compatibility/Web.
 - `--irish-far-geomorphology` / `--no-irish-far-geomorphology`: requires Rolling Meadows. Source is now actually invoked in both runtime terrain paths; explicit negative retains original terrain. Actual mesh/collision and paired route qualification passed, full landscape screenshot review pending.
+
+### Additional held source-backed field and skyline reviews
+
+- `--irish-mapped-field-pattern-review` / negative: real classified Irish field structure, requires dense/broad/mosaic/Living Meadow, independently selectable; mapped wins if valid and both alternatives are requested.
+- `--irish-field-material-review` / negative: optional metric real-source field material, requires base whole-map meadow art and at least one independently effective field plan.
+- `--irish-dingle-skyline` / negative: exact source-derived visual-only apron; requires Rolling Meadows. Source provenance in the included asset manifest.
+- Each remains default OFF, explicit OFF wins and user save is preserved. No public activation.

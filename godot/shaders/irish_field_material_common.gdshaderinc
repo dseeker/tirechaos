@@ -1,0 +1,51 @@
+#include "res://shaders/regional_landcover_common.gdshaderinc"
+// New source-backed field mask bands in the same actual padded weight
+// atlas. Only grass material proportions change; existing earth and
+// wetbed weights never change. Shared seed field, not painted hedges.
+uniform vec2 irish_field_meadow_origin=vec2(0.);
+uniform vec2 irish_field_opening_origin=vec2(0.);
+vec4 meadow_field_sample(vec3 p){
+ vec2 uv=clamp((p.xz-irish_meadow_min)/irish_meadow_span,vec2(0.),vec2(1.));
+ vec4 field=texture(landcover_weights,(irish_field_meadow_origin+uv*(irish_meadow_size-1.)+.5)/irish_atlas_size);
+ float near_mix=smoothstep(-20.,-12.,p.x)*(1.-smoothstep(135.,200.,p.x))*(1.-smoothstep(95.,140.,abs(p.z)));
+ if(near_mix>0.){
+  vec2 near_uv=clamp((p.xz-irish_opening_min)/irish_opening_span,vec2(0.),vec2(1.));
+  vec4 near_field=texture(landcover_weights,(irish_field_opening_origin+near_uv*(irish_opening_size-1.)+.5)/irish_atlas_size);
+  field=mix(field,near_field,near_mix);
+ }
+ vec2 maximum=irish_meadow_min+irish_meadow_span;
+ vec2 outside=max(max(irish_meadow_min-p.xz,p.xz-maximum),vec2(0.));
+ float coverage=1.-smoothstep(0.,160.,length(outside));
+ float sampled_weight=dot(field.rgb,vec3(1.));
+ float moisture=clamp(field.a/max(sampled_weight,.001),0.,1.);
+ return vec4(field.rgb*coverage,moisture);
+}
+vec4 meadow_field_weights(vec4 w,vec3 p){
+ vec4 field=meadow_field_sample(p);
+ float source_sum=dot(field.rgb,vec3(1.));
+ float coverage=clamp(source_sum,0.,1.);
+ if(coverage<=.001)return w;
+ vec3 types=field.rgb/max(source_sum,.001);
+ float grass_sum=w.x+w.y;
+ if(grass_sum<=.001)return w;
+ // Real measured source turf materials differ in luminance and foliage
+ // density. Grazed = short grass scan; lush = Grass001 scan; rough =
+ // physically varying mix responding to actual moisture, not brown paint.
+ float dense=dot(types,vec3(.08,.50,.94));
+ dense=clamp(dense+(field.a-.5)*mix(.16,.36,types.y),.035,.97);
+ float protect_earth=1.-smoothstep(.055,.30,w.z+w.w);
+ vec2 mixed=mix(w.xy,grass_sum*vec2(1.-dense,dense),coverage*protect_earth);
+ return vec4(mixed,w.zw);
+}
+// Keep physically metric source texture frequency and real mip selection.
+// Previous broad artificial footprint reached 9x by 85m, obscuring all
+// mid-distance source detail; still use mip derivatives and 5x distant
+// footprint to avoid shimmer. Native/Compatibility explicit new variant.
+float meadow_field_foot(float d){return 1.+4.*smoothstep(22.,135.,d);}
+float meadow_field_normal_gain(vec4 w){
+ float grass=max(.001,w.x+w.y);
+ float dense=w.y/grass;
+ float rough_mix=1.-abs(2.*dense-1.);
+ // Calibrated modest near source normal depth, no painted shadows.
+ return 1.+grass*(.20*rough_mix+.13*dense);
+}
