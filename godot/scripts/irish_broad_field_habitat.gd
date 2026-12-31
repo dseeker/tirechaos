@@ -13,6 +13,7 @@ var low:=false
 var source_ok:=false
 var dense_corridors:=false
 var field_patchwork:RefCounted
+var mapped_field:RefCounted
 var dense_edge_roots:=0
 var allocated_dense_corridor_roots:=0
 var allocated_dense_connected_roots:=0
@@ -36,7 +37,12 @@ func configure(host:Node3D,land:Node3D,owner:Node3D,small_budget:bool)->bool:
 	dense_corridors=ExperimentalFeatures.runtime_requested(&"irish_dense_habitat_corridors") and ExperimentalFeatures.unavailable_reason(&"irish_dense_habitat_corridors").is_empty()
 	max_far_plants=7200 if dense_corridors else (2400 if low else 5600)
 	max_far_triangles=1350000 if dense_corridors else (320000 if low else 900000)
-	if ExperimentalFeatures.runtime_requested(&"irish_field_patchwork_review"):
+	if ExperimentalFeatures.runtime_requested(&"irish_mapped_field_pattern_review"):
+		var mapped:=IrishMappedFieldPattern.new()
+		if mapped.configure(world,field):
+			mapped_field=mapped;field_patchwork=mapped
+			max_far_plants=10500;max_far_triangles=2050000
+	if not is_instance_valid(mapped_field) and ExperimentalFeatures.runtime_requested(&"irish_field_patchwork_review"):
 		var patchwork:=IrishFieldPatchwork.new()
 		if patchwork.configure(world,field):
 			field_patchwork=patchwork
@@ -185,6 +191,12 @@ func build_all()->void:
 			total_candidates+=rows.size()
 			for row in rows:total_candidate_tris+=far_model_tris[row.id]
 	total_detailed_candidates=total_candidates
+	if is_instance_valid(mapped_field):
+		# True mapped centerline roots are the whole-map geometry authority.
+		# Allocate every eligible retained mapped root first; distribute other
+		# already valid botanical roots round-robin within explicit source caps.
+		_build_mapped_selection()
+		return
 	var keep_ratio:=minf(1.0,minf(float(max_far_plants)/maxf(1.0,float(total_candidates)),float(max_far_triangles)/maxf(1.0,float(total_candidate_tris))))
 	# Proportional per-tile deterministic thinning, never front-load the
 	# starter ridge. Allocate one actual root per tile first, then round
@@ -215,6 +227,28 @@ func build_all()->void:
 	for key:Vector2i in selections:
 		var selected:Array[Dictionary]=[]
 		selected.assign(selections[key]);_make_far_tile(key,selected)
+
+func _build_mapped_selection()->void:
+	var selections:Dictionary={};var secondary:Dictionary={};var count:=0;var triangles:=0;var rounds:=0
+	for key:Vector2i in plans:
+		selections[key]=[];secondary[key]=[]
+		for row in plans[key]:
+			if row.has("mapped_hedge_cell"):
+				var tri:int=far_model_tris[row.id]
+				if count>=max_far_plants or triangles+tri>max_far_triangles:continue
+				selections[key].append(row);count+=1;triangles+=tri
+			else:secondary[key].append(row)
+		rounds=maxi(rounds,secondary[key].size())
+	for i in rounds:
+		for key:Vector2i in secondary:
+			if i>=secondary[key].size():continue
+			var row:Dictionary=secondary[key][i];var tri:int=far_model_tris[row.id]
+			if count>=max_far_plants or triangles+tri>max_far_triangles:continue
+			selections[key].append(row);count+=1;triangles+=tri
+	_measure_dense_selection(selections);mapped_field.measure_selected(selections)
+	for key:Vector2i in selections:
+		var selected:Array[Dictionary]=[];selected.assign(selections[key])
+		if not selected.is_empty():_make_far_tile(key,selected)
 
 func _measure_dense_selection(selections:Dictionary)->void:
 	var spatial:Dictionary={}
