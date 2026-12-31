@@ -4,7 +4,9 @@ extends RefCounted
 const RIVER_START:=74.0
 const RIVER_END:=840.0
 const RIVER_HALF_BANK:=25.0
-const POND_PLANS:=[{"center":Vector2(94.,-40.),"radii":Vector2(9.,6.)},{"center":Vector2(337.,-87.),"radii":Vector2(15.,10.)},{"center":Vector2(642.,165.),"radii":Vector2(19.,12.)}]
+## Near and middle ponds reseated from crest-side slopes to measured dry
+## field hollows after actual profile readback, not tire trajectory fitting.
+const POND_PLANS:=[{"center":Vector2(130.,-50.),"radii":Vector2(9.,6.)},{"center":Vector2(260.,-70.),"radii":Vector2(15.,10.)},{"center":Vector2(642.,165.),"radii":Vector2(19.,12.)}]
 static func allowed()->bool:
 	return ExperimentalFeatures.runtime_requested(&"irish_rolling_meadows") and ExperimentalFeatures.unavailable_reason(&"irish_rolling_meadows").is_empty()
 static func rolling(x:float,z:float)->float:
