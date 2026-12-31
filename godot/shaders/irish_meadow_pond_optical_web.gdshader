@@ -17,6 +17,7 @@ uniform vec3 sun_direction=vec3(0,1,0);
 uniform int impact_count=0;
 uniform vec4 impacts[8];
 #include "res://shaders/irish_meadow_water_optics.gdshaderinc"
+#include "res://shaders/irish_meadow_water_turbidity.gdshaderinc"
 varying vec3 wp;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){
@@ -33,6 +34,7 @@ void fragment(){
  if(shore>1.025||bed<=.005){discard;}
  float wave=sin(p.x*.80+p.y*.33+lake_clock*1.7)+sin(p.y*1.2-p.x*.30-lake_clock*1.3);
  vec3 n=normalize(vec3(.028*wave,1.0,.035*cos(p.x+lake_clock*1.2)));
+ if(meadow_turbidity_review){vec2 s=meadow_wave_slope(p,lake_clock,false);n=normalize(vec3(s.x,1.,s.y));}
  float foam=(1.0-smoothstep(.035,.18,bed))*(meadow_water_art?.018:.40);
  for(int i=0;i<8;i++){
   if(i>=impact_count){break;}
@@ -63,11 +65,11 @@ void fragment(){
  vec3 normal_w=normalize(n);
  float cos_theta=clamp(dot(eye_world,normal_w),0.,1.);
  float reflectance=.02037+.97963*pow(1.-cos_theta,5.);
- vec3 absorption=vec3(1.35,1.90,2.60);
- vec3 scatter=vec3(.030,.042,.022);
+ vec3 absorption=meadow_turbidity_review?MEADOW_POND_EXTINCTION:vec3(1.35,1.90,2.60);
+ vec3 scatter=meadow_turbidity_review?MEADOW_POND_SCATTER:vec3(.030,.042,.022);
  vec4 underwater=meadow_actual_bed(SCREEN_UV,VERTEX,normal_w,bed,cos_theta,VIEW_MATRIX,INV_PROJECTION_MATRIX,INV_VIEW_MATRIX,absorption,scatter);
  vec3 water=mix(underwater.rgb,sky*sky_energy,reflectance);
- water+=vec3(.65,.56,.40)*pow(max(dot(refl,normalize(sun_direction)),0.),70.)*.12;
+ water+=vec3(.65,.56,.40)*pow(max(dot(refl,normalize(sun_direction)),0.),meadow_turbidity_review?52.:70.)*.12;
  float opacity=underwater.a>.5?1.0:meadow_fallback_opacity(bed,cos_theta,absorption,reflectance);
  if(underwater.a<.5)water/=max(opacity,.02);
  float foam_amount=clamp(foam,0.,.72);

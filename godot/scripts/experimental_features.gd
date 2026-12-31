@@ -74,6 +74,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_meadow_render_lod_review","Ireland • whole-map visual terrain detail","4m playable visual terrain and exact 2m wetland tiles; preserves physical terrain, collision, original apron and visual seams. Restart to change.",false,Support.ANY,["--irish-meadow-render-lod-review"],["--no-irish-meadow-render-lod-review"]),
 			Definition.new(&"irish_meadow_water_art","Ireland • natural shallow water","Opt-in subdued freshwater reflections, shallow bed transmission and actual impact rings; no constant white foam on still pond banks. Water geometry, contacts and spray remain unchanged.",false,Support.ANY,["--irish-meadow-water-art"],["--no-irish-meadow-water-art"]),
 			Definition.new(&"irish_meadow_water_optics_review","Ireland • actual submerged water optics","Use the rendered real sediment bed, shallow optical absorption and reflected HDR source, with existing water contact ripples. Requires natural shallow water and physical wetbed sediment; restart to change.",false,Support.ANY,["--irish-meadow-water-optics-review"],["--no-irish-meadow-water-optics-review"]),
+			Definition.new(&"irish_meadow_water_turbidity_review","Ireland • inland water turbidity and surface detail","Optional shallow-water volume extinction, coherent reflected source sky and nonperiodic metric ripple normals over the real textured bed. Requires actual water optics; unchanged physics.",false,Support.ANY,["--irish-meadow-water-turbidity-review"],["--no-irish-meadow-water-turbidity-review"]),
 			Definition.new(&"irish_starter_hard_clearance","Ireland • approachable opening obstacles","Keep initial starter routes open by moving hard barriers and heavy wildlife onto adjacent flanks. Requires the starter playfield; normal collision and scoring stay unchanged.",false,Support.DESKTOP,["--irish-starter-hard-clearance"],["--no-irish-starter-hard-clearance"]),
 			Definition.new(&"irish_wildlife_pockets","Ireland • natural physical grazing herds","Optional diverse existing licensed animals in separate broad dry grazing pockets across the full ordinary Irish field. Actual physical bodies, skeletal gait and unchanged score/hit rules; requires rolling meadows. Restart to change.",false,Support.DESKTOP,["--irish-wildlife-pockets"],["--no-irish-wildlife-pockets"],[],["res://assets/models/dairy-cow.glb","res://assets/models/mountain-hare.glb","res://assets/models/pig.glb","res://assets/models/sheep.glb","res://assets/models/roe-deer.glb","res://assets/models/red-fox.glb"]),
 			Definition.new(&"irish_starter_flat_cartons","Ireland • low folded starter packs","Optional lower and lighter physical cardboard packs in the early Irish field. Real solver contacts and fragment mass remain authoritative; later cartons are unchanged.",false,Support.ANY,["--irish-starter-flat-cartons"],["--no-irish-starter-flat-cartons"]),
@@ -100,6 +101,7 @@ static func validate(values:Dictionary)->Dictionary:
 	return result
 
 static func _dependency(id:StringName)->StringName:
+	if id==&"irish_meadow_water_turbidity_review":return &"irish_meadow_water_optics_review"
 	if id==&"material_shard_tier":return &"surface_fx_textured"
 	if id==&"irish_lush_pasture" or id==&"irish_habitat_mosaic":return &"irish_living_meadow"
 	if id==&"irish_pasture_render_detail":return &"irish_lush_pasture"
@@ -122,6 +124,7 @@ static func _dependencies(id:StringName)->Array[StringName]:
 	return [dep]
 
 static func _dependency_reason(id:StringName)->String:
+	if id==&"irish_meadow_water_turbidity_review":return "Enable Ireland actual submerged water optics first • saved turbidity choice retained"
 	if id==&"irish_meadow_water_optics_review":return "Enable Ireland natural shallow water and physical wetbed sediment first • saved optics choice retained"
 	if id==&"material_shard_tier":return "Enable Textured surface and contact effects first • saved fragment choice is retained"
 	if _dependency(id)==&"irish_living_meadow":return "Enable Ireland Living Meadow first • saved habitat choice is retained"

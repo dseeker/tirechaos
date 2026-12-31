@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as tmp:
    click(s['settings_experimental_button_center']);return wait('()=>window.__tireChaosStatus?.experimental_page_visible && !!window.__tireChaosStatus?.experimental_feature_centers',label+'-experiments')
   try:
    d=boot('default');assert d['actual_meadow_backend']['baked'],d
-   a=menu(d,'fresh');assert len(a['experimental_features'])==52
+   a=menu(d,'fresh');assert len(a['experimental_features'])==53
    for key in ('terrain3d_swiss','terrain3d_caldera','voxel_native','photogrammetry_detail','everest_survey_relief','surveyed_cinema_lighting','standalone_daylight','outdoor_contact_grade','irish_starter_terrain_review','irish_yielding_props_review','irish_starter_hard_clearance','irish_starter_source_props','irish_wildlife_pockets','irish_meadow_afternoon_review'):
     x=a['experimental_features'][key];assert not x['available'] and x['reason'] and a['experimental_control_disabled'][key],(key,x)
    for key in ('irish_starter_playfield','first_career_impact_feedback','irish_rolling_meadows','skate_handheld_review','irish_living_meadow','irish_opening_habitat_review','irish_meadow_daylight_review','irish_meadow_water_art','irish_meadow_render_lod_review','irish_meadow_natural_banks','irish_starter_flat_cartons','irish_far_geomorphology','irish_starter_ramp_shoulders','irish_physical_woodland_corridors','impact_physics_clock_review'):
@@ -44,6 +44,7 @@ with tempfile.TemporaryDirectory() as tmp:
    for key in ('irish_lush_pasture','irish_habitat_mosaic','irish_broad_field_habitat','irish_pasture_render_detail','irish_meadow_pool_riffle','irish_meadow_wetbed_review','irish_meadow_water_optics_review','irish_opengrass_renderer','skate_standoff_review','irish_dense_habitat_corridors','irish_opw_field_relief'):
     x=a['experimental_features'][key];assert not x['default_on'] and not x['session_requested'] and x['dependency_blocked'],x
    dep=a['experimental_features']['irish_meadow_distance_habitat_review'];assert dep['dependency_blocked'] and not dep['available'] and not dep['default_on'] and not dep['session_requested'] and a['experimental_control_disabled']['irish_meadow_distance_habitat_review'],dep
+   turbidity=a['experimental_features']['irish_meadow_water_turbidity_review'];assert not turbidity['default_on'] and not turbidity['saved'] and not turbidity['session_requested'] and turbidity['dependency_blocked'],turbidity
    assert a['experimental_features']['proton_scatter_bake']['available'] and a['experimental_features']['avalanche_summit']['available']
    snap('01-web-experiments-default')
    if 'terrain3d_swiss' in a['experimental_feature_centers']:
