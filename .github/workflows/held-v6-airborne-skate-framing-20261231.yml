@@ -1,0 +1,200 @@
+name: Held exact V6 airborne vertical Skate framing
+on:
+  push:
+    branches:
+      - godot/future-v6-airborne-skate-framing-20261231
+permissions:
+  contents: read
+concurrency:
+  group: held-v6-airborne-skate-framing-20261231
+  cancel-in-progress: false
+env:
+  BASE_SOURCE: e7ec690d0d2b149084fc33ce89eda64d0c182a89
+  BASE_TREE: b0626c9fe9a49257e4a06cbd7ec48f5dafcdbc3c
+  SOURCE: 4736067f88cf56d5db5cccd7618d18ee1b772c50
+  SOURCE_TREE: 1d20fb5cfe7b05a17e377bfa704d8c00ab943945
+  QA_SOURCE: f9cc90ff89dafe80cafa37ee353e42f0ada945cc
+  QA_TREE: ed908d7518059d2118d5c03cd031cc8c9b13d676
+  QA_WORKFLOW: .github/workflows/held-v6-airborne-skate-framing-20261231.yml
+  DESCENT_CAMERA_BLOB: 81ad5838ecec7419c27fba45f2dd238584f0762b
+  RIG_BLOB: dbdb53fc9926ef9ef56d5fd2450666e043ea0c6b
+  REGISTRY_BLOB: 97cb3ffad072a77a178702ae6d8de436cfa1bf03
+  DRIVER_BLOB: ef2cf8ada1d419e9bf0a96030113924453bc8080
+  POLICY_BLOB: 0b6ecdaf259eeffdd802e14bb899665c4a315137
+  VERIFY_BLOB: afbb8272380f1dba00856230829ed69004229a2c
+  RAW_HELPER_BLOB: 83b71b87e5734541c4c04ea68f803985012bdf33
+  BASE_FLAGS_SHA: 48e114c83aafe74dc8dd0a86e3cc709a76c3ede0b7417de190293c0c9d9ecdf6
+jobs:
+  route:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v6-airborne-skate-framing-20261231'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arm: stock, fps: 30, heading: 25}
+          - {arm: negative, fps: 30, heading: 25}
+          - {arm: positive, fps: 30, heading: 25}
+          - {arm: stock, fps: 120, heading: 25}
+          - {arm: negative, fps: 120, heading: 25}
+          - {arm: positive, fps: 120, heading: 25}
+          - {arm: stock, fps: 120, heading: 0}
+          - {arm: positive, fps: 120, heading: 0}
+    env:
+      ARM: ${{ matrix.arm }}
+      FPS: ${{ matrix.fps }}
+      HEADING: ${{ matrix.heading }}
+    steps:
+      - name: Immutable route capture location
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/airborne-frame-$GITHUB_RUN_ID"
+          D="$RAW/$ARM/fps$FPS/h$HEADING"
+          mkdir -p "$D"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          echo "D=$D" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nhead=%s\nrun=%s\narm=%s\nfps=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$ARM" "$FPS" > "$D/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact source and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v6-airborne-skate-framing-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse HEAD~3)" = "$BASE_SOURCE"
+          test "$(git rev-parse "$BASE_SOURCE^{tree}")" = "$BASE_TREE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          diff -u <(printf '%s\n' godot/scripts/descent_camera.gd godot/scripts/skate_camera_rig.gd godot/scripts/experimental_features.gd | sort) <(git diff --name-only "$BASE_SOURCE" "$SOURCE" | sort)
+          diff -u <(printf '%s\n' godot/tests/irish_v6_airborne_frame_qa.gd godot/tests/irish_v6_airborne_full_source_policy.gd godot/tools/verify_irish_v6_airborne_frame.py godot/tools/verify_fragment_contact_sidecar.py | sort) <(git diff --name-only "$SOURCE" "$QA_SOURCE" | sort)
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/scripts/descent_camera.gd)" = "$DESCENT_CAMERA_BLOB"
+          test "$(git hash-object godot/scripts/skate_camera_rig.gd)" = "$RIG_BLOB"
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = "$REGISTRY_BLOB"
+          test "$(git hash-object godot/tests/irish_v6_airborne_frame_qa.gd)" = "$DRIVER_BLOB"
+          test "$(git hash-object godot/tests/irish_v6_airborne_full_source_policy.gd)" = "$POLICY_BLOB"
+          test "$(git hash-object godot/tools/verify_irish_v6_airborne_frame.py)" = "$VERIFY_BLOB"
+          test "$(git hash-object godot/tools/verify_fragment_contact_sidecar.py)" = "$RAW_HELPER_BLOB"
+          test -z "$(git diff --name-only HEAD)"
+      - name: Pinned Godot installation and full actual parser
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh > "$D/install.log" 2>&1
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$D/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version | tee "$D/godot-version.txt"
+          grep -Fxq '4.8.stable.official.6b1d9928d' "$D/godot-version.txt"
+          if timeout --signal=TERM --kill-after=10 650 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$D/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$D/import.exit"; test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$D/import.log"
+          for fixture in irish_v6_airborne_frame_qa irish_v6_airborne_full_source_policy;do
+            if timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://tests/$fixture.gd" > "$D/$fixture.parser.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$D/$fixture.parser.exit";test "$rc" = 0
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$D/$fixture.parser.log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_v6_airborne_frame.py godot/tools/verify_fragment_contact_sidecar.py
+      - name: Actual ordinary child +25 legacy or +0 special first pair, natural 1200-step run
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/irish-combined-camera-qa-$ARM-$FPS-$HEADING"
+          mkdir -p "$P/data" "$P/config" "$P/cache"
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-starter-hard-clearance --irish-rolling-meadows --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-natural-banks --irish-meadow-render-lod-review --irish-meadow-water-art --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-distance-habitat-review --irish-starter-source-props --irish-starter-flat-cartons --irish-starter-ramp-shoulders --irish-far-geomorphology --irish-broad-field-habitat --irish-pasture-render-detail --no-irish-meadow-afternoon-review --irish-meadow-pool-riffle --irish-meadow-wetbed-review --irish-wildlife-pockets --irish-opengrass-renderer --skate-standoff-review --irish-opw-field-relief --irish-dense-habitat-corridors --irish-physical-woodland-corridors --no-impact-physics-clock-review --irish-lower-brook-meander --irish-meadow-water-optics-review --irish-opengrass-art-calibration --irish-opengrass-contact-calibration --irish-ramp-earth-skin-review --irish-mapped-field-pattern-review --irish-field-material-review --irish-dingle-skyline --irish-clear-distance-fog-review --no-irish-field-patchwork-review --impact-fixed-space-gate-review --irish-fixed-camera-presentation-review --skate-ready-operator-review --irish-glacial-meadow-relief --irish-meadow-water-turbidity-review --irish-opengrass-photoleaf-review --irish-meadow-living-fauna-review --first-career-close-pair-review --irish-mapped-hedge-canopy-review --skate-all-impact-return-review)
+          printf '%s\n' "${flags[@]}" > "$D/full-base-flags.txt"
+          printf '%s  %s\n' "$BASE_FLAGS_SHA" "$D/full-base-flags.txt" | sha256sum -c -
+          case "$ARM" in
+            stock) ;;
+            negative) flags+=(--no-skate-airborne-frame-review) ;;
+            positive) flags+=(--skate-airborne-frame-review) ;;
+            *) exit 2 ;;
+          esac
+          printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+          if IRISH_COMBINED_CAMERA_ISOLATED=1 XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 850 "$GODOT_CI_BIN/godot" --headless --path godot --audio-driver Dummy --resolution 1280x720 --fixed-fps "$FPS" --script res://tests/irish_v6_airborne_frame_qa.gd -- "${flags[@]}" --combined-ready-arm=positive --combined-case=auto --combined-heading="$HEADING" --combined-fps="$FPS" --airborne-frame-arm="$ARM" --airborne-source-sha="$SOURCE" --trace="$D/trace.jsonl" --trace-stride=1 > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$D/exit"
+          # Preserve the actual driver's original RED on controls; independent
+          # aggregate judges the eight immutable raw receipts, never a fake pass.
+          test -s "$D/run.log"
+          grep -q '^IRISH_COMBINED_CAMERA_ROUTE ' "$D/run.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$D/run.log"
+          test "$rc" = 0 || test "$rc" = 1
+      - name: Final exact source and original raw sidecars
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$D/final-status.txt"
+          git diff --binary HEAD -- > "$D/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$D/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test ! -s "$D/final-tracked.patch";test ! -s "$D/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: airborne-frame-raw-${{ matrix.arm }}-${{ matrix.fps }}-h${{ matrix.heading }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  aggregate:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v6-airborne-skate-framing-20261231'
+    needs: route
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact aggregate source and verifier
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tools/verify_irish_v6_airborne_frame.py)" = "$VERIFY_BLOB"
+          test "$(git hash-object godot/tools/verify_fragment_contact_sidecar.py)" = "$RAW_HELPER_BLOB"
+          mkdir -p "$RUNNER_TEMP/airborne-frame-aggregate"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: airborne-frame-raw-*
+          path: ${{ runner.temp }}/airborne-frame-aggregate
+          merge-multiple: true
+      - name: Independent strict eight-arm actual source, physical and camera review
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/airborne-frame-aggregate"
+          if python3 godot/tools/verify_irish_v6_airborne_frame.py "$ROOT" "$SOURCE" > "$ROOT/verification.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$ROOT/verification.exit"
+          cat "$ROOT/verification.log"
+          test "$rc" = 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: airborne-frame-actual-strict-aggregate
+          path: |
+            ${{ runner.temp }}/airborne-frame-aggregate/verification.*
+            ${{ runner.temp }}/airborne-frame-aggregate/airborne-frame-verification.json
+          if-no-files-found: error
+          retention-days: 10
