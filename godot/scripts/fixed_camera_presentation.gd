@@ -16,11 +16,14 @@ var pose_epoch:=0
 var trace_file:FileAccess
 var trace_path:=""
 var trace_session:=0
+# Closing a scene-owned evidence session is terminal. A late deferred
+# engine callback must never reopen FileAccess.WRITE and truncate evidence.
+var terminal_closed:=false
 var render_probe:=SphereShape3D.new()
 func _v(p:Vector3)->Array:return [p.x,p.y,p.z]
 func _t(t:Transform3D)->Array:return [_v(t.basis.x),_v(t.basis.y),_v(t.basis.z),_v(t.origin)]
 func _trace_open(path:String,session:int)->void:
-	if path.is_empty() or trace_file!=null:return
+	if terminal_closed or path.is_empty() or trace_file!=null:return
 	trace_path=path.get_basename()+".camera-render-order.jsonl"
 	trace_file=FileAccess.open(trace_path,FileAccess.WRITE)
 	if trace_file==null:
@@ -54,6 +57,7 @@ func _bind(owner:DescentCamera,exposure:CameraAttributesPhysical)->void:
 		proxy.attributes=proxy_exposure
 		reset_pose()
 func prime_ready(owner:DescentCamera,exposure:CameraAttributesPhysical,path:String,session:int)->void:
+	if terminal_closed:return
 	# Actual existing scene READY initialization already produced this pose.
 	# Mirror it synchronously before any first render; never advance the rig
 	# or fabricate another physics tick during retry/tire selection.
@@ -62,6 +66,7 @@ func prime_ready(owner:DescentCamera,exposure:CameraAttributesPhysical,path:Stri
 	current=_pose(owner,exposure);previous=current
 	_apply(1.)
 func capture_tick(owner:DescentCamera,exposure:CameraAttributesPhysical,path:String,session:int)->void:
+	if terminal_closed:return
 	_bind(owner,exposure);_trace_open(path,session)
 	var next:=_pose(owner,exposure)
 	previous=current if not current.is_empty() else next
@@ -105,6 +110,7 @@ func _render_clearance(world:MountainWorld,subject:Vector3)->Dictionary:
 	var sphere_clear:=proxy.get_world_3d().direct_space_state.intersect_shape(q,1).is_empty()
 	return {"applicable":true,"sphere_clear":sphere_clear,"envelope_clear":eye.y>=floor-.001,"eye_ground_envelope_margin_m":eye.y-floor}
 func render(fraction:float,world:MountainWorld,subject:Vector3)->void:
+	if terminal_closed:return
 	if not is_instance_valid(proxy) or current.is_empty():return
 	var applied:=clampf(fraction,0.,1.)
 	_apply(applied)
@@ -135,6 +141,8 @@ func release(owner:DescentCamera,detach:bool=true)->void:
 	proxy=null;proxy_exposure=null;exposure_source=null;rig=null
 	reset_pose()
 func close(owner:DescentCamera)->void:
+	if terminal_closed:return
+	terminal_closed=true
 	release(owner,false)
 	if trace_file!=null:
 		trace_file.store_line(JSON.stringify({"event":"session_end","session_index":trace_session,"actual_render_count":render_count,"actual_rig_tick_count":tick_count}))
