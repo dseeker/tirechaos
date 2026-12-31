@@ -9,10 +9,31 @@ const RIVER_HALF_BANK:=25.0
 const POND_PLANS:=[{"center":Vector2(130.,-50.),"radii":Vector2(9.,6.)},{"center":Vector2(260.,-70.),"radii":Vector2(15.,10.)},{"center":Vector2(642.,165.),"radii":Vector2(19.,12.)}]
 static func allowed()->bool:
 	return ExperimentalFeatures.runtime_requested(&"irish_rolling_meadows") and ExperimentalFeatures.unavailable_reason(&"irish_rolling_meadows").is_empty()
+static func opening_landforms(x:float,z:float)->float:
+	# Leave the actual launch crown, first target and preceding source
+	# triangles unchanged. From x8 onward a broad naturally rolling
+	# pasture falls into three shallow off-axis hollows, then eases into
+	# the kilometre-scale meadow field. No tire/state/trajectory input.
+	if x<=8.0 or x>=116.0 or absf(z)>=120.0:return 0.0
+	var s:=x-8.0
+	var side:=1.-smoothstep(40.,120.,absf(z))
+	var fade:=1.-smoothstep(62.,116.,x)
+	# A gentle descending field shelf rather than a speed multiplier:
+	# average grade varies with the real surface and blends back at x116.
+	var downhill:float=-3.4*smoothstep(8.,39.,x)*fade*side
+	var envelope:=smoothstep(8.,22.,x)*(1.-smoothstep(58.,112.,x))*side
+	var spread:=4.+.20*s
+	var left:float=-spread+2.*sin(s*.08)
+	var middle:float=1.6*sin(s*.11)
+	var right:float=spread+2.2*cos(s*.066+.5)
+	var swales:float=-.48*exp(-pow((z-left)/7.,2.))-.35*exp(-pow((z-middle)/7.,2.))-.54*exp(-pow((z-right)/8.5,2.))
+	var knolls:float=.72*exp(-pow((s-18.)/13.,2.)-pow((z-12.)/9.,2.))+.58*exp(-pow((s-30.)/18.,2.)-pow((z+18.)/11.,2.))
+	var folds:float=.38*sin(s*.18+z*.055)+.18*cos(s*.31-z*.08)
+	var bank:float=.38*sin(s*.079+.7)*tanh((z-2.*sin(s*.07))/9.)
+	return downhill+envelope*(swales+knolls+folds+bank)
 static func rolling(x:float,z:float)->float:
-	# Leave the initial already-authored starter fan untouched. Hills begin
-	# visibly beyond it, and continue across the entire playable landscape.
-	if x<=34.0:return 0.0
+	var opening:=opening_landforms(x,z)
+	if x<=34.0:return opening
 	var envelope:=smoothstep(34.0,98.0,x)
 	# Different wavelengths, phases and oblique orientations: no sine-wave
 	# train of identical transverse bumps. Two-dimensional alternating aspects.
@@ -29,7 +50,7 @@ static func rolling(x:float,z:float)->float:
 	var valley_blend:=river_envelope(x)*(1.-smoothstep(18.,65.,absf(z-river_center(x))))
 	# A riparian floodplain softens the field crests instead of making
 	# the water run on an isolated raised or deeply cut artificial shelf.
-	return envelope*(wave+hill+heave+small+hollows)*(1.-.86*valley_blend)
+	return opening+envelope*(wave+hill+heave+small+hollows)*(1.-.86*valley_blend)
 static func pond_distance(p:Vector2,site:Dictionary)->float:
 	var rel:Vector2=(p-Vector2(site.center))/Vector2(site.radii)
 	var angle:=atan2(rel.y,rel.x)
