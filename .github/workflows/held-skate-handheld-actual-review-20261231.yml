@@ -1,0 +1,338 @@
+name: Held grounded Skate actual career and native raster review
+on:
+  push:
+    branches:
+      - godot/future-skate-handheld-actual-review-20261231
+permissions:
+  contents: read
+concurrency:
+  group: held-skate-handheld-actual-20261231
+  cancel-in-progress: false
+env:
+  SOURCE: 4cbbe260cf8b5b869e338429c9b283e22180f8cb
+  SOURCE_TREE: 92780e67dd87bef1bc530406e574f1c8283711ca
+  QA_SOURCE: 5bd1068fd7d2ef795564beb65c20d302e46df962
+  QA_TREE: 55f2c5a69120a0311ad466796d1201f320e696ac
+  QA_WORKFLOW: .github/workflows/held-skate-handheld-actual-review-20261231.yml
+jobs:
+  route:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-skate-handheld-actual-review-20261231'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        heading: [-25, 0, 25]
+    env:
+      HEADING: ${{ matrix.heading }}
+    steps:
+      - name: Initialize raw and immutable identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/skate-raw-$GITHUB_RUN_ID"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact source and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-skate-handheld-actual-review-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/skate_handheld_actual_qa.gd godot/tools/verify_skate_handheld_actual.py godot/docs/SKATE-HANDHELD-ACTUAL-QA.md | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/scripts/skate_camera_rig.gd)" = f790026516af00c1aac7ec4a899b7fc49607c7e4
+          test "$(git hash-object godot/scripts/descent_camera.gd)" = c43b0fa06323c42e5e1096a9ddadb21032ad407b
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = 94c46ea0e84a4051fd6e0be835aaaaab152eb6ac
+          test "$(git hash-object godot/tests/skate_handheld_actual_qa.gd)" = 096b7fa1c1db6dac1ec11adbe7087545337eda67
+          test "$(git hash-object godot/tools/verify_skate_handheld_actual.py)" = b78ebb88053ec3882e88462c0931b70b8fbbec64
+          test "$(git hash-object godot/docs/SKATE-HANDHELD-ACTUAL-QA.md)" = eb4d32632b4bc02007376319e01f05adc2552c42
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/godot-ci/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/godot-ci/cache" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version | tee "$RAW/godot-version.txt"
+          grep -Fxq '4.8.stable.official.6b1d9928d' "$RAW/godot-version.txt"
+      - name: Exact full import and actual QA parser
+        id: import
+        timeout-minutes: 9
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          if timeout --signal=TERM --kill-after=10 420 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          if timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script res://tests/skate_handheld_actual_qa.gd > "$RAW/parser.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/parser.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser.log"
+          python3 -m py_compile godot/tools/verify_skate_handheld_actual.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual ordinary natural physical launch arms
+        timeout-minutes: 19
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review)
+          arms=(stock positive negative)
+          if [[ "$HEADING" = 0 ]];then arms+=(comfort saved-off);fi
+          failed=0
+          for arm in "${arms[@]}";do
+            key="$arm-h$HEADING"
+            D="$RAW/$key";P="$RUNNER_TEMP/skate-profile-$key"
+            mkdir -p "$D" "$P/data" "$P/config" "$P/cache"
+            flags=("${base[@]}")
+            case "$arm" in
+              positive) flags+=(--skate-handheld-review);;
+              negative) flags+=(--skate-handheld-review --no-skate-handheld-review);;
+              comfort|saved-off)
+                if ! XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --audio-driver Dummy --script res://tests/skate_handheld_actual_qa.gd -- --skate-profile-path > "$D/profile-path.log" 2>&1;then failed=1;continue;fi
+                profile="$(sed -n 's/^SKATE_PROFILE_PATH //p' "$D/profile-path.log" | tail -1)"
+                case "$profile" in "$P/data/"*) ;; *) failed=1;continue;; esac
+                mkdir -p "$profile"
+                value=false;if [[ "$arm" = comfort ]];then value=true;fi
+                printf '[format]\nversion=1\n\n[settings]\nreduce_motion=%s\n\n[experimental]\nskate_handheld_review=%s\n' "$value" "$value" > "$profile/tirechaos-settings.cfg"
+                cp "$profile/tirechaos-settings.cfg" "$D/settings-before.cfg"
+                ;;
+              stock) ;;
+              *) exit 2;;
+            esac
+            printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+            if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 180 "$GODOT_CI_BIN/godot" --headless --path godot --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/skate_handheld_actual_qa.gd -- "${flags[@]}" --skate-arm="$arm" --skate-heading="$HEADING" --source-sha="$SOURCE" --capture-dir="$D" --trace="$D/actual.jsonl" --trace-stride=12 > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$D/exit"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:|^FAIL ' "$D/run.log";then failed=1;fi
+          done
+          test "$failed" = 0
+      - name: Final exact tracked source and identity even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: skate-handheld-raw-headless-h${{ matrix.heading }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-skate-handheld-actual-review-20261231'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        arm: [stock, positive]
+    env:
+      ARM: ${{ matrix.arm }}
+    steps:
+      - name: Initialize raw and immutable identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/skate-raw-$GITHUB_RUN_ID"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact source and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-skate-handheld-actual-review-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/skate_handheld_actual_qa.gd godot/tools/verify_skate_handheld_actual.py godot/docs/SKATE-HANDHELD-ACTUAL-QA.md | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/scripts/skate_camera_rig.gd)" = f790026516af00c1aac7ec4a899b7fc49607c7e4
+          test "$(git hash-object godot/scripts/descent_camera.gd)" = c43b0fa06323c42e5e1096a9ddadb21032ad407b
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = 94c46ea0e84a4051fd6e0be835aaaaab152eb6ac
+          test "$(git hash-object godot/tests/skate_handheld_actual_qa.gd)" = 096b7fa1c1db6dac1ec11adbe7087545337eda67
+          test "$(git hash-object godot/tools/verify_skate_handheld_actual.py)" = b78ebb88053ec3882e88462c0931b70b8fbbec64
+          test "$(git hash-object godot/docs/SKATE-HANDHELD-ACTUAL-QA.md)" = eb4d32632b4bc02007376319e01f05adc2552c42
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/godot-ci/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/godot-ci/cache" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version | tee "$RAW/godot-version.txt"
+          grep -Fxq '4.8.stable.official.6b1d9928d' "$RAW/godot-version.txt"
+      - name: Exact full import and actual QA parser
+        id: import
+        timeout-minutes: 9
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          if timeout --signal=TERM --kill-after=10 420 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          if timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script res://tests/skate_handheld_actual_qa.gd > "$RAW/parser.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/parser.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser.log"
+          python3 -m py_compile godot/tools/verify_skate_handheld_actual.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Independent native X11 CPU Vulkan device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/skate-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/packages.txt"
+      - name: Actual native stock or grounded handheld route and matching PNGs
+        timeout-minutes: 26
+        shell: bash
+        run: |
+          set -euo pipefail
+          D="$RAW/native-$ARM-h0";P="$RUNNER_TEMP/skate-native-$ARM"
+          mkdir -p "$D" "$P/data" "$P/config" "$P/cache"
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review)
+          if [[ "$ARM" = positive ]];then flags+=(--skate-handheld-review);fi
+          printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 1450 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$D/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script res://tests/skate_handheld_actual_qa.gd -- "${flags[@]}" --skate-arm="$ARM" --skate-heading=0 --source-sha="$SOURCE" --capture-dir="$D" --trace="$D/actual.jsonl" --trace-stride=12 --native-capture > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$D/exit";test "$rc" = 0
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$D/run.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:|^FAIL ' "$D/run.log"
+      - name: Final exact tracked source and identity even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: skate-handheld-raw-native-${{ matrix.arm }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  aggregate:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-skate-handheld-actual-review-20261231'
+    needs: [route, native]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact aggregate source and paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git hash-object godot/tools/verify_skate_handheld_actual.py)" = b78ebb88053ec3882e88462c0931b70b8fbbec64
+          echo "COLLECT=$RUNNER_TEMP/skate-aggregate" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/skate-aggregate"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: skate-handheld-raw-*
+          path: ${{ runner.temp }}/skate-input
+          merge-multiple: false
+      - name: Independently verify all exact actual routes and decoded PNGs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/skate-input" "$COLLECT" <<'PY'
+          import pathlib,shutil,sys
+          root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2])
+          for source in root.glob('*/*'):
+              if source.is_dir() and ('-h' in source.name):
+                  target=out/source.name
+                  assert not target.exists(),str(target)
+                  shutil.copytree(source,target)
+          PY
+          python3 -c 'from PIL import Image' || (sudo apt-get update -q && sudo apt-get install -y python3-pil)
+          set +e
+          python3 godot/tools/verify_skate_handheld_actual.py "$COLLECT" "$SOURCE" --headless-only > "$COLLECT/headless-verify.log" 2>&1
+          headless_rc=$?
+          python3 godot/tools/verify_skate_handheld_actual.py "$COLLECT" "$SOURCE" > "$COLLECT/full-verify.log" 2>&1
+          full_rc=$?
+          echo "$headless_rc" > "$COLLECT/headless.exit"
+          echo "$full_rc" > "$COLLECT/full.exit"
+          cat "$COLLECT/headless-verify.log" "$COLLECT/full-verify.log"
+          test "$headless_rc" = 0 && test "$full_rc" = 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: skate-handheld-aggregate
+          path: ${{ env.COLLECT }}
+          if-no-files-found: error
+          retention-days: 10
