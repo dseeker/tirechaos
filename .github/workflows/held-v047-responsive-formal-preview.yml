@@ -1,0 +1,540 @@
+name: Held v0.4.7 formal responsive preview (no publishing)
+
+on:
+  push:
+    branches: [godot/future-v047-responsive-formal-preview-20261231]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: held-v047-formal-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-regression:
+    # Every registered native suite runs exactly once in the matrix. A failed
+    # shard does not cancel its peers; retain all available failure evidence.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify exact held runtime parent and workflow-only child
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v047-responsive-formal-preview-20261231
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 6de7e5fcfb31d14931a40d8e85b4affb9ff1d5b6
+          test "$(git rev-parse 'HEAD^^{tree}')" = 3cc2e8536a142a660a3b14ed38104d2833cde33c
+          test "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'A\t.github/workflows/held-v047-responsive-formal-preview.yml')"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          printf 'held_runtime_parent=%s\nheld_runtime_tree=%s\nqa_workflow_child=%s\nqa_workflow_tree=%s\n' "$(git rev-parse HEAD^)" "$(git rev-parse 'HEAD^^{tree}')" "$GITHUB_SHA" "$(git rev-parse 'HEAD^{tree}')"
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified Godot editor and templates
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Native gameplay registry shard
+        run: |
+          python3 godot/tests/run_campaign_qa.py \
+            --out "$RUNNER_TEMP/tc-native-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${{ matrix.shard }}" \
+            --jobs 3 --shard "${{ matrix.shard }}/4"
+      - name: Retain raw native QA evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: godot-native-qa-shard-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/*.log
+            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/*.jsonl
+            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/*.validation
+            ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/summary.json
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Upload exact native QA manifest
+        uses: actions/upload-artifact@v6
+        with:
+          name: godot-native-qa-summary-${{ matrix.shard }}
+          # One latest successful manifest per shard in this run. Raw evidence
+          # above retains every attempt, including failed attempts.
+          overwrite: true
+          path: ${{ runner.temp }}/tc-native-qa-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}/summary.json
+          if-no-files-found: error
+          retention-days: 7
+
+  desktop-p0-native:
+    # Additive desktop P0 gameplay gate. Existing four native registry shards
+    # still run unchanged; actual six-size logical routes are separately required.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - id: narrow
+            sizes: '720x400 800x450'
+          - id: normal
+            sizes: '960x540 1280x720'
+          - id: wide
+            sizes: '1600x900 1920x810'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify exact held runtime parent and workflow-only child
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v047-responsive-formal-preview-20261231
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 6de7e5fcfb31d14931a40d8e85b4affb9ff1d5b6
+          test "$(git rev-parse 'HEAD^^{tree}')" = 3cc2e8536a142a660a3b14ed38104d2833cde33c
+          test "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'A\t.github/workflows/held-v047-responsive-formal-preview.yml')"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          printf 'held_runtime_parent=%s\nheld_runtime_tree=%s\nqa_workflow_child=%s\nqa_workflow_tree=%s\n' "$(git rev-parse HEAD^)" "$(git rev-parse 'HEAD^^{tree}')" "$GITHUB_SHA" "$(git rev-parse 'HEAD^{tree}')"
+      - name: Set exact native P0 raw and engine locations
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/tc-desktop-p0-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$RAW"
+          echo "P0_NATIVE_RAW=$RAW" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          git show -s --format=%H%n%T HEAD | tee "$RAW/source.txt"
+          python3 godot/tools/desktop_p0_formal_qa.py guard --out "$RAW" --phase pre
+      - name: Install original verified Godot editor and templates
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Actual pinned Godot source import and four original fixture parsers
+        shell: bash
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          GODOT="$(command -v godot)"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT" | sha256sum -c | tee "$P0_NATIVE_RAW/editor-binary-sha.txt"
+          "$GODOT" --version | tee "$P0_NATIVE_RAW/editor-version.txt"
+          grep -Fx 4.8.stable.official.6b1d9928d "$P0_NATIVE_RAW/editor-version.txt"
+          for key in XDG_DATA_HOME XDG_CONFIG_HOME XDG_CACHE_HOME XDG_RUNTIME_DIR; do
+            d="$RUNNER_TEMP/tc-desktop-p0-import/$key"; mkdir -p "$d"; chmod 700 "$d"; export "$key=$d"
+          done
+          "$GODOT" --headless --path godot --editor --import --quit 2>&1 | tee "$P0_NATIVE_RAW/import.log"
+          if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$P0_NATIVE_RAW/import.log"; then exit 1; fi
+          for p in career_launch_combined_review_qa career_exploration_radial_instrument_qa ring_compact_loft_review_qa trial_run_hud_review_qa; do
+            "$GODOT" --headless --path godot --script "res://tests/$p.gd" --check-only 2>&1 | tee "$P0_NATIVE_RAW/$p-parser.log"
+            if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$P0_NATIVE_RAW/$p-parser.log"; then exit 1; fi
+          done
+          "$GODOT" --headless --path godot --script res://scripts/web_desktop_p0_observer_qa.gd --check-only 2>&1 | tee "$P0_NATIVE_RAW/observer-parser.log"
+          if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$P0_NATIVE_RAW/observer-parser.log"; then exit 1; fi
+          python3 godot/tools/desktop_p0_formal_qa.py guard --out "$P0_NATIVE_RAW" --phase post
+      - name: Actual signed launch, all seven Trials and natural Ring Toss source routes
+        shell: bash
+        timeout-minutes: 60
+        env:
+          P0_SIZES: ${{ matrix.sizes }}
+        run: |
+          set -euo pipefail
+          read -r -a sizes <<< "$P0_SIZES"
+          python3 godot/tools/desktop_p0_formal_qa.py native --godot "$(command -v godot)" --out "$P0_NATIVE_RAW" --sizes "${sizes[@]}" 2>&1 | tee "$P0_NATIVE_RAW/native-driver.log"
+          grep -Fx 'ACTUAL DESKTOP P0 NATIVE LOGICAL PRIMARY GREEN' "$P0_NATIVE_RAW/native-driver.log"
+      - name: Final exact source and actual editor UID bytes guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all | tee "$P0_NATIVE_RAW/final-status.txt"
+          git diff --binary HEAD > "$P0_NATIVE_RAW/final-tracked.patch"
+          test ! -s "$P0_NATIVE_RAW/final-tracked.patch"
+          python3 godot/tools/desktop_p0_formal_qa.py guard --out "$P0_NATIVE_RAW" --phase final
+      - name: Retain all actual native P0 routes and partial raw
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-p0-native-${{ matrix.id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tc-desktop-p0-native-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 7
+
+  build:
+    needs: [native-regression, desktop-p0-native]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify exact held runtime parent and workflow-only child
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v047-responsive-formal-preview-20261231
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 6de7e5fcfb31d14931a40d8e85b4affb9ff1d5b6
+          test "$(git rev-parse 'HEAD^^{tree}')" = 3cc2e8536a142a660a3b14ed38104d2833cde33c
+          test "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'A\t.github/workflows/held-v047-responsive-formal-preview.yml')"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          printf 'held_runtime_parent=%s\nheld_runtime_tree=%s\nqa_workflow_child=%s\nqa_workflow_tree=%s\n' "$(git rev-parse HEAD^)" "$(git rev-parse 'HEAD^^{tree}')" "$GITHUB_SHA" "$(git rev-parse 'HEAD^{tree}')"
+      - name: Verify the version tag points to main history
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.]+)?$ ]]
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --unshallow --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          else
+            git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          fi
+          git merge-base --is-ancestor HEAD origin/main
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - name: Install verified Godot editor and templates
+        run: bash godot/tools/install_godot_ci.sh
+      - name: Test native manifest gate logic
+        run: python3 godot/tests/test_campaign_shards.py
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: godot-native-qa-summary-*
+          merge-multiple: false
+          path: ${{ runner.temp }}/tc-native-manifests-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify the entire exact native gameplay registry
+        run: |
+          python3 godot/tests/validate_campaign_shards.py \
+            --dir "$RUNNER_TEMP/tc-native-manifests-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --commit "$(git rev-parse HEAD)" --shards 4 \
+            --out "$RUNNER_TEMP/tc-native-aggregate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/summary.json"
+      - name: Import desktop resources for complete Web texture staging policy
+        run: godot --headless --path godot --editor --import --quit
+      - name: Export browser edition
+        run: python3 godot/tools/build_web.py --world-preview --output "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --stage-dir "$RUNNER_TEMP/tc-web-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - name: Verify exact ordinary Web staged P0 readback source and actual parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/tc-web-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          RAW="$RUNNER_TEMP/tc-browser-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-p0-stage"
+          mkdir -p "$RAW"
+          cmp godot/scripts/web_desktop_p0_observer_qa.gd "$STAGE/scripts/web_desktop_p0_observer_qa.gd"
+          cmp godot/scripts/web_status.gd "$STAGE/scripts/web_status.gd"
+          sha256sum "$STAGE/scripts/web_desktop_p0_observer_qa.gd" "$STAGE/scripts/web_status.gd" | tee "$RAW/staged-readback.txt"
+          godot --headless --path "$STAGE" --script res://scripts/web_desktop_p0_observer_qa.gd --check-only 2>&1 | tee "$RAW/observer-parser.log"
+          if grep -Ei 'SCRIPT ERROR|Parse Error|Failed to load script' "$RAW/observer-parser.log"; then exit 1; fi
+      - name: Retain exact staged P0 readback parser evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-p0-web-stage-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tc-browser-qa-${{ github.run_id }}-${{ github.run_attempt }}-p0-stage
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Install browser test dependencies in user space
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/pip" install playwright==1.62.0
+          if ! command -v google-chrome && ! command -v chromium; then
+            "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" -m playwright install chromium
+          fi
+      - name: Play actual exported WebGL game at the Pages subpath
+        run: |
+          "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" godot/tools/test_web.py --world-preview --world-preview-full --dist "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --out "$RUNNER_TEMP/tc-browser-qa-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - name: Retain raw browser attempt evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: godot-browser-evidence-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tc-browser-qa-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Upload native and browser QA evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: godot-qa-evidence
+          overwrite: true
+          path: |
+            ${{ runner.temp }}/tc-native-aggregate-${{ github.run_id }}-${{ github.run_attempt }}/summary.json
+            ${{ runner.temp }}/tc-native-manifests-${{ github.run_id }}-${{ github.run_attempt }}
+            ${{ runner.temp }}/tc-browser-qa-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Independently seal same tested ordinary package for mandatory P0 Web gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 godot/tools/desktop_p0_formal_qa.py seal \
+            --dist "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --bundle "$RUNNER_TEMP/tc-desktop-p0-ordinary-bundle"
+      - name: Upload single same-run internal package (not separate export or Pages)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-p0-ordinary-bundle-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tc-desktop-p0-ordinary-bundle/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - name: Clean transient build files
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/tc-web-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$RUNNER_TEMP/tc-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$RUNNER_TEMP/tc-web-venv-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+  desktop-p0-web:
+    # Only the exact artifact already built and tested by the original ordinary
+    # browser job. No independent export, no touchscreen/iPad or profile change.
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify exact held runtime parent and workflow-only child
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v047-responsive-formal-preview-20261231
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 6de7e5fcfb31d14931a40d8e85b4affb9ff1d5b6
+          test "$(git rev-parse 'HEAD^^{tree}')" = 3cc2e8536a142a660a3b14ed38104d2833cde33c
+          test "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'A\t.github/workflows/held-v047-responsive-formal-preview.yml')"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          printf 'held_runtime_parent=%s\nheld_runtime_tree=%s\nqa_workflow_child=%s\nqa_workflow_tree=%s\n' "$(git rev-parse HEAD^)" "$(git rev-parse 'HEAD^^{tree}')" "$GITHUB_SHA" "$(git rev-parse 'HEAD^{tree}')"
+      - name: Initialize exact ordinary Web P0 evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/tc-desktop-p0-web-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$RAW"
+          echo "P0_WEB_RAW=$RAW" >> "$GITHUB_ENV"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git show -s --format=%H%n%T HEAD | tee "$RAW/source.txt"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: desktop-p0-ordinary-bundle-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tc-desktop-p0-ordinary-bundle
+      - name: Independently verify all original tested public package bytes
+        run: python3 godot/tools/desktop_p0_formal_qa.py verify --bundle "$RUNNER_TEMP/tc-desktop-p0-ordinary-bundle" --out "$P0_WEB_RAW/pre"
+      - name: Install exact Chrome for Testing and pinned ordinary Web driver
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/tc-desktop-p0-chrome"; mkdir -p "$work"; cd "$work"
+          zip=chrome-headless-shell-linux64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 300 "https://storage.googleapis.com/chrome-for-testing-public/151.0.7922.34/linux64/$zip" -o "$zip"
+          test "$(stat -c %s "$zip")" = 120231126
+          echo "3cfc2bd00d1bafcf8a68dc74c9c92bb7150ddc8d26ade948a776316e1cec4f14  $zip" | sha256sum -c | tee "$P0_WEB_RAW/chrome-archive-sha.txt"
+          unzip -tq "$zip"; unzip -q "$zip"
+          binary="$work/chrome-headless-shell-linux64/chrome-headless-shell"
+          test "$(stat -c %s "$binary")" = 196975952
+          echo "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f  $binary" | sha256sum -c | tee "$P0_WEB_RAW/chrome-binary-sha.txt"
+          "$binary" --version | tee "$P0_WEB_RAW/chrome-version.txt"
+          grep -F '151.0.7922.34' "$P0_WEB_RAW/chrome-version.txt"
+          ldd "$binary" | tee "$P0_WEB_RAW/chrome-dependencies.txt"
+          if grep -F 'not found' "$P0_WEB_RAW/chrome-dependencies.txt"; then exit 1; fi
+          mkdir -p "$work/bin"
+          ln -s "$binary" "$work/bin/google-chrome"
+          echo "$work/bin" >> "$GITHUB_PATH"
+          python3 -m venv "$RUNNER_TEMP/tc-desktop-p0-web-venv"
+          py="$RUNNER_TEMP/tc-desktop-p0-web-venv/bin/python"
+          "$py" -m pip install --disable-pip-version-check playwright==1.62.0 pillow==13.0.0
+          "$py" - <<'PY'
+          import importlib.metadata
+          assert importlib.metadata.version("playwright")=="1.62.0"
+          assert importlib.metadata.version("pillow")=="13.0.0"
+          PY
+          echo "P0_PY=$py" >> "$GITHUB_ENV"
+          echo "P0_CHROME=$binary" >> "$GITHUB_ENV"
+      - name: Actual original ordinary P0 pointer, keyboard, preference and Ring routes
+        shell: bash
+        timeout-minutes: 50
+        run: |
+          set -euo pipefail
+          test "$(readlink -f "$(command -v google-chrome)")" = "$P0_CHROME"
+          timeout --signal=INT --kill-after=30s 2880s "$P0_PY" godot/tools/test_desktop_p0_ordinary_web.py --dist "$RUNNER_TEMP/tc-desktop-p0-ordinary-bundle/dist" --out "$P0_WEB_RAW/browser" 2>&1 | tee "$P0_WEB_RAW/browser-driver.log"
+          grep -Fx 'ACTUAL ORDINARY WEB P0 PRIMARY GREEN' "$P0_WEB_RAW/browser-driver.log"
+      - name: Independently verify actual route witnesses and decode all five PNGs
+        shell: bash
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          "$P0_PY" - <<'PY' 2>&1 | tee "$P0_WEB_RAW/actual-witness-summary.log"
+          import json,os,pathlib,hashlib
+          from PIL import Image
+          p=pathlib.Path(os.environ["P0_WEB_RAW"])/"browser"
+          a=json.loads((p/"actual.json").read_text());r=a["rows"]
+          assert not a["errors"] and r["ring-logical-narrow-qualified"] is True and r["compact-logical-qualified"] is True
+          needed={"fresh-stock","all-on-reload","actual-dial-pointer","actual-dial-keyboard","actual-meter-pointer","career-real-launch","career-real-body-motion","ring-ready","ring-resize","ring-loft-plus","ring-loft-minus","ring-real-power","ring-actual-flight","ring-real-camera","ring-actual-result","instrument-off-compact-stock","all-off-reload"}
+          assert needed<=set(r),sorted(needed-set(r))
+          result=r["ring-actual-result"]["qa_desktop_p0"]["last_result"]
+          assert result["landed"] is True and result["points"]==100 and result["combo"]==1
+          expected={"01-career-instrument-ready":(1600,900),"02-career-actual-run":(1600,900),"03-ring-loft-ready":(800,450),"04-ring-live-rail":(800,450),"05-stock-compact":(960,540)}
+          files={}
+          for label,size in expected.items():
+              f=p/(label+".png")
+              with Image.open(f) as im:assert im.format=="PNG" and im.size==size;im.verify()
+              with Image.open(f) as im:im.load()
+              files[f.name]={"size":list(size),"sha256":hashlib.sha256(f.read_bytes()).hexdigest()}
+          assert any(x["kind"]=="pointer" for x in a["gestures"]) and any(x["kind"]=="keyboard" for x in a["gestures"])
+          (p/"independent-p0-summary.json").write_text(json.dumps({"status":"GREEN","actual_ring_result":result,"pngs":files,"actual_hardware":False,"actual_hardware_ipad":False},indent=2)+"\n")
+          PY
+      - name: Final same-run exact ordinary Web bytes and tracked source guard
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all | tee "$P0_WEB_RAW/final-source-status.txt"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 godot/tools/desktop_p0_formal_qa.py verify --bundle "$RUNNER_TEMP/tc-desktop-p0-ordinary-bundle" --out "$P0_WEB_RAW/final"
+      - name: Retain actual P0 Web logs and screenshots even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-p0-web-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tc-desktop-p0-web-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 7
+
+  desktop:
+    needs: build
+    if: github.ref == 'refs/heads/godot/future-v047-responsive-formal-preview-20261231'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify exact held runtime parent and workflow-only child
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v047-responsive-formal-preview-20261231
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 6de7e5fcfb31d14931a40d8e85b4affb9ff1d5b6
+          test "$(git rev-parse 'HEAD^^{tree}')" = 3cc2e8536a142a660a3b14ed38104d2833cde33c
+          test "$(git diff-tree --no-commit-id --name-status -r HEAD)" = "$(printf 'A\t.github/workflows/held-v047-responsive-formal-preview.yml')"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          printf 'held_runtime_parent=%s\nheld_runtime_tree=%s\nqa_workflow_child=%s\nqa_workflow_tree=%s\n' "$(git rev-parse HEAD^)" "$(git rev-parse 'HEAD^^{tree}')" "$GITHUB_SHA" "$(git rev-parse 'HEAD^{tree}')"
+      - name: Set runner-local tool paths
+        run: |
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-ci
+          key: godot-4.8-linux-df6cc1aa-b8469c09
+      - run: bash godot/tools/install_godot_ci.sh
+      - name: Install pinned native Voxel Tools
+        run: python3 godot/tools/install_voxel_tools.py --project godot
+      - name: Install pinned native Terrain3D
+        run: python3 godot/tools/install_terrain3d_pinned.py
+      - name: Import original desktop assets (Forward+)
+        run: godot --headless --path godot --editor --import --quit
+      - name: Verify native Voxel Tools physical impact
+        run: |
+          godot --headless --path godot --script tests/voxel_outcrop_qa.gd -- --capture-mode --capture-stage=4 --low-quality
+          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_arch_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality
+          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_arch_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality --voxel-fallback
+          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_weak_contact_qa.gd -- --capture-mode --capture-stage=3 --caldera-radial --low-quality
+          godot --headless --fixed-fps 60 --path godot --script tests/caldera_voxel_natural_visibility_qa.gd -- --capture-mode --caldera-radial --low-quality --bearing=271 --require-native-voxel
+      - name: Verify native Terrain3D visual and physical separation
+        run: |
+          godot --headless --path godot --script tests/swiss_terrain3d_optional_qa.gd -- --swiss-survey-detail --require-terrain3d
+          godot --headless --fixed-fps 120 --path godot --script tests/caldera_terrain3d_stage_qa.gd -- --capture-mode --low-quality --caldera-eroded --caldera-lithofacies --caldera-terrain3d
+          godot --headless --fixed-fps 120 --path godot --script tests/caldera_lithofacies_runtime_qa.gd -- --capture-mode --low-quality --caldera-eroded --caldera-lithofacies --caldera-terrain3d --atmosphere-pilot
+      - name: Package native editions
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/tc-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$package/windows" "$package/linux"
+          godot --headless --path godot --export-release 'Windows Desktop' "$package/windows/TireChaos.exe"
+          godot --headless --path godot --export-release 'Linux x86_64' "$package/linux/TireChaos.x86_64"
+          test -s "$package/windows/TireChaos.pck"
+          test -s "$package/linux/TireChaos.pck"
+          find "$package/windows" -name libvoxel.windows.template_release.x86_64.dll -type f | grep -q .
+          find "$package/linux" -name libvoxel.linux.template_release.x86_64.so -type f | grep -q .
+          find "$package/windows" -name libterrain.windows.release.x86_64.dll -type f | grep -q .
+          find "$package/linux" -name libterrain.linux.release.x86_64.so -type f | grep -q .
+          chmod +x "$package/linux/TireChaos.x86_64"
+          "$package/linux/TireChaos.x86_64" --headless --quit-after 3 | tee "$package/native-world-tour.log"
+          grep -q "WORLD TOUR PROFILE active=true native_export=true" "$package/native-world-tour.log"
+          voxel_profile="$RUNNER_TEMP/tc-voxel-runtime-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$voxel_profile/godot/app_userdata/Tire Chaos- Reforged"
+          printf '[meta]\nversion=2\n[legacy]\nfurthest_stage=4\n' > "$voxel_profile/godot/app_userdata/Tire Chaos- Reforged/descent_career_v2.cfg"
+          XDG_DATA_HOME="$voxel_profile" "$package/linux/TireChaos.x86_64" --headless --quit-after 10 -- --low-quality --baseline-world-preview --voxel-runtime-qa | tee "$voxel_profile/runtime.log"
+          grep -q 'VOXEL_RUNTIME backend=voxel_tools_native triangles=3440' "$voxel_profile/runtime.log"
+          rm -rf "$voxel_profile"
+          for os in windows linux; do
+            cp godot/LICENSE godot/assets/ASSET-SOURCES.md "$package/$os/"
+            cp godot/assets/voxel/VOXEL-TOOLS-LICENSE.md "$package/$os/VOXEL-TOOLS-LICENSE.md"
+            cp godot/assets/fonts/OFL.txt "$package/$os/FONT-OFL.txt"
+            cp godot/assets/fonts/OFL-UI-SYMBOLS.txt "$package/$os/FONT-UI-SYMBOLS-OFL.txt"
+            cp godot/assets/elevation/NOTICES.txt "$package/$os/ELEVATION-NOTICES.txt"
+            cp godot/assets/audio/field/SOURCES.md "$package/$os/AUDIO-SOURCES.md"
+            cp godot/GPU-PLAYTEST.md "$package/$os/GPU-PLAYTEST.md"
+          done
+          (cd "$package"; zip -q -r TireChaos-Windows-x64.zip windows; tar -czf TireChaos-Linux-x64.tar.gz linux)
+      - uses: actions/upload-artifact@v6
+        with:
+          name: TireChaos-Windows-x64
+          overwrite: true
+          path: ${{ runner.temp }}/tc-native-${{ github.run_id }}-${{ github.run_attempt }}/TireChaos-Windows-x64.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+      - uses: actions/upload-artifact@v6
+        with:
+          name: TireChaos-Linux-x64
+          overwrite: true
+          path: ${{ runner.temp }}/tc-native-${{ github.run_id }}-${{ github.run_attempt }}/TireChaos-Linux-x64.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+      - name: Clean native packaging temporary files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/tc-native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+  macos:
+    needs: build
+    if: github.ref == 'refs/heads/godot/future-v047-responsive-formal-preview-20261231'
+    uses: ./.github/workflows/macos-preview.yml
