@@ -70,7 +70,15 @@ float brook_bed(vec3 p){
  if(x<=99.0 || x>=808.0)return 0.0;
  float center=67.0+22.0*sin(x*.011+.7)+15.0*sin(x*.024+.5);
  float width=wetbed_river_width(x,sign(p.z-center))*smoothstep(99.0,116.0,x)*(1.0-smoothstep(792.0,808.0,x));
- if(width<.25 || abs(p.z-center)/width>=1.0)return 0.0;
+ if(width<.25)return 0.0;
+ // Actual physical query is double precision while world vertex/GLSL
+ // centers are float32. At the exact outside boundary, source center
+ // roundoff of 4–8 micrometres admitted two physical dry pixels. Keep
+ // a 50µm conservative visual margin only for natural banks; no scoring,
+ // collisions or actual water shape changes. Strict real sampled wet
+ // coverage must still be total, and the original legacy predicate exact.
+ float offset=abs(p.z-center);
+ if(wetbed_natural_banks?offset>=width-.00005:offset/width>=1.0)return 0.0;
  float level=wetbed_river_level(x);
  float depth=level-p.y;
  if(wetbed_natural_banks && !(p.y<level-.025))return 0.0;
