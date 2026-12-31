@@ -4,11 +4,13 @@ extends RefCounted
 ## pond, brook and tributary through the MountainWorld water authority.
 ## Flexible low source foliage only; no geometry, collision or score writes.
 const ID:=&"irish_actual_riparian_margin_review"
+const NEAR_POND_ID:=&"irish_riparian_near_pond_review"
 const CELL:=96.0
 const STEP:=1.6
 var world:Node3D
 var mosaic:Node3D
 var source_ok:=false
+var near_pond_active:=false
 var moisture:=FastNoiseLite.new()
 var candidates:=0
 var accepted:=0
@@ -22,6 +24,7 @@ func configure(land:Node3D,owner:Node3D)->bool:
 	world=land;mosaic=owner
 	if not ExperimentalFeatures.runtime_requested(ID) or not ExperimentalFeatures.unavailable_reason(ID).is_empty():return false
 	if not world.has_method("has_irish_meadow_water") or not world.has_irish_meadow_water():return false
+	near_pond_active=ExperimentalFeatures.runtime_requested(NEAR_POND_ID) and ExperimentalFeatures.unavailable_reason(NEAR_POND_ID).is_empty()
 	moisture.seed=280311;moisture.frequency=.08;moisture.fractal_octaves=3
 	source_ok=true;return true
 func _near_any_water(origin:Vector2)->bool:
@@ -59,9 +62,16 @@ func append(key:Vector2i,rows:Array[Dictionary])->void:
 			if p.x<48.0 or world.in_lake(p.x,p.y):continue
 			var d:float=world.lake_distance(p.x,p.y)
 			if d<.94 or d>1.55:continue
-			if not mosaic.field._dry(p) or (p.x<160.0 and absf(p.y)<62.0):continue
+			if not mosaic.field._dry(p):continue
+			var protected_flank:=p.x<160.0 and absf(p.y)<62.0
+			if protected_flank and not near_pond_active:continue
 			var wet:=_wet_neighbor(p)
 			if wet.is_empty():continue
+			# The broad launch fan exclusion accidentally swallowed true pond0.
+			# Only the genuine pond site may bypass the visual broad flank rule.
+			# x<48 remains protected; _append still checks actual dry footprint,
+			# terrain slope and existing physical target/animal/tree clearance.
+			if protected_flank and int(wet.site)!=0:continue
 			var vigor:=.5+.5*moisture.get_noise_2d(p.x,p.y)
 			var probability:=clampf(.42+.51*vigor-(.12 if d>1.38 else 0.0),.24,.92)
 			if chance>probability:continue
@@ -84,4 +94,4 @@ func measure_selected(selections:Dictionary)->void:
 			selected_by_role[role]=int(selected_by_role.get(role,0))+1;selected_by_water_site[water]=int(selected_by_water_site.get(water,0))+1
 			actual_max_source_root_height=maxf(actual_max_source_root_height,float(row.riparian_ground_above_water_m))
 func snapshot()->Dictionary:
-	return {"source_ok":source_ok,"actual_source_tiles":source_tiles,"actual_dry_shore_candidates":candidates,"actual_accepted_source_rows":accepted,"actual_selected_roots":selected,"actual_selected_water_sites":selected_by_water_site,"actual_selected_roles":selected_by_role,"actual_max_dry_ground_above_water_m":actual_max_source_root_height,"physics_or_score_writes":0,"new_solid_bodies":0}
+	return {"source_ok":source_ok,"near_pond_active":near_pond_active,"actual_source_tiles":source_tiles,"actual_dry_shore_candidates":candidates,"actual_accepted_source_rows":accepted,"actual_selected_roots":selected,"actual_selected_water_sites":selected_by_water_site,"actual_selected_roles":selected_by_role,"actual_max_dry_ground_above_water_m":actual_max_source_root_height,"physics_or_score_writes":0,"new_solid_bodies":0}
