@@ -31,6 +31,9 @@ uniform bool exact_triangle_surface = false;
 uniform bool strict_mask_bounds = false;
 // Optional project-specific short pasture calibration; upstream/default unchanged.
 uniform bool calibrated_short_turf = false;
+// Exact actual source leaf atlas interior; optional art-only material correction.
+uniform bool photoleaf_review = false;
+uniform sampler2D photoleaf_atlas : source_color, filter_linear_mipmap, repeat_disable;
 uniform float base_height = 0.0;
 uniform vec4 bodies[16]; // xyz position, w radius
 uniform int body_count = 0;
@@ -252,14 +255,27 @@ void vertex() {
 		// light and shade in patches that travel with the wind: what makes a field read as one moving surface
 		float roll = noise(root.xz * 0.16 - wind_dir * TIME * 0.7);
 		shade = mix(0.55, 1.25, smoothstep(0.25, 0.75, roll * 0.65 + noise(root.xz * 0.045 + 13.0) * 0.35));
+		if (photoleaf_review) {
+			// Soft light variation across a coherent real pasture canopy; no
+			// hard isolated dark brush marks at every upright leaf root.
+			shade = mix(0.82, 1.12, smoothstep(0.25, 0.75, roll * 0.65 + noise(root.xz * 0.045 + 13.0) * 0.35));
+		}
 		shade *= 1.0 + 0.2 * pressed; // laid grass shows its paler side
 		dry = smoothstep(1.0 - dryness - 0.15, 1.0 - dryness + 0.15, noise(root.xz * 0.12) * 0.75 + hash(root.xz + 23.0) * 0.25);
 	}
 }
 
 void fragment() {
-	if (!FRONT_FACING) {
-		NORMAL = -NORMAL; // light both faces as the same soft surface
+	if (photoleaf_review) {
+		// Our vertex shader already deliberately produces an up-biased
+		// leaf normal on both sides. A blind face flip reverses half of
+		// them onto the dark underside; orient to the same up hemisphere.
+		vec3 world_normal = normalize((INV_VIEW_MATRIX * vec4(NORMAL,0.0)).xyz);
+		if (world_normal.y < 0.0) world_normal = -world_normal;
+		world_normal = normalize(mix(world_normal,vec3(0.0,1.0,0.0),0.23));
+		NORMAL = normalize((VIEW_MATRIX * vec4(world_normal,0.0)).xyz);
+	} else if (!FRONT_FACING) {
+		NORMAL = -NORMAL; // original upstream shading retained when disabled
 	}
 	vec3 tip = mix(tip_color, dry_color, dry);
 	vec3 c = mix(root_color, tip, smoothstep(0.0, 0.85, t));
@@ -269,6 +285,19 @@ void fragment() {
 	}
 	float plume = head * smoothstep(head_shape == 3 ? 0.75 : 0.68, head_shape == 3 ? 0.8 : 0.76, UV.y);
 	c = mix(c, mix(head_color, head_color_2, step(0.6, hue)), plume);
+	if (photoleaf_review && head < 0.5) {
+		// Actual all-opaque source leaf-interior Atlas rectangles, not
+		// synthetic veins or sampling neighboring cutout transparency.
+		float variant = step(0.5,hue);
+		vec2 origin = mix(vec2(208.0,596.0),vec2(44.0,640.0),variant);
+		vec2 suv = (origin + vec2(1.0,1.0) + vec2(UV.x,1.0-UV.y)*vec2(9.0,85.0))/1024.0;
+		vec3 photo = texture(photoleaf_atlas,suv).rgb;
+		float luma = dot(photo,vec3(0.2126,0.7152,0.0722));
+		float baseline = mix(0.05262253,0.06561020,variant);
+		float detail = clamp(luma/baseline,0.55,1.60);
+		float detail_weight = (1.0-smoothstep(3.0,12.0,length(VERTEX)))*0.45;
+		c *= mix(1.0,detail,detail_weight);
+	}
 	// feathery edge on the plumes, only where they are big enough on screen to show it
 	if (head_shape < 2 && plume > 0.5 && cover > 0.7 && abs(UV.x - 0.5) > 0.16 && fract(UV.y * 38.0 + abs(UV.x - 0.5) * 9.0) > 0.55) {
 		discard;
@@ -276,6 +305,11 @@ void fragment() {
 	ALBEDO = mix(mix(root_color, tip, 0.45), c, clamp(cover * 1.5, 0.0, 1.0)) * shade * dim;
 	AO = mix(0.35, 1.0, smoothstep(0.0, 0.75, t));
 	AO_LIGHT_AFFECT = 0.8;
+	if (photoleaf_review) {
+		AO = mix(0.68,1.0,smoothstep(0.0,0.75,t));
+		AO_LIGHT_AFFECT = 0.48;
+		ROUGHNESS = 0.82;
+	}
 }
 
 void light() {

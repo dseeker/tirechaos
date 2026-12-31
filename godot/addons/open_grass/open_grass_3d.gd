@@ -88,6 +88,8 @@ var _external_trail_focus := Vector2.INF
 @export var strict_mask_bounds := false
 ## Optional project short-turf look; source geometry profile unchanged.
 var calibrated_short_turf := false
+var photoleaf_review := false
+var photoleaf_atlas: Texture2D
 ## Does not draw the tiles hidden behind hills and ridges of the heightmap. Gains nothing on flat ground.
 @export var horizon_culling := true: set = _set_horizon_culling
 ## Experimental, off: also collapses single blades behind hills in the shader. It saves no vertex work, and measured slower (see docs/HORIZON.md).
@@ -354,7 +356,7 @@ func _push_look() -> void:
 			[&"heightmap", heightmap], [&"use_heightmap", heightmap != null],
 			[&"terrain_rect", Vector4(terrain_rect.position.x, terrain_rect.position.y, terrain_rect.size.x, terrain_rect.size.y)],
 			[&"height_scale", height_scale], [&"base_height", global_position.y],
-			[&"exact_triangle_surface", exact_triangle_surface], [&"strict_mask_bounds", strict_mask_bounds], [&"calibrated_short_turf", calibrated_short_turf],
+			[&"exact_triangle_surface", exact_triangle_surface], [&"strict_mask_bounds", strict_mask_bounds], [&"calibrated_short_turf", calibrated_short_turf], [&"photoleaf_review", photoleaf_review], [&"photoleaf_atlas", photoleaf_atlas],
 			[&"density_mask", mask], [&"use_mask", mask != null],
 			[&"mask_rect", Vector4(mask_rect.position.x, mask_rect.position.y, mask_rect.size.x, mask_rect.size.y)],
 			[&"trail_map", _trails.texture], [&"trail_any", _trails.texture], [&"use_trails", trails], [&"trail_size", trail_size]]:

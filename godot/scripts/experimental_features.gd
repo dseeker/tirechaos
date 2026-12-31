@@ -40,45 +40,31 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"surface_fx_textured","Textured surface and contact effects","Real alpha-silhouette grass, dust, water, snow and impact particles instead of legacy decorative meshes.",false,Support.ANY,["--surface-fx-textured"],["--no-surface-fx-textured"],[],["res://assets/surface_fx/contact_atlas.png","res://assets/impact_fx/contact_chips.png"]),
 			Definition.new(&"material_shard_tier","Material-specific impact fragments","Irregular textured solid fragments tumble among fine contact particles. Requires textured surface effects.",false,Support.ANY,["--material-shard-tier"],["--legacy-decorative-contact-mesh","--no-material-shard-tier"],[],["res://assets/impact_fx/contact_chips.png"]),
 			Definition.new(&"first_career_impact_feedback","First career impact • cinematic feedback","Optional short auto-director close orbit and existing material cue on the first meaningful newly scored direct solver prop hit for the child tire in Irish clean career. Manual camera, comfort, physics and normal scoring unchanged.",false,Support.ANY,["--first-career-impact-feedback"],["--no-first-career-impact-feedback"],[],[]),
-			Definition.new(&"impact_physics_clock_review","Cinematics • physics-tick slow-motion clock","Optional clean-career automatic impact and wildlife slow-motion envelopes owned by the unscaled actual physics tick, with independent interpolated render camera. Original stock clock remains default; restart to change.",false,Support.ANY,["--impact-physics-clock-review"],["--no-impact-physics-clock-review"]),
 			Definition.new(&"irish_living_meadow","Ireland • living meadow habitat","Optional close source grass, natural flower patches, tiny articulated butterflies and high scenic corvids. Existing physical wildlife and scoring stay unchanged.",false,Support.ANY,["--irish-living-meadow"],["--no-irish-living-meadow"],[],["res://assets/irish_surface/grass_medium_01.glb","res://assets/irish_surface/dandelion_01.glb","res://assets/irish_surface/shrub_03.glb","res://assets/models/upland_ground/grass_medium_02-near.glb","res://assets/models/upland_ground/grass_medium_01_padded_color.png","res://assets/models/upland_ground/grass_medium_02_padded_color.png","res://assets/models/hooded-crow.glb"]),
 			Definition.new(&"irish_opengrass_art_calibration","Ireland • soft meadow leaf calibration","Optional broad naturally arched true-size turf blades, quieter seed heads, source-green tonal variation and world-root dither matched to actual OpenGrass density. Requires OpenGrass and Living Meadow; same fixed geometry count, original physics unchanged.",false,Support.ANY,["--irish-opengrass-art-calibration"],["--no-irish-opengrass-art-calibration"]),
+			Definition.new(&"irish_opengrass_photoleaf_review","Ireland • phototextured leaf canopy light","Optional actual CC0 leaf atlas detail and corrected up-hemisphere foliage light, preserving source grass geometry and real solver tread. Requires calibrated OpenGrass art.",false,Support.ANY,["--irish-opengrass-photoleaf-review"],["--no-irish-opengrass-photoleaf-review"],[],["res://assets/irish_surface/grass_medium_01_color.png"]),
 			Definition.new(&"irish_opengrass_contact_calibration","Ireland • calibrated turf load response","Optional visual grass compression distinguishes ordinary support, hard landings and large tire footprint pressure using the same real solver contact. Requires OpenGrass and Living Meadow; original physics unchanged.",false,Support.ANY,["--irish-opengrass-contact-calibration"],["--no-irish-opengrass-contact-calibration"]),
 			Definition.new(&"irish_opengrass_renderer","Ireland • OpenGrass continuous turf","Optional fixed-quality MIT OpenGrass near turf with exact physical terrain support and solver-contact tread; replaces only qualifying visual turf. Requires Living Meadow; original physics and scores unchanged.",false,Support.ANY,["--irish-opengrass-renderer"],["--no-irish-opengrass-renderer"],[],["res://addons/open_grass/grass.gdshader","res://addons/open_grass/open_grass_3d.gd","res://scripts/irish_open_grass_adapter.gd"]),
 			Definition.new(&"irish_lush_pasture","Ireland • true-scale dense pasture","Optional contiguous CC0 source lawn/flowers and real measured visual tread compression. Requires Living Meadow; original physics and scoring unchanged.",false,Support.ANY,["--irish-lush-pasture"],["--no-irish-lush-pasture"],[],["res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod1.glb","res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod2.glb","res://assets/models/irish_mosaic/wildflower-patch/wildflower-patch_lod2.glb","res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb"]),
-			Definition.new(&"irish_pasture_render_detail","Ireland • calibrated close pasture","Optional source-to-ground calibrated leaf shading, actual high-detail source grass nearest camera and natural sparse dry-soil transition. Requires source pasture and Living Meadow; original physics and scores unchanged.",false,Support.ANY,["--irish-pasture-render-detail"],["--no-irish-pasture-render-detail"],[],["res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod0.glb","res://assets/terrain/short_grass_albedo.jpg","res://assets/irish_meadow_material/grass001_albedo.jpg"]),
 			Definition.new(&"irish_habitat_mosaic","Ireland • contour habitat mosaic","Optional whole-route low flexible source coppice, meadow grasses and actual dry riparian banks. Requires Living Meadow; original physics and scoring unchanged.",false,Support.ANY,["--irish-habitat-mosaic"],["--no-irish-habitat-mosaic"],[],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb","res://assets/models/irish_mosaic/common-reed/common-reed_lod2.glb","res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb"]),
 			Definition.new(&"irish_broad_field_habitat","Ireland • whole-map field silhouettes","Optional globally rooted connected source hedgerows, actual field-scale distant geometry and detailed dry-bank reeds. Requires contour habitat mosaic and Living Meadow; original physical bodies and scoring unchanged.",false,Support.ANY,["--irish-broad-field-habitat"],["--no-irish-broad-field-habitat"],[],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/common-reed/common-reed_lod1.glb","res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb"]),
-			Definition.new(&"irish_dense_habitat_corridors","Ireland • continuous hedge and riparian banks","Optional denser naturally connected short flexible source hazel and actual sedge/reed margins, preserving real dry roots and open gaps. Requires whole-map field silhouettes, mosaic and Living Meadow.",false,Support.ANY,["--irish-dense-habitat-corridors"],["--no-irish-dense-habitat-corridors"],[],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb","res://assets/models/irish_mosaic/common-reed/common-reed_lod1.glb"]),
-			Definition.new(&"irish_physical_woodland_corridors","Ireland • physical mature woodland","Optional real source mature woodland groups with actual wood colliders registered at READY; source terrain, targets and scoring retained. Restart to change.",false,Support.ANY,["--irish-physical-woodland-corridors"],["--no-irish-physical-woodland-corridors"],[],["res://assets/models/upland_mature/silver-birch/silver-birch_lod1.glb","res://assets/models/upland_mature/silver-birch/silver-birch_lod2.glb"]),
+			Definition.new(&"irish_pasture_render_detail","Ireland • calibrated close pasture","Optional source-to-ground calibrated leaf shading, actual high-detail source grass nearest camera and natural sparse dry-soil transition. Requires source pasture and Living Meadow; original physics and scores unchanged.",false,Support.ANY,["--irish-pasture-render-detail"],["--no-irish-pasture-render-detail"],[],["res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod0.glb","res://assets/terrain/short_grass_albedo.jpg","res://assets/irish_meadow_material/grass001_albedo.jpg"]),
 			Definition.new(&"stable_regional_ground_stream","Stable regional vegetation stream","Prefetches nearby ground ecology and avoids visible grass-root replacement around the tire on supported regional terrain.",false,Support.ANY,["--stable-regional-ground-stream"],["--legacy-ground-stream","--no-stable-regional-ground-stream"]),
 			Definition.new(&"hud_motion_review","Cinematic HUD refinement","Optional compact and higher-contrast HUD, accurate speed readout and restrained motion. Comfort settings still apply.",false,Support.ANY,["--hud-motion-review"],["--no-hud-motion-review"]),
 			Definition.new(&"real_carton_material","Source-textured cardboard","Real sourced cardboard albedo, normal and roughness on existing lightweight carton panels; original physics remains unchanged.",false,Support.ANY,["--real-carton-material"],["--no-real-carton-material"],[],["res://assets/carton_source/Cardboard001_1K-JPG_Color.jpg","res://assets/carton_source/Cardboard001_1K-JPG_NormalGL.jpg","res://assets/carton_source/Cardboard001_1K-JPG_Roughness.jpg","res://assets/carton_source/original_produce_ink.svg"]),
 			Definition.new(&"career_launch_instrument","Career / Exploration • interactive launch instrument","Replace duplicate READY gauges and sliders with one true aim/power panel in career and Free Exploration. Original launch, placement, timing and tire physics remain unchanged.",false,Support.ANY,["--career-launch-instrument"],["--no-career-launch-instrument"]),
 			Definition.new(&"career_stock_compact_ready","Career • compact original launch controls","Reflow original stock aim/power sliders at narrow widths. Interactive instrument takes priority if both are requested.",false,Support.ANY,["--career-stock-compact-ready"],["--no-career-stock-compact-ready"]),
 			Definition.new(&"skate_handheld_review","Skate camera • grounded handheld","Optional collision-safe crouching operator with real lag, ground-biased framing and restrained handheld motion. Comfort and saved OFF respected.",false,Support.ANY,["--skate-handheld-review"],["--no-skate-handheld-review"]),
-			Definition.new(&"skate_standoff_review","Skate camera • common operator standoff","Optional 2.35m ordinary-tire physical standoff, only with grounded handheld enabled. Same fixed eye, lens, operator lag and large-carcass safety; no tire/terrain-specific scale.",false,Support.ANY,["--skate-standoff-review"],["--no-skate-standoff-review"]),
 			Definition.new(&"trial_run_hud_review","Trials • clear-view live telemetry","Optional compact lower-side live speed, peak, objective and camera telemetry; existing aim, result, score and navigation remain.",false,Support.ANY,["--trial-run-hud-review"],["--no-trial-run-hud-review"]),
 			Definition.new(&"ring_compact_loft_hud","Ring Toss • compact loft controls","Reflow existing manual Ring Toss loft controls below the power meter at narrow logical widths; stock controls and score retained.",false,Support.ANY,["--ring-compact-loft-hud"],["--no-ring-compact-loft-hud"]),
 			Definition.new(&"irish_opening_habitat_review","Ireland • whole-map meadow habitat","Source-green metric PBR ground, terrain-responsive moisture and actual exposed soil. Existing geometry, surface physics and scoring unchanged; restart to change.",false,Support.ANY,["--irish-opening-habitat-review","--irish-meadow-habitat-art"],["--no-irish-opening-habitat-review","--no-irish-meadow-habitat-art"],[],["res://assets/irish_meadow_material/grass001_albedo.jpg","res://assets/irish_meadow_material/grass001_normal.jpg","res://assets/irish_meadow_material/grass001_orm.jpg"]),
-			Definition.new(&"irish_meadow_distance_habitat_review","Ireland • natural distant pasture","Continuously reduce far periodic exposed-earth contrast using the shared natural habitat field. Exact close physical dirt and actual wet beds/banks retained. Requires whole-map meadow habitat; restart to change.",false,Support.ANY,["--irish-meadow-distance-habitat-review"],["--no-irish-meadow-distance-habitat-review"]),
-			Definition.new(&"irish_meadow_wetbed_review","Ireland • physical wetbed sediment","Real metric mud and stone PBR on actual submerged terrain only. Requires rolling meadow, whole-map habitat and exact wetland visual LOD; dry ground and physics unchanged. Restart to change.",false,Support.ANY,["--irish-meadow-wetbed-review"],["--no-irish-meadow-wetbed-review"],[],["res://assets/terrain/highland_survey/wet_mud_albedo.jpg","res://assets/terrain/highland_survey/wet_mud_normal.jpg","res://assets/terrain/highland_survey/wet_mud_orm.jpg"]),
 			Definition.new(&"irish_meadow_daylight_review","Ireland • meadow daylight","Separate neutral daylight and lighter natural aerial haze, retaining actual HDR panorama and solar direction. Restart to change.",false,Support.ANY,["--irish-meadow-daylight-review"],["--no-irish-meadow-daylight-review"]),
-			Definition.new(&"irish_meadow_afternoon_review","Ireland • clear afternoon sunlight","Optional real low-sun clear sky, matched direct source and reflections, stronger ridge contrast. Native-only review; original cloud-rich sky remains default. Restart to change.",false,Support.DESKTOP,["--irish-meadow-afternoon-review"],["--no-irish-meadow-afternoon-review"],[],["res://assets/skies/rustig_koppie_puresky.hdr"]),
 			Definition.new(&"irish_starter_terrain_review","Ireland • rolling starter terrain","Optional desktop physical opening relief: gentle branching grass swales, asymmetric banks and natural knolls. Existing tire physics and score rules retained; restart to change.",false,Support.DESKTOP,["--irish-starter-terrain-review"],["--no-irish-starter-terrain-review"]),
 			Definition.new(&"irish_yielding_props_review","Irish Meadows • yielding starter props","Use distinct low finite wood, pail, fruit and stone recipes in approved starter sites. Existing tire physics and score rules retained; restart to change.",false,Support.DESKTOP,["--irish-yielding-props-review"],["--no-irish-yielding-props-review"],[],["res://assets/models/photogrammetry_detail/rock_09.glb"]),
-			Definition.new(&"irish_starter_source_props","Ireland • varied scanned yard objects","Optional actual CC0 source empty enamel cups and side-resting watering cans in peripheral starter pockets; requires yielding props review. Restart to change.",false,Support.DESKTOP,["--irish-starter-source-props"],["--no-irish-starter-source-props"],[],["res://assets/models/irish_starter_source_props/football/football_lod1.glb","res://assets/models/irish_starter_source_props/enamel-tin-cup/enamel-tin-cup_lod1.glb","res://assets/models/irish_starter_source_props/takeaway-coffee-cup/takeaway-coffee-cup_lod1.glb","res://assets/models/irish_starter_source_props/green-plastic-watering-can/green-plastic-watering-can_lod1.glb"]),
 			Definition.new(&"irish_rolling_meadows","Ireland • rolling meadow landscape","Optional whole-map physical hills, asymmetric contours and shallow streams/ponds through the regional Irish descent. Existing starter terrain and score rules retained; restart to change.",false,Support.ANY,["--irish-rolling-meadows"],["--no-irish-rolling-meadows"]),
-			Definition.new(&"irish_meadow_natural_banks","Ireland • natural irregular banks","Optional physically aligned pond bays, asymmetric brook pools and shallow irregular wetland edges. Requires rolling meadow landscape; restart to change.",false,Support.ANY,["--irish-meadow-natural-banks"],["--no-irish-meadow-natural-banks"]),
-			Definition.new(&"irish_meadow_pool_riffle","Ireland • natural brook pools and riffles","Optional varying asymmetric channel widths and shallow inside-bank shelves from actual authored stream bend and grade. Requires natural banks; restart to change.",false,Support.ANY,["--irish-meadow-pool-riffle"],["--no-irish-meadow-pool-riffle"]),
-			Definition.new(&"irish_opw_field_relief","Ireland • real Irish field elevation","Optional 1:1 horizontal OPW bare-earth LiDAR field composite in the central grass landscape, with exact protected opening and water; requires rolling meadows. Restart to change.",false,Support.ANY,["--irish-opw-field-relief"],["--no-irish-opw-field-relief"],[],["res://assets/elevation/irish_opw_fields/suir_a.tres","res://assets/elevation/irish_opw_fields/suir_b.tres","res://assets/elevation/irish_opw_fields/suir_c.tres","res://assets/elevation/irish_opw_fields/west_e.tres","res://assets/elevation/irish_opw_fields/donegal_f.tres"]),
-			Definition.new(&"irish_far_geomorphology","Ireland • distinct far and flank landscapes","Optional real-source-derived nonperiodic terrain relief and natural authored ridge/hollow regions beyond the starter and hydrography. Requires rolling meadow landscape; restart to change.",false,Support.ANY,["--irish-far-geomorphology"],["--no-irish-far-geomorphology"]),
 			Definition.new(&"irish_meadow_render_lod_review","Ireland • whole-map visual terrain detail","4m playable visual terrain and exact 2m wetland tiles; preserves physical terrain, collision, original apron and visual seams. Restart to change.",false,Support.ANY,["--irish-meadow-render-lod-review"],["--no-irish-meadow-render-lod-review"]),
 			Definition.new(&"irish_meadow_water_art","Ireland • natural shallow water","Opt-in subdued freshwater reflections, shallow bed transmission and actual impact rings; no constant white foam on still pond banks. Water geometry, contacts and spray remain unchanged.",false,Support.ANY,["--irish-meadow-water-art"],["--no-irish-meadow-water-art"]),
 			Definition.new(&"irish_starter_hard_clearance","Ireland • approachable opening obstacles","Keep initial starter routes open by moving hard barriers and heavy wildlife onto adjacent flanks. Requires the starter playfield; normal collision and scoring stay unchanged.",false,Support.DESKTOP,["--irish-starter-hard-clearance"],["--no-irish-starter-hard-clearance"]),
-			Definition.new(&"irish_wildlife_pockets","Ireland • natural physical grazing herds","Optional diverse existing licensed animals in separate broad dry grazing pockets across the full ordinary Irish field. Actual physical bodies, skeletal gait and unchanged score/hit rules; requires rolling meadows. Restart to change.",false,Support.DESKTOP,["--irish-wildlife-pockets"],["--no-irish-wildlife-pockets"],[],["res://assets/models/dairy-cow.glb","res://assets/models/mountain-hare.glb","res://assets/models/pig.glb","res://assets/models/sheep.glb","res://assets/models/roe-deer.glb","res://assets/models/red-fox.glb"]),
-			Definition.new(&"irish_starter_flat_cartons","Ireland • low folded starter packs","Optional lower and lighter physical cardboard packs in the early Irish field. Real solver contacts and fragment mass remain authoritative; later cartons are unchanged.",false,Support.ANY,["--irish-starter-flat-cartons"],["--no-irish-starter-flat-cartons"]),
-			Definition.new(&"irish_starter_ramp_shoulders","Ireland • seated skill-ramp shoulders","Optional genuine terrain-seated physical and visible front/side approaches for the first Irish ramp. Keeps central ramp and ring geometry unchanged.",false,Support.ANY,["--irish-starter-ramp-shoulders"],["--no-irish-starter-ramp-shoulders"]),
 			Definition.new(&"irish_starter_playfield","Irish Meadows • approachable starter field","Adds separate authored reachable light-prop pockets near the first ordinary career descent. Existing route, tire physics, terrain and scoring stay authoritative.",false,Support.ANY,["--irish-starter-playfield"],["--no-irish-starter-playfield"])
 		]
 	return _items
@@ -102,48 +88,27 @@ static func validate(values:Dictionary)->Dictionary:
 
 static func _dependency(id:StringName)->StringName:
 	if id==&"material_shard_tier":return &"surface_fx_textured"
-	if id==&"irish_lush_pasture" or id==&"irish_habitat_mosaic":return &"irish_living_meadow"
-	if id==&"irish_pasture_render_detail":return &"irish_lush_pasture"
+	if id in [&"irish_lush_pasture",&"irish_habitat_mosaic",&"irish_opengrass_renderer"]:return &"irish_living_meadow"
 	if id==&"irish_broad_field_habitat":return &"irish_habitat_mosaic"
-	if id==&"irish_dense_habitat_corridors":return &"irish_broad_field_habitat"
-	if id==&"irish_opw_field_relief":return &"irish_rolling_meadows"
-	if id==&"irish_meadow_distance_habitat_review":return &"irish_opening_habitat_review"
-	if id==&"irish_starter_source_props":return &"irish_yielding_props_review"
-	if id==&"irish_wildlife_pockets":return &"irish_rolling_meadows"
-	if id==&"irish_meadow_pool_riffle":return &"irish_meadow_natural_banks"
 	if id in [&"irish_opengrass_contact_calibration",&"irish_opengrass_art_calibration"]:return &"irish_opengrass_renderer"
-	if id==&"irish_opengrass_renderer":return &"irish_living_meadow"
-	if id==&"skate_standoff_review":return &"skate_handheld_review"
+	if id==&"irish_opengrass_photoleaf_review":return &"irish_opengrass_art_calibration"
+	if id==&"irish_pasture_render_detail":return &"irish_lush_pasture"
 	return &""
-
-static func _dependencies(id:StringName)->Array[StringName]:
-	if id==&"irish_meadow_wetbed_review":return [&"irish_opening_habitat_review",&"irish_rolling_meadows",&"irish_meadow_render_lod_review"]
-	var dep:=_dependency(id)
-	if dep==&"":return []
-	return [dep]
 
 static func _dependency_reason(id:StringName)->String:
 	if id==&"material_shard_tier":return "Enable Textured surface and contact effects first • saved fragment choice is retained"
 	if _dependency(id)==&"irish_living_meadow":return "Enable Ireland Living Meadow first • saved habitat choice is retained"
-	if id==&"irish_opengrass_art_calibration":return "Enable Ireland OpenGrass and Living Meadow first • saved meadow art choice is retained"
-	if id==&"irish_opengrass_contact_calibration":return "Enable Ireland OpenGrass and Living Meadow first • saved contact choice is retained"
-	if id==&"irish_wildlife_pockets":return "Enable Ireland rolling meadow landscape first • saved wildlife choice is retained"
-	if id==&"irish_meadow_pool_riffle":return "Enable Ireland natural banks first • saved brook choice is retained"
-	if id==&"irish_meadow_wetbed_review":return "Enable Irish rolling meadow, whole-map habitat and visual terrain LOD first • saved wetbed choice retained"
-	if id==&"skate_standoff_review":return "Enable grounded handheld Skate camera first • saved standoff choice retained"
-	if id==&"irish_pasture_render_detail":return "Enable Ireland true-scale dense pasture and Living Meadow first • saved detail choice is retained"
 	if id==&"irish_broad_field_habitat":return "Enable Ireland contour habitat mosaic and Living Meadow first • saved field choice is retained"
-	if id==&"irish_dense_habitat_corridors":return "Enable Ireland whole-map field silhouettes, contour habitat mosaic and Living Meadow first • saved corridor choice is retained"
-	if id==&"irish_opw_field_relief":return "Enable Ireland rolling meadow first • saved real field elevation choice is retained"
-	if _dependency(id)==&"irish_opening_habitat_review":return "Enable Ireland whole-map meadow habitat first • saved distance art choice is retained"
-	if _dependency(id)==&"irish_yielding_props_review":return "Enable Irish yielding starter props first • saved source-object choice is retained"
+	if id==&"irish_opengrass_art_calibration":return "Enable Ireland OpenGrass and Living Meadow first • saved meadow art choice is retained"
+	if id==&"irish_opengrass_photoleaf_review":return "Enable Ireland calibrated OpenGrass art first • saved photoleaf choice is retained"
+	if id==&"irish_opengrass_contact_calibration":return "Enable Ireland OpenGrass and Living Meadow first • saved contact choice is retained"
+	if id==&"irish_pasture_render_detail":return "Enable Ireland true-scale dense pasture and Living Meadow first • saved detail choice is retained"
 	return ""
 
 static func _active_with_dependencies(id:StringName,depth:int=0)->bool:
 	if depth>=8 or not bool(_active.get(id,false)):return false
-	for dep in _dependencies(id):
-		if not _active_with_dependencies(dep,depth+1):return false
-	return true
+	var dep:=_dependency(id)
+	return dep==&"" or _active_with_dependencies(dep,depth+1)
 
 static func begin_session(values:Dictionary)->void:
 	# Called only by PlayerSettings startup. Reloading settings within a live
@@ -184,7 +149,7 @@ static func unavailable_reason(id:StringName)->String:
 	var spec:=find(id)
 	if spec==null:return "Unknown feature"
 	var web:=OS.has_feature("web")
-	if id in [&"irish_starter_terrain_review",&"irish_yielding_props_review",&"irish_starter_source_props",&"irish_starter_hard_clearance",&"irish_wildlife_pockets"] and OS.has_feature("mobile"):return "Desktop-only terrain review • mobile keeps the existing world"
+	if id in [&"irish_starter_terrain_review",&"irish_yielding_props_review",&"irish_starter_hard_clearance"] and OS.has_feature("mobile"):return "Desktop-only terrain review • mobile keeps the existing world"
 	var renderer:=RenderingServer.get_current_rendering_method()
 	var forward:=renderer=="forward_plus" or DisplayServer.get_name()=="headless"
 	if spec.support in [Support.DESKTOP,Support.FORWARD_PLUS,Support.TERRAIN3D,Support.VOXEL] and web:
@@ -232,9 +197,8 @@ static func requested(id:StringName,args:PackedStringArray=OS.get_cmdline_user_a
 
 static func _effective_requested_from(id:StringName,args:PackedStringArray,preferences:bool,values:Dictionary,depth:int=0)->bool:
 	if depth>=8 or not _requested_from(id,args,preferences,values):return false
-	for dep in _dependencies(id):
-		if not _effective_requested_from(dep,args,preferences,values,depth+1):return false
-	return true
+	var dep:=_dependency(id)
+	return dep==&"" or _effective_requested_from(dep,args,preferences,values,depth+1)
 
 static func effective_requested(id:StringName,args:PackedStringArray=OS.get_cmdline_user_args(),preferences:=true)->bool:
 	return _effective_requested_from(id,args,preferences,_session)
@@ -256,9 +220,8 @@ static func status(id:StringName,saved:Dictionary)->Dictionary:
 	var active:bool=bool(_active.get(id,false)) if _latched else requested(id)
 	var effective:=runtime_requested(id)
 	var next_requested:=_requested_from(id,args,true,saved)
-	var dependency_blocked:=false
-	for dep in _dependencies(id):
-		if not _effective_requested_from(dep,args,true,saved):dependency_blocked=true;break
+	var dep:=_dependency(id)
+	var dependency_blocked:bool=dep!=&"" and not _effective_requested_from(dep,args,true,saved)
 	var next_effective:bool=next_requested and not dependency_blocked
 	var locked:bool=override is bool or _qa_baseline(args)
 	var base_available:=reason.is_empty()
