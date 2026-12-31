@@ -8,6 +8,7 @@ const STARTER_REVIEW=preload("res://scripts/irish_starter_terrain_review.gd")
 const MEADOWS=preload("res://scripts/irish_rolling_meadows.gd")
 var rolling_meadows_active:=false
 var natural_banks_active:=false
+var pool_riffle_active:=false
 var meadow_pond_sites:Array[Dictionary]=[]
 var starter_relief_active:=false
 func configure(_index:int=0)->void:
@@ -15,6 +16,7 @@ func configure(_index:int=0)->void:
 	starter_relief_active=STARTER_REVIEW.allowed()
 	rolling_meadows_active=MEADOWS.allowed()
 	natural_banks_active=rolling_meadows_active and MEADOWS.natural_banks_allowed()
+	pool_riffle_active=natural_banks_active and MEADOWS.pool_riffle_allowed()
 	meadow_pond_sites.clear()
 	minimum=Vector2(-160,-480)
 	maximum=Vector2(1280,480)
@@ -72,7 +74,7 @@ func _dry_height(x:float,z:float)->float:
 func height(x:float,z:float)->float:
 	var result:=_dry_height(x,z)
 	if not rolling_meadows_active:return result
-	result=MEADOWS.river_ground(result,x,z,natural_banks_active)
+	result=MEADOWS.river_ground(result,x,z,natural_banks_active,pool_riffle_active)
 	var p:=Vector2(x,z)
 	for site in meadow_pond_sites:result=MEADOWS.pond_ground(result,p,site,natural_banks_active)
 	return result
@@ -85,7 +87,7 @@ func meadow_water_site_at(x:float,z:float)->int:
 		var cutoff:=1.36 if natural_banks_active else 1.2
 		if absf(p.x-center.x)>radii.x*cutoff or absf(p.y-center.y)>radii.y*cutoff:continue
 		if MEADOWS.pond_distance(p,site,natural_banks_active)<1.02 and collision_height(x,z)<float(site.level)-.025:return i
-	if MEADOWS.river_distance(x,z,natural_banks_active)<1.0 and collision_height(x,z)<MEADOWS.river_level(x)-.025:return meadow_pond_sites.size()
+	if MEADOWS.river_distance(x,z,natural_banks_active,pool_riffle_active)<1.0 and collision_height(x,z)<MEADOWS.river_level(x)-.025:return meadow_pond_sites.size()
 	return -1
 func meadow_water_level(x:float,z:float)->float:
 	var site:=meadow_water_site_at(x,z)
@@ -93,7 +95,7 @@ func meadow_water_level(x:float,z:float)->float:
 	return MEADOWS.river_level(x) if site==meadow_pond_sites.size() else float(meadow_pond_sites[site].level)
 func meadow_water_distance(x:float,z:float)->float:
 	if not rolling_meadows_active:return 999.
-	var d:=MEADOWS.river_distance(x,z,natural_banks_active)
+	var d:=MEADOWS.river_distance(x,z,natural_banks_active,pool_riffle_active)
 	for site in meadow_pond_sites:d=minf(d,MEADOWS.pond_distance(Vector2(x,z),site,natural_banks_active))
 	return d
 func meadow_pond_canonical_depth(x:float,z:float,site:Dictionary)->float:

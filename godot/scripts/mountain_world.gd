@@ -951,6 +951,7 @@ func _lake() -> void:
 func _irish_meadow_brook()->void:
 	var model=IrishRegionalTerrain.MEADOWS
 	var natural_banks:bool=(regional_profile as IrishRegionalTerrain).natural_banks_active
+	var pool_riffle:bool=(regional_profile as IrishRegionalTerrain).pool_riffle_active
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	const CROSS_SEGMENTS:=8
 	var first:float=model.RIVER_START+25.0
@@ -959,8 +960,8 @@ func _irish_meadow_brook()->void:
 	for i in length_steps+1:
 		var x:=lerpf(first,last,float(i)/float(length_steps))
 		var width:float=maxf(.01,model.river_water_width(x))
-		var left_width:float=maxf(.01,model.river_water_width(x,-1.,natural_banks))
-		var right_width:float=maxf(.01,model.river_water_width(x,1.,natural_banks))
+		var left_width:float=maxf(.01,model.river_water_width(x,-1.,natural_banks,pool_riffle))
+		var right_width:float=maxf(.01,model.river_water_width(x,1.,natural_banks,pool_riffle))
 		var level:float=model.river_level(x)
 		for j in CROSS_SEGMENTS+1:
 			var u:=float(j)/float(CROSS_SEGMENTS)

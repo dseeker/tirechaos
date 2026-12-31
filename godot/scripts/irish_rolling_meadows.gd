@@ -32,6 +32,8 @@ static func rolling(x:float,z:float)->float:
 	return envelope*(wave+hill+heave+small+hollows)*(1.-.86*valley_blend)
 static func natural_banks_allowed()->bool:
 	return allowed() and ExperimentalFeatures.runtime_requested(&"irish_meadow_natural_banks") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_natural_banks").is_empty()
+static func pool_riffle_allowed()->bool:
+	return natural_banks_allowed() and ExperimentalFeatures.runtime_requested(&"irish_meadow_pool_riffle") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_pool_riffle").is_empty()
 static func pond_distance(p:Vector2,site:Dictionary,natural:bool=false)->float:
 	var rel:Vector2=(p-Vector2(site.center))/Vector2(site.radii)
 	var angle:=atan2(rel.y,rel.x)
@@ -61,9 +63,31 @@ static func pond_ground(original:float,p:Vector2,site:Dictionary,natural:bool=fa
 	return lerpf(bed,original,smoothstep(1.15,3.2,d))
 static func river_center(x:float)->float:
 	return 67.+22.*sin(x*.011+.7)+15.*sin(x*.024+.5)
-static func river_width(x:float,side:float=0.,natural:bool=false)->float:
+static func river_curvature(x:float)->float:
+	# True signed planform curvature of the exact existing centerline.
+	var tangent:float=22.*.011*cos(x*.011+.7)+15.*.024*cos(x*.024+.5)
+	var second:float=-22.*pow(.011,2.)*sin(x*.011+.7)-15.*pow(.024,2.)*sin(x*.024+.5)
+	return second/pow(1.+tangent*tangent,1.5)
+static func river_width(x:float,side:float=0.,natural:bool=false,morph:bool=false)->float:
 	var base:=3.8+.65*sin(x*.022)+.35*cos(x*.039)
 	if not natural:return base
+	if morph:
+		# Pools widen where the actual channel bends, narrower riffley
+		# reaches follow stronger longitudinal fall/straighter sections.
+		# Broad localized reach envelopes are authored naturalistic shapes
+		# and not repeated lattice or measured survey/route reconstruction.
+		var curvature:=river_curvature(x)
+		var bend:=smoothstep(.001,.009,absf(curvature))
+		var fall:float=(river_level(x-3.)-river_level(x+3.))/6.
+		var fast:=smoothstep(.125,.165,fall)
+		var reach_width:=3.05+1.65*bend-.45*fast+.22*(1.-fast)
+		var pools:=exp(-pow((x-213.)/46.,2.))+1.25*exp(-pow((x-516.)/73.,2.))+.85*exp(-pow((x-704.)/37.,2.))
+		var riffles:=.40*exp(-pow((x-350.)/31.,2.))+.55*exp(-pow((x-620.)/37.,2.))
+		# Outside bends broaden the main flow; inside bends gain gentler
+		# point-bank shallows. Local side pockets vary along the reach.
+		var outer:float=-side*1.05*clampf(curvature/.009,-1.,1.)
+		var pocket:float=side*.45*(exp(-pow((x-190.)/45.,2.))-exp(-pow((x-492.)/62.,2.))+exp(-pow((x-730.)/43.,2.)))
+		return clampf(reach_width+pools-riffles+outer+pocket,2.25,6.6)
 	# Meandering pool/riffle pattern. Broad alternating bank pockets
 	# rather than parallel ribbons; grade and central stream bed retained.
 	var pools:=.64*sin(x*.015+1.2)+.36*cos(x*.027-.7)
@@ -76,19 +100,28 @@ static func river_level(x:float)->float:
 	# Existing broad descent datum decreases continuously across this brook.
 	# Locally varying stream gradient, never an uphill flowing water sheet.
 	return 9.+135.*(1.-.82*t-.18*smoothstep(.03,.94,t))-2.3
-static func river_water_width(x:float,side:float=0.,natural:bool=false)->float:
-	return river_width(x,side,natural)*smoothstep(RIVER_START+25.,RIVER_START+42.,x)*(1.-smoothstep(RIVER_END-48.,RIVER_END-32.,x))
-static func river_distance(x:float,z:float,natural:bool=false)->float:
-	var width:=river_water_width(x,signf(z-river_center(x)),natural)
+static func river_water_width(x:float,side:float=0.,natural:bool=false,morph:bool=false)->float:
+	return river_width(x,side,natural,morph)*smoothstep(RIVER_START+25.,RIVER_START+42.,x)*(1.-smoothstep(RIVER_END-48.,RIVER_END-32.,x))
+static func river_distance(x:float,z:float,natural:bool=false,morph:bool=false)->float:
+	var width:=river_water_width(x,signf(z-river_center(x)),natural,morph)
 	if width<.25:return 999.
 	return absf(z-river_center(x))/width
-static func river_ground(original:float,x:float,z:float,natural:bool=false)->float:
+static func river_ground(original:float,x:float,z:float,natural:bool=false,morph:bool=false)->float:
 	if x<=RIVER_START or x>=RIVER_END:return original
 	var offset:=absf(z-river_center(x))
 	if offset>=RIVER_HALF_BANK:return original
-	var level:=river_level(x);var width:=river_width(x,signf(z-river_center(x)),natural)
+	var side:=signf(z-river_center(x))
+	var level:=river_level(x);var width:=river_width(x,side,natural,morph)
 	# Shallow centre .22m; broad grassy shoulders; actual geometry and collision
 	# height share these analytic values. Never alter tire force/velocity.
-	var bed:=level-.22*(1.-smoothstep(0.,width,offset))+.48*smoothstep(width,width+4.0,offset)
+	var shoulder:=4.
+	var lift:=.48
+	if natural and morph:
+		var outer:= -side*clampf(river_curvature(x)/.009,-1.,1.)
+		# The inner bank is broad/low with a fordable shelf; the outer bank
+		# has a subtly shorter still-soft shoulder, never a hidden wall.
+		shoulder=4.4-.8*outer
+		lift=.48+.04*outer
+	var bed:=level-.22*(1.-smoothstep(0.,width,offset))+lift*smoothstep(width,width+shoulder,offset)
 	var blend:=1.-smoothstep(width+2.,RIVER_HALF_BANK,offset)
 	return lerpf(original,bed,blend*river_envelope(x))
