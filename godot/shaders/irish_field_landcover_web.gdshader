@@ -11,7 +11,7 @@ void fragment(){
  w=meadow_field_weights(w,world_p,dist);
  if(use_highland_light_field)NORMAL=normalize(mat3(VIEW_MATRIX)*cover_light_normal(world_p,world_n,dist));
  float foot=meadow_field_foot(dist);
- ALBEDO=macro_grade(scan_color(w,a,b,c,d,foot),world_p,dist,true);
+ ALBEDO=meadow_satellite_macro_grade(scan_color(w,a,b,c,d,foot),world_p,dist,true,w,0.);
  SPECULAR=.20;ROUGHNESS=dot(w,vec4(.87,.90,.93,.84));
  float field_fade=smoothstep(38.0,125.0,dist);
  vec3 dry_norm=vec3(0.,0.,1.);

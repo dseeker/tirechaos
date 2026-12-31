@@ -1,0 +1,129 @@
+{
+  "attribution": "Contains modified Copernicus Sentinel data 2024",
+  "license": "https://ewds.climate.copernicus.eu/licences/ec-sentinel",
+  "source_catalog": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_29UPU_20240918_0_L2A",
+  "source_date": "2024-09-18T11:36:45.652000Z",
+  "source_id": "S2A_29UPU_20240918_0_L2A",
+  "processing_baseline": "05.11",
+  "offset_already_applied": true,
+  "scale": 0.0001,
+  "crs": "EPSG:2157",
+  "affine": [
+    722040,
+    10,
+    0,
+    710600,
+    0,
+    -10
+  ],
+  "clip_bounds": [
+    722040,
+    709640,
+    723480,
+    710600
+  ],
+  "game_min": [
+    -160,
+    -480
+  ],
+  "game_span": [
+    1440,
+    960
+  ],
+  "size": [
+    144,
+    96
+  ],
+  "source": {
+    "red": {
+      "file": "S2A_29UPU_20240918_0_L2A-red.tif",
+      "sha256": "746740aa67b685ba89edbb886c73d3443d270789ae2d0352f4d5e1504aec8c91",
+      "raw_sha256": "62f3680bb44b74a52793f8472254cca68ca6a9ad4e5e579903b0aa31e69a6ec2",
+      "shape": [
+        96,
+        144
+      ],
+      "min": 37,
+      "max": 2132,
+      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/29/U/PU/2024/9/S2A_29UPU_20240918_0_L2A/B04.tif"
+    },
+    "green": {
+      "file": "S2A_29UPU_20240918_0_L2A-green.tif",
+      "sha256": "4067c6a4c2879a52d455062d07ff0030e0818ab14cf9f6b2a9e2003d21e79a85",
+      "raw_sha256": "96d3b06f47bcea4859ece47968b537f063672e1101bbd661584ae05a9139175a",
+      "shape": [
+        96,
+        144
+      ],
+      "min": 71,
+      "max": 2186,
+      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/29/U/PU/2024/9/S2A_29UPU_20240918_0_L2A/B03.tif"
+    },
+    "blue": {
+      "file": "S2A_29UPU_20240918_0_L2A-blue.tif",
+      "sha256": "f9220fb771ac8d7575585cff038a3733ac1ea2892f195c269a33145d17872c49",
+      "raw_sha256": "6fa5abfb1edb6a24c61ea26b5384b30e7e624338884e80b0f4e3f46cf224328c",
+      "shape": [
+        96,
+        144
+      ],
+      "min": 8,
+      "max": 2170,
+      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/29/U/PU/2024/9/S2A_29UPU_20240918_0_L2A/B02.tif"
+    },
+    "SCL": {
+      "file": "S2A_29UPU_20240918_0_L2A-SCL.tif",
+      "sha256": "50883a3a8de44cbbf8ce4ba9afff177fb6a1ac6451943ba9b90b8ffccb642370",
+      "raw_sha256": "6990b040553a386e73b6f0f6d4a391fd1bda282f7d286daca5efabfe186deaf9",
+      "shape": [
+        48,
+        72
+      ],
+      "min": 4,
+      "max": 5,
+      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/29/U/PU/2024/9/S2A_29UPU_20240918_0_L2A/SCL.tif"
+    }
+  },
+  "class_raw_sha256": "75982de1d07662b43898741adf34f34e400dde45f135969ea7ac619cfd9d73bc",
+  "eligible_cells": 10107,
+  "total_cells": 13824,
+  "cloud_or_invalid_cells": 0,
+  "scl_20m_counts": {
+    "4": 3105,
+    "5": 351
+  },
+  "grass_coverage_min": 0.8,
+  "ref_luma": 0.059855679999999994,
+  "ref_green_difference": 0.15773353751914243,
+  "ref_blue_fraction": 0.207277452891488,
+  "signal_percentiles": {
+    "0.05": [
+      -0.5109049763271406,
+      -1.0,
+      -0.2475943514177091
+    ],
+    "0.25": [
+      -0.22705461680287076,
+      -0.6252920074650307,
+      -0.09711709189418521
+    ],
+    "0.5": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "0.75": [
+      0.1901620919448207,
+      1.0,
+      0.08163166144927458
+    ],
+    "0.95": [
+      0.7359277023483028,
+      1.0,
+      0.22779025798517966
+    ]
+  },
+  "raw_sha256": "d8587819f1c47a9d2d5d1034fc57e9ebc3ac9916ff1b1a1db6a39340d9538840",
+  "compressed_sha256": "b20456c47b17cbbc0978800ba532df2790478da8dcd7e9ed2561cac3768d1025",
+  "compressed_bytes": 32886
+}

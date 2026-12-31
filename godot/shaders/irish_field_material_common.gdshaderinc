@@ -61,3 +61,27 @@ float meadow_field_normal_gain(vec4 w){
  // Calibrated modest near source normal depth, no painted shadows.
  return 1.+grass*(.20*rough_mix+.13*dense);
 }
+
+// Actual geographically aligned satellite spectral signal in existing atlas.
+// No new sampler, no source RGB pasted as ground, no new physics.
+// Source is 10 m; its exact signal is masked on 5 m physical subcells.
+uniform bool irish_satellite_macro_active=false;
+uniform vec2 irish_satellite_macro_origin=vec2(0.);
+vec3 meadow_satellite_macro_grade(vec3 base,vec3 p,float d,bool web,vec4 w,float wet){
+ vec3 legacy=macro_grade(base,p,d,web);
+ if(!irish_satellite_macro_active || wet>0. || w.z+w.w>=.25)return legacy;
+ vec2 f=(p.xz-vec2(-160.,-480.))/vec2(5.);
+ vec2 outside=max(max(-f,f-vec2(288.,192.)),vec2(0.));
+ if(length(outside)>0.)return legacy;
+ vec2 edge=min(f,vec2(288.,192.)-f);
+ vec4 value=texture(landcover_weights,(irish_satellite_macro_origin+clamp(f,vec2(.5),vec2(287.5,191.5)))/irish_atlas_size);
+ float field=clamp(dot(meadow_field_sample(p).rgb,vec3(1.)),0.,1.);
+ float protect=1.-smoothstep(.035,.25,w.z+w.w);
+ float coverage=value.a*field*protect*smoothstep(0.,4.,min(edge.x,edge.y))*mix(.32,1.,smoothstep(8.,65.,d));
+ if(coverage<=.001)return legacy;
+ vec3 signal=value.rgb*2.-1.;
+ vec3 sat=base*(1.+.33*signal.r)*vec3(1.-.12*signal.g,1.+.13*signal.g,1.-.07*signal.g+.06*signal.b);
+ float lum=dot(sat,vec3(.2126,.7152,.0722));
+ sat=mix(sat,vec3(lum),web?.10:.06)*(web?.76:1.);
+ return mix(legacy,sat,coverage);
+}

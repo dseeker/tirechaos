@@ -28,7 +28,7 @@ void fragment(){
  // Triplanar rock/gravel on steep physical inclines, consistent source scale.
  vec3 n=abs(normalize(world_n));vec3 tr=pow(n,vec3(5));tr/=dot(tr,vec3(1));
  color+=w.w*(scan_sample(color_3,terrain_uv(world_p.zy,metric_scale.w,-.31),foot)*tr.x+scan_sample(color_3,terrain_uv(world_p.xy,metric_scale.w,-.31),foot)*tr.z-scan_sample(color_3,d,foot)*(tr.x+tr.z));
- ALBEDO=macro_grade(max(color,vec3(0)),world_p,dist,false);
+ ALBEDO=meadow_satellite_macro_grade(max(color,vec3(0)),world_p,dist,false,w,wet);
  vec2 wetuv=wetbed_uv(world_p);
  if(wet>0.0)ALBEDO=mix(ALBEDO,scan_sample(wetbed_color,wetuv,wet_foot),wet);
  SPECULAR=.22;ROUGHNESS=.88;

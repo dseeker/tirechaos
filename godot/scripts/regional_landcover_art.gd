@@ -39,6 +39,9 @@ var field_material_source:=""
 var field_material_meadow_origin:=Vector2i.ZERO
 var field_material_opening_origin:=Vector2i.ZERO
 var field_material_stats:Dictionary={}
+var satellite_macro_active:=false
+var satellite_macro_origin:=Vector2i.ZERO
+var satellite_macro_stats:Dictionary={}
 func field_type_atlas(source:Node3D,actual_field:IrishHabitatMosaicField,origin:Vector2,extent:Vector2,size:Vector2i)->Image:
 	var out:=Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
 	var step:=extent/Vector2(size-Vector2i.ONE)
@@ -222,7 +225,7 @@ func _copy_padded(dest:Image,src:Image,origin:Vector2i)->void:
 		dest.set_pixelv(origin+Vector2i(size.x,y),src.get_pixel(size.x-1,y))
 
 func configure_opening_fan(source:Node3D)->void:
-	wetbed_active=false;wetbed_sites.clear();wetbed_lower_recipe.clear();field_material_active=false;field_distance_active=false;field_material_plan=null;field_material_source="";field_material_stats.clear()
+	wetbed_active=false;wetbed_sites.clear();wetbed_lower_recipe.clear();field_material_active=false;field_distance_active=false;field_material_plan=null;field_material_source="";field_material_stats.clear();satellite_macro_active=false;satellite_macro_stats.clear()
 	if not profile is IrishRegionalTerrain or profile is IrishMappedTerrain or not ExperimentalFeatures.runtime_requested(&"irish_opening_habitat_review"):return
 	# One atlas, same linear non-mipped original weight sampler. Original
 	# apron bytes and both duplicated borders are left intact; new broad
@@ -279,7 +282,16 @@ func configure_opening_fan(source:Node3D)->void:
 				atlas_height+=meadow_size.y+OPENING_SIZE.y+4
 				field_material_active=true
 				field_distance_active=ExperimentalFeatures.runtime_requested(&"irish_field_material_distance_review") and ExperimentalFeatures.unavailable_reason(&"irish_field_material_distance_review").is_empty()
-	opening_atlas=Image.create(maxi(maxi(base.x,OPENING_SIZE.x),meadow_size.x)+2,atlas_height,false,Image.FORMAT_RGBA8)
+	var satellite_image:Image
+	if field_material_active and field_material_source=="mapped_wicklow_actual" and ExperimentalFeatures.runtime_requested(IrishSatelliteMacro.ID) and ExperimentalFeatures.unavailable_reason(IrishSatelliteMacro.ID).is_empty():
+		var prepared:=IrishSatelliteMacro.prepare(source)
+		if not prepared.is_empty():
+			satellite_image=prepared.image
+			satellite_macro_stats=prepared.duplicate();satellite_macro_stats.erase("image")
+			satellite_macro_active=true;satellite_macro_origin=Vector2i(1,atlas_height+1);atlas_height+=IrishSatelliteMacro.MASK_SIZE.y+2
+	var atlas_width:=maxi(maxi(base.x,OPENING_SIZE.x),meadow_size.x)
+	if satellite_macro_active:atlas_width=maxi(atlas_width,IrishSatelliteMacro.MASK_SIZE.x)
+	opening_atlas=Image.create(atlas_width+2,atlas_height,false,Image.FORMAT_RGBA8)
 	_copy_padded(opening_atlas,image,Vector2i.ONE)
 	_copy_padded(opening_atlas,whole_field,meadow_origin)
 	_copy_padded(opening_atlas,near_field,opening_origin)
@@ -291,6 +303,9 @@ func configure_opening_fan(source:Node3D)->void:
 		_copy_padded(opening_atlas,field_broad,field_material_meadow_origin)
 		_copy_padded(opening_atlas,field_near,field_material_opening_origin)
 		print("IRISH FIELD MATERIAL actual source ",field_material_source," atlas ",field_material_stats)
+	if satellite_macro_active:
+		_copy_padded(opening_atlas,satellite_image,satellite_macro_origin)
+		print("IRISH SATELLITE actual source ",satellite_macro_stats)
 	if source.has_irish_meadow_water() and ExperimentalFeatures.runtime_requested(&"irish_meadow_wetbed_review") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_wetbed_review").is_empty():
 		var pond_rows:Array=source.regional_profile.meadow_pond_sites
 		# Three current authored pond sites; use the actual computed levels.
@@ -428,6 +443,9 @@ func material(web:bool)->ShaderMaterial:
 		mat.set_shader_parameter("irish_field_distance_review",field_distance_active)
 		mat.set_shader_parameter("irish_field_meadow_origin",Vector2(field_material_meadow_origin))
 		mat.set_shader_parameter("irish_field_opening_origin",Vector2(field_material_opening_origin))
+		if satellite_macro_active:
+			mat.set_shader_parameter("irish_satellite_macro_active",true)
+			mat.set_shader_parameter("irish_satellite_macro_origin",Vector2(satellite_macro_origin))
 		if web:
 			# Existing actual PBR source maps already present in Web pack.
 			# Two true dry turf normals + roughness/AO, no new assets.

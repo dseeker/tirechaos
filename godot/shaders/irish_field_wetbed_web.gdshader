@@ -12,7 +12,8 @@ void fragment(){
  w=meadow_field_weights(w,world_p,dist);
  if(use_highland_light_field)NORMAL=normalize(mat3(VIEW_MATRIX)*cover_light_normal(world_p,world_n,dist));
  float foot=meadow_field_foot(dist);
- ALBEDO=macro_grade(scan_color(w,a,b,c,d,foot),world_p,dist,true);
+ float wet=wetbed_weight(world_p);
+ ALBEDO=meadow_satellite_macro_grade(scan_color(w,a,b,c,d,foot),world_p,dist,true,w,wet);
  SPECULAR=.20;ROUGHNESS=dot(w,vec4(.87,.90,.93,.84));
  float field_fade=smoothstep(38.0,125.0,dist);
  vec3 dry_norm=vec3(0.,0.,1.);
@@ -24,7 +25,6 @@ void fragment(){
   AO=mix(1.,dry_orm.r,.55*(1.-field_fade));
   ROUGHNESS=mix(clamp(dry_orm.g,.65,.99),ROUGHNESS,field_fade);
  }
- float wet=wetbed_weight(world_p);
  if(wet>0.0){
   vec2 uv=wetbed_uv(world_p);
   ALBEDO=mix(ALBEDO,scan_sample(wetbed_color,uv,1.0+8.0*smoothstep(12.0,85.0,dist)),wet);
