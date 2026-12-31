@@ -43,6 +43,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_living_meadow","Ireland • living meadow habitat","Optional close source grass, natural flower patches, tiny articulated butterflies and high scenic corvids. Existing physical wildlife and scoring stay unchanged.",false,Support.ANY,["--irish-living-meadow"],["--no-irish-living-meadow"],[],["res://assets/irish_surface/grass_medium_01.glb","res://assets/irish_surface/dandelion_01.glb","res://assets/irish_surface/shrub_03.glb","res://assets/models/upland_ground/grass_medium_02-near.glb","res://assets/models/upland_ground/grass_medium_01_padded_color.png","res://assets/models/upland_ground/grass_medium_02_padded_color.png","res://assets/models/hooded-crow.glb"]),
 			Definition.new(&"irish_lush_pasture","Ireland • true-scale dense pasture","Optional contiguous CC0 source lawn/flowers and real measured visual tread compression. Requires Living Meadow; original physics and scoring unchanged.",false,Support.ANY,["--irish-lush-pasture"],["--no-irish-lush-pasture"],[],["res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod1.glb","res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod2.glb","res://assets/models/irish_mosaic/wildflower-patch/wildflower-patch_lod2.glb","res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb"]),
 			Definition.new(&"irish_habitat_mosaic","Ireland • contour habitat mosaic","Optional whole-route low flexible source coppice, meadow grasses and actual dry riparian banks. Requires Living Meadow; original physics and scoring unchanged.",false,Support.ANY,["--irish-habitat-mosaic"],["--no-irish-habitat-mosaic"],[],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb","res://assets/models/irish_mosaic/common-reed/common-reed_lod2.glb","res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb"]),
+			Definition.new(&"irish_broad_field_habitat","Ireland • whole-map field silhouettes","Optional globally rooted connected source hedgerows, actual field-scale distant geometry and detailed dry-bank reeds. Requires contour habitat mosaic and Living Meadow; original physical bodies and scoring unchanged.",false,Support.ANY,["--irish-broad-field-habitat"],["--no-irish-broad-field-habitat"],[],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/common-reed/common-reed_lod1.glb","res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb"]),
 			Definition.new(&"stable_regional_ground_stream","Stable regional vegetation stream","Prefetches nearby ground ecology and avoids visible grass-root replacement around the tire on supported regional terrain.",false,Support.ANY,["--stable-regional-ground-stream"],["--legacy-ground-stream","--no-stable-regional-ground-stream"]),
 			Definition.new(&"hud_motion_review","Cinematic HUD refinement","Optional compact and higher-contrast HUD, accurate speed readout and restrained motion. Comfort settings still apply.",false,Support.ANY,["--hud-motion-review"],["--no-hud-motion-review"]),
 			Definition.new(&"real_carton_material","Source-textured cardboard","Real sourced cardboard albedo, normal and roughness on existing lightweight carton panels; original physics remains unchanged.",false,Support.ANY,["--real-carton-material"],["--no-real-carton-material"],[],["res://assets/carton_source/Cardboard001_1K-JPG_Color.jpg","res://assets/carton_source/Cardboard001_1K-JPG_NormalGL.jpg","res://assets/carton_source/Cardboard001_1K-JPG_Roughness.jpg","res://assets/carton_source/original_produce_ink.svg"]),
@@ -83,12 +84,19 @@ static func validate(values:Dictionary)->Dictionary:
 static func _dependency(id:StringName)->StringName:
 	if id==&"material_shard_tier":return &"surface_fx_textured"
 	if id==&"irish_lush_pasture" or id==&"irish_habitat_mosaic":return &"irish_living_meadow"
+	if id==&"irish_broad_field_habitat":return &"irish_habitat_mosaic"
 	return &""
 
 static func _dependency_reason(id:StringName)->String:
 	if id==&"material_shard_tier":return "Enable Textured surface and contact effects first • saved fragment choice is retained"
 	if _dependency(id)==&"irish_living_meadow":return "Enable Ireland Living Meadow first • saved habitat choice is retained"
+	if id==&"irish_broad_field_habitat":return "Enable Ireland contour habitat mosaic and Living Meadow first • saved field choice is retained"
 	return ""
+
+static func _active_with_dependencies(id:StringName,depth:int=0)->bool:
+	if depth>=8 or not bool(_active.get(id,false)):return false
+	var dep:=_dependency(id)
+	return dep==&"" or _active_with_dependencies(dep,depth+1)
 
 static func begin_session(values:Dictionary)->void:
 	# Called only by PlayerSettings startup. Reloading settings within a live
@@ -97,8 +105,7 @@ static func begin_session(values:Dictionary)->void:
 	_session=validate(values)
 	for spec in definitions():_active[spec.id]=requested(spec.id)
 	for spec in definitions():
-		var dep:=_dependency(spec.id)
-		_effective[spec.id]=bool(_active[spec.id]) and (dep==&"" or bool(_active.get(dep,false)))
+		_effective[spec.id]=_active_with_dependencies(spec.id)
 	_latched=true
 
 static func _flag_matches(flag:String,args:PackedStringArray)->bool:
@@ -176,9 +183,13 @@ static func _requested_from(id:StringName,args:PackedStringArray,preferences:boo
 static func requested(id:StringName,args:PackedStringArray=OS.get_cmdline_user_args(),preferences:=true)->bool:
 	return _requested_from(id,args,preferences,_session)
 
-static func effective_requested(id:StringName,args:PackedStringArray=OS.get_cmdline_user_args(),preferences:=true)->bool:
+static func _effective_requested_from(id:StringName,args:PackedStringArray,preferences:bool,values:Dictionary,depth:int=0)->bool:
+	if depth>=8 or not _requested_from(id,args,preferences,values):return false
 	var dep:=_dependency(id)
-	return requested(id,args,preferences) and (dep==&"" or requested(dep,args,preferences))
+	return dep==&"" or _effective_requested_from(dep,args,preferences,values,depth+1)
+
+static func effective_requested(id:StringName,args:PackedStringArray=OS.get_cmdline_user_args(),preferences:=true)->bool:
+	return _effective_requested_from(id,args,preferences,_session)
 
 # Constant-time read during a hot terrain or particle path. The current
 # launch's CLI and saved choices are resolved once, before the game loads.
@@ -198,7 +209,7 @@ static func status(id:StringName,saved:Dictionary)->Dictionary:
 	var effective:=runtime_requested(id)
 	var next_requested:=_requested_from(id,args,true,saved)
 	var dep:=_dependency(id)
-	var dependency_blocked:bool=dep!=&"" and not _requested_from(dep,args,true,saved)
+	var dependency_blocked:bool=dep!=&"" and not _effective_requested_from(dep,args,true,saved)
 	var next_effective:bool=next_requested and not dependency_blocked
 	var locked:bool=override is bool or _qa_baseline(args)
 	var base_available:=reason.is_empty()
