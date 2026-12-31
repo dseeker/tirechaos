@@ -19,7 +19,13 @@ var planned_open_gaps:=0
 var actual_selected_edges:=0
 var actual_selected_edge_roots:=0
 var actual_selected_junctions:=0
-var actual_selected_closed_fields:=0
+var actual_fields_with_all_edges_represented:=0
+var actual_fields_high_coverage:=0
+var actual_edge_coverage_rows:Array[Dictionary]=[]
+var actual_junction_coverage_rows:Array[Dictionary]=[]
+var actual_total_allowed_arc_m:=0.0
+var actual_total_covered_arc_m:=0.0
+var actual_largest_ungated_gap_m:=0.0
 var actual_interior_patches:=0
 var actual_selected_field_types:Dictionary={}
 var noise:=FastNoiseLite.new()
@@ -128,40 +134,48 @@ func _author_root_rows()->void:
 		var gap_center:=rng.randf_range(.27,.73)
 		var gap_width:=rng.randf_range(9.0,17.0)/length if length>35.0 else 0.0
 		if gap_width>0.0:planned_open_gaps+=1
-		var created:=0
+		var path:Array[Dictionary]=[]
+		var candidates:Array[Dictionary]=[]
 		for i in count+1:
-			var u:=float(i)/float(count)
-			if gap_width>0.0 and absf(u-gap_center)<gap_width*.5:continue
+			var u:=float(i)/float(count);var in_gate:=gap_width>0.0 and absf(u-gap_center)<gap_width*.5
 			var raw:=a+delta*u
 			var n:Vector3=world.normal_at(raw.x,raw.y)
 			var tangent:=Vector2(-n.z,n.x).normalized()
 			if tangent.dot(axis)<0.0:tangent=-tangent
-			# Shared endpoints stay exact. Interior edge bends follow
-			# local real contour orientation + bounded geospatial noise.
 			var bend:=noise.get_noise_2d(raw.x,raw.y)*6.8+tangent.dot(cross)*3.2
 			var p:=raw+cross*(sin(u*PI)*bend+rng.randf_range(-.24,.24)*sin(u*PI))
-			if not _dry(p,false):
-				var found:=false
+			var eligible:=_dry(p,false)
+			if not eligible:
 				for offset in [-1.4,1.4,-2.8,2.8]:
 					var trial:=p+cross*float(offset)*sin(u*PI)
-					if _dry(trial,false):p=trial;found=true;break
-				if not found:continue
-			var key:=_key(p)
-			if not rows_by_tile.has(key):rows_by_tile[key]=[]
-			rows_by_tile[key].append({"p":p,"edge":id,"scale":rng.randf_range(.39,.50),"yaw":rng.randf()*TAU})
-			planned_edge_roots+=1;created+=1
-			# Irregular thicker hedge sections and junction corners use a
-			# second real flexible shrub root, not a painted dark line.
+					if _dry(trial,false):p=trial;eligible=true;break
+			path.append({"p":p,"u":u,"gate":in_gate,"eligible":eligible})
+			if in_gate or not eligible:continue
+			candidates.append({"p":p,"edge":id,"scale":rng.randf_range(.39,.50),"yaw":rng.randf()*TAU,"path_index":i,"lateral":0.0})
 			var massing:=noise.get_noise_2d(p.x*.62+17.0,p.y*.62-29.0)
 			if (massing>.17 and i%3==0) or (i<2 and i%2==0 and junctions.has(_point_key(a))):
 				var side_sign:=1.0 if massing>.25 else -1.0
 				var q:=p+cross*side_sign*rng.randf_range(1.05,1.42)
-				if _dry(q,false):
-					var side_key:=_key(q)
-					if not rows_by_tile.has(side_key):rows_by_tile[side_key]=[]
-					rows_by_tile[side_key].append({"p":q,"edge":id,"scale":rng.randf_range(.33,.46),"yaw":rng.randf()*TAU})
-					planned_edge_roots+=1;created+=1
-		row["planned_roots"]=created
+				if _dry(q,false):candidates.append({"p":q,"edge":id,"scale":rng.randf_range(.33,.46),"yaw":rng.randf()*TAU,"path_index":i,"lateral":q.distance_to(p)})
+		var arc:=0.0
+		for i in path.size():
+			if i>0:arc+=Vector2(path[i].p).distance_to(path[i-1].p)
+			path[i]["arc"]=arc
+		row["arc_length"]=arc
+		row["gate_start"]=_arc_at(path,gap_center-gap_width*.5) if gap_width>0.0 else arc
+		row["gate_end"]=_arc_at(path,gap_center+gap_width*.5) if gap_width>0.0 else arc
+		for candidate in candidates:
+			var sample:Dictionary=path[int(candidate.path_index)]
+			candidate["arc_m"]=float(sample.arc)
+			var key:=_key(candidate.p)
+			if not rows_by_tile.has(key):rows_by_tile[key]=[]
+			rows_by_tile[key].append(candidate);planned_edge_roots+=1
+		row["planned_roots"]=candidates.size()
+
+func _arc_at(path:Array[Dictionary],u:float)->float:
+	var target:=clampf(u,0.0,1.0)*float(path.size()-1)
+	var i:=mini(path.size()-2,floori(target))
+	return lerpf(float(path[i].arc),float(path[i+1].arc),target-float(i))
 
 func _nearest_site(p:Vector2)->Dictionary:
 	var nearest:Dictionary={};var distance:=INF
@@ -200,6 +214,7 @@ func append(key:Vector2i,rows:Array[Dictionary],mosaic:Node3D)->void:
 		mosaic._append(rows,row.p,0,row.scale,row.yaw,false,true)
 		if rows.size()>before:
 			rows[-1]["corridor"]=true;rows[-1]["field_edge_id"]=row.edge
+			rows[-1]["field_arc_m"]=row.arc_m;rows[-1]["field_lateral_m"]=row.lateral
 	# Actual irregular field-interior low meadow communities. One field
 	# type is grazed (minimal tall patches); others host rough grass
 	# clusters. Source near lawn stays independent, no painted polygons.
@@ -218,6 +233,40 @@ func append(key:Vector2i,rows:Array[Dictionary],mosaic:Node3D)->void:
 			if rows.size()>before:
 				rows[-1]["field_patch_type"]=int(site.type);rows[-1]["field_site_id"]=site.id
 
+func _edge_coverage(id:String,selected:Array)->Dictionary:
+	var row:Dictionary=edges[id];var length:float=row.arc_length
+	var gate0:float=row.gate_start;var gate1:float=row.gate_end
+	var allowed:Array[Vector2]=[Vector2(0.0,gate0),Vector2(gate1,length)]
+	var intervals:Array[Vector2]=[]
+	var root_arcs:Array[float]=[]
+	for root in selected:
+		var center:float=root.arc
+		var radius:float=root.radius;var lateral:float=root.lateral
+		# Actual retained root and measured conservative crown footprint;
+		# this is geometric centerline occupancy, not a pixel/shadow claim.
+		var half_arc:=sqrt(maxf(0.0,radius*radius-lateral*lateral))
+		if half_arc>.01:intervals.append(Vector2(maxf(0.0,center-half_arc),minf(length,center+half_arc)))
+		if lateral<.55:root_arcs.append(center)
+	intervals.sort_custom(func(x,y):return x.x<y.x);root_arcs.sort()
+	var total_allowed:=0.0;var covered:=0.0;var max_gap:=0.0;var spacings:Array[float]=[]
+	for segment:Vector2 in allowed:
+		if segment.y-segment.x<=.001:continue
+		total_allowed+=segment.y-segment.x
+		var cursor:=segment.x
+		for interval:Vector2 in intervals:
+			var lo:=maxf(interval.x,segment.x);var hi:=minf(interval.y,segment.y)
+			if hi<=lo or hi<=cursor:continue
+			max_gap=maxf(max_gap,maxf(0.0,lo-cursor))
+			covered+=maxf(0.0,hi-maxf(lo,cursor));cursor=maxf(cursor,hi)
+		max_gap=maxf(max_gap,maxf(0.0,segment.y-cursor))
+		var prior:=-INF
+		for arc in root_arcs:
+			if arc<segment.x or arc>segment.y:continue
+			if is_finite(prior):spacings.append(arc-prior)
+			prior=arc
+	spacings.sort()
+	return {"edge_id":id,"arc_length_m":length,"intentional_gate_m":maxf(0.0,gate1-gate0),"allowed_arc_m":total_allowed,"actual_root_covered_arc_m":covered,"actual_root_arc_coverage":covered/maxf(.001,total_allowed),"largest_non_gate_gap_m":max_gap,"actual_centerline_root_spacing_median":spacings[spacings.size()/2] if not spacings.is_empty() else 0.0,"actual_centerline_root_spacing_max":spacings[-1] if not spacings.is_empty() else 0.0,"actual_selected_roots":selected.size()}
+
 func measure_selected(selections:Dictionary)->void:
 	var selected:Dictionary={}
 	for rows in selections.values():
@@ -225,30 +274,43 @@ func measure_selected(selections:Dictionary)->void:
 			if row.has("field_edge_id"):
 				var id:String=row.field_edge_id
 				if not selected.has(id):selected[id]=[]
-				selected[id].append(row.p);actual_selected_edge_roots+=1
+				selected[id].append({"p":row.p,"arc":float(row.field_arc_m),"lateral":float(row.field_lateral_m),"radius":float(row.radius)})
+				actual_selected_edge_roots+=1
 			if row.has("field_patch_type"):
 				var kind:=String.num_int64(int(row.field_patch_type))
 				actual_selected_field_types[kind]=int(actual_selected_field_types.get(kind,0))+1
 				actual_interior_patches+=1
-	var viable:Dictionary={}
-	for id:String in selected:
-		if selected[id].size()>=4:viable[id]=true
+	var viable:Dictionary={};var high_coverage:Dictionary={}
+	for id:String in edges:
+		var roots:Array=selected.get(id,[])
+		if roots.size()>=4:viable[id]=true
+		var report:=_edge_coverage(id,roots)
+		actual_edge_coverage_rows.append(report)
+		actual_total_allowed_arc_m+=float(report.allowed_arc_m)
+		actual_total_covered_arc_m+=float(report.actual_root_covered_arc_m)
+		actual_largest_ungated_gap_m=maxf(actual_largest_ungated_gap_m,float(report.largest_non_gate_gap_m))
+		if float(report.actual_root_arc_coverage)>=.70 and float(report.largest_non_gate_gap_m)<=8.0:high_coverage[id]=true
 	actual_selected_edges=viable.size()
 	for j in junctions.values():
-		var branches:=0;var p:Vector2=j.p
+		var branches:=0;var p:Vector2=j.p;var distances:Dictionary={}
 		for id:String in j.edges:
-			if not viable.has(id):continue
-			for q:Vector2 in selected[id]:
-				if p.distance_squared_to(q)<=36.0:branches+=1;break
+			var nearest:=INF
+			for root in selected.get(id,[]):
+				nearest=minf(nearest,p.distance_to(root.p))
+			distances[id]=nearest if is_finite(nearest) else -1.0
+			if nearest<=4.0:branches+=1
+		actual_junction_coverage_rows.append({"point":[p.x,p.y],"actual_branch_count":branches,"source_degree":j.edges.size(),"actual_nearest_root_by_edge_m":distances})
 		if branches>=3:actual_selected_junctions+=1
 	for id:String in polygons:
-		var all_edges:=0;var valid_edges:=0
+		var all_edges:=0;var valid_edges:=0;var continuous_edges:=0
 		for e:String in edges:
 			if not id in edges[e].owners:continue
 			all_edges+=1
 			if viable.has(e):valid_edges+=1
-		if all_edges>=3 and valid_edges==all_edges:actual_selected_closed_fields+=1
+			if high_coverage.has(e):continuous_edges+=1
+		if all_edges>=3 and valid_edges==all_edges:actual_fields_with_all_edges_represented+=1
+		if all_edges>=3 and continuous_edges==all_edges:actual_fields_high_coverage+=1
 
 func snapshot()->Dictionary:
-	return {"source_ok":source_ok,"field_sites":sites.size(),"actual_field_polygons":polygons.size(),"shared_interior_edges":edges.size(),"actual_geographic_junctions":junctions.size(),"planned_edge_roots":planned_edge_roots,"preserved_open_gaps":planned_open_gaps,"actual_selected_edge_roots":actual_selected_edge_roots,"actual_selected_edges":actual_selected_edges,"actual_selected_junctions":actual_selected_junctions,"actual_selected_closed_fields":actual_selected_closed_fields,"actual_interior_patches":actual_interior_patches,"actual_selected_field_types":actual_selected_field_types,"source_seed_spacing_m":SPACING,"physics_or_score_writes":0}
+	return {"source_ok":source_ok,"field_sites":sites.size(),"actual_field_polygons":polygons.size(),"shared_interior_edges":edges.size(),"actual_geographic_junctions":junctions.size(),"planned_edge_roots":planned_edge_roots,"preserved_open_gaps":planned_open_gaps,"actual_selected_edge_roots":actual_selected_edge_roots,"actual_selected_edges":actual_selected_edges,"actual_selected_junctions":actual_selected_junctions,"actual_fields_with_all_edges_represented":actual_fields_with_all_edges_represented,"actual_fields_high_coverage":actual_fields_high_coverage,"actual_edge_coverage_rows":actual_edge_coverage_rows,"actual_junction_coverage_rows":actual_junction_coverage_rows,"total_actual_allowed_arc_m":actual_total_allowed_arc_m,"total_actual_covered_arc_m":actual_total_covered_arc_m,"actual_global_root_arc_coverage":actual_total_covered_arc_m/maxf(.001,actual_total_allowed_arc_m),"actual_largest_non_gate_gap_m":actual_largest_ungated_gap_m,"coverage_is_geometric_not_pixel_enclosure":true,"actual_interior_patches":actual_interior_patches,"actual_selected_field_types":actual_selected_field_types,"source_seed_spacing_m":SPACING,"physics_or_score_writes":0}
 
