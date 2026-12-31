@@ -170,7 +170,7 @@ static func build(world:MountainWorld,rings:Array[Vector3])->Dictionary:
 		var center:=Vector2(x,profile.catchment(x,int(entry[1]))+float(entry[2]))
 		for member in int(entry[4]):
 			if int(report.added)>=MAX_ADDED:break
-			var seed:=center+MEMBER_OFFSETS[member].rotated(float(index)*.83)
+			var seed:Vector2=center+Vector2(MEMBER_OFFSETS[member]).rotated(float(index)*.83)
 			var id:="B0-HABITAT-WILD-%s-%02d-%02d"%[LABELS[kind-3],index,member]
 			if world.targets.has_node(id):
 				report.rejected.append({"id":id,"reason":"existing identity"});continue
