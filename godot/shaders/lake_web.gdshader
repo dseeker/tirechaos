@@ -37,7 +37,7 @@ void fragment(){
   float d=length(p-impacts[i].xy);
   float r=d-age*2.7;
   float ring=exp(-r*r*11.0)*exp(-max(age,0.0)*1.5);
-  foam+=ring*.56;
+  foam+=ring*(meadow_water_art?.24:.56);
   n.xz+=normalize(p-impacts[i].xy+vec2(.001))*ring*.13;
  }
  vec3 eye_world=normalize(CAMERA_POSITION_WORLD-wp);

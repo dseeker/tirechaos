@@ -1027,7 +1027,7 @@ func _update_lake_material_at(clock: float) -> void:
 			if not exists:
 				var fx:=LakeSplash.new()
 				add_child(fx)
-				fx.configure(record.position,record.velocity,record.radius,record.skip,record.born)
+				fx.configure(record.position,record.velocity,record.radius,record.skip,record.born,_irish_water_art_active())
 				fx.step(clock)
 				lake_fx.append(fx)
 	var ripples:=PackedVector4Array()

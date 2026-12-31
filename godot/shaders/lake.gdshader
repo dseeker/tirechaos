@@ -130,7 +130,7 @@ void fragment() {
 	float shoreline=(1.0-smoothstep(.04,.18,bathymetry))*smoothstep(.40,.68,noise(p*6.5+vec2(t*.06,-t*.04)));
 	// Quiet inland ponds do not carry a persistent bright surf ring.
 	// Actual tire contact waves keep their source-driven foam.
-	float foam=meadow_water_art?clamp(shoreline*.035+ringfoam*.84,0.0,.84):clamp(shoreline*.75+ringfoam*.9,0.0,.9);
+	float foam=meadow_water_art?clamp(shoreline*.035+ringfoam*.38*mix(.45,1.0,noise(p*7.1+vec2(t*.3,-t*.16))),0.0,.84):clamp(shoreline*.75+ringfoam*.9,0.0,.9);
 	vec3 water=mix(refraction,reflection,fresnel);
 	// Small water glints, roughness-driven foam, not white geometric dots.
 	float glint=pow(max(0.0,dot(reflected_world,normalize(sun_direction))),160.0);
