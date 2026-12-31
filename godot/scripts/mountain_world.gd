@@ -82,6 +82,7 @@ var sky_sun_direction:=Vector3(0,1,0)
 # Independent optional Irish source-light profile; the default panorama stays untouched.
 const IRISH_AFTERNOON_SKY:="res://assets/skies/rustig_koppie_puresky.hdr"
 var irish_meadow_afternoon_active:=false
+var irish_natural_film_active:=false
 var lake_y:=-999.0 # Compatibility alias: lower pool only; gameplay queries water_surface_at.
 var lake_materials: Array[ShaderMaterial]=[]
 var lake_impacts: Array[Vector4]=[]
@@ -578,6 +579,12 @@ func _lighting(detailed: bool) -> void:
 		else:
 			sun.light_temperature=5500.0
 			sun.light_intensity_lux=76000.0
+	# Native-only photographic daylight review. Retain the exact source
+	# solar azimuth/elevation, panorama, real material maps, fog, shadows,
+	# camera/physics and all quality settings. It is not a baked ground tint.
+	irish_natural_film_active=false
+	if regional_profile is IrishRegionalTerrain and not regional_profile is IrishMappedTerrain and not irish_meadow_afternoon_active and not OutdoorAtmospherePilot.active(self) and ExperimentalFeatures.runtime_requested(&"irish_natural_film_lighting_review") and ExperimentalFeatures.unavailable_reason(&"irish_natural_film_lighting_review").is_empty():
+		irish_natural_film_active=IrishNaturalFilmLighting.apply(env,sun)
 	# All per-biome overrides are now authored. Capture their actual values
 	# before applying the live native quality budget; never change WebGL.
 	DesktopVisualQuality.install_outdoor_budget(self,world,biome)
