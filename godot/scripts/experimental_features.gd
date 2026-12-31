@@ -70,6 +70,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"skate_ready_operator_review","Skate camera • ready operator","Optional same grounded handheld operator before ordinary career launch, with actual aim heading and continuous rig handoff. Constant physical eye, original tire physics/score and manual camera controls retained. Requires handheld Skate; restart to change.",false,Support.ANY,["--skate-ready-operator-review"],["--no-skate-ready-operator-review"]),
 			Definition.new(&"skate_all_impact_return_review","Skate camera • every automatic impact returns to operator","Optional same safe grounded handheld mount after subsequent automatic career impact orbits, with actual lower-view terrain rays guiding alternate safe mount. Preserves first paired cue and impact timing/physics.",false,Support.ANY,["--skate-all-impact-return-review"],["--no-skate-all-impact-return-review"]),
 			Definition.new(&"skate_airborne_frame_review","Skate camera • actual airborne framing safety","Optional physical vertical envelope clearance at fixed low eye and wide lens. Temporarily retreats only when airborne/descending ordinary tire cannot fit bounded pitch; gentle bounded edge pan, no tier normalization.",false,Support.ANY,["--skate-airborne-frame-review"],["--no-skate-airborne-frame-review"]),
+			Definition.new(&"skate_reachable_return_review","Skate camera • reachable low return","Optional real polar arc and running sphere preflight for low legacy impact return; retains actual operator azimuth while original mount obstructed. No camera height normalization or gameplay changes.",false,Support.ANY,["--skate-reachable-return-review"],["--no-skate-reachable-return-review"]),
 			Definition.new(&"trial_run_hud_review","Trials • clear-view live telemetry","Optional compact lower-side live speed, peak, objective and camera telemetry; existing aim, result, score and navigation remain.",false,Support.ANY,["--trial-run-hud-review"],["--no-trial-run-hud-review"]),
 			Definition.new(&"ring_compact_loft_hud","Ring Toss • compact loft controls","Reflow existing manual Ring Toss loft controls below the power meter at narrow logical widths; stock controls and score retained.",false,Support.ANY,["--ring-compact-loft-hud"],["--no-ring-compact-loft-hud"]),
 			Definition.new(&"irish_opening_habitat_review","Ireland • whole-map meadow habitat","Source-green metric PBR ground, terrain-responsive moisture and actual exposed soil. Existing geometry, surface physics and scoring unchanged; restart to change.",false,Support.ANY,["--irish-opening-habitat-review","--irish-meadow-habitat-art"],["--no-irish-opening-habitat-review","--no-irish-meadow-habitat-art"],[],["res://assets/irish_meadow_material/grass001_albedo.jpg","res://assets/irish_meadow_material/grass001_normal.jpg","res://assets/irish_meadow_material/grass001_orm.jpg"]),
@@ -139,6 +140,7 @@ static func _dependency(id:StringName)->StringName:
 	if id in [&"irish_opengrass_contact_calibration",&"irish_opengrass_art_calibration"]:return &"irish_opengrass_renderer"
 	if id==&"irish_opengrass_renderer":return &"irish_living_meadow"
 	if id==&"irish_clear_distance_fog_review":return &"irish_meadow_daylight_review"
+	if id==&"skate_reachable_return_review":return &"skate_airborne_frame_review"
 	if id==&"skate_airborne_frame_review":return &"skate_all_impact_return_review"
 	if id==&"skate_all_impact_return_review":return &"skate_handheld_review"
 	if id==&"skate_standoff_review" or id==&"skate_ready_operator_review":return &"skate_handheld_review"
@@ -171,6 +173,7 @@ static func _dependency_reason(id:StringName)->String:
 	if id==&"irish_meadow_pool_riffle":return "Enable Ireland natural banks first • saved brook choice is retained"
 	if id==&"irish_meadow_wetbed_review":return "Enable Irish rolling meadow, whole-map habitat and visual terrain LOD first • saved wetbed choice retained"
 	if id==&"skate_standoff_review":return "Enable grounded handheld Skate camera first • saved standoff choice retained"
+	if id==&"skate_reachable_return_review":return "Enable actual airborne frame safety first • saved reachable return choice retained"
 	if id==&"skate_airborne_frame_review":return "Enable automatic grounded impact return first • saved airborne framing choice retained"
 	if id==&"skate_all_impact_return_review":return "Enable grounded handheld Skate camera first • saved automatic impact return choice retained"
 	if id==&"skate_ready_operator_review":return "Enable grounded handheld Skate camera first • saved ready-operator choice retained"

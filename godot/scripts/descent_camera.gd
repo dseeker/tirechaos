@@ -18,6 +18,10 @@ var close_pair_render_tire_center:=Vector3.ZERO
 var close_pair_render_tire_basis:=Basis.IDENTITY
 var close_pair_render_tire_radius:=0.
 var close_pair_render_tire_width:=0.
+var reachable_legacy_return:=false
+var reachable_choice_valid:=false
+var reachable_choice_turn:=0.
+var reachable_choice_range:=0.
 # Shared world-scale presentation for the real-SI career.
 var career_scale_framing:=false
 var ground_eye_last:Dictionary={}
@@ -117,6 +121,7 @@ func _trackside_anchor(p:Vector3,forward:Vector3,side:Vector3,world:MountainWorl
 	return false
 
 func reset_transient() -> void:
+	reachable_legacy_return=false;reachable_choice_valid=false
 	_reset_ready_orbit()
 	skate.reset()
 	formation.stop()
@@ -541,13 +546,44 @@ func _grounded_return_ray_count(world:MountainWorld,eye:Vector3,focus:Vector3,p:
 			if not result.is_empty() and (FreeExplorePlacement.is_ground(world,result.get("collider")) or absf(float(result.position.y)-CameraSubjectVisibility.surface(world,result.position))<.38):hits+=1
 	return hits
 
-func _readable_grounded_return(world:MountainWorld,p:Vector3,heading:Vector3,focus:Vector3,preferred:Vector3,range_m:float)->Dictionary:
+# Preflight the very same real cinematic polar path and terrain-safe
+# placement, plus the *running* .22m sphere/floor along every subarc.
+# A low destination that needs the old cinematic lift is not a reachable
+# low return, however attractive its projected target might be.
+func _grounded_return_arc_reachable(sequence:ImpactCinematic,world:MountainWorld,p:Vector3,focus:Vector3,place:Vector3,width:float)->bool:
+	var corrected_focus:=skate.handheld_vertical_focus(place,p,focus,subject_radius)
+	var safe:=sequence.terrain_safe(self,world,corrected_focus,place,subject_radius,SkateCameraRig.HANDHELD_EYE_M)
+	if safe.distance_to(place)>.04:return false
+	var minimum:=sqrt(subject_radius*subject_radius+width*width*.25)+.20
+	var polar:=sequence._handoff_arc_clear(self,world,p,global_position,place,minimum)
+	if not bool(polar.clear):return false
+	var a:=global_position-p;var b:=place-p
+	var angle:=absf(Vector2(a.x,a.z).angle_to(Vector2(b.x,b.z)))
+	var count:=clampi(ceili(maxf(angle/deg_to_rad(12.),global_position.distance_to(place)/.65)),1,20)
+	var previous:=global_position
+	for i in range(1,count+1):
+		var step:=ImpactCinematic._polar_between(global_position,place,p,float(i)/float(count))
+		var tested:=skate.handheld_path(self,world,Callable(),p,previous,step)
+		if not bool(tested.clear) or bool(tested.limited) or Vector3(tested.position).distance_to(step)>.001:return false
+		previous=step
+	return true
+
+func _readable_grounded_return(world:MountainWorld,p:Vector3,heading:Vector3,focus:Vector3,preferred:Vector3,range_m:float,sequence:ImpactCinematic=null,tire_width:float=.25)->Dictionary:
 	var preferred_clear:=skate.handheld_clear(self,world,Callable(),preferred,p) and skate.visible(self,world,Callable(),p,preferred)
 	var vertical_review:=subject_radius<=SkateCameraRig.HANDHELD_OVERSIZE_RADIUS_M and ExperimentalFeatures.runtime_requested(SkateCameraRig.AIRBORNE_FRAME_FLAG)
+	var reach_review:=vertical_review and is_instance_valid(sequence) and ExperimentalFeatures.runtime_requested(SkateCameraRig.REACHABLE_RETURN_FLAG)
 	var preferred_fit:=not vertical_review or bool(skate.handheld_vertical_window(preferred,p,subject_radius).possible)
 	var preferred_hits:=_grounded_return_ray_count(world,preferred,focus,p) if preferred_clear else 0
-	if preferred_hits>0 and preferred_fit:return {"position":preferred,"ground_rays":preferred_hits,"alternate":false}
-	var best:=preferred;var best_hits:=0;var best_cost:=INF
+	# Maintain the same reachable side through late orbit frames as the
+	# tire advances, rather than alternating across an obstacle.
+	if reach_review and reachable_choice_valid:
+		var prior:=skate.handheld_mount(self,world,Callable(),p,heading,reachable_choice_turn,0.,reachable_choice_range)
+		if skate.handheld_clear(self,world,Callable(),prior,p) and skate.visible(self,world,Callable(),p,prior) and bool(skate.handheld_vertical_window(prior,p,subject_radius).possible):
+			var ground:=_grounded_return_ray_count(world,prior,focus,p)
+			if ground>0 and _grounded_return_arc_reachable(sequence,world,p,focus,prior,tire_width):return {"position":prior,"ground_rays":ground,"alternate":true,"reachable":true}
+		reachable_choice_valid=false
+	if preferred_hits>0 and preferred_fit and (not reach_review or _grounded_return_arc_reachable(sequence,world,p,focus,preferred,tire_width)):return {"position":preferred,"ground_rays":preferred_hits,"alternate":false,"reachable":reach_review}
+	var best:=preferred;var best_hits:=0;var best_cost:=INF;var best_turn:=0.;var best_range:=range_m
 	# All alternatives use the identical actual crouched eye/range. No
 	# auto-normalizing tire scale, vertical camera rig or scripted route.
 	var extras:Array=[0.,.40,.80,1.20,1.60,2.0,2.4,2.8,3.2,4.,5.,6.] if vertical_review else [0.]
@@ -560,11 +596,15 @@ func _readable_grounded_return(world:MountainWorld,p:Vector3,heading:Vector3,foc
 			var ground:=_grounded_return_ray_count(world,place,focus,p)
 			if ground<=0:continue
 			var cost:=place.distance_to(preferred)+absf(turn)*.006+float(6-ground)*.08
-			if cost<best_cost:best_cost=cost;best=place;best_hits=ground
+			if cost>=best_cost:continue
+			if reach_review and not _grounded_return_arc_reachable(sequence,world,p,focus,place,tire_width):continue
+			best_cost=cost;best=place;best_hits=ground;best_turn=turn;best_range=range_m+extra
 		# Use the nearest physical range that actually admits the real
 		# vertical envelope and visible ground; no aesthetic size scaling.
 		if is_finite(best_cost):break
-	return {"position":best,"ground_rays":best_hits,"alternate":is_finite(best_cost)}
+	if reach_review and is_finite(best_cost):
+		reachable_choice_valid=true;reachable_choice_turn=best_turn;reachable_choice_range=best_range
+	return {"position":best,"ground_rays":best_hits,"alternate":is_finite(best_cost),"reachable":reach_review and is_finite(best_cost)}
 
 func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vector3,world:MountainWorld,tire_basis:Basis=Basis.IDENTITY,tire_width:float=.25,render_elapsed:float=-1.0)->void:
 	var real_dt:=minf(dt,.12)
@@ -579,6 +619,7 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 	var chase_mm:=GroundEyeCamera.FOCAL_MM if career_scale_framing else clampf(29.0-v.length()*.20,24.0,29.0)
 	var all_auto_return:=career_scale_framing and manual==0 and not sequence.first_career_contact and SkateCameraRig.handheld_enabled() and ExperimentalFeatures.runtime_requested(&"skate_all_impact_return_review")
 	var return_measurement:Dictionary={}
+	if not all_auto_return:reachable_legacy_return=false;reachable_choice_valid=false
 	if career_scale_framing:
 		if (sequence.close_pair_review_active or all_auto_return) and manual==0:
 			# Actual same crouched operator mount and ground-biased lookahead,
@@ -598,7 +639,8 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 			chase_focus=Vector3(ahead.x,lerpf(ground_focus,p.y,.74),ahead.z)
 			chase_mm=SkateCameraRig.FOCAL_MM
 			if all_auto_return and (render_elapsed if render_elapsed>=0. else sequence.phase_elapsed())>=2.65:
-				return_measurement=_readable_grounded_return(world,p,forward,chase_focus,chase,range_m)
+				return_measurement=_readable_grounded_return(world,p,forward,chase_focus,chase,range_m,sequence,tire_width)
+				reachable_legacy_return=bool(return_measurement.get("reachable",false))
 				chase=return_measurement.position
 				if ExperimentalFeatures.runtime_requested(SkateCameraRig.AIRBORNE_FRAME_FLAG) and subject_radius<=SkateCameraRig.HANDHELD_OVERSIZE_RADIUS_M:
 					chase_focus=skate.handheld_vertical_focus(chase,p,chase_focus,subject_radius)
@@ -637,6 +679,7 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 			impact_framing_last["grounded_return_candidate_rays"]=return_measurement.ground_rays
 			impact_framing_last["grounded_return_alternate"]=return_measurement.alternate
 			impact_framing_last["grounded_return_candidate"]=LabTrace.vec(return_measurement.position)
+			if ExperimentalFeatures.runtime_requested(SkateCameraRig.REACHABLE_RETURN_FLAG):impact_framing_last["grounded_return_reachable"]=return_measurement.get("reachable",false)
 		if sequence.close_pair_review_active:
 			impact_framing_last["close_pair_required"]=sequence.paired
 			impact_framing_last["close_pair_handoff_reason"]=sequence.close_pair_handoff_reason
@@ -653,7 +696,10 @@ func finish_impact_cinematic()->void:
 	water_shot=false
 	post_hit_chase=2.0
 	shot=Shot.SKATE if career_scale_framing and manual==0 else Shot.CHASE
-	if shot==Shot.SKATE:skate.resume(self)
+	if shot==Shot.SKATE:
+		if reachable_legacy_return and ExperimentalFeatures.runtime_requested(SkateCameraRig.REACHABLE_RETURN_FLAG):skate.resume_reachable_return(self)
+		else:skate.resume(self)
+	reachable_legacy_return=false;reachable_choice_valid=false
 	shot_age=0.0
 	initialized=true
 

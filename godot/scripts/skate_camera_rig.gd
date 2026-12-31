@@ -21,6 +21,7 @@ const HANDHELD_SPHERE_M:=.22
 const HANDHELD_MARGIN_M:=.32
 const HANDHELD_FLAG:=&"skate_handheld_review"
 const AIRBORNE_FRAME_FLAG:=&"skate_airborne_frame_review"
+const REACHABLE_RETURN_FLAG:=&"skate_reachable_return_review"
 const READY_FLAG:=&"skate_ready_operator_review"
 var active:=false
 var first_step:=true
@@ -43,6 +44,9 @@ var handheld_focus:=Vector3.ZERO
 var handheld_range_m:=HANDHELD_DISTANCE_M
 var handheld_ordinary_range_m:=HANDHELD_CLOSE_DISTANCE_M
 var ready_primed:=false
+var retained_return_pending:=false
+var retained_return_active:=false
+var retained_return_turn_deg:=0.
 
 static func handheld_enabled()->bool:
 	return ExperimentalFeatures.runtime_requested(HANDHELD_FLAG)
@@ -55,16 +59,20 @@ static func comfort(cam:Camera3D)->bool:
 	return is_instance_valid(settings) and bool(settings.values.get("reduce_motion",false))
 
 func reset()->void:
-	ready_primed=false
+	ready_primed=false;retained_return_pending=false;retained_return_active=false;retained_return_turn_deg=0.
 	active=false;first_step=true;motion=Vector3.ZERO;sway=0.0;last.clear();safety_count=0;emergency_cuts=0
 	handheld_initialized=false;handheld_age=0.0;handheld_roll=0.0;handheld_range_m=HANDHELD_DISTANCE_M
 
 func resume(cam:Camera3D)->void:
-	ready_primed=false
+	ready_primed=false;retained_return_pending=false;retained_return_active=false;retained_return_turn_deg=0.
 	position=cam.global_position;motion=Vector3.ZERO
 	focal=position-cam.global_basis.z*DISTANCE_M
 	active=true;first_step=true
 	handheld_initialized=false;handheld_range_m=HANDHELD_DISTANCE_M
+
+func resume_reachable_return(cam:Camera3D)->void:
+	resume(cam)
+	retained_return_pending=ExperimentalFeatures.runtime_requested(REACHABLE_RETURN_FLAG)
 
 static func spring(current:float,speed:float,target:float,rate:float,dt:float)->Vector2:
 	# Closed form critically damped spring, stable across frame rates.
@@ -281,12 +289,12 @@ func handheld_vertical_focus(eye:Vector3,p:Vector3,focus:Vector3,subject_radius:
 	var pitch:=clampf(atan2(delta.y,Vector2(delta.x,delta.z).length()),float(w.low),float(w.high))
 	return eye+Vector3(cos(yaw)*cos(pitch),sin(pitch),sin(yaw)*cos(pitch))*delta.length()
 
-func handheld_vertical_fit_range(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,heading:Vector3,anticipation:Vector3,subject_radius:float,nominal:float)->float:
+func handheld_vertical_fit_range(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,heading:Vector3,anticipation:Vector3,subject_radius:float,nominal:float,turn:float=0.)->float:
 	var distance:=nominal
 	# No normal running distance change unless the real vertical envelope
 	# cannot be contained at the ordinary fixed mounting point.
 	for i in 25:
-		var eye:=handheld_mount(cam,terrain,provider,p,heading,0.,0.,distance)+anticipation
+		var eye:=handheld_mount(cam,terrain,provider,p,heading,turn,0.,distance)+anticipation
 		eye.y=maxf(terrain_y(cam,terrain,provider,eye,p)+HANDHELD_EYE_M,handheld_floor(cam,terrain,provider,eye,p))
 		if bool(handheld_vertical_window(eye,p,subject_radius).possible):return distance
 		distance=minf(12.,distance+.40)
@@ -409,6 +417,15 @@ func step_ready_handheld(cam:Camera3D,p:Vector3,aim:Vector3,dt:float,terrain:Nod
 	last["ready_angular_speed_deg_s"]=0. if initial_scene else rad_to_deg(wrapf(actual_angle-old_angle,-PI,PI))/maxf(dt,.001)
 	last["ready_ordinary_nominal_standoff_m"]=handheld_ordinary_range_m
 
+# The reachable legacy return already chose a real lower-ground view.
+# Retain that composition while the default side is physically blocked.
+func handheld_return_ground_readable(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,eye:Vector3,heading:Vector3,speed:float,radius:float)->bool:
+	if not is_instance_valid(terrain) or not cam.has_method("_grounded_return_ray_count"):return true
+	var ahead:=p+heading*clampf(speed*.10,.45,2.1)
+	var ground_focus:=terrain_y(cam,terrain,provider,ahead,p)+minf(.65,radius*.6+.22)
+	var focus:=Vector3(ahead.x,lerpf(ground_focus,p.y,.74),ahead.z)
+	return int(cam.call("_grounded_return_ray_count",terrain,eye,focus,p))>0
+
 func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,provider:Callable,comfort:bool,subject_radius:float,ready_heading:Vector3=Vector3.ZERO)->void:
 	var dt:=clampf(dt0,.001,.12)
 	var flat_v:=Vector3(v.x,0.0,v.z)
@@ -425,6 +442,14 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 		handheld_focus=p
 		handheld_ordinary_range_m=HANDHELD_STANDOFF_DISTANCE_M if ExperimentalFeatures.runtime_requested(HANDHELD_STANDOFF_FLAG) else HANDHELD_CLOSE_DISTANCE_M
 		handheld_range_m=maxf(HANDHELD_DISTANCE_M,subject_radius*HANDHELD_OVERSIZE_FIT) if subject_radius>HANDHELD_OVERSIZE_RADIUS_M else handheld_ordinary_range_m
+		if retained_return_pending and not oversized and not ready_mode:
+			var old_offset:=Vector3(position.x-p.x,0.,position.z-p.z)
+			var original_heading:=(-heading).rotated(Vector3.UP,deg_to_rad(50.))
+			if old_offset.length_squared()>.1:
+				retained_return_turn_deg=rad_to_deg(original_heading.signed_angle_to(old_offset.normalized(),Vector3.UP))
+				retained_return_active=absf(retained_return_turn_deg)>.25
+				handheld_range_m=maxf(handheld_range_m,old_offset.length())
+			retained_return_pending=false
 		handheld_initialized=true
 		active=true
 	else:
@@ -444,7 +469,8 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 	var range_m:=handheld_ordinary_range_m
 	var vertical_review:=not oversized and ExperimentalFeatures.runtime_requested(AIRBORNE_FRAME_FLAG)
 	if vertical_review:
-		var required_range:=handheld_vertical_fit_range(cam,terrain,provider,p,forward,forward*advance+side*sway,subject_radius,handheld_ordinary_range_m)
+		var required_range:=handheld_vertical_fit_range(cam,terrain,provider,p,forward,forward*advance+side*sway,subject_radius,handheld_ordinary_range_m,retained_return_turn_deg if retained_return_active else 0.)
+		if retained_return_active:required_range=maxf(required_range,handheld_range_m)
 		if required_range>handheld_ordinary_range_m+.001 or handheld_range_m>handheld_ordinary_range_m+.001:
 			# Retreat target reacts promptly to real edge risk; physical
 			# camera movement still has the original swept damped springs.
@@ -455,8 +481,27 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 		# Retreat promptly for a real top-edge risk, ease back in gently.
 		handheld_range_m=lerpf(handheld_range_m,fit_range,1.0-exp(-dt*(6.0 if fit_range>handheld_range_m else 2.4)))
 		range_m=handheld_range_m
-	var desired:=handheld_mount(cam,terrain,provider,p,forward,0.,0.,range_m)
-	desired+=forward*advance+side*sway
+	var turn:=retained_return_turn_deg if retained_return_active else 0.
+	if retained_return_active and not oversized and not ready_mode:
+		# Keep the physically reachable low handoff side until the ordinary
+		# mount and full real swept path become clear, then ease azimuth.
+		var original:=handheld_mount(cam,terrain,provider,p,forward,0.,0.,range_m)+forward*advance+side*sway
+		original.y=maxf(terrain_y(cam,terrain,provider,original,p)+HANDHELD_EYE_M,handheld_floor(cam,terrain,provider,original,p))
+		var original_path:=handheld_path(cam,terrain,provider,p,position,original)
+		if original_path.clear and not original_path.limited and handheld_clear(cam,terrain,provider,original,p) and visible(cam,terrain,provider,p,original) and handheld_return_ground_readable(cam,terrain,provider,p,original,forward,flat_v.length(),subject_radius):
+			var eased_turn:=move_toward(retained_return_turn_deg,0.,dt*45.)
+			var trial:=handheld_mount(cam,terrain,provider,p,forward,eased_turn,0.,range_m)+forward*advance+side*sway
+			trial.y=maxf(terrain_y(cam,terrain,provider,trial,p)+HANDHELD_EYE_M,handheld_floor(cam,terrain,provider,trial,p))
+			var trial_path:=handheld_path(cam,terrain,provider,p,position,trial)
+			if trial_path.clear and not trial_path.limited and handheld_clear(cam,terrain,provider,trial,p) and visible(cam,terrain,provider,p,trial) and handheld_return_ground_readable(cam,terrain,provider,p,trial,forward,flat_v.length(),subject_radius):
+				retained_return_turn_deg=eased_turn;turn=eased_turn
+				if absf(turn)<.25:retained_return_active=false;retained_return_turn_deg=0.;turn=0.
+	var mount:=handheld_mount(cam,terrain,provider,p,forward,turn,0.,range_m)
+	var desired:=mount+forward*advance+side*sway
+	if retained_return_active:
+		desired.y=maxf(terrain_y(cam,terrain,provider,desired,p)+HANDHELD_EYE_M,handheld_floor(cam,terrain,provider,desired,p))
+		# Anticipation may not push the selected side into a raised obstacle.
+		if not handheld_clear(cam,terrain,provider,desired,p) or not visible(cam,terrain,provider,p,desired) or not handheld_return_ground_readable(cam,terrain,provider,p,desired,forward,flat_v.length(),subject_radius):desired=mount
 	var bob:=.027*sin(handheld_age*3.7)+.012*sin(handheld_age*6.3+.8) if not comfort else 0.0
 	desired.y=maxf(terrain_y(cam,terrain,provider,desired,p)+HANDHELD_EYE_M+bob,handheld_floor(cam,terrain,provider,desired,p))
 	var old_pos:=position
@@ -577,6 +622,9 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 	var eye_floor:=terrain_y(cam,terrain,provider,position,p)
 	var envelope_floor:=handheld_floor(cam,terrain,provider,position,p)
 	last={"active":true,"handheld":true,"position":LabTrace.vec(position),"ground_eye_m":position.y-eye_floor,"desired_ground_eye_m":HANDHELD_EYE_M,"horizontal_m":Vector2(position.x-p.x,position.z-p.z).length(),"ground_feed_m":feed,"camera_vertical_delta_m":position.y-old_pos.y,"camera_vertical_speed_mps":motion.y,"tire_vertical_speed_mps":v.y,"sway_m":sway,"strategy":strategy,"safety":safety,"safety_count":safety_count,"emergency_cuts":emergency_cuts,"camera_step_m":position.distance_to(old_pos),"camera_sphere_clear":handheld_clear(cam,terrain,provider,position,p),"ground_envelope_clear":position.y>=envelope_floor-.001,"ground_envelope_margin_m":position.y-envelope_floor,"subject_los":visible(cam,terrain,provider,p,position),"pitch_deg":rad_to_deg(handheld_pitch),"roll_deg":rad_to_deg(handheld_roll),"comfort":comfort,"lookahead_m":Vector2(ahead.x-p.x,ahead.z-p.z).length(),"subject_pitch_deg":rad_to_deg(direct_pitch)}
+	if ExperimentalFeatures.runtime_requested(REACHABLE_RETURN_FLAG):
+		last["retained_return_active"]=retained_return_active
+		last["retained_return_turn_deg"]=retained_return_turn_deg
 	if vertical_review:
 		last["airborne_vertical_window"]=vertical_window.duplicate()
 		last["airborne_fit_range_m"]=range_m
