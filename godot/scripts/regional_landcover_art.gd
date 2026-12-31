@@ -42,6 +42,12 @@ var field_material_stats:Dictionary={}
 var satellite_macro_active:=false
 var satellite_macro_origin:=Vector2i.ZERO
 var satellite_macro_stats:Dictionary={}
+var dingle_macro_active:=false
+var dingle_macro_split:=false
+var dingle_macro_origin0:=Vector2i.ZERO
+var dingle_macro_origin1:=Vector2i.ZERO
+var dingle_macro_stats:Dictionary={}
+
 func field_type_atlas(source:Node3D,actual_field:IrishHabitatMosaicField,origin:Vector2,extent:Vector2,size:Vector2i)->Image:
 	var out:=Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
 	var step:=extent/Vector2(size-Vector2i.ONE)
@@ -266,7 +272,7 @@ func _copy_padded(dest:Image,src:Image,origin:Vector2i)->void:
 		dest.set_pixelv(origin+Vector2i(size.x,y),src.get_pixel(size.x-1,y))
 
 func configure_opening_fan(source:Node3D)->void:
-	wetbed_active=false;wetbank_surface_active=false;bank_eligibility=null;bank_eligibility_requested=false;wetbed_sites.clear();wetbed_lower_recipe.clear();wetbed_tributary_recipe.clear();field_material_active=false;field_distance_active=false;field_material_plan=null;field_material_source="";field_material_stats.clear();satellite_macro_active=false;satellite_macro_stats.clear()
+	wetbed_active=false;wetbank_surface_active=false;bank_eligibility=null;bank_eligibility_requested=false;wetbed_sites.clear();wetbed_lower_recipe.clear();wetbed_tributary_recipe.clear();field_material_active=false;field_distance_active=false;field_material_plan=null;field_material_source="";field_material_stats.clear();satellite_macro_active=false;satellite_macro_stats.clear();dingle_macro_active=false;dingle_macro_split=false;dingle_macro_stats.clear()
 	if not profile is IrishRegionalTerrain or profile is IrishMappedTerrain or not ExperimentalFeatures.runtime_requested(&"irish_opening_habitat_review"):return
 	# One atlas, same linear non-mipped original weight sampler. Original
 	# apron bytes and both duplicated borders are left intact; new broad
@@ -339,6 +345,21 @@ func configure_opening_fan(source:Node3D)->void:
 			var extended:=bank.layout(atlas_height,atlas_width)
 			if extended>atlas_height:
 				bank_eligibility=bank;atlas_height=extended
+	# Append exterior actual source after all previous bands, including
+	# physical bank eligibility. Never widen the atlas or shift old origins.
+	var dingle_image:Image
+	if ExperimentalFeatures.runtime_requested(IrishDingleSatelliteMacro.ID) and ExperimentalFeatures.unavailable_reason(IrishDingleSatelliteMacro.ID).is_empty():
+		var prepared:=IrishDingleSatelliteMacro.prepare(profile)
+		if not prepared.is_empty():
+			var split:=atlas_width<IrishDingleSatelliteMacro.MASK_SIZE.x
+			var width:=117 if split else IrishDingleSatelliteMacro.MASK_SIZE.x
+			var rows:=(IrishDingleSatelliteMacro.MASK_SIZE.y+2)*(2 if split else 1)
+			if atlas_width>=width and atlas_height+rows<=4096:
+				dingle_image=prepared.image;dingle_macro_stats=prepared.duplicate();dingle_macro_stats.erase("image")
+				dingle_macro_split=split;dingle_macro_origin0=Vector2i(1,atlas_height+1)
+				if split:dingle_macro_origin1=Vector2i(1,atlas_height+IrishDingleSatelliteMacro.MASK_SIZE.y+3)
+				dingle_macro_stats["added_rows"]=rows
+				dingle_macro_active=true;atlas_height+=rows
 	opening_atlas=Image.create(atlas_width+2,atlas_height,false,Image.FORMAT_RGBA8)
 	_copy_padded(opening_atlas,image,Vector2i.ONE)
 	_copy_padded(opening_atlas,whole_field,meadow_origin)
@@ -357,6 +378,14 @@ func configure_opening_fan(source:Node3D)->void:
 	if bank_eligibility!=null:
 		for tile in bank_eligibility.tiles:_copy_padded(opening_atlas,tile.image,tile.origin)
 		print("IRISH BANK ELIGIBILITY actual source ",bank_eligibility.stats)
+	if dingle_macro_active:
+		if dingle_macro_split:
+			# Shared source column116, duplicate one exact native post to
+			# preserve continuous bilinear interpolation across the seam.
+			_copy_padded(opening_atlas,dingle_image.get_region(Rect2i(0,0,117,227)),dingle_macro_origin0)
+			_copy_padded(opening_atlas,dingle_image.get_region(Rect2i(116,0,117,227)),dingle_macro_origin1)
+		else:_copy_padded(opening_atlas,dingle_image,dingle_macro_origin0)
+		print("IRISH DINGLE exterior actual spectral source ",dingle_macro_stats)
 	if source.has_irish_meadow_water() and ExperimentalFeatures.runtime_requested(&"irish_meadow_wetbed_review") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_wetbed_review").is_empty():
 		var pond_rows:Array=source.regional_profile.meadow_pond_sites
 		# Three current authored pond sites; use the actual computed levels.
@@ -465,6 +494,15 @@ func material(web:bool)->ShaderMaterial:
 		mat.set_shader_parameter("irish_meadow_size",Vector2(meadow_size))
 		mat.set_shader_parameter("irish_meadow_min",meadow_min)
 		mat.set_shader_parameter("irish_meadow_span",meadow_span)
+		if dingle_macro_active:
+			mat.set_shader_parameter("irish_dingle_macro_active",true)
+			mat.set_shader_parameter("irish_dingle_macro_split",dingle_macro_split)
+			mat.set_shader_parameter("irish_dingle_macro_origin0",Vector2(dingle_macro_origin0))
+			mat.set_shader_parameter("irish_dingle_macro_origin1",Vector2(dingle_macro_origin1))
+			mat.set_shader_parameter("irish_dingle_macro_source_center",dingle_macro_stats.center_uv)
+			mat.set_shader_parameter("irish_dingle_macro_world_center",dingle_macro_stats.world_center)
+			mat.set_shader_parameter("irish_dingle_macro_native_spacing",dingle_macro_stats.native_spacing)
+			mat.set_shader_parameter("irish_dingle_macro_transition",float(dingle_macro_stats.transition_m))
 		if distance_damping_active:
 			mat.set_shader_parameter("irish_distance_earth_damping",true)
 			mat.set_shader_parameter("irish_mosaic_meadow_origin",Vector2(mosaic_meadow_origin))

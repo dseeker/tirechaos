@@ -1,0 +1,136 @@
+{
+  "attribution": "Contains modified Copernicus Sentinel data 2024",
+  "license": "https://ewds.climate.copernicus.eu/licences/ec-sentinel",
+  "source_catalog": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_29UMT_20240519_0_L2A",
+  "source_date": "2024-05-19T11:47:03.448000Z",
+  "source_id": "S2B_29UMT_20240519_0_L2A",
+  "source_crs": "EPSG:4326",
+  "source_subcell_affine": [
+    -10.283541666666666,
+    0.0001388888888888889,
+    0.0,
+    52.225972222222225,
+    0.0,
+    -9.259259259259259e-05
+  ],
+  "source_subcell_size": [
+    699,
+    681
+  ],
+  "source_native_sensor_rgb_m": 10,
+  "source_native_sensor_scl_m": 20,
+  "target_size": [
+    233,
+    227
+  ],
+  "target_post_affine": [
+    -10.283541666666666,
+    0.0004166666666666667,
+    0.0,
+    52.225972222222225,
+    0.0,
+    -0.0002777777777777778
+  ],
+  "target_native_local_spacing_m": [
+    28.504120847805527,
+    30.908521075428528
+  ],
+  "terrain_exact_raw_sha256": "0b50a4df4ccda1042d3acd63b95399e51d8480a77437775efd96687bdeb10a64",
+  "game_transform": "u=116-world_z/28.504120847805527;v=113-(world_x-560)/30.908521075428528",
+  "source_files": {
+    "red": {
+      "file": "S2B_29UMT_20240519_0_L2A-red.tif",
+      "sha256": "52e58c255054a72de804acefae908ebc98267b5b3ae7c506ffba2553d4062383",
+      "raw_sha256": "d8f9ae95bd04c1243731df94627b3684ef4fd684a48f563b201fabaa8e0cd98b",
+      "shape": [
+        681,
+        699
+      ],
+      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/29/U/MT/2024/5/S2B_29UMT_20240519_0_L2A/B04.tif"
+    },
+    "green": {
+      "file": "S2B_29UMT_20240519_0_L2A-green.tif",
+      "sha256": "0e8af7f2f659aff863f1ef63cf04361e897215407ea6ad0edf50bd71508f20c3",
+      "raw_sha256": "5e2e579e5c01cdc9640dac6eb74570f61e1ec3520716220e7c62434ae7b7c113",
+      "shape": [
+        681,
+        699
+      ],
+      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/29/U/MT/2024/5/S2B_29UMT_20240519_0_L2A/B03.tif"
+    },
+    "blue": {
+      "file": "S2B_29UMT_20240519_0_L2A-blue.tif",
+      "sha256": "7dfda42205084e2b46d90cde37a16a3bcd5569cc08f5aa531e8a6fd1eec827f7",
+      "raw_sha256": "a50d42fab8477758fe9cb988872f2e780716eeff11fc95f7d971e39628b9beca",
+      "shape": [
+        681,
+        699
+      ],
+      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/29/U/MT/2024/5/S2B_29UMT_20240519_0_L2A/B02.tif"
+    },
+    "SCL": {
+      "file": "S2B_29UMT_20240519_0_L2A-SCL.tif",
+      "sha256": "6a79cdf0c83fd68921be129230dad5e0563a30c7c3edf87a23a1ccd8859077dd",
+      "raw_sha256": "86dab49552dc5c935dbfe6bb2c733eee4b1cee31db8379283c20b72fc6868c31",
+      "shape": [
+        681,
+        699
+      ],
+      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/29/U/MT/2024/5/S2B_29UMT_20240519_0_L2A/SCL.tif"
+    }
+  },
+  "source_clear_45_pixels": 464837,
+  "source_rgb_nodata_pixels": 13,
+  "source_clear_rgb_nodata_excluded": 2,
+  "source_total": 476019,
+  "source_scl_counts": {
+    "2": 3030,
+    "3": 1112,
+    "4": 462996,
+    "5": 1843,
+    "6": 3560,
+    "7": 2410,
+    "8": 1016,
+    "9": 52
+  },
+  "target_eligible_at_least_5_of_9": 51639,
+  "target_total": 52891,
+  "target_no_clear": 924,
+  "target_masked": 1252,
+  "target_valid_coverage_mean": 0.9747260459079549,
+  "source_reference": [
+    0.07764726999999999,
+    0.014680395707679181,
+    0.24020887728459528
+  ],
+  "signal_quantiles": {
+    "0.05": [
+      -0.7567524039186291,
+      -0.6874927747577377,
+      -0.16568162551528287
+    ],
+    "0.25": [
+      -0.22045352061819296,
+      -0.28671519786751876,
+      -0.05913152300495883
+    ],
+    "0.5": [
+      -0.0006809566618172972,
+      0.0016278961982442051,
+      0.0022795148335449933
+    ],
+    "0.75": [
+      0.18577288103190417,
+      0.3220462564479523,
+      0.06496856968637721
+    ],
+    "0.95": [
+      0.5686314651438921,
+      1.0,
+      0.20402810939123817
+    ]
+  },
+  "raw_sha256": "6bc32410fbf26456c18fb8fd36430d94be54d38577b990571580b9cc8a3d4eeb",
+  "compressed_sha256": "3b82204819e208d70a1413e7500476755c9e069aa7b49b7fe0dbb4161f2d2881",
+  "compressed_bytes": 160410
+}

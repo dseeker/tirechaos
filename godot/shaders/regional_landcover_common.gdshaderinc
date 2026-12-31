@@ -114,6 +114,41 @@ vec3 scan_sample(sampler2D tex,vec2 uv,float foot){return textureGrad(tex,uv,dFd
 vec3 scan_color(vec4 w,vec2 a,vec2 b,vec2 c,vec2 d,float foot){
  return scan_sample(color_0,a,foot)*w.x+scan_sample(color_1,b,foot)*w.y+scan_sample(color_2,c,foot)*w.z+scan_sample(color_3,d,foot)*w.w;
 }
+// Exterior actual Dingle source relative spectral field. Source mask is
+// appended to the same padded weight atlas. Never applies within the
+// physical map or the fictional near-apron continuation, even on a
+// material accidentally shared with the playable terrain.
+uniform bool irish_dingle_macro_active=false;
+uniform bool irish_dingle_macro_split=false;
+uniform vec2 irish_dingle_macro_origin0=vec2(0.);
+uniform vec2 irish_dingle_macro_origin1=vec2(0.);
+uniform vec2 irish_dingle_macro_source_center=vec2(0.);
+uniform vec2 irish_dingle_macro_world_center=vec2(0.);
+uniform vec2 irish_dingle_macro_native_spacing=vec2(1.);
+uniform float irish_dingle_macro_transition=1.;
+vec3 dingle_exterior_macro_grade(vec3 base,vec3 original,vec3 p,bool web){
+ if(!irish_dingle_macro_active || web || !irish_opening_atlas)return original;
+ vec2 meadow_max=irish_meadow_min+irish_meadow_span;
+ vec2 outside=max(max(irish_meadow_min-p.xz,p.xz-meadow_max),vec2(0.));
+ float d=length(outside);
+ float fade=smoothstep(.70*irish_dingle_macro_transition,irish_dingle_macro_transition,d);
+ if(fade<=0.)return original;
+ vec2 q=p.xz-irish_dingle_macro_world_center;
+ vec2 source=irish_dingle_macro_source_center-vec2(q.y/irish_dingle_macro_native_spacing.y,q.x/irish_dingle_macro_native_spacing.x);
+ if(any(lessThan(source,vec2(0.))) || any(greaterThan(source,vec2(232.,226.))))return original;
+ vec2 origin=irish_dingle_macro_origin0;
+ if(irish_dingle_macro_split && source.x>116.){source.x-=116.;origin=irish_dingle_macro_origin1;}
+ vec4 packed=texture(landcover_weights,(origin+source+.5)/irish_atlas_size);
+ float coverage=packed.a*fade;
+ if(coverage<=.001)return original;
+ vec3 signal=packed.rgb*2.-1.;
+ // Actual relative reflectance variation, not pasted RGB/satellite shadow.
+ // Valid source replaces the previous periodic macro luminance only;
+ // existing metric PBR material and geometric illumination remain intact.
+ vec3 c=base*(1.+.45*signal.r)*vec3(1.-.15*signal.g,1.+.18*signal.g,1.-.08*signal.g+.08*signal.b);
+ float lum=dot(c,vec3(.2126,.7152,.0722));
+ return mix(original,mix(c,vec3(lum),.06),coverage);
+}
 vec3 macro_grade(vec3 base,vec3 p,float distance_m,bool web){
  // Real source aerial scans. Center modulation on actual measured source
  // mean luminance in each renderer color space (no global brightness lift).
@@ -128,7 +163,7 @@ vec3 macro_grade(vec3 base,vec3 p,float distance_m,bool web){
  // Preserve the actual new green PBR sources rather than applying a
  // whole-screen green tint. Macro scans contribute measured luminance,
  // not brown albedo; maintain neutral renderer brightness calibration.
- if(irish_opening_atlas){return mix(c,vec3(lum),web?.10:.06)*(web?.76:1.0);}
+ if(irish_opening_atlas){vec3 original=mix(c,vec3(lum),web?.10:.06)*(web?.76:1.0);return dingle_exterior_macro_grade(base,original,p,web);}
  // Irish low sunlight irradiance is still too strong in Compatibility;
  // retain neutral existing turf calibration, with no separate far-ring hue.
  if(web){

@@ -108,6 +108,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_far_geomorphology","Ireland • distinct far and flank landscapes","Optional real-source-derived nonperiodic terrain relief and natural authored ridge/hollow regions beyond the starter and hydrography. Requires rolling meadow landscape; restart to change.",false,Support.ANY,["--irish-far-geomorphology"],["--no-irish-far-geomorphology"]),
 			Definition.new(&"irish_dingle_skyline","Ireland • real Dingle horizon","Optional complete 30m source-derived visual skyline. Exact playable boundary and collision; requires rolling meadows. Restart to change.",false,Support.ANY,["--irish-dingle-skyline"],["--no-irish-dingle-skyline"],[],["res://assets/elevation/irish_dingle_apron/dingle_apron.tres"]),
 			Definition.new(&"irish_dingle_layered_uplands","Ireland • real layered Dingle uplands","Optional wider actual native all-land Dingle backdrop with distinct source ridges and open valleys; visual only, exact playable seam. Requires real Dingle skyline; restart to change.",false,Support.ANY,["--irish-dingle-layered-uplands"],["--no-irish-dingle-layered-uplands"],[],["res://assets/elevation/irish_dingle_layered_uplands/dingle_layered_uplands.tres"]),
+			Definition.new(&"irish_dingle_layered_macro_review","Ireland • aligned real Dingle exterior colour","Optional native actual cloud-screened source reflectance, restricted to the real layered Dingle exterior. Existing playable terrain, source wet beds, lighting and quality unchanged.",false,Support.FORWARD_PLUS,["--irish-dingle-layered-macro-review"],["--no-irish-dingle-layered-macro-review"],["res://assets/irish_dingle_satellite/macro_rgba.bin"]),
 			Definition.new(&"irish_meadow_render_lod_review","Ireland • whole-map visual terrain detail","4m playable visual terrain and exact 2m wetland tiles; preserves physical terrain, collision, original apron and visual seams. Restart to change.",false,Support.ANY,["--irish-meadow-render-lod-review"],["--no-irish-meadow-render-lod-review"]),
 			Definition.new(&"irish_meadow_water_art","Ireland • natural shallow water","Opt-in subdued freshwater reflections, shallow bed transmission and actual impact rings; no constant white foam on still pond banks. Water geometry, contacts and spray remain unchanged.",false,Support.ANY,["--irish-meadow-water-art"],["--no-irish-meadow-water-art"]),
 			Definition.new(&"irish_meadow_water_optics_review","Ireland • actual submerged water optics","Use the rendered real sediment bed, shallow optical absorption and reflected HDR source, with existing water contact ripples. Requires natural shallow water and physical wetbed sediment; restart to change.",false,Support.ANY,["--irish-meadow-water-optics-review"],["--no-irish-meadow-water-optics-review"]),
@@ -177,6 +178,7 @@ static func _dependency(id:StringName)->StringName:
 
 static func _dependencies(id:StringName)->Array[StringName]:
 	if id==&"irish_dingle_layered_uplands":return [&"irish_dingle_skyline"]
+	if id==&"irish_dingle_layered_macro_review":return [&"irish_dingle_layered_uplands",&"irish_opening_habitat_review"]
 	if id==&"irish_near_meadow_landforms":return [&"irish_starter_terrain_review",&"irish_opw_field_relief"]
 	if id==&"irish_broad_meadow_landforms":return [&"irish_starter_terrain_review",&"irish_opw_field_relief"]
 	if id==&"irish_meadow_bank_surface_review":return [&"irish_meadow_wetbed_review",&"irish_meadow_natural_banks"]
@@ -192,6 +194,7 @@ static func _dependencies(id:StringName)->Array[StringName]:
 
 static func _dependency_reason(id:StringName)->String:
 	if id==&"irish_dingle_layered_uplands":return "Enable Ireland real Dingle skyline first • saved layered uplands choice is retained"
+	if id==&"irish_dingle_layered_macro_review":return "Enable real layered Dingle uplands and Ireland whole-map meadow habitat first • saved exterior colour choice retained"
 	if id==&"irish_opengrass_actual_leaf_geometry_review":return "Enable Ireland rich near botanical leaf geometry first • saved actual leaf choice is retained"
 	if id==&"irish_opengrass_short_pasture_species_review":return "Enable Ireland actual original botanical source leaves first • saved mixed short pasture choice retained"
 	if id==&"irish_near_meadow_landforms":return "Enable Ireland starter terrain and actual OPW fields first • saved near-meadow choice is retained"
