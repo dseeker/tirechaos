@@ -1,0 +1,358 @@
+name: Held exact V4 READY operator, legal aiming and actual launch continuity
+on:
+  push:
+    branches:
+      - godot/future-v4-skate-ready-operator-stress-20261231
+permissions:
+  contents: read
+concurrency:
+  group: held-v4-skate-ready-operator-stress-20261231
+  cancel-in-progress: false
+env:
+  BASE_SOURCE: b4e8191bb84c956b51c0b7fb8e20f8d882f215f5
+  BASE_TREE: 59e27cc88d4a386f58ba905ce57b1c75cb716f3f
+  SOURCE: 8b7859ed69f6751f49ea2e5358f610d50b7c228e
+  SOURCE_TREE: 7445f8b8a315c6097345e70ada330764b0a10389
+  QA_SOURCE: 1f09e242b56b64f7c6a8055945c9b4a7d915cfd9
+  QA_TREE: b69bcfd6a2bdecc8dd6af4f7b2e8aa1c5b98bf9a
+  QA_WORKFLOW: .github/workflows/held-v4-skate-ready-operator-stress-20261231.yml
+jobs:
+  route:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v4-skate-ready-operator-stress-20261231'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        heading: [-70, -45, -25, -10, 0, 10, 25, 45, 70, catalog-a, catalog-b, catalog-c, catalog-d]
+    env:
+      HEADING: ${{ matrix.heading }}
+    steps:
+      - name: Initialize raw and immutable identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/skate-ready-raw-$GITHUB_RUN_ID"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact V4 READY-only runtime and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v4-skate-ready-operator-stress-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse HEAD~3)" = "$BASE_SOURCE"
+          test "$(git rev-parse "$BASE_SOURCE^{tree}")" = "$BASE_TREE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          diff -u <(printf '%s\n' godot/scripts/experimental_features.gd godot/scripts/skate_camera_rig.gd godot/scripts/descent_camera.gd | sort) <(git diff --name-only "$BASE_SOURCE" "$SOURCE" | sort)
+          diff -u <(printf '%s\n' godot/tests/skate_ready_operator_stress_qa.gd godot/tools/verify_skate_ready_operator_stress.py | sort) <(git diff --name-only "$SOURCE" "$QA_SOURCE" | sort)
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = 24c3b8b908a0d5326c2cb20ed65f1ee36d09e3b3
+          test "$(git hash-object godot/scripts/skate_camera_rig.gd)" = 412e41b24195bbd4afbbb4668f8b9daba7425d50
+          test "$(git hash-object godot/scripts/descent_camera.gd)" = a2874aa4ac37701bab1ab7c16b2bc50a7718f51e
+          test "$(git hash-object godot/tests/skate_ready_operator_stress_qa.gd)" = 57310730abc8684f4abb1f519de9f372da3ce052
+          test "$(git hash-object godot/tools/verify_skate_ready_operator_stress.py)" = 9ceda52b73c10c7686339e72c2ab6365164a8333
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/godot-ci/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/godot-ci/cache" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version | tee "$RAW/godot-version.txt"
+          grep -Fxq '4.8.stable.official.6b1d9928d' "$RAW/godot-version.txt"
+      - name: Exact full import and actual QA parser
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          if timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          if timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script res://tests/skate_ready_operator_stress_qa.gd > "$RAW/parser.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/parser.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser.log"
+          python3 -m py_compile godot/tools/verify_skate_ready_operator_stress.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual legal READY aim and running camera stress, all catalog sizes
+        timeout-minutes: 42
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-starter-hard-clearance --irish-rolling-meadows --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-natural-banks --irish-meadow-render-lod-review --irish-meadow-water-art --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-distance-habitat-review --irish-starter-source-props --irish-starter-flat-cartons --irish-starter-ramp-shoulders --irish-far-geomorphology --irish-broad-field-habitat --irish-pasture-render-detail --no-irish-meadow-afternoon-review --irish-meadow-pool-riffle --irish-meadow-wetbed-review --irish-wildlife-pockets --irish-opengrass-renderer --skate-standoff-review --irish-opw-field-relief --irish-dense-habitat-corridors --irish-physical-woodland-corridors --no-impact-physics-clock-review)
+          failed=0
+          run_arm(){
+            local key="$1" arm="$2" kind="$3" tire="$4" heading="$5"
+            local D="$RAW/$key" P="$RUNNER_TEMP/skate-ready-profile-$key"
+            mkdir -p "$D" "$P/data" "$P/config" "$P/cache"
+            local flags=("${base[@]}")
+            case "$arm" in
+              positive) flags+=(--skate-ready-operator-review);;
+              negative) flags+=(--skate-ready-operator-review --no-skate-ready-operator-review);;
+              stock) ;;
+              *) exit 2;;
+            esac
+            printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+            local rc
+            if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 380 "$GODOT_CI_BIN/godot" --headless --path godot --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/skate_ready_operator_stress_qa.gd -- "${flags[@]}" --skate-arm=positive --standoff-arm=positive --ready-arm="$arm" --skate-heading="$heading" --stress-kind="$kind" --stress-stage=0 --stress-tire="$tire" --source-sha="$SOURCE" --capture-dir="$D" --trace="$D/actual.jsonl" --trace-stride=1 > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$D/exit"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:|^FAIL ' "$D/run.log";then failed=1;fi
+          }
+          case "$HEADING" in
+            catalog-a)
+              for tire in adult_bike wheelbarrow motorcycle mini_car;do run_arm "free-catalog-$tire-h0" positive free "$tire" 0;done;;
+            catalog-b)
+              for tire in luxury_car suv forklift skid_steer heavy_truck;do run_arm "free-catalog-$tire-h0" positive free "$tire" 0;done;;
+            catalog-c)
+              for tire in tractor quarry_loader monster_truck mining_truck;do run_arm "free-catalog-$tire-h0" positive free "$tire" 0;done;;
+            catalog-d)
+              for tire in monster_truck mining_truck;do for h in -45 45;do run_arm "free-catalog-$tire-h$h" positive free "$tire" "$h";done;done;;
+            *)
+              for arm in stock positive negative;do run_arm "career-$arm-h$HEADING" "$arm" career child_bike "$HEADING";done
+              if [[ "$HEADING" = 0 ]];then
+                for tire in child_bike ultra_mining_truck;do run_arm "free-headless-$tire-h0" positive free "$tire" 0;done
+              fi;;
+          esac
+          test "$failed" = 0
+      - name: Final exact tracked source and identity even on RED
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse HEAD~3)" = "$BASE_SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: skate-ready-raw-headless-h${{ matrix.heading }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v4-skate-ready-operator-stress-20261231'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {kind: career, tire: child_bike, heading: 0, arm: stock, key: native-career-stock-h0}
+          - {kind: career, tire: child_bike, heading: 0, arm: positive, key: native-career-positive-h0}
+          - {kind: career, tire: child_bike, heading: -45, arm: positive, key: native-career-positive-h-45}
+          - {kind: career, tire: child_bike, heading: 45, arm: positive, key: native-career-positive-h45}
+          - {kind: free, tire: child_bike, heading: 0, arm: positive, key: native-free-child_bike-h0}
+          - {kind: free, tire: luxury_car, heading: 0, arm: positive, key: native-free-luxury_car-h0}
+          - {kind: free, tire: monster_truck, heading: 0, arm: positive, key: native-free-monster_truck-h0}
+          - {kind: free, tire: ultra_mining_truck, heading: 0, arm: positive, key: native-free-ultra_mining_truck-h0}
+    env:
+      KIND: ${{ matrix.kind }}
+      TIRE: ${{ matrix.tire }}
+      HEADING: ${{ matrix.heading }}
+      ARM: ${{ matrix.arm }}
+      KEY: ${{ matrix.key }}
+    steps:
+      - name: Initialize raw and immutable identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/skate-ready-raw-$GITHUB_RUN_ID"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact V4 READY-only runtime and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v4-skate-ready-operator-stress-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse HEAD~3)" = "$BASE_SOURCE"
+          test "$(git rev-parse "$BASE_SOURCE^{tree}")" = "$BASE_TREE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          diff -u <(printf '%s\n' godot/scripts/experimental_features.gd godot/scripts/skate_camera_rig.gd godot/scripts/descent_camera.gd | sort) <(git diff --name-only "$BASE_SOURCE" "$SOURCE" | sort)
+          diff -u <(printf '%s\n' godot/tests/skate_ready_operator_stress_qa.gd godot/tools/verify_skate_ready_operator_stress.py | sort) <(git diff --name-only "$SOURCE" "$QA_SOURCE" | sort)
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = 24c3b8b908a0d5326c2cb20ed65f1ee36d09e3b3
+          test "$(git hash-object godot/scripts/skate_camera_rig.gd)" = 412e41b24195bbd4afbbb4668f8b9daba7425d50
+          test "$(git hash-object godot/scripts/descent_camera.gd)" = a2874aa4ac37701bab1ab7c16b2bc50a7718f51e
+          test "$(git hash-object godot/tests/skate_ready_operator_stress_qa.gd)" = 57310730abc8684f4abb1f519de9f372da3ce052
+          test "$(git hash-object godot/tools/verify_skate_ready_operator_stress.py)" = 9ceda52b73c10c7686339e72c2ab6365164a8333
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/godot-ci/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/godot-ci/cache" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version | tee "$RAW/godot-version.txt"
+          grep -Fxq '4.8.stable.official.6b1d9928d' "$RAW/godot-version.txt"
+      - name: Exact full import and actual QA parser
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          if timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          if timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script res://tests/skate_ready_operator_stress_qa.gd > "$RAW/parser.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/parser.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser.log"
+          python3 -m py_compile godot/tools/verify_skate_ready_operator_stress.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Independent native X11 CPU Vulkan device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/skate-ready-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/packages.txt"
+      - name: Actual native initial and settled READY, first launch and later raster frames
+        timeout-minutes: 47
+        shell: bash
+        run: |
+          set -euo pipefail
+          D="$RAW/$KEY";P="$RUNNER_TEMP/skate-ready-native-$KEY"
+          mkdir -p "$D" "$P/data" "$P/config" "$P/cache"
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-starter-hard-clearance --irish-rolling-meadows --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-natural-banks --irish-meadow-render-lod-review --irish-meadow-water-art --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-distance-habitat-review --irish-starter-source-props --irish-starter-flat-cartons --irish-starter-ramp-shoulders --irish-far-geomorphology --irish-broad-field-habitat --irish-pasture-render-detail --no-irish-meadow-afternoon-review --irish-meadow-pool-riffle --irish-meadow-wetbed-review --irish-wildlife-pockets --irish-opengrass-renderer --skate-standoff-review --irish-opw-field-relief --irish-dense-habitat-corridors --irish-physical-woodland-corridors --no-impact-physics-clock-review)
+          if [[ "$ARM" = positive ]];then flags+=(--skate-ready-operator-review);else test "$ARM" = stock;fi
+          printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 2640 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$D/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script res://tests/skate_ready_operator_stress_qa.gd -- "${flags[@]}" --skate-arm=positive --standoff-arm=positive --ready-arm="$ARM" --skate-heading="$HEADING" --stress-kind="$KIND" --stress-stage=0 --stress-tire="$TIRE" --source-sha="$SOURCE" --capture-dir="$D" --trace="$D/actual.jsonl" --trace-stride=1 --native-capture > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$D/exit";test "$rc" = 0
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$D/run.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:|^FAIL ' "$D/run.log"
+      - name: Final exact tracked source and identity even on RED
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse HEAD~3)" = "$BASE_SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: skate-ready-raw-native-${{ matrix.key }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  aggregate:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v4-skate-ready-operator-stress-20261231'
+    needs: [route, native]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact aggregate source and verifier
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse HEAD~3)" = "$BASE_SOURCE"
+          test "$(git rev-parse "$BASE_SOURCE^{tree}")" = "$BASE_TREE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tools/verify_skate_ready_operator_stress.py)" = 9ceda52b73c10c7686339e72c2ab6365164a8333
+          echo "COLLECT=$RUNNER_TEMP/skate-ready-aggregate" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/skate-ready-aggregate"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: skate-ready-raw-*
+          path: ${{ runner.temp }}/skate-ready-input
+          merge-multiple: false
+      - name: Independent exact actual READY and launch camera safety, HUD and all catalog
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/skate-ready-input" "$COLLECT" <<'PY'
+          import pathlib,shutil,sys
+          p=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2])
+          for source in p.glob('*/*'):
+              if source.is_dir() and source.name.startswith(('career-','free-','native-')):
+                  target=out/source.name
+                  assert not target.exists(),str(target)
+                  shutil.copytree(source,target)
+          PY
+          python3 -c 'from PIL import Image' || (sudo apt-get update -q && sudo apt-get install -y python3-pil)
+          if python3 godot/tools/verify_skate_ready_operator_stress.py "$COLLECT" "$SOURCE" --require-all > "$COLLECT/ready-verification.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$COLLECT/ready-verification.exit";cat "$COLLECT/ready-verification.log"
+          test "$rc" = 0
+          test "$(find "$COLLECT" -mindepth 2 -maxdepth 2 -name exit | wc -l)" = 54
+          for exitfile in "$COLLECT"/*/exit;do test "$(cat "$exitfile")" = 0;done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: skate-ready-stress-aggregate
+          path: ${{ env.COLLECT }}
+          if-no-files-found: error
+          retention-days: 10
