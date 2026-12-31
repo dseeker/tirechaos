@@ -1,0 +1,322 @@
+name: Held Irish corrected photographic horizon native and Web comparison
+on:
+  push:
+    branches:
+      - godot/future-irish-clear-afternoon-horizon-native-web-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-irish-afternoon-horizon
+  cancel-in-progress: false
+env:
+  SOURCE: a3c807f44cdc6ab7bb6d23fdca93cbc9c61e2089
+  SOURCE_TREE: eccc71b124165f7e267f86cc7f0a8951010faf5b
+  QA_SOURCE: d1dae40e87370317cbe48d06c6fcb5d0af2ba9a5
+  QA_TREE: 2eeddcf845a092c77e98726755b51766dbc0c581
+  QA_WORKFLOW: .github/workflows/held-irish-afternoon-horizon-native-web-qa.yml
+jobs:
+  native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-clear-afternoon-horizon-native-web-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - name: Initialize exact held evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-irish-afternoon-$GITHUB_RUN_ID"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 6
+          persist-credentials: false
+      - name: Exact source and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-clear-afternoon-horizon-native-web-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$SOURCE^")" = 466319e0fdeb96f7c755dba17e71e3ce153ef735
+          test "$(git rev-parse "$SOURCE^^")" = b4b77d4f1b7fd9cf968c1d103be7e1cd9a595e05
+          test "$(git rev-parse "$SOURCE^^^")" = 125eda7c3a2a2714bc5d83d9ad358c98f3011347
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' .github/workflows/held-irish-afternoon-horizon-native-web-qa.yml godot/scripts/web_status.gd godot/tests/irish_meadow_afternoon_qa.gd godot/tools/test_irish_meadow_afternoon_web.py godot/tools/verify_irish_meadow_afternoon.py) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/scripts/mountain_world.gd)" = 6111c4b09692b87b9e00e5274437c5376eb019ab
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = ae9a89cbd1f5038bef9e8affd56344b24d95d7b6
+          test "$(git hash-object godot/tests/experimental_features_native_qa.gd)" = 8f5d7806493ba6816214058c0c2368c249bf2cff
+          test "$(git hash-object godot/tools/test_experimental_earned_career_web.py)" = 56725839a23da87e393ec0f75af74c39275e251b
+          test "$(git hash-object godot/tools/test_experimental_features_web.py)" = ac86932a9813df4e5205b9c7886cef2edf54d1b6
+          test "$(git hash-object godot/assets/ASSET-SOURCES.md)" = a6a95892e9195564bc96a21d99c805d6dabaa98c
+          test "$(git hash-object godot/assets/skies/rustig_koppie_puresky.hdr.import)" = d4e71285984d7f2764f34ef30d7054b5fe8399de
+          test "$(git hash-object godot/docs/IRISH-CLEAR-AFTERNOON-ART-REVIEW.md)" = 084b562f3e8ae8e33fdcd6b8170725e57b1d7c7a
+          test "$(git hash-object godot/assets/skies/rustig_koppie_puresky.hdr)" = 37842b95a50490f43ca15a6be0a9c7e53da8582b
+          test "$(git hash-object godot/tools/build_web.py)" = 4bd9e15da0150dde63e399fa1520a92115340130
+          test "$(git hash-object godot/shaders/irish_afternoon_horizon.gdshader)" = c24132507c939292958e0bf0df54ac8b6ce61a2c
+          test "$(git hash-object godot/shaders/irish_afternoon_horizon.gdshader.uid)" = e90665a2e8c9df664f2a0e483c8abffd3f51799e
+          test "$(git hash-object godot/scripts/web_status.gd)" = 58d218010a3d665d17a489dffbbecc4ac3d76035
+          test "$(git hash-object godot/tests/irish_meadow_afternoon_qa.gd)" = 26c81cb3ba544618d3aab73bb94665134ad2483c
+          test "$(git hash-object godot/tools/verify_irish_meadow_afternoon.py)" = 464dab6d6cedefe4f09f66194fdd9966abd6d1e2
+          test "$(git hash-object godot/tools/test_irish_meadow_afternoon_web.py)" = 5e7631d322a2e80a7152d64c7bdd898f114a96f9
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Native X11 and independent CPU Vulkan device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/plush-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/packages.txt"
+      - name: Clean exact full source import and QA parsers
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 360 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          for f in tests/irish_meadow_afternoon_qa.gd scripts/web_status.gd;do
+            log="$RAW/parser-$(basename "$f").log"
+            if timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://$f" > "$log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" >> "$RAW/parser-exit.txt";test "$rc" = 0
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_meadow_afternoon.py godot/tools/test_irish_meadow_afternoon_web.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual original source READY/launch headless and exact solver parity
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          failed=0
+          for arm in stock positive negative;do
+            P="$RUNNER_TEMP/afternoon-headless-$arm";D="$RAW/headless/$arm";mkdir -p "$P/data" "$P/config" "$P/cache" "$D"
+            flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --irish-rolling-meadows --irish-starter-hard-clearance --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-living-meadow --skate-handheld-review --irish-meadow-water-art --irish-meadow-render-lod-review)
+            case "$arm" in
+              positive) flags+=(--irish-meadow-afternoon-review);;
+              negative) flags+=(--irish-meadow-afternoon-review --no-irish-meadow-afternoon-review);;
+            esac
+            printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+            if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 260 "$GODOT_CI_BIN/godot" --headless --path godot --audio-driver Dummy --fixed-fps 120 --script res://tests/irish_meadow_afternoon_qa.gd -- "${flags[@]}" --capture-dir="$D" --source-sha="$SOURCE" --afternoon-arm="$arm" > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$D/exit"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:|^FAIL ' "$D/run.log";then failed=1;fi
+          done
+          test "$failed" = 0
+      - name: Fresh actual native matched READY, run and two wide landscape views
+        timeout-minutes: 38
+        shell: bash
+        run: |
+          set -euo pipefail
+          failed=0
+          for arm in stock positive negative;do
+            P="$RUNNER_TEMP/afternoon-native-$arm";D="$RAW/native/$arm";mkdir -p "$P/data" "$P/config" "$P/cache" "$D"
+            flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --irish-rolling-meadows --irish-starter-hard-clearance --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-living-meadow --skate-handheld-review --irish-meadow-water-art --irish-meadow-render-lod-review)
+            case "$arm" in
+              positive) flags+=(--irish-meadow-afternoon-review);;
+              negative) flags+=(--irish-meadow-afternoon-review --no-irish-meadow-afternoon-review);;
+            esac
+            printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+            if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 680 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$D/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/irish_meadow_afternoon_qa.gd -- "${flags[@]}" --capture-dir="$D" --source-sha="$SOURCE" --afternoon-arm="$arm" > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$D/exit"
+            if [[ "$rc" != 0 ]] || ! grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$D/run.log" || grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:|^FAIL ' "$D/run.log";then failed=1;fi
+          done
+          test "$failed" = 0
+      - name: Independent actual source, exact solver and matched native contrast raster
+        if: always()
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 godot/tools/verify_irish_meadow_afternoon.py "$RAW" "$SOURCE" 2>&1 | tee "$RAW/independent.log"
+      - name: Final exact tracked source, even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-afternoon-horizon-native-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  web:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-clear-afternoon-horizon-native-web-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - name: Initialize exact held evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-irish-afternoon-$GITHUB_RUN_ID"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 6
+          persist-credentials: false
+      - name: Exact source and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-clear-afternoon-horizon-native-web-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$SOURCE^")" = 466319e0fdeb96f7c755dba17e71e3ce153ef735
+          test "$(git rev-parse "$SOURCE^^")" = b4b77d4f1b7fd9cf968c1d103be7e1cd9a595e05
+          test "$(git rev-parse "$SOURCE^^^")" = 125eda7c3a2a2714bc5d83d9ad358c98f3011347
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' .github/workflows/held-irish-afternoon-horizon-native-web-qa.yml godot/scripts/web_status.gd godot/tests/irish_meadow_afternoon_qa.gd godot/tools/test_irish_meadow_afternoon_web.py godot/tools/verify_irish_meadow_afternoon.py) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/scripts/mountain_world.gd)" = 6111c4b09692b87b9e00e5274437c5376eb019ab
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = ae9a89cbd1f5038bef9e8affd56344b24d95d7b6
+          test "$(git hash-object godot/tests/experimental_features_native_qa.gd)" = 8f5d7806493ba6816214058c0c2368c249bf2cff
+          test "$(git hash-object godot/tools/test_experimental_earned_career_web.py)" = 56725839a23da87e393ec0f75af74c39275e251b
+          test "$(git hash-object godot/tools/test_experimental_features_web.py)" = ac86932a9813df4e5205b9c7886cef2edf54d1b6
+          test "$(git hash-object godot/assets/ASSET-SOURCES.md)" = a6a95892e9195564bc96a21d99c805d6dabaa98c
+          test "$(git hash-object godot/assets/skies/rustig_koppie_puresky.hdr.import)" = d4e71285984d7f2764f34ef30d7054b5fe8399de
+          test "$(git hash-object godot/docs/IRISH-CLEAR-AFTERNOON-ART-REVIEW.md)" = 084b562f3e8ae8e33fdcd6b8170725e57b1d7c7a
+          test "$(git hash-object godot/assets/skies/rustig_koppie_puresky.hdr)" = 37842b95a50490f43ca15a6be0a9c7e53da8582b
+          test "$(git hash-object godot/tools/build_web.py)" = 4bd9e15da0150dde63e399fa1520a92115340130
+          test "$(git hash-object godot/shaders/irish_afternoon_horizon.gdshader)" = c24132507c939292958e0bf0df54ac8b6ce61a2c
+          test "$(git hash-object godot/shaders/irish_afternoon_horizon.gdshader.uid)" = e90665a2e8c9df664f2a0e483c8abffd3f51799e
+          test "$(git hash-object godot/scripts/web_status.gd)" = 58d218010a3d665d17a489dffbbecc4ac3d76035
+          test "$(git hash-object godot/tests/irish_meadow_afternoon_qa.gd)" = 26c81cb3ba544618d3aab73bb94665134ad2483c
+          test "$(git hash-object godot/tools/verify_irish_meadow_afternoon.py)" = 464dab6d6cedefe4f09f66194fdd9966abd6d1e2
+          test "$(git hash-object godot/tools/test_irish_meadow_afternoon_web.py)" = 5e7631d322a2e80a7152d64c7bdd898f114a96f9
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Actual exact source staged Web export
+        timeout-minutes: 25
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/afternoon-web-stage";DIST="$RUNNER_TEMP/afternoon-web-dist"
+          echo "STAGE=$STAGE" >> "$GITHUB_ENV"
+          echo "DIST=$DIST" >> "$GITHUB_ENV"
+          python3 godot/tools/build_web.py --godot "$GODOT_CI_BIN/godot" --world-preview --stage-dir "$STAGE" --output "$DIST" 2>&1 | tee "$RAW/web-build.log"
+          cp "$DIST/build-manifest.json" "$RAW/build-manifest.json"
+          test "$(git hash-object "$STAGE/assets/skies/rustig_koppie_puresky.hdr")" = 37842b95a50490f43ca15a6be0a9c7e53da8582b
+          grep -Fx 'process/size_limit=0' "$STAGE/assets/skies/rustig_koppie_puresky.hdr.import"
+          grep -Fx 'compress/mode=0' "$STAGE/assets/skies/rustig_koppie_puresky.hdr.import"
+          cp "$STAGE/assets/skies/rustig_koppie_puresky.hdr.import" "$RAW/actual-hdr.import"
+          sha256sum "$DIST/index.pck" "$DIST/index.wasm" "$DIST/index.js" "$DIST/index.html" > "$RAW/pack.sha256"
+          test -z "$(git diff --name-only HEAD)"
+      - name: Exact actual Web import source pixels
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/afternoon-hdr-witness.gd" <<'GDSCRIPT'
+          extends SceneTree
+          func _initialize()->void:
+           var path:="res://assets/skies/rustig_koppie_puresky.hdr"
+           var original:=Image.load_from_file(path)
+           var tex:=load(path) as Texture2D
+           var imported:=tex.get_image()
+           if imported.is_compressed():imported.decompress()
+           var ok:=original.get_size()==Vector2i(2048,1024) and imported.get_size()==original.get_size() and imported.get_format()==original.get_format() and imported.get_data()==original.get_data()
+           print("ACTUAL HDR SOURCE IMPORT EXACT ",ok," SIZE ", imported.get_size())
+           quit(0 if ok else 1)
+          GDSCRIPT
+          "$GODOT_CI_BIN/godot" --headless --path "$STAGE" --script "$RUNNER_TEMP/afternoon-hdr-witness.gd" 2>&1 | tee "$RAW/actual-hdr-readback.log"
+          grep -F 'ACTUAL HDR SOURCE IMPORT EXACT true SIZE (2048, 1024)' "$RAW/actual-hdr-readback.log"
+      - name: Install actual browser QA dependencies
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/afternoon-web-venv"
+          "$RUNNER_TEMP/afternoon-web-venv/bin/pip" install playwright==1.62.0 Pillow==11.3.0
+          if ! command -v google-chrome && ! command -v chromium;then "$RUNNER_TEMP/afternoon-web-venv/bin/python" -m playwright install chromium;fi
+          (google-chrome --version || chromium --version || true) > "$RAW/browser-version.txt"
+      - name: Actual exported browser three matched READY and solver runs
+        timeout-minutes: 30
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RAW/browser"
+          "$RUNNER_TEMP/afternoon-web-venv/bin/python" godot/tools/test_irish_meadow_afternoon_web.py "$DIST" "$RAW/browser" 2>&1 | tee "$RAW/browser-run.log"
+          sha256sum -c "$RAW/pack.sha256"
+      - name: Final exact tracked source, even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-afternoon-horizon-web-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
