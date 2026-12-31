@@ -37,7 +37,8 @@ func _near_any_water(origin:Vector2)->bool:
 	return false
 func _wet_neighbor(p:Vector2)->Dictionary:
 	var height:float=world.surface_fx_height(p.x,p.y)
-	for radius:float in [.8,1.4,2.2,3.0,3.5]:
+	## 0.5mm interior margin avoids native float32 root transform drift exceeding the precise 3.5m validity limit.
+	for radius:float in [.8,1.4,2.2,3.0,3.4995]:
 		var best:Dictionary={}
 		for i in 12:
 			var q:=p+Vector2.from_angle(float(i)*TAU/12.0)*radius
