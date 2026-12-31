@@ -26,6 +26,14 @@ var actual_root_coverage:=0.0
 var selected_crown_coverage:=0.0
 var selected_field_types:Dictionary={}
 var selected_component_cells:=0
+var source_canopy_review:=false
+var source_core_pixels:Dictionary={}
+var support_rows_by_tile:Dictionary={}
+var dry_support_candidates:=0
+var actual_support_roots:=0
+var actual_source_footprint_eligible:=0
+var actual_source_footprint_covered:=0
+var actual_source_footprint_coverage:=0.0
 
 func _sha(data:PackedByteArray)->String:
 	var ctx:=HashingContext.new();ctx.start(HashingContext.HASH_SHA256);ctx.update(data);return ctx.finish().hex_encode()
@@ -36,6 +44,7 @@ func _read(name:String,length:int,compressed_sha:String,raw_sha:String)->PackedB
 	return result if result.size()==length and _sha(result)==raw_sha else PackedByteArray()
 func configure(land:Node3D,actual_field:RefCounted,build_geometry:bool=true)->bool:
 	world=land;field=actual_field
+	source_canopy_review=ExperimentalFeatures.runtime_requested(&"irish_mapped_hedge_canopy_review") and ExperimentalFeatures.unavailable_reason(&"irish_mapped_hedge_canopy_review").is_empty()
 	if not ExperimentalFeatures.runtime_requested(ID) or not ExperimentalFeatures.unavailable_reason(ID).is_empty():return false
 	classes=_read("classes.bin",345600,"686dee0dd1688e40e8f82e554213e40095133925969e0a9f33f3d7f614f81e87",RAW_CLASS_SHA)
 	roots=_read("hedge_roots.bin",34755,"b62f06df9fd4a4674da9f674b8e6b003cbf10387d78dfed3d563586a821190bb",RAW_ROOT_SHA)
@@ -44,6 +53,7 @@ func configure(land:Node3D,actual_field:RefCounted,build_geometry:bool=true)->bo
 	for offset in range(0,roots.size(),5):
 		var cell:=Vector2i(roots.decode_u16(offset),roots.decode_u16(offset+2))
 		if _class_cell(cell)!=5:return false
+		if build_geometry and source_canopy_review:source_core_pixels[cell]=int(roots[offset+4])
 	if build_geometry:
 		for offset in range(0,roots.size(),5):
 			var cell:=Vector2i(roots.decode_u16(offset),roots.decode_u16(offset+2));var p:=_point(cell)
@@ -53,8 +63,35 @@ func configure(land:Node3D,actual_field:RefCounted,build_geometry:bool=true)->bo
 			if not rows_by_tile.has(key):rows_by_tile[key]=[]
 			rows_by_tile[key].append({"cell":cell,"p":p,"scale":rng.randf_range(.43,.58),"yaw":float(roots[offset+4])*PI/255.0+rng.randf_range(-.25,.25)})
 			eligible_cells[cell]=p;dry_eligible_roots+=1
+		if source_canopy_review:_prepare_source_canopy()
 	source_ok=true
 	return true
+func _prepare_source_canopy()->void:
+	# True classified footprint adjacent to the source skeleton; no off-class
+	# generated hedge rows, no separate physical trees. Choose irregular
+	# habitat clumps based on actual local source width and deterministic seed.
+	var vigor:=FastNoiseLite.new();vigor.seed=416723;vigor.frequency=.026;vigor.fractal_octaves=3
+	for z in HEIGHT:
+		for x in WIDTH:
+			var cell:=Vector2i(x,z)
+			if _class_cell(cell)!=5 or source_core_pixels.has(cell):continue
+			var neighbor_count:=0;var axis:=-1
+			for i in range(-1,2):
+				for j in range(-1,2):
+					var q:=cell+Vector2i(i,j)
+					if _class_cell(q)==5:neighbor_count+=1
+					if axis<0 and source_core_pixels.has(q):axis=int(source_core_pixels[q])
+			if neighbor_count<4 or axis<0:continue
+			var p:=_point(cell)
+			if not _dry(p):continue
+			var rng:=RandomNumberGenerator.new();rng.seed=612731+cell.x*73856093+cell.y*19349663
+			var probability:=clampf(.55+vigor.get_noise_2d(p.x,p.y)*.27,0.28,.78)
+			if rng.randf()>probability:continue
+			var key:=_key(p)
+			if not support_rows_by_tile.has(key):support_rows_by_tile[key]=[]
+			support_rows_by_tile[key].append({"cell":cell,"p":p,"scale":rng.randf_range(.35,.52),"yaw":float(axis)*PI/255.0+rng.randf_range(-.42,.42)})
+			dry_support_candidates+=1
+
 func _key(p:Vector2)->Vector2i:return Vector2i(floori(p.x/CELL),floori(p.y/CELL))
 func _point(cell:Vector2i)->Vector2:return MINIMUM+(Vector2(cell)+Vector2(.5,.5))*2.0
 func _cell(p:Vector2)->Vector2i:return Vector2i(floori((p.x-MINIMUM.x)*.5),floori((p.y-MINIMUM.y)*.5))
@@ -94,12 +131,22 @@ func append(key:Vector2i,rows:Array[Dictionary],mosaic:Node3D)->void:
 		if kind<1 or not _dry(p) or world.surface_kind(p.x,p.y)!="GRASS":continue
 		var before:=rows.size();mosaic._append(rows,p,3,rng.randf_range(.55,1.08),rng.randf()*TAU,false,false)
 		if rows.size()>before:rows[-1]["mapped_field_type"]=kind
+func append_support(key:Vector2i,rows:Array[Dictionary],mosaic:Node3D)->void:
+	if not source_canopy_review:return
+	# The broad owner invokes this after original source, field-interior,
+	# bank and existing-tree understorey rows, preserving every old root.
+	for row in support_rows_by_tile.get(key,[]):
+		var before:=rows.size();mosaic._append(rows,row.p,0,row.scale,row.yaw,false,true)
+		if rows.size()>before:rows[-1]["corridor"]=true;rows[-1]["mapped_hedge_support_cell"]=row.cell
+
 func measure_selected(selections:Dictionary)->void:
-	var chosen:Dictionary={};var selected:Dictionary={}
+	var chosen:Dictionary={};var selected:Dictionary={};var companion:Dictionary={}
 	for rows in selections.values():
 		for row in rows:
 			if row.has("mapped_field_type"):
 				var kind:=str(row.mapped_field_type);selected_field_types[kind]=int(selected_field_types.get(kind,0))+1
+			if row.has("mapped_hedge_support_cell"):
+				companion[row.mapped_hedge_support_cell]={"p":row.p,"radius":float(row.radius)}
 			if not row.has("mapped_hedge_cell"):continue
 			var cell:Vector2i=row.mapped_hedge_cell;chosen[cell]=float(row.radius);selected[cell]=row.p
 	selected_roots=chosen.size();actual_root_coverage=float(selected_roots)/maxf(1.0,dry_eligible_roots)
@@ -121,5 +168,24 @@ func measure_selected(selections:Dictionary)->void:
 		if has_neighbor:actual_source_neighbor_roots+=1
 	selected_crown_coverage=float(covered)/maxf(1.0,dry_eligible_roots)
 	selected_component_cells=selections.size()
+	if source_canopy_review:
+		actual_support_roots=companion.size()
+		# Geometric footprint occupancy of exact classified source pixels.
+		# Reflects source root canopy bounds, not a pixel/shadow claim.
+		for z in HEIGHT:
+			for x in WIDTH:
+				var cell:=Vector2i(x,z)
+				if _class_cell(cell)!=5:continue
+				var p:=_point(cell)
+				if not _dry(p):continue
+				actual_source_footprint_eligible+=1
+				var has_cover:=false
+				for i in range(-2,3):
+					for j in range(-2,3):
+						var q:=cell+Vector2i(i,j)
+						if chosen.has(q) and p.distance_to(selected[q])<=float(chosen[q]):has_cover=true
+						if companion.has(q) and p.distance_to(companion[q].p)<=float(companion[q].radius):has_cover=true
+				if has_cover:actual_source_footprint_covered+=1
+		actual_source_footprint_coverage=float(actual_source_footprint_covered)/maxf(1.0,actual_source_footprint_eligible)
 func snapshot()->Dictionary:
-	return {"source_ok":source_ok,"source":"Tailte Éireann / EPA National Land Cover 2018 CC BY4.0, Wicklow crop E722040-723480 N709640-710600","class_raw_sha256":RAW_CLASS_SHA,"root_raw_sha256":RAW_ROOT_SHA,"source_cells":345600,"source_hedge_pixels":14880,"source_hedge_centers":6951,"source_hedge_components":74,"planned_roots":planned_roots,"actual_dry_eligible_roots":dry_eligible_roots,"actual_selected_roots":selected_roots,"actual_source_neighbor_roots":actual_source_neighbor_roots,"retained_eligible_root_fraction":actual_root_coverage,"retained_eligible_geometric_crown_fraction":selected_crown_coverage,"actual_selected_field_types":selected_field_types,"allocated_tiles":selected_component_cells,"physics_or_score_writes":0,"terrain_source_switch":false}
+	return {"source_ok":source_ok,"source":"Tailte Éireann / EPA National Land Cover 2018 CC BY4.0, Wicklow crop E722040-723480 N709640-710600","class_raw_sha256":RAW_CLASS_SHA,"root_raw_sha256":RAW_ROOT_SHA,"source_cells":345600,"source_hedge_pixels":14880,"source_hedge_centers":6951,"source_hedge_components":74,"planned_roots":planned_roots,"actual_dry_eligible_roots":dry_eligible_roots,"actual_selected_roots":selected_roots,"actual_source_neighbor_roots":actual_source_neighbor_roots,"retained_eligible_root_fraction":actual_root_coverage,"retained_eligible_geometric_crown_fraction":selected_crown_coverage,"actual_selected_field_types":selected_field_types,"allocated_tiles":selected_component_cells,"physics_or_score_writes":0,"terrain_source_switch":false,"source_canopy_review":source_canopy_review,"dry_source_support_candidates":dry_support_candidates,"actual_selected_source_support_roots":actual_support_roots,"actual_class5_footprint_eligible_pixels":actual_source_footprint_eligible,"actual_class5_footprint_covered_pixels":actual_source_footprint_covered,"actual_class5_geometric_footprint_coverage":actual_source_footprint_coverage}

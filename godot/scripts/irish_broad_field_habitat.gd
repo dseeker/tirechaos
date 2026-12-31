@@ -175,6 +175,7 @@ func extend(key:Vector2i,rows:Array[Dictionary])->void:
 	if is_instance_valid(field_patchwork):field_patchwork.append(key,rows,mosaic)
 	else:_edge_extension(key,rows,rng)
 	_existing_tree_understorey(key,rows,rng)
+	if is_instance_valid(mapped_field):mapped_field.append_support(key,rows,mosaic)
 
 func build_all()->void:
 	if not source_ok:return
@@ -229,20 +230,30 @@ func build_all()->void:
 		selected.assign(selections[key]);_make_far_tile(key,selected)
 
 func _build_mapped_selection()->void:
-	var selections:Dictionary={};var secondary:Dictionary={};var count:=0;var triangles:=0;var rounds:=0
+	var selections:Dictionary={};var secondary:Dictionary={};var support:Dictionary={};var count:=0;var triangles:=0;var rounds:=0;var support_rounds:=0
 	for key:Vector2i in plans:
-		selections[key]=[];secondary[key]=[]
+		selections[key]=[];secondary[key]=[];support[key]=[]
 		for row in plans[key]:
 			if row.has("mapped_hedge_cell"):
 				var tri:int=far_model_tris[row.id]
 				if count>=max_far_plants or triangles+tri>max_far_triangles:continue
 				selections[key].append(row);count+=1;triangles+=tri
+			elif row.has("mapped_hedge_support_cell"):support[key].append(row)
 			else:secondary[key].append(row)
-		rounds=maxi(rounds,secondary[key].size())
+		rounds=maxi(rounds,secondary[key].size());support_rounds=maxi(support_rounds,support[key].size())
 	for i in rounds:
 		for key:Vector2i in secondary:
 			if i>=secondary[key].size():continue
 			var row:Dictionary=secondary[key][i];var tri:int=far_model_tris[row.id]
+			if count>=max_far_plants or triangles+tri>max_far_triangles:continue
+			selections[key].append(row);count+=1;triangles+=tri
+	# The original exact core and all other original accepted roots keep
+	# first allocation priority. Added source footprint plants only use spare
+	# explicit whole-map capacity so the user does not lose original flora.
+	for i in support_rounds:
+		for key:Vector2i in support:
+			if i>=support[key].size():continue
+			var row:Dictionary=support[key][i];var tri:int=far_model_tris[row.id]
 			if count>=max_far_plants or triangles+tri>max_far_triangles:continue
 			selections[key].append(row);count+=1;triangles+=tri
 	_measure_dense_selection(selections);mapped_field.measure_selected(selections)
