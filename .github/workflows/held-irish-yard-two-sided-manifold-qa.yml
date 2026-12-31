@@ -1,0 +1,322 @@
+name: Held exact Irish two-sided source manifold forensic diagnostic
+# Inactive source-only workflow. Unique reviewed activation only.
+on:
+  push:
+    branches:
+      - godot/qa-irish-yard-two-sided-manifold-20261231
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: held-irish-yard-two-sided-manifold
+  cancel-in-progress: false
+env:
+  RUNTIME: b4e8191bb84c956b51c0b7fb8e20f8d882f215f5
+  RUNTIME_TREE: 59e27cc88d4a386f58ba905ce57b1c75cb716f3f
+  QA_SOURCE: 7a776ace427ac5986e47f91c0d666d127255f94d
+  QA_TREE: ad0639a69bb9827989eea5c9475bfa1198b314ea
+  QA_WORKFLOW: .github/workflows/held-irish-yard-two-sided-manifold-qa.yml
+  RUNTIME_CAREER_BLOB: 4a0b311c77ba812e2ab946de1847e0f9106fb6cb
+  RUNTIME_TIRE_BLOB: dbcec11e4095a37a8b3df551e465e042190e90f9
+  RUNTIME_YIELDING_BLOB: 70e90066ccf2e5b9e90f09990be1f91db4cbdc49
+  RUNTIME_PROPS_BLOB: 5dd3793b2a7a162bc18b12543e12c0e543f8a0ca
+  QA_FIXTURE_BLOB: c66055bf868cb6782f50036e42c673b3078f60b3
+  QA_VERIFY_BLOB: 591c78af4d00d8f95b5cd3c87217792b84895970
+  QA_DOC_BLOB: 898bd7ff8b3829824bc836cd4b3aa7a2589d9448
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  arm:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/qa-irish-yard-two-sided-manifold-20261231' && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [group_a, group_b, group_c]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ARM: ${{ matrix.group }}
+    steps:
+      - name: Initialize exact independent arm evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/irish-first-run-matrix-$GITHUB_RUN_ID-$ARM"
+          mkdir -p "$EVIDENCE"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/irish-first-run-editor-$ARM/bin" >> "$GITHUB_ENV"
+          printf '{"run":"%s","attempt":"%s","ref":"%s","workflow":"%s","runtime":"%s","runtime_tree":"%s","qa":"%s","qa_tree":"%s","arm":"%s","native_raster_proven":false,"public_media_eligible":false}\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" "$RUNTIME" "$RUNTIME_TREE" "$QA_SOURCE" "$QA_TREE" "$ARM" > "$EVIDENCE/identity.json"
+      - name: Checkout exact held workflow child
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Verify exact runtime parent and QA-only changes, full tracked source bytes
+        shell: bash
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          exec > >(tee "$EVIDENCE/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/qa-irish-yard-two-sided-manifold-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse HEAD~2)" = "$RUNTIME"
+          test "$(git rev-parse "$RUNTIME^{tree}")" = "$RUNTIME_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          diff -u <(printf '%s\n' docs/IRISH-YARD-TWO-SIDED-MANIFOLD-QA.md godot/tests/irish_yard_two_sided_manifold_qa.gd godot/tools/verify_irish_yard_two_sided_manifold.py | sort) <(git diff --name-only "$RUNTIME" "$QA_SOURCE" | sort)
+          for spec in "godot/tests/irish_yard_two_sided_manifold_qa.gd:$QA_FIXTURE_BLOB" "godot/tools/verify_irish_yard_two_sided_manifold.py:$QA_VERIFY_BLOB" "docs/IRISH-YARD-TWO-SIDED-MANIFOLD-QA.md:$QA_DOC_BLOB";do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git rev-parse "$QA_SOURCE:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          for spec in "godot/scripts/career_runtime.gd:$RUNTIME_CAREER_BLOB" "godot/scripts/tire_deformable_body.gd:$RUNTIME_TIRE_BLOB" "godot/scripts/irish_yielding_prop.gd:$RUNTIME_YIELDING_BLOB" "godot/scripts/irish_starter_source_props.gd:$RUNTIME_PROPS_BLOB";do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git rev-parse "$RUNTIME:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          test -z "$(git status --porcelain --untracked-files=all)"
+          python3 - <<'PY'
+          import ast,pathlib
+          for name in ('verify_irish_yard_two_sided_manifold.py',):ast.parse((pathlib.Path('godot/tools')/name).read_text())
+          PY
+          cat > "$EVIDENCE/rehash-source.py" <<'PY'
+          import hashlib,json,pathlib,subprocess,sys
+          root=pathlib.Path('.').resolve(); dest=pathlib.Path(sys.argv[1])
+          rows=[];bad=[]
+          for record in subprocess.check_output(['git','ls-tree','-rz','--full-tree','HEAD']).split(b'\0'):
+              if not record:continue
+              meta,raw=record.split(b'\t',1);mode,kind,expected=meta.decode().split();name=raw.decode()
+              path=root/name
+              assert kind=='blob' and mode in ('100644','100755') and path.is_file() and not path.is_symlink(),name
+              size=path.stat().st_size
+              git_hash=hashlib.sha1(b'blob '+str(size).encode()+b'\0');sha=hashlib.sha256()
+              with path.open('rb') as f:
+                  for chunk in iter(lambda:f.read(1024*1024),b''):git_hash.update(chunk);sha.update(chunk)
+              actual=git_hash.hexdigest()
+              rows.append({'path':name,'mode':mode,'expected_git_blob':expected,'actual_git_blob':actual,'bytes':size,'sha256':sha.hexdigest()})
+              if actual!=expected:bad.append(name)
+          dest.write_text(json.dumps(rows,sort_keys=True,separators=(',',':'))+'\n')
+          print('actual tracked source files',len(rows),'bytes',sum(r['bytes'] for r in rows),'mismatches',bad)
+          assert not bad,bad
+          PY
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-pre.json"
+          sha256sum "$EVIDENCE/source-pre.json" | tee "$EVIDENCE/source-pre.sha256"
+      - name: Install exact official pinned Godot editor
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p "$GODOT_CI_BIN"
+          work="$RUNNER_TEMP/irish-first-run-engine-download-$ARM"
+          mkdir -p "$work"
+          cd "$work"
+          archive=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$archive" -o "$archive"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip' | sha256sum -c | tee "$EVIDENCE/editor-archive-sha256.log"
+          unzip -tq "$archive"
+          unzip -q "$archive"
+          install -m755 Godot_v4.8-stable_linux.x86_64 "$GODOT_CI_BIN/godot"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$EVIDENCE/engine-executable-sha256.log"
+          "$GODOT_CI_BIN/godot" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+      - name: Clean exact import, actual root parser and strict source guard
+        id: imported
+        shell: bash
+        timeout-minutes: 14
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/irish-first-run-import-$ARM"
+          mkdir -m 700 "$profile"
+          mkdir -m 700 "$profile"/{home,data,config,cache,runtime,state}
+          export HOME="$profile/home" XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" XDG_STATE_HOME="$profile/state"
+          timeout --kill-after=10 660 "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee "$EVIDENCE/import.log"
+          git diff --binary HEAD -- > "$EVIDENCE/post-import-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/post-import-staged.patch"
+          git status --porcelain --untracked-files=all > "$EVIDENCE/post-import-status.txt"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-post-import.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-post-import.json"
+          test ! -s "$EVIDENCE/post-import-tracked.patch"
+          test ! -s "$EVIDENCE/post-import-staged.patch"
+          if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log";then exit 1;fi
+          for driver in irish_yard_two_sided_manifold_qa;do
+            timeout --kill-after=5 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://tests/$driver.gd" 2>&1 | tee "$EVIDENCE/parse-$driver.log"
+            if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/parse-$driver.log";then exit 1;fi
+          done
+      - name: Three exact independent fresh actual forensic cases per group
+        if: always() && steps.imported.outcome == 'success'
+        shell: bash
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          fail=0
+          case "$ARM" in
+            group_a) cases=(empty_pail/adult_bike/default football/child_bike/mid orchard_apple/child_bike/default);;
+            group_b) cases=(orchard_apple/adult_bike/mid paper_cup/child_bike/mid enamel_cup/child_bike/mid);;
+            group_c) cases=(watering_can/adult_bike/default football/child_bike/default farm_lath/adult_bike/default);;
+            *) exit 2;;
+          esac
+          for item in "${cases[@]}";do
+            IFS=/ read -r recipe tire speed <<< "$item"
+            dir="$EVIDENCE/$recipe/$tire/$speed"
+            profile="$RUNNER_TEMP/irish-yielding-prop-qa-$recipe-$tire-$speed-$GITHUB_RUN_ID"
+            mkdir -p "$dir"
+            test ! -e "$profile"
+            mkdir -m700 "$profile"
+            mkdir -m700 "$profile"/{home,data,config,cache,runtime,state}
+            find "$profile" -type f -print > "$dir/profile-before-files.txt"
+            test ! -s "$dir/profile-before-files.txt"
+            cmd=("$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_yard_two_sided_manifold_qa.gd -- --irish-yielding-props-review --irish-starter-source-props "--irish-yielding-recipe=$recipe" "--irish-yielding-tire=$tire" "--irish-yielding-speed=$speed")
+            printf '%q ' "${cmd[@]}" > "$dir/command.txt";printf '\n' >> "$dir/command.txt"
+            set +e
+            IRISH_YIELDING_PROP_ISOLATED=1 HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" XDG_STATE_HOME="$profile/state" timeout --signal=INT --kill-after=10 180 "${cmd[@]}" > "$dir/run.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" > "$dir/exit"
+            mapfile -d '' -t files < <(find "$profile/data" -type f -name irish-yard-forensic-witness.json -print0)
+            if [[ "${#files[@]}" = 1 ]];then cp -- "${files[0]}" "$dir/irish-yard-forensic-witness.json";else fail=1;fi
+            find "$profile/data" -type f -print0 | sort -z | xargs -0 -r sha256sum > "$dir/profile-after-files.txt"
+            if find "$profile/data" -type f \( -name descent_career_v2.cfg -o -name tirechaos-settings.cfg \) -print -quit | grep -q .;then fail=1;fi
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script|Invalid call\.|Invalid access to property' "$dir/run.log";then fail=1;fi
+            echo "Actual $recipe $tire $speed rc=$rc"
+          done
+          exit "$fail"
+      - name: Strict final source manifest after every route
+        if: always()
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$EVIDENCE/final-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$RUNTIME"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-final.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-final.json"
+          test ! -s "$EVIDENCE/final-tracked.patch"
+          test ! -s "$EVIDENCE/final-staged.patch"
+      - name: Preserve every actual raw solver state and exact source evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: irish-yard-manifold-${{ matrix.group }}
+          path: ${{ env.EVIDENCE }}/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
+  independent:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/qa-irish-yard-two-sided-manifold-20261231' && github.run_attempt == 1
+    needs: arm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Initialize independent comparison
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/irish-first-run-aggregate-$GITHUB_RUN_ID"
+          mkdir -p "$base"/{arms,summary}
+          echo "ARTIFACT_ROOT=$base/arms" >> "$GITHUB_ENV"
+          echo "AGGREGATE_SUMMARY=$base/summary" >> "$GITHUB_ENV"
+      - name: Checkout exact trusted verifier source only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Guard actual independent verifier identity
+        id: aggregate_guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$RUNTIME"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$RUNTIME^{tree}")" = "$RUNTIME_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tools/verify_irish_yard_two_sided_manifold.py)" = "$QA_VERIFY_BLOB"
+      - name: Download exact same-run raw matrix artifacts (not executable source)
+        if: always()
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: irish-yard-manifold-*
+          path: ${{ env.ARTIFACT_ROOT }}
+          merge-multiple: false
+      - name: Download exact earlier same-source diversity raw baseline (data only)
+        if: always()
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          repository: dseeker/tirechaos
+          run-id: 53021111479
+          pattern: irish-yard-diversity-*
+          path: ${{ env.ARTIFACT_ROOT }}/baseline
+          merge-multiple: false
+      - name: Independently verify actual per-side manifold diagnosis and prior raw trajectory
+        if: always() && steps.aggregate_guard.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$AGGREGATE_SUMMARY"/{matrix,baseline}
+          python3 - "$ARTIFACT_ROOT" "$AGGREGATE_SUMMARY/matrix" "$AGGREGATE_SUMMARY/baseline" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_REF" "$RUNTIME" "$RUNTIME_TREE" "$QA_SOURCE" "$QA_TREE" > "$AGGREGATE_SUMMARY/same-run-identity.log" 2>&1 <<'PY'
+          import json,pathlib,sys,shutil
+          root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2]);baseline=pathlib.Path(sys.argv[3]);manifest=None;old_manifest=None
+          cases={"group_a":("empty_pail/adult_bike/default","football/child_bike/mid","orchard_apple/child_bike/default"),"group_b":("orchard_apple/adult_bike/mid","paper_cup/child_bike/mid","enamel_cup/child_bike/mid"),"group_c":("watering_can/adult_bike/default","football/child_bike/default","farm_lath/adult_bike/default")}
+          def guard(b):
+              pre=(b/"source-pre.json").read_bytes()
+              assert pre==(b/"source-post-import.json").read_bytes()==(b/"source-final.json").read_bytes()
+              rows=json.loads(pre);assert len(rows)>3000 and len({r["path"] for r in rows})==len(rows) and all(r["expected_git_blob"]==r["actual_git_blob"] for r in rows)
+              assert (b/"engine-version.txt").read_text().strip()=="4.8.stable.official.6b1d9928d"
+              assert "OK" in (b/"editor-archive-sha256.log").read_text() and "OK" in (b/"engine-executable-sha256.log").read_text()
+              return pre
+          for group,items in cases.items():
+              b=root/("irish-yard-manifold-"+group);q=json.loads((b/"identity.json").read_text())
+              assert q["arm"]==group and q["workflow"]==sys.argv[4] and q["run"]==sys.argv[5] and q["ref"]==sys.argv[6] and q["attempt"]=="1"
+              assert q["runtime"]==sys.argv[7] and q["runtime_tree"]==sys.argv[8] and q["qa"]==sys.argv[9] and q["qa_tree"]==sys.argv[10]
+              pre=guard(b)
+              if manifest is None:manifest=pre
+              else:assert manifest==pre
+              for item in items:
+                  recipe,tire,speed=item.split("/");p=b/item;d=out/item;d.mkdir(parents=True)
+                  assert (p/"exit").read_text().strip()=="0" and not (p/"profile-before-files.txt").read_text().strip()
+                  shutil.copyfile(p/"irish-yard-forensic-witness.json",d/"irish-yard-forensic-witness.json")
+                  old=root/"baseline"/("irish-yard-diversity-"+recipe);identity=json.loads((old/"identity.json").read_text())
+                  assert identity["arm"]==recipe and identity["run"]=="53021111479" and identity["workflow"]=="bd57cac0eaa523bf61562242a38c8e9863253a6e" and identity["attempt"]=="1"
+                  assert identity["runtime"]==sys.argv[7] and identity["runtime_tree"]==sys.argv[8] and identity["qa"]=="3069bdbd2f64a9b1a0973b9ecc6c041cd2a1304d" and identity["qa_tree"]=="ab403d3ca37e8aa0669f760429d1804d87b1ff8c"
+                  prev=guard(old)
+                  if old_manifest is None:old_manifest=prev
+                  else:assert old_manifest==prev
+                  prior=old/tire/speed;dest=baseline/item;dest.mkdir(parents=True)
+                  assert (prior/"exit").read_text().strip()=="0" and not (prior/"profile-before-files.txt").read_text().strip()
+                  shutil.copyfile(prior/"irish-yielding-prop-witness.json",dest/"irish-yielding-prop-witness.json")
+          print("all nine exact fresh forensic cases and selected earlier same-runtime raw witness files")
+          PY
+          set +e
+          python3 godot/tools/verify_irish_yard_two_sided_manifold.py "$AGGREGATE_SUMMARY/matrix" --baseline-root "$AGGREGATE_SUMMARY/baseline" --output "$AGGREGATE_SUMMARY/forensic-report.json" > "$AGGREGATE_SUMMARY/verifier.stdout.log" 2> "$AGGREGATE_SUMMARY/verifier.stderr.log"
+          rc=$?
+          set -e
+          echo "$rc" > "$AGGREGATE_SUMMARY/verify-exit.txt"
+          cat "$AGGREGATE_SUMMARY/verifier.stdout.log"
+          test "$rc" = 0
+          python3 - "$AGGREGATE_SUMMARY/forensic-report.json" <<'PY'
+          import json,sys
+          q=json.load(open(sys.argv[1]));assert q["actual_baseline_all_physical_exact"],"forensic instrumentation did not exactly reproduce original physical baseline; retain raw diagnosis, no exact causality claim"
+          PY
+      - name: Preserve independent actual source manifold forensic verdict
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: irish-yard-manifold-independent-report
+          path: |
+            ${{ env.AGGREGATE_SUMMARY }}/forensic-report.json
+            ${{ env.AGGREGATE_SUMMARY }}/verifier.stderr.log
+            ${{ env.AGGREGATE_SUMMARY }}/verifier.stdout.log
+            ${{ env.AGGREGATE_SUMMARY }}/verify-exit.txt
+            ${{ env.AGGREGATE_SUMMARY }}/same-run-identity.log
+          if-no-files-found: error
+          retention-days: 14
