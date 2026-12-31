@@ -1,0 +1,204 @@
+name: Held Irish flank woodland real source trunk and route checks
+on:
+  push:
+    branches:
+      - godot/future-irish-near-flank-woodland-qa-20261231
+permissions:
+  contents: read
+concurrency:
+  group: held-irish-flank-woodland-qa
+  cancel-in-progress: false
+env:
+  SOURCE: 6d8cdad3b0724cd1e23b31222021e203223223f8
+  SOURCE_TREE: 9ae9018c21a5567d61ebadc1d8252dc292e7cf53
+  QA_SOURCE: d75fd7bf135c738f3553d232f60255a167c5c5ad
+  QA_TREE: 6940092866c176d5047115b836d561592ea960e2
+  QA_WORKFLOW: .github/workflows/held-irish-near-flank-woodland-qa.yml
+jobs:
+  arm:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-near-flank-woodland-qa-20261231'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        arm: [stock, positive, negative]
+    env:
+      ARM: ${{ matrix.arm }}
+    steps:
+      - name: Initialize fresh isolated arm identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/irish-flank-$ARM-$GITHUB_RUN_ID"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\narm=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$ARM" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact runtime and original source guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-near-flank-woodland-qa-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' .github/workflows/held-irish-near-flank-woodland-qa.yml godot/tests/irish_near_flank_woodland_qa.gd godot/tools/verify_irish_near_flank_woodland_qa.py godot/tools/verify_irish_flank_first_three.py | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/scripts/regional_upland_landscape.gd)" = 5efdca470eca960d37345a295bb5e7a889df7c00
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = ed05b23786e7a0812202aaf58b94edc1465fee36
+          test "$(git hash-object godot/docs/IRISH-NEAR-FLANK-WOODLAND-REVIEW.md)" = e7e370cfcfddfb8e3472421c31f670edfc7a10ef
+          test "$(git hash-object godot/tests/irish_near_flank_woodland_qa.gd)" = fa00234bc47d5789c6cc463d2865c33d9ef4edc2
+          test "$(git hash-object godot/tools/verify_irish_near_flank_woodland_qa.py)" = 3bb585d4e0a4c5bb7aa2b2a42499d6d48e64c4cd
+          test "$(git hash-object godot/tools/verify_irish_flank_first_three.py)" = 4066ae4ec2dab6bc4f048334e776173b7df39557
+          test "$(git hash-object godot/tests/irish_first_run_route_qa.gd)" = 6889d73730a1d5ce7a5554ee03532fa5c3e263bc
+          test "$(git hash-object godot/tools/verify_irish_first_run.py)" = 84caf2c567705a20a46586ef787fae83fba9bb8e
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Full exact source import and both real fixture parsers
+        id: parsers
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 360 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          for fixture in irish_near_flank_woodland_qa irish_first_run_route_qa;do
+            if timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://tests/$fixture.gd" > "$RAW/parser-$fixture.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$RAW/parser-$fixture.exit";test "$rc" = 0
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser-$fixture.log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_near_flank_woodland_qa.py godot/tools/verify_irish_flank_first_three.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Fresh actual source static trunk seating and direct physics ray
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --irish-starter-hard-clearance --first-career-impact-feedback)
+          flags=("${base[@]}")
+          case "$ARM" in
+            positive) flags+=(--irish-near-flank-woodland);;
+            negative) flags+=(--irish-near-flank-woodland --no-irish-near-flank-woodland);;
+            stock) ;;
+            *) exit 2;;
+          esac
+          printf '%s\n' "${flags[@]}" > "$RAW/flags.txt"
+          P="$RUNNER_TEMP/flank-geometry-$ARM";mkdir -p "$P/data" "$P/config" "$P/cache"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 240 "$GODOT_CI_BIN/godot" --headless --path godot --audio-driver Dummy --fixed-fps 120 --script res://tests/irish_near_flank_woodland_qa.gd -- "${flags[@]}" --flank-output="$RAW/geometry.json" > "$RAW/geometry.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/geometry.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:|^FAIL ' "$RAW/geometry.log"
+      - name: Three fresh actual legal first-session natural routes (not full seven)
+        if: always() && steps.parsers.outcome == 'success'
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t flags < "$RAW/flags.txt"
+          failed=0
+          for heading in -25 0 25;do
+            d="$RAW/routes/h$heading";P="$RUNNER_TEMP/flank-route-$ARM-$heading"
+            mkdir -p "$d" "$P/data" "$P/config" "$P/cache"
+            if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 240 "$GODOT_CI_BIN/godot" --headless --path godot --audio-driver Dummy --fixed-fps 120 --script res://tests/irish_first_run_route_qa.gd -- "${flags[@]}" --first-run-heading="$heading" --trace="$d/trace.jsonl" --trace-stride=12 > "$d/run.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$d/exit"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:|^FAIL ' "$d/run.log";then failed=1;fi
+          done
+          test "$failed" = 0
+      - name: Exact final source even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: irish-flank-arm-${{ matrix.arm }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  independent:
+    needs: arm
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Verify independent exact trusted script identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git hash-object godot/tools/verify_irish_near_flank_woodland_qa.py)" = 3bb585d4e0a4c5bb7aa2b2a42499d6d48e64c4cd
+          test "$(git hash-object godot/tools/verify_irish_flank_first_three.py)" = 4066ae4ec2dab6bc4f048334e776173b7df39557
+          test "$(git hash-object godot/tools/verify_irish_first_run.py)" = 84caf2c567705a20a46586ef787fae83fba9bb8e
+          mkdir -p "$RUNNER_TEMP/irish-flank-independent"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: irish-flank-arm-*
+          path: ${{ runner.temp }}/irish-flank-raw
+          merge-multiple: false
+      - name: Independently reverify actual raw source geometry and route parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/irish-flank-raw"
+          RESULT="$RUNNER_TEMP/irish-flank-independent"
+          result=0
+          for arm in stock positive negative;do
+            test -d "$ROOT/irish-flank-arm-$arm"
+            mv "$ROOT/irish-flank-arm-$arm" "$ROOT/$arm"
+            grep -Fx "source=$SOURCE" "$ROOT/$arm/identity.txt"
+            grep -Fx "arm=$arm" "$ROOT/$arm/identity.txt"
+            grep -Fx "head=$GITHUB_SHA" "$ROOT/$arm/identity.txt"
+            if [[ "$(cat "$ROOT/$arm/geometry.exit")" != 0 ]];then result=1;fi
+          done
+          if ! python3 godot/tools/verify_irish_near_flank_woodland_qa.py "$ROOT" 2>&1 | tee "$RESULT/geometry.json";then result=1;fi
+          if ! python3 godot/tools/verify_irish_flank_first_three.py "$ROOT" 2>&1 | tee "$RESULT/routes.json";then result=1;fi
+          printf 'editorial_accepted=false\nnot_full_seven_route_qualification=true\n' > "$RESULT/limitations.txt"
+          test "$result" = 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: irish-flank-independent
+          path: ${{ runner.temp }}/irish-flank-independent
+          if-no-files-found: error
+          retention-days: 10
