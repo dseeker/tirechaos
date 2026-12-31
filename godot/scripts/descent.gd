@@ -434,6 +434,14 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	impact_count=0
 	if not _tire_available(tire_index): tire_index=0
 	prepare()
+	# Optional mature source woodland registers after every original world,
+	# target and initial tire body; before this synchronous load returns
+	# READY input to the player. Original physical source/IDs untouched.
+	if is_instance_valid(world.regional_upland_landscape) and world.regional_upland_landscape is RegionalUplandLandscape and ExperimentalFeatures.runtime_requested(&"irish_physical_woodland_corridors"):
+		var corridor:=IrishPhysicalWoodlandCorridors.new();corridor.name="IrishPhysicalWoodlandCorridors";world.add_child(corridor)
+		if corridor.configure(world,world.regional_upland_landscape,tire.global_position):
+			event("irish_physical_woodland_corridors",corridor.snapshot())
+		else:world.remove_child(corridor);corridor.free()
 	event("stage_loaded",{"biome":biome,"name":"KILAUEA / 2018 SURVEY" if world.regional_profile is KilaueaSurveyRegion else MountainWorld.BIOMES[biome].name,"targets":world.target_count,"birds":world.birds.size(),"grazers":world.wildlife.size()})
 	if world.regional_profile is KilaueaSurveyRegion:event("kilauea_survey",world.regional_profile.survey_snapshot())
 	if is_instance_valid(world.caldera_rock_landscape) and is_instance_valid(world.caldera_rock_landscape.distributed):event("caldera_geology_layout",world.caldera_rock_landscape.distributed.snapshot())
@@ -2813,3 +2821,4 @@ func explore_place(point:Vector2,id:String)->Dictionary:
 	exploration_origin=point;exploration_seat=checked.position;prepare()
 	event("exploration_placement",{"stage":biome,"position":LabTrace.vec(tire.position),"ground_y":checked.ground_y,"normal_y":checked.normal_y,"tire_id":id,"career_recorded":false})
 	return checked
+
