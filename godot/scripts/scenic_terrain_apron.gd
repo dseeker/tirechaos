@@ -6,6 +6,8 @@ extends RefCounted
 const EXTRA_M:=1600.0
 const OUTER_STEP_M:=80.0
 const TRANSITION_M:=1040.0
+static func dingle_active(profile:RegionalTerrainScale)->bool:
+	return profile is IrishRegionalTerrain and profile.dingle_apron_active
 static func clamped_point(p:Vector2,profile:RegionalTerrainScale)->Vector2:
 	return p.clamp(profile.minimum,profile.maximum)
 static func distal_height(p:Vector2,profile:RegionalTerrainScale)->float:
@@ -33,6 +35,13 @@ static func height(p:Vector2,profile:RegionalTerrainScale)->float:
 	var inside:=clamped_point(q+inward*12.0,profile)
 	var slope:=clampf((edge-profile.height(inside.x,inside.y))/maxf(q.distance_to(inside),.1),-.22,.22)
 	var apron:=edge+slope*minf(d,90.0)*exp(-d/180.0)
+	if dingle_active(profile):
+		var dingle_height:float=profile.dingle_apron_field.height(p)
+		# Every valid visual ring post has complete source coverage. Finite
+		# fallback is fail-safe outside that declared ring, never a fake DEM.
+		if is_finite(dingle_height):
+			if d>=IrishDingleApron.TRANSITION:return dingle_height
+			return lerpf(apron,dingle_height,smoothstep(0.,IrishDingleApron.TRANSITION,d))
 	var blend:=smoothstep(0.0,TRANSITION_M,d)
 	return lerpf(apron,distal_height(p,profile),blend)
 static func _boundary_normal(q:Vector2,profile:RegionalTerrainScale)->Vector3:
