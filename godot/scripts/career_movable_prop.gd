@@ -99,6 +99,10 @@ func retire()->void:
 func _is_actor(actor:RigidBody3D)->bool:
 	return is_instance_valid(actor) and (actor==source or (is_instance_valid(debris_root) and actor.get_parent()==debris_root))
 
+func _source_contact_clock_frame()->int:
+	if is_instance_valid(source):return int(source.get_meta("irish_fixed_space_active_step",Engine.get_physics_frames()))
+	return Engine.get_physics_frames()
+
 func _integrate_forces(state:PhysicsDirectBodyState3D)->void:
 	if parked or retired:return
 	var best:Dictionary={}
@@ -107,7 +111,7 @@ func _integrate_forces(state:PhysicsDirectBodyState3D)->void:
 		if not _is_actor(actor):continue
 		var j:=state.get_contact_impulse(i).length()
 		if j<.045 or j<=float(best.get("impulse_ns",0.0)):continue
-		var now:=Engine.get_physics_frames()
+		var now:=_source_contact_clock_frame()
 		if now-int(last_actor_ticks.get(actor.get_instance_id(),-999))<12:continue
 		var point:=state.get_contact_local_position(i)
 		# Use the actual sampled *pre-contact* incoming velocity (main
@@ -125,7 +129,7 @@ func _integrate_forces(state:PhysicsDirectBodyState3D)->void:
 	prev_v=state.linear_velocity;prev_w=state.angular_velocity
 	if is_instance_valid(source):prior_source_velocity=source.linear_velocity
 	if not best.is_empty():
-		last_actor_ticks[best.actor.get_instance_id()]=Engine.get_physics_frames()
+		last_actor_ticks[best.actor.get_instance_id()]=_source_contact_clock_frame()
 		physical_contact_count+=1
 		_deliver.call_deferred(best)
 
