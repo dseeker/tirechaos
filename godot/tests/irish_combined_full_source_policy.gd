@@ -10,7 +10,7 @@ static func _bool(o:Object,key:String)->bool:return _has(o,key) and bool(o.get(k
 static func receipt(game:Node3D,arm:String)->Dictionary:
 	var flags:Dictionary={};var checks:Dictionary={}
 	for id in FULL_ON+FORCE_OFF+[&"skate_ready_operator_review"]:
-		var want:=id in FULL_ON or (id==&"skate_ready_operator_review" and arm=="positive")
+		var want:bool=id in FULL_ON or (id==&"skate_ready_operator_review" and arm=="positive")
 		var cli:Variant=ExperimentalFeatures.cli_decision(id)
 		var want_cli:Variant=want if id!=&"skate_ready_operator_review" or arm!="stock" else null
 		var active:=ExperimentalFeatures.runtime_requested(id);var reason:=ExperimentalFeatures.unavailable_reason(id)
