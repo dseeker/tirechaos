@@ -9,6 +9,20 @@ var storm_bar:=false
 # Retain a tiny read-only event snapshot so asynchronous browser screenshots
 # and slow software renderers cannot miss the game's genuine result transition.
 var descent_events:Dictionary={}
+# QA-only exact actual physical tick readback on real user launch. No gameplay writes.
+var afternoon_motion:Array[Dictionary]=[]
+var afternoon_run:=-1
+const AFTERNOON_TICKS:=[30,60,120,180,240]
+func _physics_process(_delta:float)->void:
+	if not qa:return
+	var scene:=get_tree().current_scene
+	if scene==null or not "world" in scene or not scene.world is MountainWorld or scene.world.biome!=0 or not "run_id" in scene or scene.state!="RUNNING":return
+	if scene.run_id!=afternoon_run:afternoon_run=scene.run_id;afternoon_motion.clear()
+	var k:int=scene.tick
+	if k not in AFTERNOON_TICKS or (not afternoon_motion.is_empty() and int(afternoon_motion[-1].tick)==k):return
+	var p:Vector3=scene.tire.position;var v:Vector3=scene.tire.linear_velocity
+	var ids:Array=scene.career_hits.hits.keys();ids.sort()
+	afternoon_motion.append({"tick":k,"p":[p.x,p.y,p.z],"v":[v.x,v.y,v.z],"score":scene.stage_score,"hit_ids":ids,"state":scene.state})
 const QA_DESCENT_EVENTS: Array[String]=[
 	"run_complete","career_auto_countdown","career_auto_return","career_auto_cancel","meadow_bake_loaded","meadow_bake_fallback"
 ]
@@ -158,6 +172,21 @@ func _process(delta:float) -> void:
 		status["shadow_projection"]={"backend":"directional_shadow_map","shadow_map_enabled":mapped}
 	if "world" in scene and is_instance_valid(scene.world) and scene.world is MountainWorld:
 		status["world_targets"]=scene.world.target_count
+		# Actual sky and reflection resource witness, only in existing ?qa=1 observer.
+		var actual_world:MountainWorld=scene.world
+		if actual_world.biome==0 and actual_world.env!=null and actual_world.env.sky!=null:
+			var sm:Material=actual_world.env.sky.sky_material
+			var photo:Texture2D=sm.get_shader_parameter("panorama") if sm is ShaderMaterial else (sm.panorama if sm is PanoramaSkyMaterial else null)
+			var sunlight:DirectionalLight3D
+			for child in actual_world.get_children():
+				if child is DirectionalLight3D:sunlight=child;break
+			var mats:Array=[]
+			for mat in actual_world.lake_materials:
+				var t:Texture2D=mat.get_shader_parameter("sky_panorama");var d:Vector3=mat.get_shader_parameter("sun_direction")
+				mats.append({"photo":t.resource_path if t!=null else "","size":[t.get_width(),t.get_height()] if t!=null else [],"direction":[d.x,d.y,d.z]})
+			var d:=actual_world.sky_sun_direction
+			var light_dir:=sunlight.global_basis.z if sunlight!=null else Vector3.ZERO
+			status["afternoon_qa_actual"]={"active":actual_world.irish_meadow_afternoon_active,"sky_shader":sm.shader.resource_path if sm is ShaderMaterial else "","sky_photo":photo.resource_path if photo!=null else "","sky_size":[photo.get_width(),photo.get_height()] if photo!=null else [],"direction":[d.x,d.y,d.z],"light_direction":[light_dir.x,light_dir.y,light_dir.z],"lux":sunlight.light_intensity_lux if sunlight!=null else 0.,"energy":sunlight.light_energy if sunlight!=null else 0.,"water":mats,"motion":afternoon_motion}
 		if is_instance_valid(scene.world.irish_meadow):
 			var meadow=scene.world.irish_meadow
 			status["actual_meadow_backend"]={"baked":meadow.baked_plan!=null,"layout_backend":meadow.baked_plan.layout_backend if meadow.baked_plan!=null else "live_placement"}
