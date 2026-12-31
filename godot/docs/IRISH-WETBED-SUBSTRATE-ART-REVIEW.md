@@ -1,0 +1,9 @@
+# Irish Meadows: physically submerged wet-bed source substrate
+
+Independent startup opt-in `--irish-meadow-wetbed-review`, explicit `--no-irish-meadow-wetbed-review`. Requires exact rolling Irish source water, whole-map habitat art and qualified visual wetland LOD. It does not enable any prerequisite, alter a saved OFF choice, change physical terrain, water height, pond layouts, stream width, traction, collisions, scoring or water spray.
+
+Dry grass and dry exposed-earth retain the original landcover shader paths. The qualified 2m wetland visual tiles duplicate the physical collision triangle plane at each actual wet position. New separate shader variants evaluate the same actual pond-center/radius/level predicates and brook width/center/level functions against world triangle surface Y and physical depth >25mm. No distance-only green halo, painted dry shoreline or global broad texture. Substrate blends from zero at the physical shallow threshold to full mud/stone at 65mm depth. Existing source grass/soil atlas and its optional distance habitat damping remain unchanged.
+
+Reuse existing verified, licensed 2K Poly Haven brown_mud_rocks_01 by Rob Tuytel (CC0), exact existing `assets/terrain/highland_survey/wet_mud_{albedo,normal,orm}.jpg` files, original 1.30m period per SOURCE manifest. Native and Compatibility variants sample the original albedo, GL normal and ORM channels only for true submerged fragments. Existing stock shader resources and sampler count are unchanged when OFF. No external new textures, extra mask atlas or physical objects. Positive native shader adds three source samplers; actual physical GPU and WebGL budget still require validation. Source shader duplicated the authored analytic brook functions; update parity if hydrology changes.
+
+Actual source geometry and wet/dry raster comparisons required before acceptance; no deployment or claim of improved render until inspected.

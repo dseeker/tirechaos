@@ -29,6 +29,9 @@ var distance_damping_active:=false
 var mosaic_meadow_origin:=Vector2i.ZERO
 var mosaic_opening_origin:=Vector2i.ZERO
 var mosaic_aux_stats:Dictionary={}
+# Physical wet substrate only, optional shader variant (stock samplers unchanged).
+var wetbed_active:=false
+var wetbed_sites:Array[Dictionary]=[]
 
 # Whole playable field: actual sampled geometry, physical surface and real
 # water distance when the separately authored meadow hydrology is active.
@@ -139,6 +142,7 @@ func _copy_padded(dest:Image,src:Image,origin:Vector2i)->void:
 		dest.set_pixelv(origin+Vector2i(size.x,y),src.get_pixel(size.x-1,y))
 
 func configure_opening_fan(source:Node3D)->void:
+	wetbed_active=false;wetbed_sites.clear()
 	if not profile is IrishRegionalTerrain or profile is IrishMappedTerrain or not ExperimentalFeatures.runtime_requested(&"irish_opening_habitat_review"):return
 	# One atlas, same linear non-mipped original weight sampler. Original
 	# apron bytes and both duplicated borders are left intact; new broad
@@ -172,6 +176,13 @@ func configure_opening_fan(source:Node3D)->void:
 		_copy_padded(opening_atlas,broad_aux,mosaic_meadow_origin)
 		_copy_padded(opening_atlas,near_aux,mosaic_opening_origin)
 		print("IRISH MEADOW DISTANCE HABITAT auxiliary source ",mosaic_aux_stats)
+	if source.has_irish_meadow_water() and ExperimentalFeatures.runtime_requested(&"irish_meadow_wetbed_review") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_wetbed_review").is_empty():
+		var pond_rows:Array=source.regional_profile.meadow_pond_sites
+		# Three current authored pond sites; use the actual computed levels.
+		# If layout gains a new site, hold original until shader parity updated.
+		if pond_rows.size()==3:
+			for row in pond_rows:wetbed_sites.append(row.duplicate(true))
+			wetbed_active=true
 	print("IRISH MEADOW HABITAT source ",meadow_source_stats," atlas ",opening_atlas.get_size())
 
 # Independent visual-only daylight candidate. Preserve the existing
@@ -247,6 +258,7 @@ func weights(loc:Vector2,h:float,n:Vector3)->Color:
 	w/=w.x+w.y+w.z+w.w
 	return Color(w.x,w.y,w.z,w.w)
 func _shader(web:bool)->Shader:
+	if wetbed_active:return preload("res://shaders/irish_meadow_wetbed_web.gdshader") if web else preload("res://shaders/irish_meadow_wetbed.gdshader")
 	return preload("res://shaders/regional_landcover_web.gdshader") if web else preload("res://shaders/regional_landcover.gdshader")
 func material(web:bool)->ShaderMaterial:
 	var mat:=ShaderMaterial.new()
@@ -292,4 +304,16 @@ func material(web:bool)->ShaderMaterial:
 			mat.set_shader_parameter("orm_"+str(k),load(orm[k]))
 	mat.set_shader_parameter("macro_15",load(t+"regional_aerial_15m_albedo.jpg"))
 	mat.set_shader_parameter("macro_90",load(t+"regional_aerial_90m_albedo.jpg"))
+	if wetbed_active:
+		var levels:=Vector3.ZERO
+		for k in 3:
+			var row:Dictionary=wetbed_sites[k]
+			var c:Vector2=row.center;var r:Vector2=row.radii
+			mat.set_shader_parameter("wetbed_pond"+str(k),Vector4(c.x,c.y,r.x,r.y))
+			levels[k]=float(row.level)
+		mat.set_shader_parameter("wetbed_levels",levels)
+		var mud:="res://assets/terrain/highland_survey/wet_mud"
+		mat.set_shader_parameter("wetbed_color",load(mud+"_albedo.jpg"))
+		mat.set_shader_parameter("wetbed_normal",load(mud+"_normal.jpg"))
+		mat.set_shader_parameter("wetbed_orm",load(mud+"_orm.jpg"))
 	return mat
