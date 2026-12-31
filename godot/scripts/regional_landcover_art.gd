@@ -312,6 +312,13 @@ func material(web:bool)->ShaderMaterial:
 			mat.set_shader_parameter("wetbed_pond"+str(k),Vector4(c.x,c.y,r.x,r.y))
 			levels[k]=float(row.level)
 		mat.set_shader_parameter("wetbed_levels",levels)
+		# Read the actual latched physical profile, not separate UI settings.
+		# Pool/riffle cannot be active without natural banks, and an older
+		# rolling profile lacking these optional tiers remains the legacy bed.
+		var natural_banks:bool="natural_banks_active" in profile and bool(profile.get("natural_banks_active"))
+		var pool_riffle:bool=natural_banks and "pool_riffle_active" in profile and bool(profile.get("pool_riffle_active"))
+		mat.set_shader_parameter("wetbed_natural_banks",natural_banks)
+		mat.set_shader_parameter("wetbed_pool_riffle",pool_riffle)
 		var mud:="res://assets/terrain/highland_survey/wet_mud"
 		mat.set_shader_parameter("wetbed_color",load(mud+"_albedo.jpg"))
 		mat.set_shader_parameter("wetbed_normal",load(mud+"_normal.jpg"))
