@@ -1,0 +1,267 @@
+{
+  "source": "Poly Haven Grass Medium01 and Medium02 CC0 existing original source assets, exact available atlas photographs",
+  "license": "CC0",
+  "urls": [
+    "https://polyhaven.com/a/grass_medium_01",
+    "https://polyhaven.com/a/grass_medium_02"
+  ],
+  "original_glb_sha256": [
+    "84da62172126a60d394706332a6e4c4386f5243e8df9de738edecfba85994c8b",
+    "7cbd3281dc3a443fc79acbe2af0100133a967bb296f6eed85531c1ac9ccbcece"
+  ],
+  "existing_atlas_sha256": [
+    "0b15017104fee94babe56cc29e7f6d3f19f41aa7517303fb12fb8a2fe870d8d5",
+    "8e3cac3d23ea6103a698c1b51bb6dec2886494aa9f9030ef15392a44d68d63e2"
+  ],
+  "existing_normal_sha256": [
+    "54337a5d6afd01c19b3b9dfef5295895c0e08b947cdd3b4e366fc95c2f852f9f",
+    "e9c82a0a4926ced10663c60e82030b923f1de52dd93bc4717a347e02298e0c6e"
+  ],
+  "existing_orm_sha256": [
+    "f0604bcc743d5d05e8904f9c001b1d290c24684f08299f62f722c78786251043",
+    "1ee22fccee5c7ed24e69536c36809e0f33226fd1cc5064ff9f51d5636133b467"
+  ],
+  "actual_output_glb_sha256": "9a36f2ff8a1f67e3940f0bce6fe97a2bae7721b0e3c04f3163ea75fb5e4060ed",
+  "actual_output_bytes": 36052,
+  "variants": [
+    {
+      "variant": "ActualNarrowLeaf_0",
+      "source_asset": 1,
+      "actual_source_mesh": "Plane.042",
+      "actual_connected_component": 2,
+      "source_vertices": 12,
+      "source_faces": 10,
+      "source_height_m": 0.2220914661884308,
+      "source_root": [
+        -6.393180228769779e-06,
+        -0.0017004418186843395,
+        0.0003914620028808713
+      ],
+      "source_yaw_radians": 0.855727824335582,
+      "actual_source_vertex_indices_sha256": "e4c9e06af381630cb965dffefeaadde799cef45bb2d41db173ffcbc2344a2f85",
+      "actual_source_positions_sha256": "c3003886549dc55c67e2ad7e1d49e6505a6afe696762e7771bad43b0c09cffa3",
+      "actual_source_uv0_sha256": "2c58597dec321be47306cd6d4f3a0c189a754264ab54b9e6ef0d616ab7592923",
+      "actual_source_faces_sha256": "6c67f1d8934e14e593abb5dded0d2e3218ed326ca7f69f4b17d3f3db873e5c72",
+      "actual_output_triangles": 10,
+      "unit_height_template": true
+    },
+    {
+      "variant": "ActualNarrowLeaf_1",
+      "source_asset": 1,
+      "actual_source_mesh": "Plane.043",
+      "actual_connected_component": 2,
+      "source_vertices": 14,
+      "source_faces": 12,
+      "source_height_m": 0.2129414975643158,
+      "source_root": [
+        0.0016129257855936885,
+        -0.005577980075031519,
+        -0.000506569747813046
+      ],
+      "source_yaw_radians": 0.05135272748971724,
+      "actual_source_vertex_indices_sha256": "1874ab4b15c959f0c80ae82008b0e6f0335338ede771d89f94ed0f7331203e7d",
+      "actual_source_positions_sha256": "5f97174477c5d0280b5d0189a28229367f491c81099e8abeab5481dabeb34b68",
+      "actual_source_uv0_sha256": "aa20865f14e06c5c6f222fc9eb0711332061f80eab400a3dfcc3781d9d9bf2eb",
+      "actual_source_faces_sha256": "6684a84200ac078f5b3d079349126354fbcb91712c26dcef5ec4150389f0bdcf",
+      "actual_output_triangles": 12,
+      "unit_height_template": true
+    },
+    {
+      "variant": "ActualNarrowLeaf_2",
+      "source_asset": 1,
+      "actual_source_mesh": "Plane.045",
+      "actual_connected_component": 2,
+      "source_vertices": 12,
+      "source_faces": 10,
+      "source_height_m": 0.17039750516414642,
+      "source_root": [
+        -0.0015172716230154037,
+        -0.0005047016311436892,
+        -0.00046994193689897656
+      ],
+      "source_yaw_radians": 2.670261343168635,
+      "actual_source_vertex_indices_sha256": "7e4cf9d6c599d0870de8ded37e8f18269464f6c285a9ae8dc323c01a43a1852b",
+      "actual_source_positions_sha256": "76f19ac8104394a540f885b8ff9e7d8eee49987c0874203b364a282b397de3eb",
+      "actual_source_uv0_sha256": "2c58597dec321be47306cd6d4f3a0c189a754264ab54b9e6ef0d616ab7592923",
+      "actual_source_faces_sha256": "b50a4641c12e24747a8871abc6c48e6319593f2497529c95b7bc0b81771834b5",
+      "actual_output_triangles": 10,
+      "unit_height_template": true
+    },
+    {
+      "variant": "ActualNarrowLeaf_3",
+      "source_asset": 1,
+      "actual_source_mesh": "Plane.055",
+      "actual_connected_component": 0,
+      "source_vertices": 24,
+      "source_faces": 22,
+      "source_height_m": 0.07449554651975632,
+      "source_root": [
+        -5.129502824274823e-05,
+        -0.0026543086860328913,
+        0.000141744822030887
+      ],
+      "source_yaw_radians": 1.3680062203723373,
+      "actual_source_vertex_indices_sha256": "a26f2589bc817e205aed8ed29161a2538dbe40952ed97c98974e90b4b056d4b4",
+      "actual_source_positions_sha256": "81bdeb697da661d34b194f13b72418c04012de0f965a352d92d3b2041d01774d",
+      "actual_source_uv0_sha256": "0e1385677c61f6756387f8bfd71567724f5dcca29c16e430b5d34871f3075240",
+      "actual_source_faces_sha256": "4daa396147918fe642749331b9cacf7c9114009aad20403944b18245d7c2b1cd",
+      "actual_output_triangles": 22,
+      "unit_height_template": true
+    },
+    {
+      "variant": "ActualNarrowLeaf_4",
+      "source_asset": 2,
+      "actual_source_mesh": "Plane.003",
+      "actual_connected_component": 1,
+      "source_vertices": 37,
+      "source_faces": 44,
+      "source_height_m": 0.22783343493938446,
+      "source_root": [
+        -0.00030488139600493014,
+        -0.0016817365540191531,
+        0.0007875673472881317
+      ],
+      "source_yaw_radians": 0.9761012141092424,
+      "actual_source_vertex_indices_sha256": "6dbd5e169c054d75fc916ba5b52ee67a519d6340b5d5e6e2346b0c1f5ca337ca",
+      "actual_source_positions_sha256": "bb65a028393e10d501300dd4432d38d7f2b8fd7e344f7a33157e4bb69d4b804d",
+      "actual_source_uv0_sha256": "8484bf69a2f139ef3fe57a0bfa2ada9b41df1d2c41bf1f5645f27138b6c54795",
+      "actual_source_faces_sha256": "542a0c825ea3e2b7f6797d91b1156bdbc80dcd55fe9be5d723226d5bd0a32484",
+      "actual_output_triangles": 44,
+      "unit_height_template": true
+    },
+    {
+      "variant": "ActualNarrowLeaf_5",
+      "source_asset": 2,
+      "actual_source_mesh": "Plane.003",
+      "actual_connected_component": 22,
+      "source_vertices": 34,
+      "source_faces": 40,
+      "source_height_m": 0.19014818966388702,
+      "source_root": [
+        -0.0016717097023501992,
+        -0.0010024430230259895,
+        0.0009184023947454989
+      ],
+      "source_yaw_radians": -1.3571337127798593,
+      "actual_source_vertex_indices_sha256": "638121cf8582e7685d2b83726801c085fcbf84bd4a93d47467ff646296594e2c",
+      "actual_source_positions_sha256": "5db911587c4ff3521fd2d32c0a60e9b540875f2eed0e421768933e681aa8c7b0",
+      "actual_source_uv0_sha256": "6b21d3668da31abbe0069b0d9b40e90a04166ff6dce7b517b436b74adc1f8143",
+      "actual_source_faces_sha256": "0d6ffb12bfaf529ddd36304bb958d1827c4948efffc5634073d70f1d5c06a779",
+      "actual_output_triangles": 40,
+      "unit_height_template": true
+    },
+    {
+      "variant": "ActualNarrowLeaf_6",
+      "source_asset": 2,
+      "actual_source_mesh": "Plane.001",
+      "actual_connected_component": 3,
+      "source_vertices": 33,
+      "source_faces": 37,
+      "source_height_m": 0.15418943762779236,
+      "source_root": [
+        0.0011784223606809974,
+        -9.739358210936189e-05,
+        -0.0005908157327212393
+      ],
+      "source_yaw_radians": -2.276471798728401,
+      "actual_source_vertex_indices_sha256": "a57f9e41f456b713b538c02314b3c3bb63933ceded337e80eaae07cee02702e3",
+      "actual_source_positions_sha256": "082f0281ca110896009a298aa9632c9082db2e9c43c132747f1b62e544d5e283",
+      "actual_source_uv0_sha256": "484557c7975665e9527e48af2fc85e2773dde3489369cae8e3fbcdb52bd5abe8",
+      "actual_source_faces_sha256": "82b15503134266a24a68738aac2a4647d8f0419b22ad0497404b4226f05e1d12",
+      "actual_output_triangles": 37,
+      "unit_height_template": true
+    },
+    {
+      "variant": "ActualNarrowLeaf_7",
+      "source_asset": 2,
+      "actual_source_mesh": "Plane.003",
+      "actual_connected_component": 23,
+      "source_vertices": 45,
+      "source_faces": 53,
+      "source_height_m": 0.09644255042076111,
+      "source_root": [
+        0.00021253112936392426,
+        -0.0005926234880462289,
+        0.00012454819807317108
+      ],
+      "source_yaw_radians": -0.11495024020803656,
+      "actual_source_vertex_indices_sha256": "7ed8d36cbf52da915b29c5d5b6ec78415dd1401af0920030dc481b087cb6c925",
+      "actual_source_positions_sha256": "1d8d1b36d283bfee4286008d1b84ea4de24fc516717e5f3b1721fdb0cfdedd2c",
+      "actual_source_uv0_sha256": "82be97e3fc15a93159b1270fc70c7424ad1002afae3856c298854d0bc1847ba8",
+      "actual_source_faces_sha256": "5178e2e81a5154891c659092f68ce39c9d479952e6929d0296299b978715ad65",
+      "actual_output_triangles": 53,
+      "unit_height_template": true
+    },
+    {
+      "variant": "PhotoTuft_0",
+      "source_asset": 1,
+      "generated_support_geometry": true,
+      "exact_source_photo_rectangle_px": [
+        196,
+        778,
+        451,
+        902
+      ],
+      "actual_output_triangles": 18,
+      "unit_height_template": true,
+      "source_texture": "grass_medium_01_color.png"
+    },
+    {
+      "variant": "PhotoTuft_1",
+      "source_asset": 1,
+      "generated_support_geometry": true,
+      "exact_source_photo_rectangle_px": [
+        593,
+        779,
+        811,
+        900
+      ],
+      "actual_output_triangles": 18,
+      "unit_height_template": true,
+      "source_texture": "grass_medium_01_color.png"
+    },
+    {
+      "variant": "PhotoTuft_2",
+      "source_asset": 1,
+      "generated_support_geometry": true,
+      "exact_source_photo_rectangle_px": [
+        24,
+        898,
+        205,
+        1005
+      ],
+      "actual_output_triangles": 18,
+      "unit_height_template": true,
+      "source_texture": "grass_medium_01_color.png"
+    },
+    {
+      "variant": "PhotoTuft_3",
+      "source_asset": 1,
+      "generated_support_geometry": true,
+      "exact_source_photo_rectangle_px": [
+        270,
+        925,
+        542,
+        1007
+      ],
+      "actual_output_triangles": 18,
+      "unit_height_template": true,
+      "source_texture": "grass_medium_01_color.png"
+    },
+    {
+      "variant": "PhotoTuft_4",
+      "source_asset": 1,
+      "generated_support_geometry": true,
+      "exact_source_photo_rectangle_px": [
+        648,
+        910,
+        920,
+        1008
+      ],
+      "actual_output_triangles": 18,
+      "unit_height_template": true,
+      "source_texture": "grass_medium_01_color.png"
+    }
+  ],
+  "note": "Eight intact narrow original connected source islands keep all original faces and UV0; derived tangent basis from exact geometry/UV. Five generated curved crossed supporting meshes use actual untouched existing photographed fine tuft alpha regions from source01; these are not original source mesh geometry. All templates uniformly height1, runtime real ground scale and actual tire solver pressure. Original source atlases and normal/ORM unchanged."
+}
