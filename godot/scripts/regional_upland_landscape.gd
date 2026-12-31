@@ -10,6 +10,11 @@ const MAX_ACTIVE:=32
 const MAX_PHYSICAL_TRIANGLES:=95000
 const GUARD:=65.0
 const START:=Vector2(-12.0,0.0)
+const IRISH_FLANK_KIND:="near flank woodland"
+const IRISH_FLANK_CENTERS:=[Vector2(59,-75),Vector2(72,73),Vector2(112,-87),Vector2(137,82),Vector2(166,-99),Vector2(178,113)]
+const IRISH_FLANK_CAP:=18
+const IRISH_FLANK_MIN_CROWN_Z:=52.0
+const IRISH_FLANK_MIN_CROWN_RADIUS:=58.0
 var world:MountainWorld
 var profile:RegionalTerrainScale
 var landcover:Object
@@ -53,6 +58,7 @@ var activations:=0
 var scrub_instance_count:=0
 var ground_ecology:RegionalGroundEcology
 var living_meadow:IrishLivingMeadow
+var irish_flank_count:=0
 var base_macro_count:=0
 var base_layout_digest:=""
 
@@ -76,6 +82,7 @@ func configure(land:MountainWorld,detailed:bool)->bool:
 	if not "--no-mature-upland-woodland" in OS.get_cmdline_user_args():_author_mature()
 	if WorldPreviewProfile.enabled("--regional-woodland-groves"):_author_grove_extension()
 	if PhotogrammetryDetail.allowed():_author_scan_deadwood()
+	if _irish_flank_allowed():_author_irish_flank_woodland()
 	_build_macro_batches()
 	if WorldPreviewProfile.enabled("--regional-ground-ecology") or (profile is IrishMappedTerrain and DisplayServer.get_name()!="headless" and not "--mapped-art-legacy" in OS.get_cmdline_user_args()):
 		ground_ecology=RegionalGroundEcology.new()
@@ -402,9 +409,9 @@ func _exclude_shape(c:CollisionShape3D)->void:
 			var q:=Vector2(x,z)*5.0
 			if q.length()<=r+2.5:occupancy.append(Vector3(p.x+q.x,p.z+q.y,4.0))
 
-func _clear(p:Vector2,radius:float,macro:bool)->bool:
+func _clear(p:Vector2,radius:float,macro:bool,macro_distance:float=185.0)->bool:
 	if not Rect2(profile.minimum+Vector2.ONE*(radius+3.0),profile.dimensions()-Vector2.ONE*(radius+3.0)*2.0).has_point(p):return false
-	if macro and p.distance_to(START)<185.0:return false
+	if macro and p.distance_to(START)<macro_distance:return false
 	if not macro and p.distance_to(START)<8.0:return false
 	if world.in_lake(p.x,p.y):return false
 	for old in occupancy:
@@ -425,6 +432,50 @@ func _habitat(p:Vector2,h:float,n:Vector3)->Dictionary:
 	var channel:=INF
 	for b in 3:channel=minf(channel,absf(p.y-profile.catchment(p.x,b)))
 	return {"altitude":altitude,"patch":patch,"broad":broad,"cover":cover,"channel":channel}
+
+func _irish_flank_allowed()->bool:
+	return stage==0 and profile is IrishRegionalTerrain and not profile is IrishMappedTerrain and ExperimentalFeatures.runtime_requested(&"irish_near_flank_woodland") and ExperimentalFeatures.unavailable_reason(&"irish_near_flank_woodland").is_empty()
+
+func _author_irish_flank_woodland()->void:
+	# User sees a few authentic, irregular pockets on the valley sides.
+	# Explicit broad geometric exclusion: all crown footprints stay away
+	# from the opening disc and the pre-authored central fan/playfield.
+	# No coordinates are calculated from observed solver paths or scores.
+	# Existing macro authoring is already complete and not changed.
+	var windswept:=-1
+	var birch:=-1
+	for i in models.size():
+		if models[i].role=="windswept_tree":windswept=i
+		if models[i].role=="silver-birch":birch=i
+	if windswept<0:return
+	for group in IRISH_FLANK_CENTERS.size():
+		var home:Vector2=IRISH_FLANK_CENTERS[group]
+		var rng:=RandomNumberGenerator.new();rng.seed=196371+group*68927
+		var amount:=2 if group%3==1 else 4
+		for i in amount:
+			if irish_flank_count>=IRISH_FLANK_CAP:return
+			for attempt in 14:
+				var p:=home+Vector2.from_angle(rng.randf()*TAU)*rng.randf_range(3.0,14.0)
+				var sku:=birch if birch>=0 and (i==0 or rng.randf()<.28) else windswept
+				var factor:=rng.randf_range(.48,.72) if sku==birch else rng.randf_range(1.02,1.56)
+				var yaw:=rng.randf()*TAU
+				var model:Dictionary=models[sku];var box:AABB=model.bounds
+				var crown:=maxf(.42,maxf(box.size.x,box.size.z)*factor*.49)
+				if absf(p.y)-crown<IRISH_FLANK_MIN_CROWN_Z or p.distance_to(START)-crown<IRISH_FLANK_MIN_CROWN_RADIUS or p.x-crown<42.0:continue
+				if world.in_lake(p.x,p.y) or world.normal_at(p.x,p.y).y<.88:continue
+				var h:=world.surface_fx_height(p.x,p.y);var normal:=world.normal_at(p.x,p.y)
+				var habitat:=_habitat(p,h,normal)
+				if habitat.cover.a>.68:continue
+				# Separate groups, no solid transverse line/overcrowding.
+				var local:=0
+				for d in plans:
+					if d.kind==IRISH_FLANK_KIND and p.distance_squared_to(d.p)<pow(42.0+d.radius,2):local+=1
+				if local>=5:continue
+				var d:=_plan(sku,p,factor,yaw,IRISH_FLANK_KIND,0,0,0,IRISH_FLANK_MIN_CROWN_RADIUS)
+				if d.is_empty():continue
+				d.id="IrishFlankWoodland_%02d_%02d"%[group,i]
+				d["flank_group"]=group
+				_append(d);irish_flank_count+=1;break
 
 func _author_macro()->void:
 	var spacing:=112.0 if stage==0 else 156.0
@@ -481,13 +532,13 @@ func _author_macro()->void:
 					var d:=_plan(stone,q,size,r.randf()*TAU,"weathered rock",x,z,8)
 					if not d.is_empty():_append(d);break
 
-func _plan(sku:int,p:Vector2,factor:float,yaw:float,kind:String,x:int,z:int,i:int)->Dictionary:
+func _plan(sku:int,p:Vector2,factor:float,yaw:float,kind:String,x:int,z:int,i:int,macro_distance:float=185.0)->Dictionary:
 	var m:Dictionary=models[sku];var box:AABB=m.bounds
 	var base:Vector3=m.base
 	# Root or rock footprint from actual rotated mesh bounds; reserve a
 	# wider canopy gap for woodland composition, not a canopy collider.
 	var radius:=maxf(.42,maxf(box.size.x,box.size.z)*factor*.49)
-	if not _clear(p,radius,true):return {}
+	if not _clear(p,radius,true,macro_distance):return {}
 	var basis:=Basis(Vector3.UP,yaw)
 	var thresholds:Array[float]=[]
 	var vertices:PackedVector3Array=m.faces
@@ -629,12 +680,22 @@ func sync(position:Vector3,velocity:Vector3=Vector3.ZERO,force:=false)->void:
 	var start:=Time.get_ticks_usec()
 	last_focus=p;last_radius=radius
 	var wanted:Array[int]=[]
-	# No new eager summit physics. Candidate solids are at least185m away.
-	# Every reachable new near source is activated before entering guard.
-	if p.distance_to(START)>100.0:
+	# Preserve the existing summit physical residency policy byte-for-byte
+	# when the new optional groups are absent. New flank trees are closer,
+	# so they must prefetch actual source trunks before reaching the guard.
+	if irish_flank_count==0:
+		if p.distance_to(START)>100.0:
+			for i in plans.size():
+				var d:Dictionary=plans[i]
+				if p.distance_to(d.p)<=radius+d.radius:wanted.append(i)
+	else:
+		var flank_radius:=GUARD+26.0+clampf(velocity.length()*.75,0.0,100.0)
+		var original_active:=p.distance_to(START)>100.0
 		for i in plans.size():
 			var d:Dictionary=plans[i]
-			if p.distance_to(d.p)<=radius+d.radius:wanted.append(i)
+			if d.kind==IRISH_FLANK_KIND:
+				if p.distance_to(d.p)<=flank_radius+d.radius:wanted.append(i)
+			elif original_active and p.distance_to(d.p)<=radius+d.radius:wanted.append(i)
 	wanted.sort_custom(func(a,b):return p.distance_squared_to(plans[a].p)<p.distance_squared_to(plans[b].p))
 	var keep:Dictionary={};var budget:=0
 	for i in wanted:
@@ -727,4 +788,5 @@ func layout_digest()->String:
 func snapshot()->Dictionary:
 	var result:Dictionary={"stage":stage,"base_macro":base_macro_count,"base_layout_digest":base_layout_digest,"shared_landcover":is_instance_valid(landcover),"macro":plans.size(),"bands":Array(band_counts),"sides":Array(side_counts),"kinds":type_counts,"scrub":scrub_instance_count,"macro_batches":batches.size(),"active":active.size(),"active_triangles":physical_triangles,"peak_active":peak_active,"peak_triangles":peak_triangles,"peak_guard_misses":peak_guard_misses,"peak_visual_triangles":peak_visual_triangles,"far_visual_triangles":far_triangles,"peak_scrub_cells":peak_scrub_cells,"peak_scrub_instances":peak_scrub_instances,"setup_ms":setup_ms,"activation_max_ms":activation_ms,"activations":activations}
 	if is_instance_valid(living_meadow):result["living_meadow"]=living_meadow.snapshot()
+	if irish_flank_count>0:result["near_flank_woodland"]=irish_flank_count
 	return result
