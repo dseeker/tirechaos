@@ -1937,7 +1937,7 @@ func _process(delta: float) -> void:
 		if not _fixed_camera_presentation_enabled():camera.last_forward=Vector3(cos(aim),0,sin(aim))
 		challenges.update_ready(unscaled)
 	if _fixed_camera_presentation_enabled():
-		fixed_camera_presentation.render(Engine.get_physics_interpolation_fraction())
+		fixed_camera_presentation.render(Engine.get_physics_interpolation_fraction(),world,tire.global_position)
 		_update_lens_fx(unscaled)
 		_update_hud()
 		return

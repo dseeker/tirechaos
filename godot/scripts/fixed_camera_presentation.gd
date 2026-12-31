@@ -15,6 +15,7 @@ var render_count:=0
 var trace_file:FileAccess
 var trace_path:=""
 var trace_session:=0
+var render_probe:=SphereShape3D.new()
 func _v(p:Vector3)->Array:return [p.x,p.y,p.z]
 func _t(t:Transform3D)->Array:return [_v(t.basis.x),_v(t.basis.y),_v(t.basis.z),_v(t.origin)]
 func _trace_open(path:String,session:int)->void:
@@ -81,15 +82,36 @@ func _apply(fraction:float)->void:
 		proxy.fov=proxy_exposure.get_fov()
 	else:proxy.fov=lerpf(float(previous.fov),float(current.fov),a)
 	proxy.set_meta("irish_fixed_render_focal_mm",focal)
-func render(fraction:float)->void:
+func _render_clearance(world:MountainWorld,subject:Vector3)->Dictionary:
+	var applicable:=is_instance_valid(rig) and int(current.shot)==DescentCamera.Shot.SKATE and bool(rig.skate.snapshot().get("handheld",false))
+	if not applicable:return {"applicable":false,"sphere_clear":true,"envelope_clear":true}
+	var eye:=proxy.global_position
+	var floor:=rig.skate.handheld_floor(proxy,world,world.height,eye,subject)
+	render_probe.radius=SkateCameraRig.HANDHELD_SPHERE_M
+	var q:=PhysicsShapeQueryParameters3D.new()
+	q.shape=render_probe;q.transform=Transform3D(Basis.IDENTITY,eye);q.collision_mask=7
+	q.collide_with_bodies=true;q.collide_with_areas=false
+	var sphere_clear:=proxy.get_world_3d().direct_space_state.intersect_shape(q,1).is_empty()
+	return {"applicable":true,"sphere_clear":sphere_clear,"envelope_clear":eye.y>=floor-.001,"eye_ground_envelope_margin_m":eye.y-floor}
+func render(fraction:float,world:MountainWorld,subject:Vector3)->void:
 	if not is_instance_valid(proxy) or current.is_empty():return
-	_apply(fraction)
+	var applied:=clampf(fraction,0.,1.)
+	_apply(applied)
+	# Exact handheld source clearance, visual-only fail-safe: if interpolation
+	# cuts a corner through actual terrain, use the actual current rig pose.
+	# Never adjust canonical rig/subject or manufacture a new camera location.
+	var clearance:=_render_clearance(world,subject)
+	var fallback:=bool(clearance.applicable) and (not bool(clearance.sphere_clear) or not bool(clearance.envelope_clear))
+	if fallback:
+		applied=1.
+		_apply(applied)
+		clearance=_render_clearance(world,subject)
 	render_count+=1
 	if trace_file!=null:
 		trace_file.store_line(JSON.stringify({"event":"actual_camera_render","render_ordinal":render_count,"actual_engine_physics_tick":Engine.get_physics_frames(),
-			"actual_engine_process_frame":Engine.get_process_frames(),"actual_monotonic_usec":Time.get_ticks_usec(),"actual_rig_tick":tick_count,"actual_interpolation_fraction":clampf(fraction,0.,1.),
+			"actual_engine_process_frame":Engine.get_process_frames(),"actual_monotonic_usec":Time.get_ticks_usec(),"actual_rig_tick":tick_count,"actual_interpolation_fraction":clampf(fraction,0.,1.),"actual_applied_interpolation_fraction":applied,"actual_render_clearance":clearance,"actual_render_safety_fallback":fallback,
 			"actual_render_transform":_t(proxy.global_transform),"actual_previous_rig_transform":_t(previous.transform),"actual_current_rig_transform":_t(current.transform),
-			"actual_render_fov":proxy.fov,"actual_render_focal_mm":float(proxy.get_meta("irish_fixed_render_focal_mm",0.)),"actual_render_focus_m":proxy_exposure.frustum_focus_distance if is_instance_valid(proxy_exposure) else 0.,
+			"actual_render_fov":proxy.fov,"actual_previous_focal_mm":previous.focal_mm,"actual_current_focal_mm":current.focal_mm,"actual_previous_focus_m":previous.focus_m,"actual_current_focus_m":current.focus_m,"actual_render_focal_mm":float(proxy.get_meta("irish_fixed_render_focal_mm",0.)),"actual_render_focus_m":proxy_exposure.frustum_focus_distance if is_instance_valid(proxy_exposure) else 0.,
 			"actual_render_current":proxy.current,"actual_owner_current":rig.current if is_instance_valid(rig) else false,"actual_owner_shot":current.shot,"actual_owner_profile":current.profile}))
 		trace_file.flush()
 func reset_pose()->void:
