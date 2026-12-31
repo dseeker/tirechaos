@@ -1,0 +1,155 @@
+name: Held actual Irish pasture vegetation-layer colour diagnostic
+on:
+  push:
+    branches:
+      - godot/future-irish-pasture-color-diagnostic-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-irish-pasture-color-diagnostic
+  cancel-in-progress: false
+env:
+  SOURCE: 2c4b8be2f9fafb61a18b2a3aef2ec6b7ec345945
+  SOURCE_TREE: cd710d87508dc4a297db5edad428cf0741798d71
+  QA_SOURCE: d2176e06d09d08e497ccb25e368ab91ae8348d75
+  QA_TREE: 00bff4f4a6242bcafca1a2d91d77ed71fedefcaa
+  QA_WORKFLOW: .github/workflows/held-irish-pasture-color-diagnostic-qa.yml
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        arm: [stock, film]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-pasture-color-diagnostic-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - name: Initialize exact held evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-irish-pasture-color-diagnostic-$GITHUB_RUN_ID-${{ matrix.arm }}"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact source and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -x
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-pasture-color-diagnostic-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$SOURCE^")" = bcfd24e5dfbad832ddabbb294d830ab8c16e22f0
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_pasture_color_diagnostic.gd godot/tools/verify_irish_pasture_color_diagnostic.py | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/tests/irish_pasture_color_diagnostic.gd)" = 2b628c575b4fec730788c6555b8c925f36c5f9df
+          test "$(git hash-object godot/tools/verify_irish_pasture_color_diagnostic.py)" = 33e9b4aef625caece54e660f54f4f1f0680307a9
+          test "$(git hash-object godot/scripts/mountain_world.gd)" = 26b6c8ebdca70bc7589bb49d0fe3c36e40f5b016
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = 14c9d71304644f7735bf95a8701b084613aad0c9
+          test "$(git hash-object godot/scripts/irish_natural_film_lighting.gd)" = 4a5a28d23b10254be55608ac9e84c660aadae49e
+          test "$(git hash-object godot/shaders/irish_regional_sky.gdshader)" = 2dfc7ef6c4e899d11eb495c2104978b0564a2f50
+          test "$(git hash-object godot/shaders/outdoor_sky.gdshader)" = 3d6c2bb491fedd09305325f8e104e7a70d02daac
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Native X11 and independent CPU Vulkan device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/plush-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/packages.txt"
+      - name: Clean exact full source import and QA parsers
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          for f in tests/irish_pasture_color_diagnostic.gd scripts/irish_natural_film_lighting.gd scripts/mountain_world.gd scripts/experimental_features.gd;do
+            log="$RAW/parser-$(basename "$f").log"
+            if timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://$f" > "$log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" >> "$RAW/parser-exit.txt";test "$rc" = 0
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_pasture_color_diagnostic.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual same-camera source vegetation-layer diagnostic
+        timeout-minutes: 50
+        shell: bash
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-starter-hard-clearance --irish-rolling-meadows --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-natural-banks --irish-meadow-render-lod-review --irish-meadow-water-art --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-distance-habitat-review --irish-starter-source-props --irish-starter-flat-cartons --irish-starter-ramp-shoulders --irish-far-geomorphology --irish-broad-field-habitat --irish-pasture-render-detail --no-irish-meadow-afternoon-review --irish-meadow-pool-riffle --irish-meadow-wetbed-review --irish-wildlife-pockets --irish-opengrass-renderer --skate-standoff-review --irish-opw-field-relief --irish-dense-habitat-corridors --irish-physical-woodland-corridors --no-impact-physics-clock-review --irish-lower-brook-meander --irish-meadow-water-optics-review --irish-opengrass-art-calibration --irish-opengrass-contact-calibration --irish-ramp-earth-skin-review --irish-mapped-field-pattern-review --irish-field-material-review --irish-dingle-skyline --irish-clear-distance-fog-review --no-irish-field-patchwork-review --impact-fixed-space-gate-review --irish-fixed-camera-presentation-review --skate-ready-operator-review --irish-glacial-meadow-relief --irish-meadow-water-turbidity-review --irish-opengrass-photoleaf-review --irish-meadow-living-fauna-review --first-career-close-pair-review --irish-mapped-hedge-canopy-review --irish-satellite-field-macro-review --irish-field-material-distance-review --irish-meadow-tributary --irish-meadow-bank-landforms --irish-actual-riparian-margin-review --irish-opengrass-rich-near-canopy-review --no-irish-meadow-bank-surface-review)
+          case "$ARM" in
+            stock) ;;
+            film) flags+=(--irish-natural-film-lighting-review);;
+            *) exit 2;;
+          esac
+          P="$RUNNER_TEMP/pasture-color-$ARM";D="$RAW/$ARM"
+          mkdir -p "$P/data" "$P/config" "$P/cache" "$D"
+          printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 2400 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --fixed-fps 120 --resolution 1280x720 --script res://tests/irish_pasture_color_diagnostic.gd -- "${flags[@]}" --capture-dir="$D" > "$D/run.log" 2>&1;then code=0;else code=$?;fi
+          echo "$code" > "$D/exit"
+          test "$code" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:|^FAIL ' "$D/run.log"
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$D/run.log"
+          grep -F 'PASTURE COLOR DIAGNOSTIC' "$D/run.log"
+      - name: Final exact tracked source, even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-pasture-color-diagnostic-${{ matrix.arm }}-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
