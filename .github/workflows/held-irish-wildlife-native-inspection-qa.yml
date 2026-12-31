@@ -1,0 +1,218 @@
+name: Held exact Irish wildlife native natural field inspection
+# Inactive source-only workflow. Unique reviewed activation only.
+on:
+  push:
+    branches:
+      - godot/qa-irish-wildlife-native-inspection-20261231
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: held-irish-wildlife-native-inspection
+  cancel-in-progress: false
+env:
+  RUNTIME: 593b7b35a839338c08b7f0e95f85be55f3d377ed
+  RUNTIME_TREE: 5c441b8c6b7527f89db61cc4c92b0fef2ace1489
+  QA_SOURCE: 2d1d549b2f7aea8775e340b12d6f8e07e85ef720
+  QA_TREE: 8dd3b22f2e699755d74cea52c4cacf83a1ca9a2e
+  QA_WORKFLOW: .github/workflows/held-irish-wildlife-native-inspection-qa.yml
+  RUNTIME_POCKETS_BLOB: 423a72bd2fa1bd48217f1e7a18ca45e4eb6dbf81
+  RUNTIME_DESCENT_BLOB: 3922830ec5459c11d3093852efe5d12613b9522a
+  RUNTIME_REGISTRY_BLOB: 8cdf25e592fe01a350ca026e57da982c03df5347
+  QA_DRIVER_BLOB: 620db7afee2cddcd676e4d1d06a1d305350fd248
+  QA_DOC_BLOB: 3ed5eac592f3b19060abf782f7fa39e1cf4ecfd6
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  arm:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/qa-irish-wildlife-native-inspection-20261231' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      ARM: positive
+    steps:
+      - name: Initialize exact independent arm evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/irish-first-run-matrix-$GITHUB_RUN_ID-$ARM"
+          mkdir -p "$EVIDENCE"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/irish-first-run-editor-$ARM/bin" >> "$GITHUB_ENV"
+          printf '{"run":"%s","attempt":"%s","ref":"%s","workflow":"%s","runtime":"%s","runtime_tree":"%s","qa":"%s","qa_tree":"%s","arm":"%s","native_raster_proven":false,"public_media_eligible":false}\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" "$RUNTIME" "$RUNTIME_TREE" "$QA_SOURCE" "$QA_TREE" "$ARM" > "$EVIDENCE/identity.json"
+      - name: Checkout exact held workflow child
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Verify exact runtime parent and QA-only changes, full tracked source bytes
+        shell: bash
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          exec > >(tee "$EVIDENCE/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/qa-irish-wildlife-native-inspection-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse HEAD~2)" = "$RUNTIME"
+          test "$(git rev-parse "$RUNTIME^{tree}")" = "$RUNTIME_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          diff -u <(printf '%s\n' docs/IRISH-WILDLIFE-NATIVE-INSPECTION.md godot/tests/irish_wildlife_native_inspection.gd | sort) <(git diff --name-only "$RUNTIME" "$QA_SOURCE" | sort)
+          for spec in "godot/tests/irish_wildlife_native_inspection.gd:$QA_DRIVER_BLOB" "docs/IRISH-WILDLIFE-NATIVE-INSPECTION.md:$QA_DOC_BLOB";do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git rev-parse "$QA_SOURCE:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          for spec in "godot/scripts/irish_wildlife_pockets.gd:$RUNTIME_POCKETS_BLOB" "godot/scripts/descent.gd:$RUNTIME_DESCENT_BLOB" "godot/scripts/experimental_features.gd:$RUNTIME_REGISTRY_BLOB";do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git rev-parse "$RUNTIME:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          test -z "$(git status --porcelain --untracked-files=all)"
+          cat > "$EVIDENCE/rehash-source.py" <<'PY'
+          import hashlib,json,pathlib,subprocess,sys
+          root=pathlib.Path('.').resolve(); dest=pathlib.Path(sys.argv[1])
+          rows=[];bad=[]
+          for record in subprocess.check_output(['git','ls-tree','-rz','--full-tree','HEAD']).split(b'\0'):
+              if not record:continue
+              meta,raw=record.split(b'\t',1);mode,kind,expected=meta.decode().split();name=raw.decode()
+              path=root/name
+              assert kind=='blob' and mode in ('100644','100755') and path.is_file() and not path.is_symlink(),name
+              size=path.stat().st_size
+              git_hash=hashlib.sha1(b'blob '+str(size).encode()+b'\0');sha=hashlib.sha256()
+              with path.open('rb') as f:
+                  for chunk in iter(lambda:f.read(1024*1024),b''):git_hash.update(chunk);sha.update(chunk)
+              actual=git_hash.hexdigest()
+              rows.append({'path':name,'mode':mode,'expected_git_blob':expected,'actual_git_blob':actual,'bytes':size,'sha256':sha.hexdigest()})
+              if actual!=expected:bad.append(name)
+          dest.write_text(json.dumps(rows,sort_keys=True,separators=(',',':'))+'\n')
+          print('actual tracked source files',len(rows),'bytes',sum(r['bytes'] for r in rows),'mismatches',bad)
+          assert not bad,bad
+          PY
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-pre.json"
+          sha256sum "$EVIDENCE/source-pre.json" | tee "$EVIDENCE/source-pre.sha256"
+      - name: Install exact official pinned Godot editor
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p "$GODOT_CI_BIN"
+          work="$RUNNER_TEMP/irish-first-run-engine-download-$ARM"
+          mkdir -p "$work"
+          cd "$work"
+          archive=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$archive" -o "$archive"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip' | sha256sum -c | tee "$EVIDENCE/editor-archive-sha256.log"
+          unzip -tq "$archive"
+          unzip -q "$archive"
+          install -m755 Godot_v4.8-stable_linux.x86_64 "$GODOT_CI_BIN/godot"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$EVIDENCE/engine-executable-sha256.log"
+          "$GODOT_CI_BIN/godot" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+      - name: Clean exact import, actual root parser and strict source guard
+        id: imported
+        shell: bash
+        timeout-minutes: 14
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/irish-first-run-import-$ARM"
+          mkdir -m 700 "$profile"
+          mkdir -m 700 "$profile"/{home,data,config,cache,runtime,state}
+          export HOME="$profile/home" XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" XDG_STATE_HOME="$profile/state"
+          timeout --kill-after=10 660 "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee "$EVIDENCE/import.log"
+          git diff --binary HEAD -- > "$EVIDENCE/post-import-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/post-import-staged.patch"
+          git status --porcelain --untracked-files=all > "$EVIDENCE/post-import-status.txt"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-post-import.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-post-import.json"
+          test ! -s "$EVIDENCE/post-import-tracked.patch"
+          test ! -s "$EVIDENCE/post-import-staged.patch"
+          if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log";then exit 1;fi
+          for script in res://scripts/irish_wildlife_pockets.gd res://tests/irish_wildlife_native_inspection.gd;do
+            timeout --kill-after=5 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "$script" 2>&1 | tee "$EVIDENCE/parse-${script##*/}.log"
+            if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/parse-${script##*/}.log";then exit 1;fi
+          done
+      - name: Exact actual CPU Vulkan native device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/irish-wildlife-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$EVIDENCE/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$EVIDENCE/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}";printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+      - name: Actual natural licensed wildlife native inspection and moving gait PNG series
+        if: always() && steps.imported.outcome == 'success'
+        shell: bash
+        timeout-minutes: 42
+        run: |
+          set -euo pipefail
+          D="$EVIDENCE/inspection";mkdir -p "$D"
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-starter-hard-clearance --irish-rolling-meadows --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-natural-banks --irish-meadow-render-lod-review --irish-meadow-water-art --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-distance-habitat-review --irish-starter-source-props --irish-starter-flat-cartons --irish-starter-ramp-shoulders --irish-far-geomorphology --irish-broad-field-habitat --irish-pasture-render-detail --irish-meadow-afternoon-review --irish-wildlife-pockets)
+          profile="$RUNNER_TEMP/irish-wildlife-visual-$GITHUB_RUN_ID"
+          test ! -e "$profile";mkdir -m 700 "$profile";mkdir -m 700 "$profile"/{home,data,config,cache}
+          find "$profile" -type f -print > "$D/profile-before-files.txt";test ! -s "$D/profile-before-files.txt"
+          cmd=("$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 640x360 --fixed-fps 30 --script res://tests/irish_wildlife_native_inspection.gd -- "--wildlife-inspection-dir=$D" "--trace=$D/trace.jsonl" --trace-stride=12 "${flags[@]}")
+          printf '%q ' "${cmd[@]}" > "$D/command.txt";printf '\n' >> "$D/command.txt"
+          set +e
+          IRISH_WILDLIFE_VISUAL_ISOLATED=1 HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" timeout --signal=TERM --kill-after=10 2400 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$D/xdpyinfo.log" "${cmd[@]}" > "$D/run.log" 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > "$D/exit"
+          test "$rc" = 0
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$D/run.log"
+          if grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:|^FAIL ' "$D/run.log";then exit 1;fi
+          python3 - "$D" <<'PY'
+          import hashlib,json,pathlib,sys
+          from PIL import Image,ImageStat
+          d=pathlib.Path(sys.argv[1]);q=json.loads((d/'inspection.json').read_text());rows=q['actual_images']
+          assert q['actual_native_renderer']=='forward_plus' and q['actual_window']!='headless' and q['actual_raster'] and q['non_gameplay_inspection'] and not q['physical_user_gpu_qualification'] and not q['failures']
+          expected={'near_cows','near_sheep','mid_pigs','upper_meadow_birds','wide_upper_meadow_distribution'}|{f'sheep_gait_{i:02}' for i in range(0,17,2)}
+          assert {x['label'] for x in rows}==expected and len(rows)==len(expected)
+          report=[]
+          for x in rows:
+              f=d/(x['label']+'.png');im=Image.open(f).convert('RGB');assert x['actual_png'] and x['non_gameplay_inspection'] and im.size==(1280,720) and max(ImageStat.Stat(im).stddev)>10
+              report.append({'name':f.name,'sha256':hashlib.sha256(f.read_bytes()).hexdigest(),'actual_pixels':list(im.size)})
+          gait=[x for x in rows if x['label'].startswith('sheep_gait_')]
+          assert gait[-1]['actual_physics_tick']-gait[0]['actual_physics_tick']>=1920 and all(x['actors'] for x in gait)
+          assert len({json.dumps(x['actors'],sort_keys=True) for x in gait})>1
+          assert next(x for x in rows if x['label']=='upper_meadow_birds')['actual_birds']
+          (d/'verified-native-pngs.json').write_text(json.dumps(report,indent=2)+'\n')
+          print('14 actual native PNG byte/pixel and 16-second actual moving gait witness; not physical user GPU or editorial acceptance')
+          PY
+      - name: Strict final source manifest after every route
+        if: always()
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$EVIDENCE/final-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$RUNTIME"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-final.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-final.json"
+          test ! -s "$EVIDENCE/final-tracked.patch"
+          test ! -s "$EVIDENCE/final-staged.patch"
+      - name: Preserve every actual raw arm trace and exact source evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: irish-wildlife-native-inspection
+          path: ${{ env.EVIDENCE }}/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
