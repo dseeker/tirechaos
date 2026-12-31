@@ -18,7 +18,28 @@
       "source_url": "https://tevy.dev/models/lawn-tufts/v1/lod0.glb",
       "source_sha256": "97cc610a0fe6795757199b22f9793304dd62b04a4db3b3a14578ad70da38e465",
       "source_bytes": 295444,
-      "textures": [],
+      "textures": [
+        {
+          "name": "lawn_normal",
+          "width": 256,
+          "height": 128,
+          "source_has_alpha": false,
+          "visible_alpha_fraction": null,
+          "decoded_png_sha256": "c165fdc10ba96426c545ce169b374d5c1ed614f96ca9870be70942e8c076b69e",
+          "source_ktx2_sha256": "918ef5b44a895025642008cd0a0e6e1b57b6da5b57c81d1d69dd3fba02654128",
+          "masked_source_color": false
+        },
+        {
+          "name": "lawn_color_512",
+          "width": 512,
+          "height": 256,
+          "source_has_alpha": true,
+          "visible_alpha_fraction": 0.43375396728515625,
+          "decoded_png_sha256": "f07de92f8b102e6e7abff7d2e93ff021b92d945042dec0788ff637ab74f5b288",
+          "source_ktx2_sha256": "722f505427d576807d420938bfb19ce0282c9a1356286953c4fd1870de3fa4d8",
+          "masked_source_color": true
+        }
+      ],
       "source_triangle_count": 4096,
       "source_meshes": [
         {
@@ -34,7 +55,10 @@
           ]
         }
       ],
-      "runtime": false
+      "converted_sha256": "39b38ebe879f0b1926a60a15cf873c4687e2d9e25c1639a2fe8c0bc1064eb23e",
+      "converted_bytes": 667924,
+      "runtime": true,
+      "geometry_and_nodes_match": true
     },
     {
       "lod": 1,
