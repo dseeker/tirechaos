@@ -6,6 +6,9 @@ extends RegionalTerrainScale
 const WICKLOW=preload("res://assets/elevation/wicklow_reference.tres")
 const STARTER_REVIEW=preload("res://scripts/irish_starter_terrain_review.gd")
 const MEADOWS=preload("res://scripts/irish_rolling_meadows.gd")
+const OPW_FIELDS=preload("res://scripts/irish_opw_field_relief.gd")
+var opw_field_relief=OPW_FIELDS.new()
+var opw_field_relief_active:=false
 var rolling_meadows_active:=false
 var natural_banks_active:=false
 var pool_riffle_active:=false
@@ -17,6 +20,8 @@ func configure(_index:int=0)->void:
 	rolling_meadows_active=MEADOWS.allowed()
 	natural_banks_active=rolling_meadows_active and MEADOWS.natural_banks_allowed()
 	pool_riffle_active=natural_banks_active and MEADOWS.pool_riffle_allowed()
+	opw_field_relief=OPW_FIELDS.new()
+	opw_field_relief_active=rolling_meadows_active and ExperimentalFeatures.runtime_requested(&"irish_opw_field_relief") and ExperimentalFeatures.unavailable_reason(&"irish_opw_field_relief").is_empty() and opw_field_relief.configure()
 	meadow_pond_sites.clear()
 	minimum=Vector2(-160,-480)
 	maximum=Vector2(1280,480)
@@ -69,7 +74,10 @@ func _dry_height(x:float,z:float)->float:
 	if starter_relief_active:
 		var extra:=STARTER_REVIEW.relief(x,z)
 		if extra!=0.0:original+=extra
-	if rolling_meadows_active:original+=MEADOWS.rolling(x,z)
+	if rolling_meadows_active:
+		var authored_rolling:=MEADOWS.rolling(x,z)
+		original+=authored_rolling
+		if opw_field_relief_active:original+=opw_field_relief.correction(x,z,authored_rolling)
 	return original
 func height(x:float,z:float)->float:
 	var result:=_dry_height(x,z)

@@ -1,0 +1,297 @@
+{
+  "attribution": "Contains Irish Public Sector Data (Office of Public Works) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.",
+  "dataset": "National Floodplain DTM (NFDTM) Project 2006-2010; bare earth, ING EPSG:29903 & OSGM02 vertical datum, metres",
+  "license": "CC BY 4.0",
+  "native_pixel_spacing_m": 2,
+  "note": "All source cells complete. Actual cropped raw elevations encoded losslessly in integer centimeters, no synthesized NoData; game is a geographically inspired 1:1 horizontal composite, with fitted-plane removal and restrained vertical adaptation. No claim these sites are Sligo or entire terrain real survey.",
+  "patches": [
+    {
+      "crop_missing": 0,
+      "crop_pixel_centers_bounds_W_N_E_S": [
+        213671.0,
+        119813.0,
+        213949.0,
+        119535.0
+      ],
+      "crop_valid": 19600,
+      "crop_x_y_w_h": [
+        335,
+        92,
+        140,
+        140
+      ],
+      "detrend_plane_m": [
+        103.11996403604012,
+        -0.1492662528856644,
+        -0.04316496320095416
+      ],
+      "elevation_min_max_m": [
+        48.58,
+        94.77
+      ],
+      "name": "suir_a",
+      "payload_gzip_sha256": "7557135b665891f672645182aad7b5f39ed25221e5e5dccc38c6ff0390255142",
+      "raw_cm_le_sha256": "f5c4a79fb2549cf99d68271bcfa9bc149b8e9e1dab7925cf3709321169110a6a",
+      "resource_bytes": 41317,
+      "resource_sha256": "eab5ffde595059dfd53cfcf2990183e0dc4a2259bc2230e3f4df1561df1184ed",
+      "source_bytes": 856447,
+      "source_dtype": "Float64",
+      "source_geotransform": [
+        213000.0,
+        2.0,
+        0.0,
+        119998.0,
+        0.0,
+        -2.0
+      ],
+      "source_nodata": -9999.0,
+      "source_projection_epsg": 29903,
+      "source_raster_size": [
+        500,
+        500
+      ],
+      "source_row_major_cm_offset_origin": 4858,
+      "source_sha256": "c6f9bf42a95b128faed47f35aecf42eb80bf7a3bf61ca9d15bb349f59369c30f",
+      "source_units": "metres",
+      "source_url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/1868_nfdtm_deliverables/2007_04_suir/dtm/ing/osgm02/2000/213000_119000.tif",
+      "source_vertical_reference": "OSGM02",
+      "transpose": false,
+      "vertical_gain": 0.9,
+      "world_origin_x_z": [
+        128,
+        -220
+      ]
+    },
+    {
+      "crop_missing": 0,
+      "crop_pixel_centers_bounds_W_N_E_S": [
+        244111.0,
+        116405.0,
+        244589.0,
+        116047.0
+      ],
+      "crop_valid": 43200,
+      "crop_x_y_w_h": [
+        55,
+        297,
+        240,
+        180
+      ],
+      "detrend_plane_m": [
+        96.77659086623144,
+        0.14921018082875437,
+        -0.08934746022682424
+      ],
+      "elevation_min_max_m": [
+        60.6,
+        168.34
+      ],
+      "name": "suir_b",
+      "payload_gzip_sha256": "91ebed560c02c8a6f050909ba7aa8b4141a357c4684646970a1b98ef30a021ba",
+      "raw_cm_le_sha256": "d57608cc081fdd113f6562fd2e34191994c252085280d52fe1652bcb0d4cbb0d",
+      "resource_bytes": 95759,
+      "resource_sha256": "9e5e1c4dc9c9ce684776968cf8b4a01e43ec21c19b18971dd8da71a62e66c239",
+      "source_bytes": 888244,
+      "source_dtype": "Float64",
+      "source_geotransform": [
+        244000.0,
+        2.0,
+        0.0,
+        117000.0,
+        0.0,
+        -2.0
+      ],
+      "source_nodata": -9999.0,
+      "source_projection_epsg": 29903,
+      "source_raster_size": [
+        500,
+        500
+      ],
+      "source_row_major_cm_offset_origin": 6060,
+      "source_sha256": "15e5540fa6092dd80d869ac242a08462329a8247b41e399bfb8cffe6f805f13d",
+      "source_units": "metres",
+      "source_url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/1868_nfdtm_deliverables/2007_04_suir/dtm/ing/osgm02/2000/244000_116000.tif",
+      "source_vertical_reference": "OSGM02",
+      "transpose": false,
+      "vertical_gain": 0.75,
+      "world_origin_x_z": [
+        326,
+        -220
+      ]
+    },
+    {
+      "crop_missing": 0,
+      "crop_pixel_centers_bounds_W_N_E_S": [
+        245341.0,
+        116649.0,
+        245699.0,
+        116171.0
+      ],
+      "crop_valid": 43200,
+      "crop_x_y_w_h": [
+        170,
+        175,
+        180,
+        240
+      ],
+      "detrend_plane_m": [
+        123.40763507508207,
+        -0.06758808438017057,
+        -0.03981284638429337
+      ],
+      "elevation_min_max_m": [
+        80.31,
+        122.87
+      ],
+      "name": "suir_c",
+      "payload_gzip_sha256": "b4c1343c97761f93b1d69bddc599e79b480c5e726bc099cd323302f613f4d050",
+      "raw_cm_le_sha256": "ecede626665c9fe6e8bf870b81f866a449afef712036155e5fb90ec0caba45ec",
+      "resource_bytes": 78237,
+      "resource_sha256": "d71300ced014f6adc248a9b9d538e769e70210230dae1ad9b20ef5f717363144",
+      "source_bytes": 902681,
+      "source_dtype": "Float64",
+      "source_geotransform": [
+        245000.0,
+        2.0,
+        0.0,
+        117000.0,
+        0.0,
+        -2.0
+      ],
+      "source_nodata": -9999.0,
+      "source_projection_epsg": 29903,
+      "source_raster_size": [
+        500,
+        500
+      ],
+      "source_row_major_cm_offset_origin": 8031,
+      "source_sha256": "4f4fc35e1fe6267156b9fd44d66f8d91a08fe73ab7798dfa019e4fb8f4231f0d",
+      "source_units": "metres",
+      "source_url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/1868_nfdtm_deliverables/2007_04_suir/dtm/ing/osgm02/2000/245000_116000.tif",
+      "source_vertical_reference": "OSGM02",
+      "transpose": true,
+      "vertical_gain": 0.9,
+      "world_origin_x_z": [
+        188,
+        -10
+      ]
+    },
+    {
+      "crop_missing": 0,
+      "crop_pixel_centers_bounds_W_N_E_S": [
+        122019.0,
+        258353.0,
+        122217.0,
+        258155.0
+      ],
+      "crop_valid": 10000,
+      "crop_x_y_w_h": [
+        9,
+        323,
+        100,
+        100
+      ],
+      "detrend_plane_m": [
+        33.30093456435643,
+        0.00827307200720068,
+        -0.016994623162316386
+      ],
+      "elevation_min_max_m": [
+        28.34,
+        39.81
+      ],
+      "name": "west_e",
+      "payload_gzip_sha256": "2faf05fc50ecab09b8e15bbcbe9efa077ef1b081f613ae0e96cba9b5cbb4211d",
+      "raw_cm_le_sha256": "d8bebdc68d7cc6884b8ee49643eed7469d74f709453203eb2c1e445827933123",
+      "resource_bytes": 18223,
+      "resource_sha256": "3df2d1bf5cdc4cbe102b5e92a07d33758d6a03df6f5fd3751decc5daea0e898b",
+      "source_bytes": 745037,
+      "source_dtype": "Float64",
+      "source_geotransform": [
+        122000.0,
+        2.0,
+        0.0,
+        259000.0,
+        0.0,
+        -2.0
+      ],
+      "source_nodata": -9999.0,
+      "source_projection_epsg": 29903,
+      "source_raster_size": [
+        500,
+        500
+      ],
+      "source_row_major_cm_offset_origin": 2834,
+      "source_sha256": "be1effd0da535f8e93d484a95a3b1f894b8eb77e87f247eb61b58aa1d20f4977",
+      "source_units": "metres",
+      "source_url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/1868_nfdtm_deliverables/2007_02_west/dtm/ing/osgm02/2000/122000_258000.tif",
+      "source_vertical_reference": "OSGM02",
+      "transpose": false,
+      "vertical_gain": 0.85,
+      "world_origin_x_z": [
+        160,
+        70
+      ]
+    },
+    {
+      "crop_missing": 0,
+      "crop_pixel_centers_bounds_W_N_E_S": [
+        228459.0,
+        394739.0,
+        228657.0,
+        394381.0
+      ],
+      "crop_valid": 18000,
+      "crop_x_y_w_h": [
+        229,
+        130,
+        100,
+        180
+      ],
+      "detrend_plane_m": [
+        52.50204935157367,
+        0.020939849484948477,
+        -0.056548625111886346
+      ],
+      "elevation_min_max_m": [
+        28.42,
+        55.81
+      ],
+      "name": "donegal_f",
+      "payload_gzip_sha256": "366c7431b6016685e83231a66b6ea8110c47604cf614bb4a48d5912b3d68c6b9",
+      "raw_cm_le_sha256": "27495ac44659755e1dcdb5687cf0d6633be4a95bbea0a725460a40ee6ec8c821",
+      "resource_bytes": 33203,
+      "resource_sha256": "1d5a2d91eb49c33f82d63d80f661f25f26cf7c6d8dd936ba955a2a8487ca0cb2",
+      "source_bytes": 768387,
+      "source_dtype": "Float64",
+      "source_geotransform": [
+        228000.0,
+        2.0,
+        0.0,
+        395000.0,
+        0.0,
+        -2.0
+      ],
+      "source_nodata": -9999.0,
+      "source_projection_epsg": 29903,
+      "source_raster_size": [
+        500,
+        500
+      ],
+      "source_row_major_cm_offset_origin": 2842,
+      "source_sha256": "a2a1ed5e2f1ba9d81e7d060fc9b40e5303f382a3b6c545d1abf59a9cad85bb2b",
+      "source_units": "metres",
+      "source_url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/1868_nfdtm_deliverables/2008_06_donegal/dtm/ing/osgm02/2000/228000_394000.tif",
+      "source_vertical_reference": "OSGM02",
+      "transpose": true,
+      "vertical_gain": 1.0,
+      "world_origin_x_z": [
+        500,
+        58
+      ]
+    }
+  ],
+  "schema": 1,
+  "source_catalog": "https://www.floodinfo.ie/open-spatial-data-portal/aerial-survey-imagery-data-finder/",
+  "source_feature_index": "https://www.floodinfo.ie/geoserver/wfs?service=WFS&version=1.0.0&request=GetFeature&typeName=geoset:floodmaps_nationalfloodplaindtmproject&outputFormat=application/json"
+}

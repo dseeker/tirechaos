@@ -7,3 +7,8 @@ License: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM
 Source: https://registry.opendata.aws/copernicus-dem/ (accessed 2026-12-25)
 Source checksums, locations, and adaptation parameters: reference-manifest.json
 These are adapted terrain game references, not official geographic maps, elevation surveys, or exact replicas of the named geographic regions.
+
+Irish OPW field-relief source crops (optional): Contains Irish Public Sector Data (Office of Public Works) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.
+License: https://creativecommons.org/licenses/by/4.0/
+Source: https://www.floodinfo.ie/open-spatial-data-portal/aerial-survey-imagery-data-finder/ (National Floodplain DTM 2006-2010). See irish_opw_fields/SOURCE-MANIFEST.json for exact five raw TIFF URLs/checksums, valid source crops and adaptation.
+Actual 2m native bare-earth source samples; game is a geographically inspired 1:1 horizontal, vertically adapted composition, not the mapped Irish locations themselves.
