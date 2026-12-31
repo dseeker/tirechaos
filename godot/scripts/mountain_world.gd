@@ -403,11 +403,15 @@ func _lighting(detailed: bool) -> void:
 	if ResourceLoader.exists(sky_path) and (regional_profile is DolomiteStrataTerrain or regional_profile is DolomiteSurveyTerrain):
 		sky.sky_material=DolomiteVisuals.horizon_material(load(sky_path))
 	elif ResourceLoader.exists(sky_path) and (IrishRegionalHorizon.active(regional_profile) or irish_meadow_afternoon_active):
-		var horizon_material:=IrishRegionalHorizon.material(load(sky_path))
-		# Measured RGBE median at 7.2–10.8 degrees in this exact photo.
-		# Retain the neutral lower ground/air transition and clip the doubled sun from IBL.
-		if irish_meadow_afternoon_active:horizon_material.set_shader_parameter("horizon_radiance",Vector3(.191406,.351562,.671875))
-		sky.sky_material=horizon_material
+		if irish_meadow_afternoon_active:
+			# Preserve actual near-horizon azimuth variation, not the rejected
+			# constant blue swatch from the higher 7–10 degree source rows.
+			var clear_horizon:=ShaderMaterial.new()
+			clear_horizon.shader=preload("res://shaders/irish_afternoon_horizon.gdshader")
+			clear_horizon.set_shader_parameter("panorama",load(sky_path))
+			sky.sky_material=clear_horizon
+		else:
+			sky.sky_material=IrishRegionalHorizon.material(load(sky_path))
 	elif ResourceLoader.exists(sky_path) and WebProfile.compatibility():
 		var web_sky:=PanoramaSkyMaterial.new()
 		web_sky.panorama=load(sky_path)
