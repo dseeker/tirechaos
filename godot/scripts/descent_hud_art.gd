@@ -112,6 +112,7 @@ func _draw() -> void:
 	var h:=virtual_size.y
 	var running: bool=game.state=="RUNNING"
 	var ready: bool=game.state=="READY"
+	var launch_instrument:bool=ready and game.career_launch_review_active()
 	var profile: Dictionary=MountainWorld.BIOMES[game.biome]
 	# Brand and location.
 	ribbon(Rect2(24,22,TOP_IDENTITY_RIGHT-24.0,116),ORANGE)
@@ -150,7 +151,7 @@ func _draw() -> void:
 	# Only localized dark radial rings: no box surrounding telemetry.
 	var gy:=h-94.0 if running and not game.paused else h-226.0
 	var gcenter:=Vector2(119,gy)
-	if ready:
+	if ready and not launch_instrument:
 		gauge(gcenter,76,game.speed/game.power_slider.max_value,ORANGE,"LAUNCH POWER","%02d"%roundi(game.speed),"M/S")
 		# Live compass / aim arrow (exact absolute heading).
 		var cp:=Vector2(232,gy+4)
@@ -161,29 +162,30 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([cp+d*28,cp+d*15+d.orthogonal()*7,cp+d*15-d.orthogonal()*7]),BLUE)
 		txt(cp+Vector2(0,50),"%+.0f°"%rad_to_deg(game.aim),20,WHITE,true,1)
 		txt(Vector2(25,gy+99),"CHOOSE YOUR LINE  ·  360°",15,BLUE)
-	else:
+	elif not ready:
 		gauge(gcenter,76,display_speed/160.0,BLUE,"VELOCITY","%03d"%roundi(display_speed),"KM/H")
 		txt(Vector2(224,gy-5),"%03d"%roundi(game.top_speed*3.6),32,WHITE,true)
 		txt(Vector2(224,gy+16),"TOP KM/H",12,muted)
 		txt(Vector2(224,gy+42),"%dm  ·  %d RPM"%[roundi(game.total_path),roundi(game.tire.angular_velocity.length()*60.0/TAU)],13,muted)
 	# Positive feedback: a bespoke bolt badge, glowing chain multiplier and
 	# estimated load & energy scale. Use explicit labels for physical estimates.
-	var rx:=w-302.0
-	var ry:=gy-74.0
-	var active: int=game.combo if game.time-game.last_hit<=2.0 else 0
-	var accent:=ORANGE.lerp(Color("#ffdf88"),pulse*0.65)
-	ribbon(Rect2(rx-14,ry-5,288,161),accent)
-	bolt(Vector2(rx,ry+3),35.0,accent)
-	txt(Vector2(rx+46,ry+17),"COMBO  %02d"%active,17,accent)
-	txt(Vector2(w-34,ry+55),"×%.1f"%game.MULTIPLIERS[clampi(active-1,0,4)],49,WHITE,true,2)
-	meter(Vector2(rx,ry+62),253,float(active)/5.0,accent,10)
-	var energy:float=0.5*game.tire.mass*pow(game.last_impact_speed/3.6,2.0)/1000.0
-	txt(Vector2(rx,ry+92),"HIT ENERGY EST.   %.1f kJ"%energy,14,muted)
-	meter(Vector2(rx,ry+100),253,clampf(energy/10.0,0,1),BLUE,16)
-	txt(Vector2(rx,ry+133),"%s   ·   %.1f kN EST."%[game.last_impact_kind,game.last_force_kn],14,WHITE)
+	if not launch_instrument:
+		var rx:=w-302.0
+		var ry:=gy-74.0
+		var active: int=game.combo if game.time-game.last_hit<=2.0 else 0
+		var accent:=ORANGE.lerp(Color("#ffdf88"),pulse*0.65)
+		ribbon(Rect2(rx-14,ry-5,288,161),accent)
+		bolt(Vector2(rx,ry+3),35.0,accent)
+		txt(Vector2(rx+46,ry+17),"COMBO  %02d"%active,17,accent)
+		txt(Vector2(w-34,ry+55),"×%.1f"%game.MULTIPLIERS[clampi(active-1,0,4)],49,WHITE,true,2)
+		meter(Vector2(rx,ry+62),253,float(active)/5.0,accent,10)
+		var energy:float=0.5*game.tire.mass*pow(game.last_impact_speed/3.6,2.0)/1000.0
+		txt(Vector2(rx,ry+92),"HIT ENERGY EST.   %.1f kJ"%energy,14,muted)
+		meter(Vector2(rx,ry+100),253,clampf(energy/10.0,0,1),BLUE,16)
+		txt(Vector2(rx,ry+133),"%s   ·   %.1f kN EST."%[game.last_impact_kind,game.last_force_kn],14,WHITE)
 	if game.slow_time>0.0:
 		txt(Vector2(w*0.5,160),"IMPACT CAM   /   0.3×",29,ORANGE,true,1)
 	if running or game.state=="RESULTS": txt(Vector2(w*0.5,194),game.event_label.text,27,WHITE,true,1)
-	elif ready: txt(Vector2(w*0.5,h-138),"PICK A DIRECTION • RELEASE TO ROLL",18,muted,true,1)
+	elif ready and not launch_instrument: txt(Vector2(w*0.5,h-138),"PICK A DIRECTION • RELEASE TO ROLL",18,muted,true,1)
 	if running and not game.paused:
 		txt(Vector2(w*0.5,h-15),"C  CAMERA      P  PAUSE      M  AUDIO",13,muted,false,1)

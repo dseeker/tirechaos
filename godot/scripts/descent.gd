@@ -165,6 +165,16 @@ var garage_button: Button
 var garage_panel: TireGarage
 var hud_art: DescentHUDArt
 var launch_controls: PanelContainer
+var career_stock_layout:CareerStockReadyLayout
+var career_launch_instrument:CareerLaunchInstrument
+var career_launch_original_line:HBoxContainer
+var career_launch_original_index:=0
+var career_launch_original_button_vflags:=Control.SIZE_FILL
+var career_launch_original_grow:=Control.GROW_DIRECTION_END
+var career_launch_original_help:=""
+var career_launch_original_tooltip:=""
+var career_launch_original_wrap:=TextServer.AUTOWRAP_OFF
+var career_launch_layout_active:=false
 
 func _ready() -> void:
 	print("WORLD TOUR PROFILE active=",WorldPreviewProfile.active()," native_export=",OS.has_feature(WorldPreviewProfile.NATIVE_RELEASE_FEATURE)," flags=",WorldPreviewProfile.selected())
@@ -2354,10 +2364,23 @@ func _hud() -> void:
 	replay_button.text="REPLAY"
 	replay_button.pressed.connect(start_replay)
 	line.add_child(replay_button)
+	if next_gen_career and ExperimentalFeatures.runtime_requested(&"career_launch_instrument"):
+		career_launch_instrument=CareerLaunchInstrument.new()
+		career_launch_instrument.configure(aim_slider,power_slider)
+		col.add_child(career_launch_instrument)
+		career_launch_instrument.hide()
+		career_launch_original_line=line
+		career_launch_original_index=launch_button.get_index()
+		career_launch_original_button_vflags=launch_button.size_flags_vertical
+		career_launch_original_grow=bottom.grow_vertical
 	controls=_label("DRAG / RELEASE   ·   SPACE Launch / Continue   ·   C Camera   ·   P Pause / Hold Result   ·   R RESET STAGE/SCORE   ·   F8 Garage   ·   V Replay   ·   M Sound   ·   F12 Settings" if next_gen_career else "DRAG / RELEASE   ·   SPACE Launch / Continue   ·   C Camera   ·   P Pause   ·   R Restart   ·   F1–F6 Practice   ·   F8 Modes   ·   F9 Campaign   ·   V Replay   ·   G Garage   ·   M Sound   ·   F10 Tutorial   ·   F12 Settings",13,Color("#cddbe7"))
 	if exploration_mode:controls.text="DRAG / RELEASE  ·  SPACE Release / Continue  ·  F7 Explore Map  ·  C Camera  ·  P Pause  ·  V Replay  ·  F12 Settings  ·  NO CAREER RECORDS"
 	if HUDMotionReview.active():controls.add_theme_constant_override("outline_size",2)
 	col.add_child(controls)
+	if is_instance_valid(career_launch_instrument):
+		career_launch_original_help=controls.text
+		career_launch_original_tooltip=controls.tooltip_text
+		career_launch_original_wrap=controls.autowrap_mode
 	var special_row:=HBoxContainer.new()
 	special_row.add_theme_constant_override("separation",10)
 	col.add_child(special_row)
@@ -2398,6 +2421,11 @@ func _hud() -> void:
 			action.pressed.connect(item[1])
 			special_row.add_child(action)
 	bottom.offset_top=-174
+	if is_instance_valid(career_launch_instrument):
+		career_launch_instrument.configure_compact_actions(col,line,special_row,controls,special_hint)
+	if next_gen_career and not exploration_mode and ExperimentalFeatures.runtime_requested(&"career_stock_compact_ready"):
+		career_stock_layout=CareerStockReadyLayout.new()
+		career_stock_layout.configure(bottom,col,line,special_row,controls,special_hint,aim_slider,power_slider,launch_button)
 	# One responsive layout owns every objective/equip line. Never position
 	# two independently anchored labels on top of a multiline mission.
 	objective_column=VBoxContainer.new()
@@ -2663,6 +2691,62 @@ PATH  %dm   /   TOP  %d km/h"%[heading_text,roundi(tire.angular_velocity.length(
 	if exploration_mode:next_button.text="CONTINUE EXPLORING"
 	if next_gen_career and auto_return_remaining>=0.0 and state=="RESULTS":next_button.text+="  •  %ds"%ceili(auto_return_remaining)
 	replay_button.visible=state=="RESULTS" and not replaying
+	_sync_career_ready_control_owners()
+
+# The optional presentations must never own the same real Range/Launch
+# nodes at once. Startup requests stay distinct; actual instrument wins.
+# Restore a leaving instrument first, release stock before mounting a
+# requesting instrument, then update the real active layout.
+func _sync_career_ready_control_owners()->void:
+	var ready:=state=="READY" and not replaying
+	var instrument_wants:=ready and is_instance_valid(career_launch_instrument)
+	if career_launch_layout_active and not instrument_wants:
+		_sync_career_launch_instrument()
+	if is_instance_valid(career_stock_layout):
+		career_stock_layout.update(ready,get_viewport().get_visible_rect().size,instrument_wants)
+	_sync_career_launch_instrument()
+
+# Presentation is latched at startup and only changes actual READY controls.
+# The hidden authoritative Range nodes retain all original signals and
+# values; one real Launch button is moved, not copied or reconnected.
+func career_launch_review_active()->bool:
+	return career_launch_layout_active and is_instance_valid(career_launch_instrument) and career_launch_instrument.is_visible_in_tree()
+func _sync_career_launch_instrument()->void:
+	if not is_instance_valid(career_launch_instrument):return
+	var ready:=state=="READY" and not replaying
+	if ready!=career_launch_layout_active:
+		# Release instrument-only actions before stock can take the row.
+		if not ready:career_launch_instrument.sync_compact_actions(false,get_viewport().get_visible_rect().size)
+		career_launch_layout_active=ready
+		power_slider.get_parent().visible=not ready
+		aim_slider.get_parent().visible=not ready
+		if ready:
+			launch_button.reparent(career_launch_instrument,false)
+			launch_button.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+			launch_controls.grow_vertical=Control.GROW_DIRECTION_BEGIN
+			launch_controls.offset_top=-254.
+			controls.text=career_launch_original_help if exploration_mode else "DRAG / RELEASE  ·  SPACE Launch  ·  T Timing  ·  C Camera  ·  P Pause  ·  R Reset stage/score  ·  F8 Garage  ·  V Replay  ·  M Audio  ·  F12 Settings"
+			controls.tooltip_text=career_launch_original_help
+			controls.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+			career_launch_instrument.show()
+		else:
+			career_launch_instrument.hide()
+			launch_button.reparent(career_launch_original_line,false)
+			career_launch_original_line.move_child(launch_button,career_launch_original_index)
+			launch_button.size_flags_vertical=career_launch_original_button_vflags
+			launch_controls.grow_vertical=career_launch_original_grow
+			launch_controls.offset_top=-174.
+			controls.text=career_launch_original_help
+			controls.tooltip_text=career_launch_original_tooltip
+			controls.autowrap_mode=career_launch_original_wrap
+	if ready:
+		var view:=get_viewport().get_visible_rect().size
+		career_launch_instrument.sync_compact_actions(true,view)
+		launch_controls.offset_top=-minf(254.,view.y*.54+18.) if career_launch_instrument.compact_short_active else -254.
+	var nav:=get_node_or_null("/root/ModeNavigation")
+	var settings:=get_node_or_null("/root/PlayerSettings")
+	var blocked:bool=(is_instance_valid(exploration_panel) and exploration_panel.visible) or (is_instance_valid(career_panel) and career_panel.visible) or (is_instance_valid(garage_panel) and garage_panel.visible) or (is_instance_valid(mode_hub) and mode_hub.visible) or (is_instance_valid(nav) and nav.menu_open) or (is_instance_valid(settings) and is_instance_valid(settings.panel) and settings.panel.visible)
+	career_launch_instrument.synchronize(_radial_launch(),power_readout.text,ready and not blocked)
 
 # Free exploration is an isolated profile, not a way to move a career start.
 func explore_stage_index()->int:return biome

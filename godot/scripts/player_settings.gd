@@ -35,6 +35,8 @@ var controls:Dictionary={}
 var status:Label
 var heading_font:Font=preload("res://assets/fonts/BebasNeue-Regular.ttf")
 signal settings_changed(key:String,value:Variant)
+const DesktopWebViewportOwner=preload("res://scripts/desktop_web_responsive_viewport.gd")
+var desktop_web_viewport_owner:Node
 
 func _ready() -> void:
 	layer=100
@@ -43,6 +45,8 @@ func _ready() -> void:
 	load_settings()
 	ExperimentalFeatures.begin_session(experimental_values)
 	_build_menu()
+	if OS.has_feature("web") and (ExperimentalFeatures.runtime_requested(&"career_launch_instrument") or ExperimentalFeatures.runtime_requested(&"career_stock_compact_ready") or ExperimentalFeatures.runtime_requested(&"ring_compact_loft_hud")):
+		desktop_web_viewport_owner=DesktopWebViewportOwner.new();add_child(desktop_web_viewport_owner)
 	if DesktopVisualQuality.active(): get_tree().root.size_changed.connect(_resize_native_viewport)
 
 func _resize_native_viewport() -> void:
@@ -234,6 +238,7 @@ func toggle_menu() -> void:
 			var owner:=get_viewport().gui_get_focus_owner()
 			if is_instance_valid(owner):owner.release_focus()
 	else:
+		if is_instance_valid(desktop_web_viewport_owner):desktop_web_viewport_owner.call("suspend_now")
 		var owner:=get_viewport().gui_get_focus_owner()
 		prior_focus=weakref(owner) if owner!=null else null
 		was_paused=get_tree().paused
