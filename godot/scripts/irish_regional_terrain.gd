@@ -10,6 +10,9 @@ const OPW_FIELDS=preload("res://scripts/irish_opw_field_relief.gd")
 const FAR_GEOM=preload("res://scripts/irish_far_geomorphology.gd")
 const DINGLE=preload("res://scripts/irish_dingle_apron.gd")
 const GLACIAL=preload("res://scripts/irish_glacial_meadow_relief.gd")
+const BROAD_LANDFORMS=preload("res://scripts/irish_broad_meadow_landforms.gd")
+var broad_landforms_active:=false
+var broad_landforms_field:=BROAD_LANDFORMS.new()
 const NEAR_LANDFORMS=preload("res://scripts/irish_near_meadow_landforms.gd")
 var near_landforms_active:=false
 const TRIBUTARY=preload("res://scripts/irish_meadow_tributary.gd")
@@ -42,6 +45,8 @@ func configure(_index:int=0)->void:
 	near_landforms_active=starter_relief_active and opw_field_relief_active and NEAR_LANDFORMS.allowed()
 	tributary_active=lower_brook_active and TRIBUTARY.allowed()
 	bank_landforms_active=lower_brook_active and BANK_LANDFORMS.allowed()
+	broad_landforms_field=BROAD_LANDFORMS.new()
+	broad_landforms_active=starter_relief_active and opw_field_relief_active and BROAD_LANDFORMS.allowed() and broad_landforms_field.prepare()
 	meadow_pond_sites.clear()
 	minimum=Vector2(-160,-480)
 	maximum=Vector2(1280,480)
@@ -112,6 +117,7 @@ func _dry_height(x:float,z:float)->float:
 		if opw_field_relief_active:original+=opw_field_relief.correction(x,z,authored_rolling,lower_brook_active)
 		if glacial_meadow_active:original+=GLACIAL.correction(x,z,opw_field_relief,lower_brook_active)
 		if near_landforms_active:original+=NEAR_LANDFORMS.correction(x,z,opw_field_relief,lower_brook_active)
+		if broad_landforms_active:original+=broad_landforms_field.correction(x,z,lower_brook_active,tributary_active)
 	return original
 func height(x:float,z:float)->float:
 	var result:=_dry_height(x,z)

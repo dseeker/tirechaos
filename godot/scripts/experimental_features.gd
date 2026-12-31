@@ -96,6 +96,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_meadow_pool_riffle","Ireland • natural brook pools and riffles","Optional varying asymmetric channel widths and shallow inside-bank shelves from actual authored stream bend and grade. Requires natural banks; restart to change.",false,Support.ANY,["--irish-meadow-pool-riffle"],["--no-irish-meadow-pool-riffle"]),
 			Definition.new(&"irish_opw_field_relief","Ireland • real Irish field elevation","Optional 1:1 horizontal OPW bare-earth LiDAR field composite in the central grass landscape, with exact protected opening and water; requires rolling meadows. Restart to change.",false,Support.ANY,["--irish-opw-field-relief"],["--no-irish-opw-field-relief"],[],["res://assets/elevation/irish_opw_fields/suir_a.tres","res://assets/elevation/irish_opw_fields/suir_b.tres","res://assets/elevation/irish_opw_fields/suir_c.tres","res://assets/elevation/irish_opw_fields/west_e.tres","res://assets/elevation/irish_opw_fields/donegal_f.tres"]),
 			Definition.new(&"irish_near_meadow_landforms","Ireland • near source meadow shoulders","Optional actual native-source-derived asymmetric first-view hills, meadow folds and central rolling saddle. Exact launch crown, water; requires source OPW and starter terrain. Restart to change.",false,Support.ANY,["--irish-near-meadow-landforms"],["--no-irish-near-meadow-landforms"]),
+			Definition.new(&"irish_broad_meadow_landforms","Ireland • broad real-source rolling landscape","Optional coherent Dingle source crests and field hollows with exact protected opening collision tiles and water. Existing OPW detail remains; requires Irish starter and real field relief. Restart to change.",false,Support.ANY,["--irish-broad-meadow-landforms"],["--no-irish-broad-meadow-landforms"],[],["res://assets/elevation/irish_dingle_apron/dingle_apron.tres"]),
 			Definition.new(&"irish_glacial_meadow_relief","Ireland • rolling glacial-style meadow knolls","Optional three varied native-source-derived knolls and saddles in independent playable dry fields. Shared physical/rendered terrain; requires real OPW fields. Restart to change.",false,Support.ANY,["--irish-glacial-meadow-relief"],["--no-irish-glacial-meadow-relief"]),
 			Definition.new(&"irish_far_geomorphology","Ireland • distinct far and flank landscapes","Optional real-source-derived nonperiodic terrain relief and natural authored ridge/hollow regions beyond the starter and hydrography. Requires rolling meadow landscape; restart to change.",false,Support.ANY,["--irish-far-geomorphology"],["--no-irish-far-geomorphology"]),
 			Definition.new(&"irish_dingle_skyline","Ireland • real Dingle horizon","Optional complete 30m source-derived visual skyline. Exact playable boundary and collision; requires rolling meadows. Restart to change.",false,Support.ANY,["--irish-dingle-skyline"],["--no-irish-dingle-skyline"],[],["res://assets/elevation/irish_dingle_apron/dingle_apron.tres"]),
@@ -162,6 +163,7 @@ static func _dependency(id:StringName)->StringName:
 
 static func _dependencies(id:StringName)->Array[StringName]:
 	if id==&"irish_near_meadow_landforms":return [&"irish_starter_terrain_review",&"irish_opw_field_relief"]
+	if id==&"irish_broad_meadow_landforms":return [&"irish_starter_terrain_review",&"irish_opw_field_relief"]
 	if id==&"irish_meadow_bank_surface_review":return [&"irish_meadow_wetbed_review",&"irish_meadow_natural_banks"]
 	if id==&"irish_meadow_bank_eligibility_review":return [&"irish_meadow_bank_surface_review"]
 	if id==&"irish_satellite_field_macro_review":return [&"irish_mapped_field_pattern_review",&"irish_field_material_review"]
@@ -176,6 +178,7 @@ static func _dependencies(id:StringName)->Array[StringName]:
 static func _dependency_reason(id:StringName)->String:
 	if id==&"irish_opengrass_actual_leaf_geometry_review":return "Enable Ireland rich near botanical leaf geometry first • saved actual leaf choice is retained"
 	if id==&"irish_near_meadow_landforms":return "Enable Ireland starter terrain and actual OPW fields first • saved near-meadow choice is retained"
+	if id==&"irish_broad_meadow_landforms":return "Enable Ireland starter terrain and actual OPW fields first • saved broad meadow choice is retained"
 	if id==&"skate_ready_hud_clearance_review":return "Enable the READY Skate operator first • saved navigation clearance choice retained"
 	if id==&"skate_swept_sidestep_review":return "Enable grounded handheld Skate camera first • saved swept sidestep choice retained"
 	if id==&"irish_actual_riparian_margin_review":return "Enable Ireland actual mapped working fields first • saved dry riparian choice is retained"
