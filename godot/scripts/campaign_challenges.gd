@@ -333,33 +333,53 @@ func _ramp_shoulder_plan(game:Node3D,length:float,width:float,crest:float,wing:f
 	for z in zs:boundary.append(_ramp_point(game,front-apron,z,length,half,crest,wing,apron))
 	for side in [-1,1]:boundary.append(_ramp_point(game,front-apron*.5,side*outer,length,half,crest,wing,apron))
 	var min_normal:=1.
+	var worst:Array=[]
+	var unsafe_count:=0
+	var first_unsafe:Variant=null
 	for i in range(0,faces.size(),3):
 		var n:Vector3=(faces[i+2]-faces[i]).cross(faces[i+1]-faces[i]).normalized()
-		min_normal=minf(min_normal,n.y)
+		if n.y<min_normal:
+			min_normal=n.y
+			worst=[LabTrace.vec(ramp.to_global(faces[i])),LabTrace.vec(ramp.to_global(faces[i+1])),LabTrace.vec(ramp.to_global(faces[i+2]))]
 		for j in 3:
 			var q:=ramp.to_global(faces[i+j])
-			if not q.is_finite() or not _safe_site(game,Vector2(q.x,q.z)):return {}
-	if min_normal<.78:return {}
+			if not q.is_finite() or not _safe_site(game,Vector2(q.x,q.z)):
+				unsafe_count+=1
+				if first_unsafe==null:first_unsafe=LabTrace.vec(q)
 	var gap:=0.
+	var worst_lip:Variant=null
 	for point in boundary:
 		var world_point:=ramp.to_global(point)
 		var floor_y:float=game.world.surface_fx_height(world_point.x,world_point.z)
-		gap=maxf(gap,absf(world_point.y-floor_y))
-	if gap>.020:return {}
-	return {"faces":faces,"boundary":boundary,"wing_width":wing,"apron":apron,"min_top_normal_y":min_normal,"max_lip_gap_m":gap}
+		var sample_gap:=absf(world_point.y-floor_y)
+		if sample_gap>gap:
+			gap=sample_gap
+			worst_lip={"point":LabTrace.vec(world_point),"actual_ground_y":floor_y,"gap_m":sample_gap}
+	var reasons:Array[String]=[]
+	if unsafe_count>0:reasons.append("invalid_actual_site")
+	if min_normal<.78:reasons.append("top_normal_below_.78")
+	if gap>.020:reasons.append("outer_lip_above_.02m")
+	var diagnostic:Dictionary={"wing_width_m":wing,"apron_length_m":apron,"triangle_count":faces.size()/3,
+		"actual_min_top_normal_y":min_normal,"worst_world_triangle":worst,"actual_max_lip_gap_m":gap,"worst_lip":worst_lip,
+		"unsafe_vertex_count":unsafe_count,"first_unsafe_world_point":first_unsafe,"reasons":reasons}
+	if not reasons.is_empty():return {"valid":false,"diagnostic":diagnostic}
+	return {"valid":true,"diagnostic":diagnostic,"faces":faces,"boundary":boundary,"wing_width":wing,"apron":apron,"min_top_normal_y":min_normal,"max_lip_gap_m":gap}
 
 func _add_irish_ramp_shoulders(game:Node3D,length:float,width:float,crest:float)->void:
 	# Fixed geometric candidates assessed only against real terrain slopes,
 	# not any measured tire path or player aim. Fail closed if there is no
 	# genuinely shallow, safe, terrain-seated complete shoulder.
 	var plan:Dictionary={}
+	var diagnostics:Array[Dictionary]=[]
 	for wing in [2.4,3.2,4.0]:
 		for apron in [1.6,2.4]:
-			plan=_ramp_shoulder_plan(game,length,width,crest,wing,apron)
-			if not plan.is_empty():break
+			var candidate:=_ramp_shoulder_plan(game,length,width,crest,wing,apron)
+			diagnostics.append(candidate.diagnostic)
+			if candidate.valid:plan=candidate;break
 		if not plan.is_empty():break
+	ramp.set_meta("irish_starter_ramp_shoulders_candidates",diagnostics)
 	if plan.is_empty():
-		game.event("irish_starter_ramp_shoulders_unavailable",{"reason":"No safe complete physical shoulder candidate","ramp":LabTrace.vec(ramp.global_position)})
+		game.event("irish_starter_ramp_shoulders_unavailable",{"reason":"No safe complete physical shoulder candidate","ramp":LabTrace.vec(ramp.global_position),"candidates":diagnostics})
 		return
 	var surface:=SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
