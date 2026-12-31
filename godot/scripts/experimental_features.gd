@@ -48,6 +48,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_meadow_living_fauna_review","Ireland • living pollinator and corvid habitats","Optional actual flower-anchored individual butterflies and fixed-world scenic corvid flocks, original collidable wildlife unchanged.",false,Support.ANY,["--irish-meadow-living-fauna-review"],["--no-irish-meadow-living-fauna-review"]),
 			Definition.new(&"irish_opengrass_art_calibration","Ireland • soft meadow leaf calibration","Optional broad naturally arched true-size turf blades, quieter seed heads, source-green tonal variation and world-root dither matched to actual OpenGrass density. Requires OpenGrass and Living Meadow; same fixed geometry count, original physics unchanged.",false,Support.ANY,["--irish-opengrass-art-calibration"],["--no-irish-opengrass-art-calibration"]),
 			Definition.new(&"irish_opengrass_photoleaf_review","Ireland • phototextured leaf canopy light","Optional actual CC0 leaf atlas detail and corrected up-hemisphere foliage light, preserving source grass geometry and real solver tread. Requires calibrated OpenGrass art.",false,Support.ANY,["--irish-opengrass-photoleaf-review"],["--no-irish-opengrass-photoleaf-review"],[],["res://assets/irish_surface/grass_medium_01_color.png"]),
+			Definition.new(&"irish_opengrass_actual_leaf_geometry_review","Ireland • actual source botanical leaf geometry","Optional intact original CC0 curved meadow leaf islands and full PBR atlas UV, replacing only rich-near supplemental blades; identical ground roots, density and scoring.",false,Support.ANY,["--irish-opengrass-actual-leaf-geometry-review"],["--no-irish-opengrass-actual-leaf-geometry-review"],[],["res://assets/irish_surface/actual_leaf_variants/actual_source_leaf_variants.glb","res://assets/irish_surface/grass_medium_01_color.png","res://assets/irish_surface/grass_medium_01_normal.jpg","res://assets/irish_surface/grass_medium_01_orm.jpg"]),
 			Definition.new(&"irish_opengrass_rich_near_canopy_review","Ireland • rich near botanical leaf geometry","Optional additional real near stratified flexible curved leaf ribbons, original far root density unchanged. Requires actual source photoleaf and calibrated OpenGrass art.",false,Support.ANY,["--irish-opengrass-rich-near-canopy-review"],["--no-irish-opengrass-rich-near-canopy-review"]),
 			Definition.new(&"irish_opengrass_contact_calibration","Ireland • calibrated turf load response","Optional visual grass compression distinguishes ordinary support, hard landings and large tire footprint pressure using the same real solver contact. Requires OpenGrass and Living Meadow; original physics unchanged.",false,Support.ANY,["--irish-opengrass-contact-calibration"],["--no-irish-opengrass-contact-calibration"]),
 			Definition.new(&"irish_opengrass_renderer","Ireland • OpenGrass continuous turf","Optional fixed-quality MIT OpenGrass near turf with exact physical terrain support and solver-contact tread; replaces only qualifying visual turf. Requires Living Meadow; original physics and scores unchanged.",false,Support.ANY,["--irish-opengrass-renderer"],["--no-irish-opengrass-renderer"],[],["res://addons/open_grass/grass.gdshader","res://addons/open_grass/open_grass_3d.gd","res://scripts/irish_open_grass_adapter.gd"]),
@@ -128,6 +129,7 @@ static func validate(values:Dictionary)->Dictionary:
 	return result
 
 static func _dependency(id:StringName)->StringName:
+	if id==&"irish_opengrass_actual_leaf_geometry_review":return &"irish_opengrass_rich_near_canopy_review"
 	if id==&"skate_ready_hud_clearance_review":return &"skate_ready_operator_review"
 	if id==&"skate_swept_sidestep_review":return &"skate_handheld_review"
 	if id==&"irish_actual_riparian_margin_review":return &"irish_mapped_field_pattern_review"
@@ -170,6 +172,7 @@ static func _dependencies(id:StringName)->Array[StringName]:
 	return [dep]
 
 static func _dependency_reason(id:StringName)->String:
+	if id==&"irish_opengrass_actual_leaf_geometry_review":return "Enable Ireland rich near botanical leaf geometry first • saved actual leaf choice is retained"
 	if id==&"irish_near_meadow_landforms":return "Enable Ireland starter terrain and actual OPW fields first • saved near-meadow choice is retained"
 	if id==&"skate_ready_hud_clearance_review":return "Enable the READY Skate operator first • saved navigation clearance choice retained"
 	if id==&"skate_swept_sidestep_review":return "Enable grounded handheld Skate camera first • saved swept sidestep choice retained"

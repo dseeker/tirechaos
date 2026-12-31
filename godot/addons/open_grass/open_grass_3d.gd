@@ -94,6 +94,10 @@ var calibrated_short_turf := false
 var photoleaf_review := false
 var photoleaf_atlas: Texture2D
 var rich_near_canopy := false
+var actual_source_leaf_review := false
+var actual_source_leaf_meshes:Array[Mesh]=[]
+var actual_leaf_normal:Texture2D
+var actual_leaf_orm:Texture2D
 ## Does not draw the tiles hidden behind hills and ridges of the heightmap. Gains nothing on flat ground.
 @export var horizon_culling := true: set = _set_horizon_culling
 ## Experimental, off: also collapses single blades behind hills in the shader. It saves no vertex work, and measured slower (see docs/HORIZON.md).
@@ -109,6 +113,8 @@ var _cells: Array[Vector2i] = []
 var _extra_tiles:Array[MultiMeshInstance3D]=[]
 var _extra_cells:Array[Vector2i]=[]
 var _extra_meshes:Array[MultiMesh]=[]
+var _actual_extra_meshes:Array=[]
+var _extra_variant_ids:Array[int]=[]
 var _center := Vector2i(1 << 30, 0)
 var _dirty := true
 var _look_dirty := true
@@ -314,7 +320,7 @@ func _rebuild() -> void:
 	_cells.clear()
 	_meshes.clear()
 	for t in _extra_tiles:t.queue_free()
-	_extra_tiles.clear();_extra_cells.clear();_extra_meshes.clear()
+	_extra_tiles.clear();_extra_cells.clear();_extra_meshes.clear();_actual_extra_meshes.clear();_extra_variant_ids.clear()
 	_horizon.invalidate()
 	_tile_tops.clear()
 	_tops_pending = true
@@ -354,13 +360,28 @@ func _rebuild() -> void:
 		for i in range(extra_full-1,0,-1):
 			var j:=extra_rng.randi_range(0,i);var prior:=order[i];order[i]=order[j];order[j]=prior
 		for k in EXTRA_FRACTIONS.size():
-			var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_custom_data=true
-			mm.mesh=_blade_mesh(BOTANICAL_PROFILE if k<2 else PackedFloat32Array([0.0,.22,.46,.70,.90]))
-			mm.instance_count=maxi(1,ceili(float(extra_full)*EXTRA_FRACTIONS[k]))
-			for i in mm.instance_count:
-				var p:Vector2=extra_points[order[i]];mm.set_instance_transform(i,Transform3D(Basis(),Vector3(p.x,0,p.y)))
-				mm.set_instance_custom_data(i,Color((float(i)+.5)/float(extra_full),1,0,0))
-			_extra_meshes.append(mm)
+			var count:=maxi(1,ceili(float(extra_full)*EXTRA_FRACTIONS[k]))
+			if actual_source_leaf_review and actual_source_leaf_meshes.size()==4:
+				var variants:Array[MultiMesh]=[]
+				# Partition the exact same original stratified root/rank order
+				# into four intact source blade meshes. No changed root density.
+				for variant in actual_source_leaf_meshes.size():
+					var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_custom_data=true;mm.mesh=actual_source_leaf_meshes[variant]
+					mm.instance_count=ceili(float(maxi(0,count-variant))/float(actual_source_leaf_meshes.size()))
+					for local in mm.instance_count:
+						var i:=variant+local*actual_source_leaf_meshes.size();var p:Vector2=extra_points[order[i]]
+						mm.set_instance_transform(local,Transform3D(Basis(),Vector3(p.x,0,p.y)))
+						mm.set_instance_custom_data(local,Color((float(i)+.5)/float(extra_full),.75,0,0))
+					variants.append(mm)
+				_actual_extra_meshes.append(variants)
+			else:
+				var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_custom_data=true
+				mm.mesh=_blade_mesh(BOTANICAL_PROFILE if k<2 else PackedFloat32Array([0.0,.22,.46,.70,.90]))
+				mm.instance_count=count
+				for i in mm.instance_count:
+					var p:Vector2=extra_points[order[i]];mm.set_instance_transform(i,Transform3D(Basis(),Vector3(p.x,0,p.y)))
+					mm.set_instance_custom_data(i,Color((float(i)+.5)/float(extra_full),1,0,0))
+				_extra_meshes.append(mm)
 
 	var span := ceili(radius / tile_size)
 	for z in range(-span, span + 1):
@@ -377,9 +398,11 @@ func _rebuild() -> void:
 			if rich_near_canopy:
 				var gap:=Vector2(maxi(absi(x)-1,0),maxi(absi(z)-1,0)).length()*tile_size
 				if gap>8.5:continue
-				var extra:=MultiMeshInstance3D.new();extra.top_level=true;extra.material_override=_material;extra.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				extra.name="NearSourceBlade_%d_%d"%[x,z];add_child(extra,false,Node.INTERNAL_MODE_BACK)
-				_extra_tiles.append(extra);_extra_cells.append(Vector2i(x,z))
+				var variant_count:=actual_source_leaf_meshes.size() if actual_source_leaf_review else 1
+				for variant in variant_count:
+					var extra:=MultiMeshInstance3D.new();extra.top_level=true;extra.material_override=_material;extra.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					extra.name=("NearSourceBlade_%d_%d_%d"%[x,z,variant]) if actual_source_leaf_review else ("NearSourceBlade_%d_%d"%[x,z]);add_child(extra,false,Node.INTERNAL_MODE_BACK)
+					_extra_tiles.append(extra);_extra_cells.append(Vector2i(x,z));_extra_variant_ids.append(variant if actual_source_leaf_review else -1)
 
 func _push_look() -> void:
 	_look_dirty = false
@@ -394,7 +417,7 @@ func _push_look() -> void:
 			[&"heightmap", heightmap], [&"use_heightmap", heightmap != null],
 			[&"terrain_rect", Vector4(terrain_rect.position.x, terrain_rect.position.y, terrain_rect.size.x, terrain_rect.size.y)],
 			[&"height_scale", height_scale], [&"base_height", global_position.y],
-			[&"exact_triangle_surface", exact_triangle_surface], [&"strict_mask_bounds", strict_mask_bounds], [&"calibrated_short_turf", calibrated_short_turf], [&"photoleaf_review", photoleaf_review], [&"photoleaf_atlas", photoleaf_atlas], [&"rich_near_canopy",rich_near_canopy],
+			[&"exact_triangle_surface", exact_triangle_surface], [&"strict_mask_bounds", strict_mask_bounds], [&"calibrated_short_turf", calibrated_short_turf], [&"photoleaf_review", photoleaf_review], [&"photoleaf_atlas", photoleaf_atlas], [&"rich_near_canopy",rich_near_canopy], [&"actual_source_leaf_review",actual_source_leaf_review], [&"actual_leaf_normal",actual_leaf_normal], [&"actual_leaf_orm",actual_leaf_orm],
 			[&"density_mask", mask], [&"use_mask", mask != null],
 			[&"mask_rect", Vector4(mask_rect.position.x, mask_rect.position.y, mask_rect.size.x, mask_rect.size.y)],
 			[&"trail_map", _trails.texture], [&"trail_any", _trails.texture], [&"use_trails", trails], [&"trail_size", trail_size]]:
@@ -427,7 +450,7 @@ func _place(center: Vector2i) -> void:
 		var need:=1.0-smoothstep(3.2,8.5,gap)
 		var lod:=0
 		while lod+1<EXTRA_FRACTIONS.size() and EXTRA_FRACTIONS[lod+1]>=need:lod+=1
-		t.multimesh=_extra_meshes[lod];t.visible=need>.0001
+		t.multimesh=_actual_extra_meshes[lod][_extra_variant_ids[i]] if actual_source_leaf_review else _extra_meshes[lod];t.visible=need>.0001
 		t.custom_aabb=AABB(Vector3(-2,low,-2),Vector3(tile_size+4,high-low,tile_size+4))
 	_tops_pending = true
 	_cull_dirty = true

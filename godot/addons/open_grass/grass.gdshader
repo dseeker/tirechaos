@@ -35,6 +35,10 @@ uniform bool calibrated_short_turf = false;
 uniform bool photoleaf_review = false;
 // Optional near botanical geometry: extra independent real leaf roots.
 uniform bool rich_near_canopy = false;
+// Genuine CC0 original blade island mesh and exact source alpha/PBR maps.
+uniform bool actual_source_leaf_review = false;
+uniform sampler2D actual_leaf_normal : hint_normal, filter_linear_mipmap, repeat_disable;
+uniform sampler2D actual_leaf_orm : filter_linear_mipmap, repeat_disable;
 uniform sampler2D photoleaf_atlas : source_color, filter_linear_mipmap, repeat_disable;
 uniform float base_height = 0.0;
 uniform vec4 bodies[16]; // xyz position, w radius
@@ -63,6 +67,7 @@ varying float cover;
 varying float head;
 varying float shade;
 varying float hue;
+varying float actual_source_leaf_v;
 
 float hash(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -111,8 +116,16 @@ float terrain_height_exact(vec2 at) {
 }
 
 void vertex() {
-	t = UV.y;
+	bool source_leaf = actual_source_leaf_review && INSTANCE_CUSTOM.g > 0.5 && INSTANCE_CUSTOM.g < 0.9;
+	actual_source_leaf_v = source_leaf ? 1.0 : 0.0;
+	t = source_leaf ? UV2.y : UV.y;
 	vec3 root = MODEL_MATRIX[3].xyz;
+	// world_vertex_coords with identity instance basis: retain actual original
+	// source leaf mesh shape, rooted by the same sampled physical terrain.
+	vec3 original_local = VERTEX - root;
+	vec3 original_normal = NORMAL;
+	vec3 original_tangent = TANGENT;
+	vec3 original_binormal = BINORMAL;
 	// Most of the cost on integrated GPUs is this function, so a blade that is thinned away leaves before the noise.
 	// The test is on the safe side: the root moves less than 1.5 m below, so it can only be farther than this.
 	float nearest_d = max(distance(root.xz, focus.xz) - 1.5, 0.0);
@@ -238,6 +251,13 @@ void vertex() {
 		// long blades arch over: the tip comes back down
 		float leaf_arch = extra_leaf ? 0.74 : mix(arch,0.66,botanical*(1.0-head));
 		v.y += h * (rise * (1.0 - 0.35 * b * t) - leaf_arch * (1.0 - 0.7 * head) * b * t * t * t) * (1.0 - 0.78 * flat_);
+		if (source_leaf) {
+			// Actual original curved leaf island, uniform metre scale. The
+			// same live wind and real solver trail deform this existing shape.
+			v = root + h * (side * original_local.x + front * original_local.z);
+			v.xz += off * h * curve * 0.60;
+			v.y += h * original_local.y * (1.0 - 0.28*b*t) * (1.0-0.78*flat_);
+		}
 
 		// no blade thinner than a pixel (Open Ground's anti-shimmer trick): widen it, and fade its colour by what it really covers
 		float shape = 1.0 - t * 0.92;
@@ -266,9 +286,15 @@ void vertex() {
 		float px = (PROJECTION_MATRIX[3][3] > 0.5 ? 2.0 : 2.0 * depth) / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
 		float wide = max(hw, 0.4 * px * step(0.001, alive));
 		cover = hw / max(wide, 0.0001);
-		v += side * (UV.x * 2.0 - 1.0) * wide;
+		if (!source_leaf) v += side * (UV.x * 2.0 - 1.0) * wide;
 		VERTEX = v;
 		NORMAL = normalize(vec3(0.0, 1.0, 0.0) + side * (UV.x - 0.5) * 0.8 + front * 0.35);
+		if (source_leaf) {
+			vec3 up = vec3(0.0,1.0,0.0);
+			NORMAL = normalize(side*original_normal.x+up*original_normal.y+front*original_normal.z);
+			TANGENT = normalize(side*original_tangent.x+up*original_tangent.y+front*original_tangent.z);
+			BINORMAL = normalize(side*original_binormal.x+up*original_binormal.y+front*original_binormal.z);
+		}
 		// light and shade in patches that travel with the wind: what makes a field read as one moving surface
 		float roll = noise(root.xz * 0.16 - wind_dir * TIME * 0.7);
 		shade = mix(0.55, 1.25, smoothstep(0.25, 0.75, roll * 0.65 + noise(root.xz * 0.045 + 13.0) * 0.35));
@@ -302,7 +328,7 @@ void fragment() {
 	}
 	float plume = head * smoothstep(head_shape == 3 ? 0.75 : 0.68, head_shape == 3 ? 0.8 : 0.76, UV.y);
 	c = mix(c, mix(head_color, head_color_2, step(0.6, hue)), plume);
-	if (photoleaf_review && head < 0.5) {
+	if (photoleaf_review && head < 0.5 && actual_source_leaf_v < 0.5) {
 		// Actual all-opaque source leaf-interior Atlas rectangles, not
 		// synthetic veins or sampling neighboring cutout transparency.
 		float variant = step(0.5,hue);
@@ -327,12 +353,25 @@ void fragment() {
 		AO_LIGHT_AFFECT = 0.48;
 		ROUGHNESS = 0.82;
 	}
+	if (actual_source_leaf_v > 0.5) {
+		// Original full atlas UV0 and exact existing source texture policy.
+		// Cutout rather than transparent rectangle; retain actual leaf edge.
+		vec4 tex = texture(photoleaf_atlas, UV);
+		if (tex.a < 0.42) discard;
+		ALBEDO = tex.rgb * mix(0.86,1.07,hue) * mix(0.82,1.0,t) * shade * dim;
+		vec2 orm = texture(actual_leaf_orm,UV).rg;
+		AO = mix(1.0,orm.r,0.48);
+		ROUGHNESS = clamp(orm.g,0.67,0.99);
+		SPECULAR = 0.24;
+		NORMAL_MAP = texture(actual_leaf_normal,UV).rgb;
+		NORMAL_MAP_DEPTH = 0.63;
+	}
 }
 
 void light() {
 	float wrap = clamp(dot(NORMAL, LIGHT) * 0.5 + 0.5, 0.0, 1.0);
 	// the sun behind a thin blade shines through it, mostly near the tip
-	float through = pow(clamp(dot(-VIEW, LIGHT), 0.0, 1.0), 3.0) * backlight * UV.y * UV.y * (1.0 + head);
+	float through = pow(clamp(dot(-VIEW, LIGHT), 0.0, 1.0), 3.0) * backlight * (actual_source_leaf_v>0.5?t:UV.y) * (actual_source_leaf_v>0.5?t:UV.y) * (1.0 + head);
 	DIFFUSE_LIGHT += (wrap * 0.65 + through * 1.1) * ATTENUATION * LIGHT_COLOR / PI;
 }
 

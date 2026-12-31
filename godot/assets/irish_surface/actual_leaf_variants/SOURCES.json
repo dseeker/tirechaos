@@ -1,0 +1,95 @@
+{
+  "source": "Poly Haven Grass Medium 01 CC0, exact existing source asset",
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/grass_medium_01",
+  "original_glb_sha256": "84da62172126a60d394706332a6e4c4386f5243e8df9de738edecfba85994c8b",
+  "original_source_atlas": "assets/irish_surface/grass_medium_01_color.png",
+  "actual_source_atlas_sha256": "0b15017104fee94babe56cc29e7f6d3f19f41aa7517303fb12fb8a2fe870d8d5",
+  "actual_output_glb_sha256": "d92c91940148b6f6a2d126b6c29eaa840a016d38598ebd33e5934046f53624fe",
+  "actual_output_bytes": 8920,
+  "variants": [
+    {
+      "variant": "ActualSourceLeaf_0",
+      "actual_source_mesh": "Plane.042",
+      "actual_connected_component": 3,
+      "source_vertices": 16,
+      "source_faces": 14,
+      "source_height_m": 0.1707429140806198,
+      "source_root": [
+        0.0021102228201925755,
+        0.00026674114633351564,
+        0.0002098930417560041
+      ],
+      "source_yaw_radians": -0.0611512682822083,
+      "actual_source_vertex_indices_sha256": "86bf5c8a55f6243cf4271d6fba116c863e1ceb3d1acaf1ffe0dda00b0b608502",
+      "actual_source_positions_sha256": "48e76f272373917ca127ca018b5c6aee3b0d8bb5817d197f95ca35607af5c634",
+      "actual_source_uv0_sha256": "24bc8183363ba28cc37d4c3db292043f99c68e319f8df6d6ada5d8daaa94189b",
+      "actual_source_faces_sha256": "48813f78b4b907a88bb42f4af19ff9bba5dab0940c66d7c788df963763d2fcf9",
+      "actual_output_triangles": 14,
+      "unit_height_template": true
+    },
+    {
+      "variant": "ActualSourceLeaf_1",
+      "actual_source_mesh": "Plane.045",
+      "actual_connected_component": 6,
+      "source_vertices": 12,
+      "source_faces": 10,
+      "source_height_m": 0.11127741634845734,
+      "source_root": [
+        0.003967530094087124,
+        -0.003346672048792243,
+        -7.01950048096478e-05
+      ],
+      "source_yaw_radians": 0.04139360114057131,
+      "actual_source_vertex_indices_sha256": "b62705fd7b93e18ce7053589edc14dfbc031735af1ef74520a647eaf5b2f325b",
+      "actual_source_positions_sha256": "80810783140896624f4b43d29f889c291cc6689886fe31f3b790d6c348e9bcc6",
+      "actual_source_uv0_sha256": "2c58597dec321be47306cd6d4f3a0c189a754264ab54b9e6ef0d616ab7592923",
+      "actual_source_faces_sha256": "f220a74ced02a4aed9bae6be25647d99b29a2077772a254108b141819d3f456d",
+      "actual_output_triangles": 10,
+      "unit_height_template": true
+    },
+    {
+      "variant": "ActualSourceLeaf_2",
+      "actual_source_mesh": "Plane.043",
+      "actual_connected_component": 8,
+      "source_vertices": 12,
+      "source_faces": 10,
+      "source_height_m": 0.13020312786102295,
+      "source_root": [
+        0.002254664432257414,
+        -0.00039788204594515264,
+        -0.0009964475175365806
+      ],
+      "source_yaw_radians": 2.617338352285086,
+      "actual_source_vertex_indices_sha256": "9eb68c6e2e6056ae5b4b38bb93a999c4e2530f46e10010543747e686192a66fb",
+      "actual_source_positions_sha256": "c6c122bbba8914a0d8aae8a6f3f75a6cf90815b23bd789ef054f32340d519bcf",
+      "actual_source_uv0_sha256": "7e72ec3c4cd6a6d8db811719b8757048eebebc22178c2e741f496cc2f8a020db",
+      "actual_source_faces_sha256": "8a47485bca8d0a988cf2b60e3ae324e3fdfe8795220efbc787821247fa353a8e",
+      "actual_output_triangles": 10,
+      "unit_height_template": true
+    },
+    {
+      "variant": "ActualSourceLeaf_3",
+      "actual_source_mesh": "Plane.055",
+      "actual_connected_component": 1,
+      "source_vertices": 24,
+      "source_faces": 22,
+      "source_height_m": 0.11200156807899475,
+      "source_root": [
+        -0.0006963087362237275,
+        -0.002202533185482025,
+        -0.0009426475735381246
+      ],
+      "source_yaw_radians": 2.5267168843576764,
+      "actual_source_vertex_indices_sha256": "1cbe1b54cbbd261d75b0f0d7ef28fea706deff1c0418c833541c307d2a8ac6ab",
+      "actual_source_positions_sha256": "332800a7d77b80c4e28df23109880acb876d795bb58b5ebe91bc593a68cee74d",
+      "actual_source_uv0_sha256": "edf3d4902b0681d139f9058e34434779b71fd3809842c5e62b2218d7ae44f650",
+      "actual_source_faces_sha256": "a701bc8461b5890c79ead941cd0ae948e525f0d8cf90222665d315f5bb797180",
+      "actual_output_triangles": 22,
+      "unit_height_template": true
+    }
+  ],
+  "actual_source_normal_sha256": "54337a5d6afd01c19b3b9dfef5295895c0e08b947cdd3b4e366fc95c2f852f9f",
+  "actual_source_orm_sha256": "f0604bcc743d5d05e8904f9c001b1d290c24684f08299f62f722c78786251043",
+  "note": "Derived tangent basis from exact source UV and geometry. Uniform unit-height templates; actual runtime must scale to honest 6-12 cm. Original atlas UV0 unchanged; UV1 is normalized procedural bend coordinate only. Every original connected component face retained."
+}
