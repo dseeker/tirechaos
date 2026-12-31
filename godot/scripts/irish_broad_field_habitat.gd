@@ -28,6 +28,7 @@ var total_detailed_candidates:=0
 var anchor_tree_ids:Dictionary={}
 var connected_edges:=0
 var candidate_cells:=0
+var dense_wet_allocated:Dictionary={}
 var max_far_plants:=5600
 var max_far_triangles:=900000
 
@@ -230,18 +231,19 @@ func build_all()->void:
 		selected.assign(selections[key]);_make_far_tile(key,selected)
 
 func _build_mapped_selection()->void:
-	var selections:Dictionary={};var secondary:Dictionary={};var support:Dictionary={};var riparian:Dictionary={};var count:=0;var triangles:=0;var rounds:=0;var support_rounds:=0;var riparian_rounds:=0
+	var selections:Dictionary={};var secondary:Dictionary={};var support:Dictionary={};var riparian:Dictionary={};var dense_wet:Dictionary={};var count:=0;var triangles:=0;var rounds:=0;var support_rounds:=0;var riparian_rounds:=0;var dense_wet_rounds:=0
 	for key:Vector2i in plans:
-		selections[key]=[];secondary[key]=[];support[key]=[];riparian[key]=[]
+		selections[key]=[];secondary[key]=[];support[key]=[];riparian[key]=[];dense_wet[key]=[]
 		for row in plans[key]:
 			if row.has("mapped_hedge_cell"):
 				var tri:int=far_model_tris[row.id]
 				if count>=max_far_plants or triangles+tri>max_far_triangles:continue
 				selections[key].append(row);count+=1;triangles+=tri
 			elif row.has("mapped_hedge_support_cell"):support[key].append(row)
+			elif row.has("riparian_dense_companion"):dense_wet[key].append(row)
 			elif row.has("riparian_companion"):riparian[key].append(row)
 			else:secondary[key].append(row)
-		rounds=maxi(rounds,secondary[key].size());support_rounds=maxi(support_rounds,support[key].size());riparian_rounds=maxi(riparian_rounds,riparian[key].size())
+		rounds=maxi(rounds,secondary[key].size());support_rounds=maxi(support_rounds,support[key].size());riparian_rounds=maxi(riparian_rounds,riparian[key].size());dense_wet_rounds=maxi(dense_wet_rounds,dense_wet[key].size())
 	for i in rounds:
 		for key:Vector2i in secondary:
 			if i>=secondary[key].size():continue
@@ -265,6 +267,19 @@ func _build_mapped_selection()->void:
 			var row:Dictionary=riparian[key][i];var tri:int=far_model_tris[row.id]
 			if count>=max_far_plants or triangles+tri>max_far_triangles:continue
 			selections[key].append(row);count+=1;triangles+=tri
+	# Independent explicit additional whole-map source capacity, only after
+	# all original and earlier riparian/source canopy allocations finish.
+	# Original plant budget and selections never change when this flag is on.
+	if is_instance_valid(mosaic.riparian) and mosaic.riparian.dense_active:
+		var extra_count:=0;var extra_tri:=0
+		for i in dense_wet_rounds:
+			for key:Vector2i in dense_wet:
+				if i>=dense_wet[key].size():continue
+				var row:Dictionary=dense_wet[key][i];var tri:int=far_model_tris[row.id]
+				if extra_count>=IrishActualRiparianMargin.DENSE_EXTRA_CAP or extra_tri+tri>IrishActualRiparianMargin.DENSE_EXTRA_TRIANGLES:continue
+				selections[key].append(row);extra_count+=1;extra_tri+=tri
+				var p:Vector2=row.p;dense_wet_allocated[Vector2i(roundi(p.x*1000),roundi(p.y*1000))]=true
+		max_far_plants+=extra_count;max_far_triangles+=extra_tri
 	if is_instance_valid(mosaic.riparian):mosaic.riparian.measure_selected(selections)
 	_measure_dense_selection(selections);mapped_field.measure_selected(selections)
 	for key:Vector2i in selections:
@@ -321,6 +336,8 @@ func _make_far_tile(key:Vector2i,rows:Array[Dictionary])->void:
 		root.add_child(node)
 	far_tiles[key]={"node":root,"count":rows.size(),"tris":tri}
 	total_far_plants+=rows.size();total_far_triangles+=tri
+
+func dense_wet_selected(p:Vector2)->bool:return dense_wet_allocated.has(Vector2i(roundi(p.x*1000),roundi(p.y*1000)))
 
 func detailed(key:Vector2i,enabled:bool)->void:
 	if far_tiles.has(key):far_tiles[key].node.visible=not enabled
