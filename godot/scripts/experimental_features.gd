@@ -39,6 +39,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"outdoor_contact_grade","Irish / Highland contact-grade lighting","Native SSAO and relative indirect-fill experiment; distinct from immediate contact shadows.",false,Support.FORWARD_PLUS,["--desktop-outdoor-contact-look"],["--no-desktop-outdoor-contact-look"]),
 			Definition.new(&"surface_fx_textured","Textured surface and contact effects","Real alpha-silhouette grass, dust, water, snow and impact particles instead of legacy decorative meshes.",false,Support.ANY,["--surface-fx-textured"],["--no-surface-fx-textured"],[],["res://assets/surface_fx/contact_atlas.png","res://assets/impact_fx/contact_chips.png"]),
 			Definition.new(&"material_shard_tier","Material-specific impact fragments","Irregular textured solid fragments tumble among fine contact particles. Requires textured surface effects.",false,Support.ANY,["--material-shard-tier"],["--legacy-decorative-contact-mesh","--no-material-shard-tier"],[],["res://assets/impact_fx/contact_chips.png"]),
+			Definition.new(&"first_career_close_pair_review","First career impact • close pair and operator handoff","Optional camera-only actual target and tire framing, visible close pair followed by explicit same low handheld operator handoff. Original impact duration, physical bodies, scoring and clock stay unchanged; restart to change.",false,Support.ANY,["--first-career-close-pair-review"],["--no-first-career-close-pair-review"]),
 			Definition.new(&"first_career_impact_feedback","First career impact • cinematic feedback","Optional short auto-director close orbit and existing material cue on the first meaningful newly scored direct solver prop hit for the child tire in Irish clean career. Manual camera, comfort, physics and normal scoring unchanged.",false,Support.ANY,["--first-career-impact-feedback"],["--no-first-career-impact-feedback"],[],[]),
 			Definition.new(&"impact_physics_clock_review","Cinematics • physics-tick slow-motion clock","Optional clean-career automatic impact and wildlife slow-motion envelopes owned by the unscaled actual physics tick, with independent interpolated render camera. Original stock clock remains default; restart to change.",false,Support.ANY,["--impact-physics-clock-review"],["--no-impact-physics-clock-review"]),
 			Definition.new(&"impact_fixed_space_gate_review","Cinematics • fixed-step Jolt space playback","Optional desktop clean-Ireland fixed-step Jolt slow motion: actual solver and gameplay steps are withheld together under a deterministic cinematic envelope. No global time-scale change or trajectory correction. Restart to change.",false,Support.DESKTOP,["--impact-fixed-space-gate-review"],["--no-impact-fixed-space-gate-review"]),
@@ -139,6 +140,7 @@ static func _dependency(id:StringName)->StringName:
 	return &""
 
 static func _dependencies(id:StringName)->Array[StringName]:
+	if id==&"first_career_close_pair_review":return [&"first_career_impact_feedback",&"skate_handheld_review"]
 	if id==&"irish_lower_brook_meander":return [&"irish_meadow_pool_riffle",&"irish_opw_field_relief"]
 	if id==&"irish_meadow_water_optics_review":return [&"irish_meadow_water_art",&"irish_meadow_wetbed_review"]
 	if id==&"irish_meadow_wetbed_review":return [&"irish_opening_habitat_review",&"irish_rolling_meadows",&"irish_meadow_render_lod_review"]
@@ -147,6 +149,7 @@ static func _dependencies(id:StringName)->Array[StringName]:
 	return [dep]
 
 static func _dependency_reason(id:StringName)->String:
+	if id==&"first_career_close_pair_review":return "Enable first career impact feedback and grounded handheld Skate first • saved close-pair choice retained"
 	if id==&"irish_meadow_living_fauna_review":return "Enable Ireland Living Meadow first • saved fauna choice is retained"
 	if id==&"irish_opengrass_photoleaf_review":return "Enable Ireland calibrated OpenGrass art first • saved photoleaf choice is retained"
 	if id==&"irish_meadow_water_turbidity_review":return "Enable Ireland actual submerged water optics first • saved turbidity choice retained"

@@ -10,6 +10,14 @@ const CYCLE_ORDER:=[Shot.DIRECTOR,Shot.CHASE,Shot.FORMATION,Shot.GOPRO,Shot.DRON
 var subject_radius:=.40
 const ImpactFrame=preload("res://scripts/impact_framing.gd")
 var impact_framing_last:Dictionary={}
+# Actual geometric references for the render-only camera safety check.
+var close_pair_render_active:=false
+var close_pair_render_required:=false
+var close_pair_render_points:Array[Vector3]=[]
+var close_pair_render_tire_center:=Vector3.ZERO
+var close_pair_render_tire_basis:=Basis.IDENTITY
+var close_pair_render_tire_radius:=0.
+var close_pair_render_tire_width:=0.
 # Shared world-scale presentation for the real-SI career.
 var career_scale_framing:=false
 var ground_eye_last:Dictionary={}
@@ -125,6 +133,7 @@ func reset_transient() -> void:
 	gopro_anchored=false
 	gopro_cooldown=0.0
 	visibility_corrections=0;visibility_unresolved=0;visibility_last.clear();impact_framing_last.clear()
+	close_pair_render_active=false;close_pair_render_required=false;close_pair_render_points.clear()
 
 func water_contact(point: Vector3,speed: float,skip: bool) -> void:
 	if manual==Shot.FORMATION:return
@@ -241,6 +250,7 @@ static func smooth_normal_ground_heading(previous:Vector3,goal:Vector3,weight:fl
 	return previous.slerp(goal,weight).normalized()
 
 func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: MountainWorld) -> void:
+	close_pair_render_active=false;close_pair_render_required=false;close_pair_render_points.clear()
 	var real_dt:=minf(delta,0.12)
 	if running:_reset_ready_orbit()
 	if manual==Shot.FORMATION:
@@ -514,10 +524,29 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 	var scale_factor:=clampf(sqrt(subject_radius/.4),.52,2.4)
 	var chase_focus:=p+(forward*clampf(1.15+v.length()*.083,1.5,3.8)+Vector3.UP*clampf(v.y*.03,-.75,.65)+side*.55)*scale_factor
 	var chase:=chase_focus+(-forward*(4.8+minf(4.0,v.length()*.13))+Vector3.UP*(2.25+minf(.65,v.length()*.028))+side*2.15)*scale_factor
+	var chase_mm:=GroundEyeCamera.FOCAL_MM if career_scale_framing else clampf(29.0-v.length()*.20,24.0,29.0)
 	if career_scale_framing:
-		var handoff:=GroundEyeCamera.fixed_pose(self,world,p,forward,SkateCameraRig.EYE_M,SkateCameraRig.DISTANCE_M) if manual==0 else GroundEyeCamera.fixed_pose(self,world,p,forward)
-		chase=handoff.position;chase_focus=p
-	var data:=sequence.pose(dt,self,world,p,subject_radius,chase,chase_focus,GroundEyeCamera.FOCAL_MM if career_scale_framing else clampf(29.0-v.length()*.20,24.0,29.0),career_scale_framing and manual==0,tire_width,render_elapsed)
+		if sequence.close_pair_review_active and manual==0:
+			# Actual same crouched operator mount and ground-biased lookahead,
+			# with bounded real-speed anticipation. No per-size eye scaling.
+			var range_m:=SkateCameraRig.HANDHELD_STANDOFF_DISTANCE_M if ExperimentalFeatures.runtime_requested(SkateCameraRig.HANDHELD_STANDOFF_FLAG) else SkateCameraRig.HANDHELD_CLOSE_DISTANCE_M
+			if subject_radius>SkateCameraRig.HANDHELD_OVERSIZE_RADIUS_M:range_m=maxf(SkateCameraRig.HANDHELD_DISTANCE_M,subject_radius*SkateCameraRig.HANDHELD_OVERSIZE_FIT)
+			var mount:=skate.handheld_mount(self,world,Callable(),p,forward,0.,0.,range_m)
+			chase=mount+forward*minf(horizontal.length()*.23,3.8)
+			chase.y=maxf(world.height(chase.x,chase.z)+SkateCameraRig.HANDHELD_EYE_M,skate.handheld_floor(self,world,Callable(),chase,p))
+			if Vector2(chase.x-p.x,chase.z-p.z).length()<maxf(1.7,subject_radius+.46) or not skate.handheld_clear(self,world,Callable(),chase,p) or not skate.visible(self,world,Callable(),p,chase):
+				chase=mount
+			if not skate.handheld_clear(self,world,Callable(),chase,p) or not skate.visible(self,world,Callable(),p,chase):
+				var found:=skate.handheld_find(self,world,Callable(),p,forward,chase,range_m)
+				if found.clear:chase=found.position
+			var ahead:=p+forward*clampf(horizontal.length()*.10,.45,2.1)
+			var ground_focus:=world.height(ahead.x,ahead.z)+minf(.65,subject_radius*.6+.22)
+			chase_focus=Vector3(ahead.x,lerpf(ground_focus,p.y,.74),ahead.z)
+			chase_mm=SkateCameraRig.FOCAL_MM
+		else:
+			var handoff:=GroundEyeCamera.fixed_pose(self,world,p,forward,SkateCameraRig.EYE_M,SkateCameraRig.DISTANCE_M) if manual==0 else GroundEyeCamera.fixed_pose(self,world,p,forward)
+			chase=handoff.position;chase_focus=p
+	var data:=sequence.pose(dt,self,world,p,subject_radius,chase,chase_focus,chase_mm,career_scale_framing and manual==0,tire_width,render_elapsed)
 	global_position=data.position
 	ensure_subject_visible(world,p)
 	focal=data.focus
@@ -525,14 +554,38 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 	if aim.length()>.1:look_at(focal,Vector3.UP if absf(aim.normalized().dot(Vector3.UP))<.995 else forward)
 	shot=Shot.HERO
 	initialized=true
-	apply_cinematic_lens(real_dt,world,data.mm,data.aperture,p.lerp(data.target,.35 if sequence.paired else 0.0),data.wide,"IMPACT_MOVING_ORBIT")
+	var profile:="IMPACT_TIRE_HANDOFF" if sequence.close_pair_review_active and not sequence.paired else "IMPACT_MOVING_ORBIT"
+	apply_cinematic_lens(real_dt,world,data.mm,data.aperture,p.lerp(data.target,.35 if sequence.paired else 0.0),data.wide,profile)
 	if career_scale_framing:
-		impact_framing_last=ImpactFrame.fit(self,focal,p,tire_basis,subject_radius,tire_width,lens)
-		focal=impact_framing_last.focus
+		if sequence.close_pair_review_active and sequence.paired:
+			impact_framing_last=ImpactFrame.fit_pair(self,focal,p,tire_basis,subject_radius,tire_width,sequence.close_pair_target_points,lens)
+			focal=impact_framing_last.focus
+			sequence.close_pair_frame=impact_framing_last.duplicate()
+			sequence.close_pair_frame.erase("focus")
+			if not bool(impact_framing_last.whole_pair_clear):
+				# A target that cannot be contained by the actual close lens
+				# releases the pair immediately; do not render a false pair.
+				sequence.release_close_pair(self,p,"actual_projected_pair_limit")
+				lens.profile="IMPACT_TIRE_HANDOFF"
+				impact_framing_last=ImpactFrame.fit(self,focal,p,tire_basis,subject_radius,tire_width,lens)
+				focal=impact_framing_last.focus
+				sequence.close_pair_start_focus=focal-p
+		else:
+			impact_framing_last=ImpactFrame.fit(self,focal,p,tire_basis,subject_radius,tire_width,lens)
+			focal=impact_framing_last.focus
 		impact_framing_last.erase("focus")
+		if sequence.close_pair_review_active:
+			impact_framing_last["close_pair_required"]=sequence.paired
+			impact_framing_last["close_pair_handoff_reason"]=sequence.close_pair_handoff_reason
+			impact_framing_last["close_pair_target_point_count"]=sequence.close_pair_target_points.size()
+			close_pair_render_active=true;close_pair_render_required=sequence.paired
+			close_pair_render_points=sequence.close_pair_target_points.duplicate()
+			close_pair_render_tire_center=p;close_pair_render_tire_basis=tire_basis
+			close_pair_render_tire_radius=subject_radius;close_pair_render_tire_width=tire_width
 	else:ensure_framed(p)
 
 func finish_impact_cinematic()->void:
+	close_pair_render_active=false;close_pair_render_required=false;close_pair_render_points.clear()
 	hit_time=0.0
 	water_shot=false
 	post_hit_chase=2.0

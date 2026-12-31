@@ -36,6 +36,16 @@ var polar_from_angle:=0.0
 var polar_to_angle:=0.0
 var handoff_safety:Dictionary={}
 var handoff_probe:=SphereShape3D.new()
+# Independent opt-in first cue composition state. Never changes the clock.
+var close_pair_review_active:=false
+var close_pair_handoff_phase:=-1.0
+var close_pair_handoff_reason:=""
+var close_pair_start_offset:=Vector3.ZERO
+var close_pair_start_focus:=Vector3.ZERO
+var close_pair_start_mm:=24.0
+var close_pair_target_points:Array[Vector3]=[]
+var close_pair_frame:Dictionary={}
+var close_pair_phase:=0.0
 
 # Actual display frame wall clock, independent from Engine.time_scale.
 # Headless fixed-step tests use the deterministic unscaled engine frame;
@@ -58,6 +68,7 @@ func reset()->void:
 	bodies.clear()
 	trigger_id=""
 	polar_started=false;handoff_safety.clear()
+	close_pair_review_active=false;close_pair_handoff_phase=-1.;close_pair_handoff_reason="";close_pair_target_points.clear();close_pair_frame.clear();close_pair_phase=0.
 
 func begin(cam:Camera3D,p:Vector3,point:Vector3,incoming:Vector3,target:Node3D=null,span:float=.55,id:String="",first_career:bool=false)->bool:
 	if active or cooldown>0.0 or not p.is_finite() or not point.is_finite():return false
@@ -66,6 +77,8 @@ func begin(cam:Camera3D,p:Vector3,point:Vector3,incoming:Vector3,target:Node3D=n
 	physics_previous_elapsed=0.0
 	physics_elapsed_ticks=0
 	first_career_contact=first_career
+	close_pair_review_active=first_career and ExperimentalFeatures.runtime_requested(&"first_career_close_pair_review") and SkateCameraRig.handheld_enabled()
+	close_pair_handoff_phase=-1.;close_pair_handoff_reason="";close_pair_target_points.clear();close_pair_frame.clear();close_pair_phase=0.
 	sequence_duration=FIRST_CAREER_DURATION if first_career else DURATION
 	sequence_factor=FIRST_CAREER_FACTOR if first_career else SLOW_FACTOR
 	marker_clock=0.0
@@ -80,7 +93,7 @@ func begin(cam:Camera3D,p:Vector3,point:Vector3,incoming:Vector3,target:Node3D=n
 	anchor_span=clampf(span,.12,3.8)
 	start_offset=cam.global_position-p
 	start_focus_offset=cam.global_position-cam.global_basis.z*maxf(1.0,start_offset.length())-p
-	initial_mm=clampf(12.0/tan(deg_to_rad(maxf(cam.fov,12.0))*.5),24.0,80.0)
+	initial_mm=clampf(12.0/tan(deg_to_rad(maxf(cam.fov,12.0))*.5),18.0 if close_pair_review_active else 24.0,80.0)
 	var radial:=cam.global_position-p.lerp(point,.5)
 	if Vector2(radial.x,radial.z).length()<.02:radial=Vector3.RIGHT
 	start_angle=atan2(radial.z,radial.x)
@@ -115,6 +128,7 @@ func stop()->void:
 	cooldown=COOLDOWN
 	tracked=null
 	bodies.clear()
+	close_pair_review_active=false;close_pair_target_points.clear();close_pair_frame.clear()
 
 func phase_elapsed()->float:
 	return elapsed*DURATION/sequence_duration if first_career_contact else elapsed
@@ -199,7 +213,7 @@ func _handoff_arc_clear(cam:Camera3D,terrain:Node3D,p:Vector3,start:Vector3,dest
 		previous=step
 	return {"clear":true,"samples":count,"reason":"clear"}
 
-func _career_handoff(cam:Camera3D,terrain:Node3D,p:Vector3,focus:Vector3,orbit:Vector3,target:Vector3,t:float,radius:float,width:float)->Vector3:
+func _career_handoff(cam:Camera3D,terrain:Node3D,p:Vector3,focus:Vector3,orbit:Vector3,target:Vector3,t:float,radius:float,width:float,operator_eye:float=SkateCameraRig.EYE_M)->Vector3:
 	var a:=orbit-p;var b:=target-p
 	var raw_a:=atan2(a.z,a.x);var raw_b:=atan2(b.z,b.x)
 	if not polar_started:
@@ -213,7 +227,7 @@ func _career_handoff(cam:Camera3D,terrain:Node3D,p:Vector3,focus:Vector3,orbit:V
 	var desired:=p+Vector3(cos(azimuth)*radial,lerpf(a.y,b.y,t),sin(azimuth)*radial)
 	# Keep normal orbit clearance until the actual .46 m Skate destination.
 	# Terrain/physical obstruction may require a documented temporary lift.
-	var margin:=lerpf(maxf(.65,radius*.35),SkateCameraRig.EYE_M,t)
+	var margin:=lerpf(maxf(.65,radius*.35),operator_eye,t)
 	var dest:=terrain_safe(cam,terrain,focus,desired,radius,margin)
 	var path:=_handoff_arc_clear(cam,terrain,p,cam.global_position,dest,minimum)
 	var strategy:="polar"
@@ -233,10 +247,106 @@ func _career_handoff(cam:Camera3D,terrain:Node3D,p:Vector3,focus:Vector3,orbit:V
 	handoff_safety={"strategy":strategy,"sphere_clear":sphere_clear,"arc_clear":path.clear,"arc_samples":path.samples,"reason":path.reason,"minimum_subject_radius_m":minimum,"horizontal_m":Vector2(dest.x-p.x,dest.z-p.z).length(),"desired_azimuth_deg":rad_to_deg(azimuth),"destination_error_m":dest.distance_to(target)}
 	return dest
 
+# The current visible source target/attached fragments, not a fictional
+# contact-centre proxy. AABB corners conservatively enclose actual meshes.
+func _visible_pair_points()->Array[Vector3]:
+	var points:Array[Vector3]=[]
+	var nodes:Array[Node3D]=[]
+	if is_instance_valid(tracked):nodes.append(tracked)
+	for node in bodies:
+		if is_instance_valid(node) and not nodes.has(node):nodes.append(node)
+	for node in nodes:
+		var meshes:Array[Node]=node.find_children("*","MeshInstance3D",true,false)
+		if node is MeshInstance3D:meshes.push_front(node)
+		for child in meshes:
+			var mesh:=child as MeshInstance3D
+			if not is_instance_valid(mesh) or not mesh.is_visible_in_tree() or mesh.mesh==null:continue
+			var box:=mesh.get_aabb()
+			for i in 8:
+				var point:=mesh.global_transform*box.get_endpoint(i)
+				if point.is_finite():points.append(point)
+	return points
+
+func _pair_bounds_center(points:Array[Vector3])->Vector3:
+	var lo:=Vector3(INF,INF,INF);var hi:=Vector3(-INF,-INF,-INF)
+	for point in points:lo=lo.min(point);hi=hi.max(point)
+	return (lo+hi)*.5
+
+# Conservative axial/lateral enclosure predicts an actual close camera
+# distance; the real projected mesh corners and tire cylinder are checked
+# again after the lens moves. No target/mesh/physics state is changed.
+func _close_pair_distance(cam:Camera3D,p:Vector3,focus:Vector3,dir:Vector3,radius:float,width:float,mm:float)->float:
+	var viewport:=cam.get_viewport().get_visible_rect().size
+	var aspect:=viewport.x/maxf(1.,viewport.y)
+	var tan_v:=12./maxf(mm,1.)
+	var tan_h:=tan_v*aspect
+	var right:=dir.cross(Vector3.UP).normalized()
+	var r:=sqrt(radius*radius+width*width*.25)*1.045
+	var offset:=p-focus
+	var need:=offset.dot(dir)+r+maxf((absf(offset.dot(right))+r)/maxf(.1,tan_h),(absf(offset.y)+r)/maxf(.1,tan_v))
+	for point in close_pair_target_points:
+		offset=point-focus
+		var required:=offset.dot(dir)+maxf(absf(offset.dot(right))/maxf(.1,tan_h),absf(offset.y)/maxf(.1,tan_v))
+		need=maxf(need,required)
+	return maxf(1.7,need*1.14)
+
+func release_close_pair(cam:Camera3D,p:Vector3,reason:String)->void:
+	if close_pair_handoff_phase>=0.:return
+	close_pair_handoff_phase=close_pair_phase
+	close_pair_handoff_reason=reason
+	close_pair_start_offset=cam.global_position-p
+	close_pair_start_focus=last_focus-p
+	close_pair_start_mm=clampf(12./tan(deg_to_rad(maxf(cam.fov,12.))*.5),18.,80.)
+	paired=false
+
+func _pose_close_pair(dt:float,cam:Camera3D,terrain:Node3D,p:Vector3,radius:float,chase_position:Vector3,chase_focus:Vector3,chase_mm:float,width:float,phase:float)->Dictionary:
+	close_pair_phase=phase
+	close_pair_target_points=_visible_pair_points()
+	var separation:=p.distance_to(last_target)
+	var sweep:=smoothstep(.10,3.15,phase)
+	var angle:=start_angle+orbit_sign*1.15*sweep
+	var dir:=Vector3(cos(angle),0.,sin(angle))
+	var push:=smoothstep(.16,1.35,phase)
+	var preferred_mm:=lerpf(38.,52.,push)
+	var target_center:=_pair_bounds_center(close_pair_target_points) if not close_pair_target_points.is_empty() else last_target
+	var focus:=p.lerp(target_center,.40)
+	var mm:=preferred_mm
+	var distance:=0.
+	var readable:=false
+	# Keep the real tire large enough to read. A pair demanding a spectator
+	# pullback is deliberately handed over, not falsely marked paired.
+	for focal_candidate in [preferred_mm,minf(preferred_mm,42.),minf(preferred_mm,36.),minf(preferred_mm,30.)]:
+		mm=float(focal_candidate)
+		distance=maxf(lerpf(2.55,2.1,push),_close_pair_distance(cam,p,focus,dir,radius,width,mm))
+		var max_readable:=maxf(2.6,minf(4.5,radius/(.14*12./mm)))
+		if distance<=max_readable:readable=true;break
+	if close_pair_handoff_phase<0.:
+		if close_pair_target_points.is_empty():release_close_pair(cam,p,"no_visible_target_mesh")
+		elif separation>maxf(1.9,radius*8.5):release_close_pair(cam,p,"actual_pair_separation")
+		elif not readable:release_close_pair(cam,p,"pair_requires_spectator_pullback")
+		elif phase>=2.65:release_close_pair(cam,p,"authored_follow_through")
+	var dest:=focus+dir*distance+Vector3.UP*maxf(.55,distance*.25)
+	var entrance:=smoothstep(0.,.44,phase)
+	dest=(p+start_offset).lerp(dest,entrance)
+	focus=(p+start_focus_offset).lerp(focus,entrance)
+	mm=lerpf(initial_mm,mm,entrance)
+	var handoff:=0.
+	if close_pair_handoff_phase>=0.:
+		handoff=smoothstep(close_pair_handoff_phase,DURATION,phase)
+		focus=(p+close_pair_start_focus).lerp(chase_focus,handoff)
+		mm=lerpf(close_pair_start_mm,chase_mm,handoff)
+		dest=_career_handoff(cam,terrain,p,focus,p+close_pair_start_offset,chase_position,handoff,radius,width,SkateCameraRig.HANDHELD_EYE_M)
+	else:
+		dest=terrain_safe(cam,terrain,focus,dest,radius)
+	paired=close_pair_handoff_phase<0.
+	last_focus=focus;last_mm=mm
+	return {"position":dest,"focus":focus,"mm":mm,"aperture":lerpf(3.,9.,handoff),"wide":handoff>.77,"target":last_target}
+
 func pose(dt:float,cam:Camera3D,terrain:Node3D,p:Vector3,radius:float,chase_position:Vector3,chase_focus:Vector3,chase_mm:float,polar_handoff:bool=false,tire_width:float=0.0,render_elapsed:float=-1.0)->Dictionary:
 	last_target=last_target.lerp(_live_target(p),1.0-exp(-maxf(.001,dt)*9.0))
 	var separation:=p.distance_to(last_target)
 	var phase:=phase_elapsed() if render_elapsed<0. else (render_elapsed*DURATION/sequence_duration if first_career_contact else render_elapsed)
+	if close_pair_review_active:return _pose_close_pair(dt,cam,terrain,p,radius,chase_position,chase_focus,chase_mm,tire_width,phase)
 	var carry:=1.0-smoothstep(maxf(6.0,radius*6.0),maxf(16.0,radius*16.0),separation)
 	var handoff:=smoothstep(2.9,DURATION,phase)
 	paired=carry>.55 and handoff<.85
@@ -271,5 +381,12 @@ func pose(dt:float,cam:Camera3D,terrain:Node3D,p:Vector3,radius:float,chase_posi
 func snapshot(cam:Camera3D,p:Vector3)->Dictionary:
 	var result:Dictionary={"id":trigger_id,"elapsed_real_s":elapsed,"active":active,"factor":time_factor(),"position":LabTrace.vec(cam.global_position),"focus":LabTrace.vec(last_focus),"target":LabTrace.vec(last_target),"tire":LabTrace.vec(p),"target_distance_m":p.distance_to(last_target),"desired_focal_mm":last_mm,"fov":cam.fov,"paired":paired,"both_framed":cam.is_position_in_frustum(p) and cam.is_position_in_frustum(last_target)}
 	if first_career_contact:result["first_career_contact"]=true;result["duration_real_s"]=sequence_duration
+	if close_pair_review_active:
+		result["close_pair_required"]=paired;result["close_pair_handoff_phase"]=close_pair_handoff_phase;result["close_pair_handoff_reason"]=close_pair_handoff_reason
+		result["close_pair_composition"]="close_pair" if paired else "tire_handoff"
+		result["close_pair_target_point_count"]=close_pair_target_points.size();result["close_pair_frame"]=close_pair_frame.duplicate()
+		var points_json:Array=[]
+		for point in close_pair_target_points:points_json.append(LabTrace.vec(point))
+		result["close_pair_actual_target_points"]=points_json
 	if not handoff_safety.is_empty():result["handoff_safety"]=handoff_safety.duplicate()
 	return result

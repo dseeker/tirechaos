@@ -17,6 +17,7 @@ var trace_file:FileAccess
 var trace_path:=""
 var trace_session:=0
 var render_probe:=SphereShape3D.new()
+const ImpactFrame=preload("res://scripts/impact_framing.gd")
 func _v(p:Vector3)->Array:return [p.x,p.y,p.z]
 func _t(t:Transform3D)->Array:return [_v(t.basis.x),_v(t.basis.y),_v(t.basis.z),_v(t.origin)]
 func _trace_open(path:String,session:int)->void:
@@ -32,7 +33,9 @@ func _pose(owner:DescentCamera,exposure:CameraAttributesPhysical)->Dictionary:
 	return {"transform":owner.global_transform,"fov":owner.fov,"focal_mm":owner.lens.focal_mm,"focus_m":owner.lens.focus_m,
 		"aperture":exposure.exposure_aperture if is_instance_valid(exposure) else 8.,"shutter":exposure.exposure_shutter_speed if is_instance_valid(exposure) else 250.,
 		"iso":exposure.exposure_sensitivity if is_instance_valid(exposure) else 100.,"multiplier":exposure.exposure_multiplier if is_instance_valid(exposure) else 1.,
-		"near":owner.near,"far":owner.far,"shot":owner.shot,"profile":owner.lens.profile}
+		"near":owner.near,"far":owner.far,"shot":owner.shot,"profile":owner.lens.profile,
+		"close_pair_active":owner.close_pair_render_active,"close_pair_required":owner.close_pair_render_required,"close_pair_points":owner.close_pair_render_points.duplicate(),
+		"close_pair_tire_center":owner.close_pair_render_tire_center,"close_pair_tire_basis":owner.close_pair_render_tire_basis,"close_pair_tire_radius":owner.close_pair_render_tire_radius,"close_pair_tire_width":owner.close_pair_render_tire_width}
 func _bind(owner:DescentCamera,exposure:CameraAttributesPhysical)->void:
 	rig=owner
 	if not is_instance_valid(proxy):
@@ -94,7 +97,7 @@ func _apply(fraction:float)->void:
 func _render_clearance(world:MountainWorld,subject:Vector3)->Dictionary:
 	var state:Dictionary=rig.skate.snapshot() if is_instance_valid(rig) else {}
 	var ready_pose:bool=String(current.profile)=="SKATE_READY" and bool(state.get("ready_primed",false))
-	var applicable:=is_instance_valid(rig) and (int(current.shot)==DescentCamera.Shot.SKATE or ready_pose) and bool(state.get("handheld",false))
+	var applicable:=is_instance_valid(rig) and (((int(current.shot)==DescentCamera.Shot.SKATE or ready_pose) and bool(state.get("handheld",false))) or bool(current.get("close_pair_active",false)))
 	if not applicable:return {"applicable":false,"sphere_clear":true,"envelope_clear":true}
 	var eye:=proxy.global_position
 	var floor:=rig.skate.handheld_floor(proxy,world,world.height,eye,subject)
@@ -104,6 +107,19 @@ func _render_clearance(world:MountainWorld,subject:Vector3)->Dictionary:
 	q.collide_with_bodies=true;q.collide_with_areas=false
 	var sphere_clear:=proxy.get_world_3d().direct_space_state.intersect_shape(q,1).is_empty()
 	return {"applicable":true,"sphere_clear":sphere_clear,"envelope_clear":eye.y>=floor-.001,"eye_ground_envelope_margin_m":eye.y-floor}
+func _render_close_pair_projection()->Dictionary:
+	if not bool(current.get("close_pair_active",false)):return {"applicable":false,"full":true}
+	var required:bool=current.get("close_pair_required",false)
+	var center:Vector3=current.close_pair_tire_center
+	var b:Basis=current.close_pair_tire_basis
+	var radius:float=current.close_pair_tire_radius
+	var width:float=current.close_pair_tire_width
+	var tire:=ImpactFrame.projected(proxy,center,b,radius,width)
+	var pair:Dictionary={}
+	if required:
+		pair=ImpactFrame.projected_pair(proxy,center,b,radius,width,current.close_pair_points)
+	var full:bool=tire.full and (not required or bool(pair.get("full",false)))
+	return {"applicable":true,"pair_required":required,"whole_tire_clear":tire.full,"whole_target_clear":bool(pair.get("whole_target_clear",false)) if required else false,"whole_pair_clear":bool(pair.get("full",false)) if required else false,"actual_target_point_count":current.close_pair_points.size(),"full":full}
 func render(fraction:float,world:MountainWorld,subject:Vector3)->void:
 	if not is_instance_valid(proxy) or current.is_empty():return
 	var applied:=clampf(fraction,0.,1.)
@@ -112,18 +128,23 @@ func render(fraction:float,world:MountainWorld,subject:Vector3)->void:
 	# cuts a corner through actual terrain, use the actual current rig pose.
 	# Never adjust canonical rig/subject or manufacture a new camera location.
 	var clearance:=_render_clearance(world,subject)
+	var framing:=_render_close_pair_projection()
 	var fallback:=bool(clearance.applicable) and (not bool(clearance.sphere_clear) or not bool(clearance.envelope_clear))
+	fallback=fallback or (bool(framing.applicable) and not bool(framing.full))
 	if fallback:
 		applied=1.
 		_apply(applied)
 		clearance=_render_clearance(world,subject)
+		framing=_render_close_pair_projection()
 	render_count+=1
 	if trace_file!=null:
-		trace_file.store_line(JSON.stringify({"event":"actual_camera_render","render_ordinal":render_count,"actual_engine_physics_tick":Engine.get_physics_frames(),
+		var record:Dictionary={"event":"actual_camera_render","render_ordinal":render_count,"actual_engine_physics_tick":Engine.get_physics_frames(),
 			"actual_engine_process_frame":Engine.get_process_frames(),"actual_monotonic_usec":Time.get_ticks_usec(),"actual_rig_tick":tick_count,"actual_pose_epoch":pose_epoch,"actual_interpolation_fraction":clampf(fraction,0.,1.),"actual_applied_interpolation_fraction":applied,"actual_render_clearance":clearance,"actual_render_safety_fallback":fallback,
 			"actual_render_transform":_t(proxy.global_transform),"actual_previous_rig_transform":_t(previous.transform),"actual_current_rig_transform":_t(current.transform),
 			"actual_render_fov":proxy.fov,"actual_previous_focal_mm":previous.focal_mm,"actual_current_focal_mm":current.focal_mm,"actual_previous_focus_m":previous.focus_m,"actual_current_focus_m":current.focus_m,"actual_render_focal_mm":float(proxy.get_meta("irish_fixed_render_focal_mm",0.)),"actual_render_focus_m":proxy_exposure.frustum_focus_distance if is_instance_valid(proxy_exposure) else 0.,
-			"actual_render_current":proxy.current,"actual_owner_current":rig.current if is_instance_valid(rig) else false,"actual_owner_shot":current.shot,"actual_owner_profile":current.profile}))
+			"actual_render_current":proxy.current,"actual_owner_current":rig.current if is_instance_valid(rig) else false,"actual_owner_shot":current.shot,"actual_owner_profile":current.profile}
+		if bool(framing.applicable):record["actual_render_close_pair_projection"]=framing
+		trace_file.store_line(JSON.stringify(record))
 		trace_file.flush()
 func reset_pose()->void:
 	current={};previous={}

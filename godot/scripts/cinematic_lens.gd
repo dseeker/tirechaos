@@ -60,7 +60,7 @@ func step(real_dt: float,attributes: CameraAttributesPhysical,mm: float,n: float
 	elapsed_real+=dt
 	profile=label
 	deep=wide
-	target_mm=clampf(mm,18.0 if "SKATE" in label else 24.0,80.0)
+	target_mm=clampf(mm,18.0 if "SKATE" in label or label=="IMPACT_TIRE_HANDOFF" else 24.0,80.0)
 	var film_focus:=FilmLookPolicy.current_focus_strength()
 	target_aperture=clampf(FilmLookPolicy.focus_aperture(n,mm,wide,label,film_focus>.001,film_focus),2.0,16.0)
 	subject_depth_m=clampf(depth,.25,650.0)
