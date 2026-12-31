@@ -16,7 +16,7 @@ func run()->void:
 		kinds[prop.recipe_id]=int(kinds.get(prop.recipe_id,0))+1
 		rows.append({"id":target.target_id,"recipe":prop.recipe_id,"position":[p.x,p.y,p.z],"mass":prop.mass,"size":[prop.physical_size.x,prop.physical_size.y,prop.physical_size.z]})
 	var enabled:=SourceProps.enabled()
-	if enabled and kinds.size()<3:fail+=1
+	if enabled and (kinds.size()!=2 or not kinds.has("enamel_cup") or not kinds.has("watering_can")):fail+=1
 	if not enabled and not rows.is_empty():fail+=1
 	print("IRISH_SOURCE_PROP_WORLD "+JSON.stringify({"enabled":enabled,"kinds":kinds,"rows":rows,"total_targets":game.world.target_count,"failure_count":fail}))
 	game.trace.close();quit(fail)

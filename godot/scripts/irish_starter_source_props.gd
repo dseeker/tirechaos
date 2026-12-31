@@ -9,10 +9,12 @@ const RECIPES:={
 	"paper_cup":{"label":"EMPTY PAPER CUP","mass":.028,"size":Vector3(.0948,.131599,.0948),"material_role":"paper","foley_kind":0,"friction":.46,"bounce":.025,"model":"takeaway-coffee-cup","rotation":0.,"sha":"642b6211892964d3a1091386811fc34055e49ca0fab8a3d2808bb3724838605b"},
 	"watering_can":{"label":"EMPTY WATERING CAN","mass":.31,"size":Vector3(.654508,.200006,.392421),"material_role":"plastic","foley_kind":0,"friction":.55,"bounce":.07,"model":"green-plastic-watering-can","rotation":PI*.5,"sha":"b48f87b1b321d6b18cd237b8680a4078da82bf6e03644dc100ae412061446a6e"}
 }
+# Only the two exact recipes that passed both starter tire direct solver
+# contacts are used in live candidate world. Other source assets stay held.
 # Authored peripheral sites by static index only. The first 30m central and
 # inner sectors preserve existing qualified opening objects without change.
-const ORIGINAL:={31:"enamel_cup",32:"watering_can",35:"enamel_cup",37:"football",39:"paper_cup",41:"watering_can"}
-const FAN:={50:"football",53:"watering_can",57:"enamel_cup",58:"football",77:"watering_can",79:"enamel_cup",82:"football",84:"paper_cup",87:"watering_can"}
+const ORIGINAL:={31:"enamel_cup",32:"watering_can",35:"enamel_cup",41:"watering_can"}
+const FAN:={77:"watering_can",79:"enamel_cup",87:"watering_can"}
 static func enabled()->bool:
 	return ExperimentalFeatures.runtime_requested(FLAG) and ExperimentalFeatures.unavailable_reason(FLAG).is_empty() and ExperimentalFeatures.runtime_requested(&"irish_yielding_props_review") and ExperimentalFeatures.unavailable_reason(&"irish_yielding_props_review").is_empty()
 static func replacement(original:String,site:Vector2,index:int,fan:bool)->String:

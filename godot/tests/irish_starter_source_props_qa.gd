@@ -16,7 +16,7 @@ func audit()->void:
 			print(id," physical=",prop.physical_size," mass=",prop.mass," valid=",col!=null," source SHA=",prop.source_visual_hash)
 		prop.free()
 	# Actual OFF/explicit-negative path returns original without loading anything.
-	if SourceProps.replacement("carton",Vector2(21.3,29.8),82,true)!=("football" if enabled else "carton"):
+	if SourceProps.replacement("carton",Vector2(29.8,-36.2),77,true)!=("watering_can" if enabled else "carton"):
 		push_error("peripheral source selection mismatch");fail+=1
 	if SourceProps.replacement("carton",Vector2(-3.4,.15),2,false)!="carton":
 		push_error("opening corridor changed");fail+=1

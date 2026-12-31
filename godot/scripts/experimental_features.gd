@@ -52,8 +52,8 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_opening_habitat_review","Ireland • whole-map meadow habitat","Source-green metric PBR ground, terrain-responsive moisture and actual exposed soil. Existing geometry, surface physics and scoring unchanged; restart to change.",false,Support.ANY,["--irish-opening-habitat-review","--irish-meadow-habitat-art"],["--no-irish-opening-habitat-review","--no-irish-meadow-habitat-art"],[],["res://assets/irish_meadow_material/grass001_albedo.jpg","res://assets/irish_meadow_material/grass001_normal.jpg","res://assets/irish_meadow_material/grass001_orm.jpg"]),
 			Definition.new(&"irish_meadow_daylight_review","Ireland • meadow daylight","Separate neutral daylight and lighter natural aerial haze, retaining actual HDR panorama and solar direction. Restart to change.",false,Support.ANY,["--irish-meadow-daylight-review"],["--no-irish-meadow-daylight-review"]),
 			Definition.new(&"irish_starter_terrain_review","Ireland • rolling starter terrain","Optional desktop physical opening relief: gentle branching grass swales, asymmetric banks and natural knolls. Existing tire physics and score rules retained; restart to change.",false,Support.DESKTOP,["--irish-starter-terrain-review"],["--no-irish-starter-terrain-review"]),
-			Definition.new(&"irish_starter_source_props","Ireland • varied scanned yard objects","Optional actual CC0 source football, empty cups and side-resting watering can in peripheral starter pockets; requires yielding props review. Restart to change.",false,Support.DESKTOP,["--irish-starter-source-props"],["--no-irish-starter-source-props"],[],["res://assets/models/irish_starter_source_props/football/football_lod1.glb","res://assets/models/irish_starter_source_props/enamel-tin-cup/enamel-tin-cup_lod1.glb","res://assets/models/irish_starter_source_props/takeaway-coffee-cup/takeaway-coffee-cup_lod1.glb","res://assets/models/irish_starter_source_props/green-plastic-watering-can/green-plastic-watering-can_lod1.glb"]),
 			Definition.new(&"irish_yielding_props_review","Irish Meadows • yielding starter props","Use distinct low finite wood, pail, fruit and stone recipes in approved starter sites. Existing tire physics and score rules retained; restart to change.",false,Support.DESKTOP,["--irish-yielding-props-review"],["--no-irish-yielding-props-review"],[],["res://assets/models/photogrammetry_detail/rock_09.glb"]),
+			Definition.new(&"irish_starter_source_props","Ireland • varied scanned yard objects","Optional actual CC0 source empty enamel cups and side-resting watering cans in peripheral starter pockets; requires yielding props review. Restart to change.",false,Support.DESKTOP,["--irish-starter-source-props"],["--no-irish-starter-source-props"],[],["res://assets/models/irish_starter_source_props/football/football_lod1.glb","res://assets/models/irish_starter_source_props/enamel-tin-cup/enamel-tin-cup_lod1.glb","res://assets/models/irish_starter_source_props/takeaway-coffee-cup/takeaway-coffee-cup_lod1.glb","res://assets/models/irish_starter_source_props/green-plastic-watering-can/green-plastic-watering-can_lod1.glb"]),
 			Definition.new(&"irish_rolling_meadows","Ireland • rolling meadow landscape","Optional whole-map physical hills, asymmetric contours and shallow streams/ponds through the regional Irish descent. Existing starter terrain and score rules retained; restart to change.",false,Support.ANY,["--irish-rolling-meadows"],["--no-irish-rolling-meadows"]),
 			Definition.new(&"irish_starter_hard_clearance","Ireland • approachable opening obstacles","Keep initial starter routes open by moving hard barriers and heavy wildlife onto adjacent flanks. Requires the starter playfield; normal collision and scoring stay unchanged.",false,Support.DESKTOP,["--irish-starter-hard-clearance"],["--no-irish-starter-hard-clearance"]),
 			Definition.new(&"irish_starter_playfield","Irish Meadows • approachable starter field","Adds separate authored reachable light-prop pockets near the first ordinary career descent. Existing route, tire physics, terrain and scoring stay authoritative.",false,Support.ANY,["--irish-starter-playfield"],["--no-irish-starter-playfield"])
@@ -77,6 +77,16 @@ static func validate(values:Dictionary)->Dictionary:
 		if value is bool:result[key]=value
 	return result
 
+static func _dependency(id:StringName)->StringName:
+	if id==&"material_shard_tier":return &"surface_fx_textured"
+	if id==&"irish_starter_source_props":return &"irish_yielding_props_review"
+	return &""
+
+static func _dependency_reason(id:StringName)->String:
+	if id==&"material_shard_tier":return "Enable Textured surface and contact effects first • saved fragment choice is retained"
+	if id==&"irish_starter_source_props":return "Enable Irish yielding starter props first • saved source-object choice is retained"
+	return ""
+
 static func begin_session(values:Dictionary)->void:
 	# Called only by PlayerSettings startup. Reloading settings within a live
 	# scene cannot silently swap the active backend or invalidate records.
@@ -84,7 +94,8 @@ static func begin_session(values:Dictionary)->void:
 	_session=validate(values)
 	for spec in definitions():_active[spec.id]=requested(spec.id)
 	for spec in definitions():
-		_effective[spec.id]=bool(_active[spec.id]) and (spec.id!=&"material_shard_tier" or bool(_active[&"surface_fx_textured"]))
+		var dep:=_dependency(spec.id)
+		_effective[spec.id]=bool(_active[spec.id]) and (dep==&"" or bool(_active.get(dep,false)))
 	_latched=true
 
 static func _flag_matches(flag:String,args:PackedStringArray)->bool:
@@ -163,7 +174,8 @@ static func requested(id:StringName,args:PackedStringArray=OS.get_cmdline_user_a
 	return _requested_from(id,args,preferences,_session)
 
 static func effective_requested(id:StringName,args:PackedStringArray=OS.get_cmdline_user_args(),preferences:=true)->bool:
-	return requested(id,args,preferences) and (id!=&"material_shard_tier" or requested(&"surface_fx_textured",args,preferences))
+	var dep:=_dependency(id)
+	return requested(id,args,preferences) and (dep==&"" or requested(dep,args,preferences))
 
 # Constant-time read during a hot terrain or particle path. The current
 # launch's CLI and saved choices are resolved once, before the game loads.
@@ -182,11 +194,12 @@ static func status(id:StringName,saved:Dictionary)->Dictionary:
 	var active:bool=bool(_active.get(id,false)) if _latched else requested(id)
 	var effective:=runtime_requested(id)
 	var next_requested:=_requested_from(id,args,true,saved)
-	var dependency_blocked:bool=id==&"material_shard_tier" and not _requested_from(&"surface_fx_textured",args,true,saved)
+	var dep:=_dependency(id)
+	var dependency_blocked:bool=dep!=&"" and not _requested_from(dep,args,true,saved)
 	var next_effective:bool=next_requested and not dependency_blocked
 	var locked:bool=override is bool or _qa_baseline(args)
 	var base_available:=reason.is_empty()
-	if dependency_blocked and base_available:reason="Enable Textured surface and contact effects first • saved fragment choice is retained"
+	if dependency_blocked and base_available:reason=_dependency_reason(id)
 	return {"id":String(id),"available":reason.is_empty(),"reason":reason,"default_on":spec.default_on,"persistent":persistent,"saved":stored,"session_requested":active,"runtime_effective":effective,"next_effective":next_effective,"dependency_blocked":dependency_blocked,"cli_locked":locked,"pending_restart":base_available and not locked and (stored!=active or effective!=next_effective),"apply":"next application startup"}
 
 static func snapshot(saved:Dictionary)->Dictionary:
