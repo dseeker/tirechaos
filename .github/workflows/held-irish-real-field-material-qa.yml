@@ -1,0 +1,165 @@
+name: Held Irish actual mapped and authored meadow field materials
+on:
+  push:
+    branches:
+      - godot/future-irish-real-field-material-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-irish-real-field-material
+  cancel-in-progress: false
+env:
+  SOURCE: a889d47076bfca94b6f83501554230aa51eca7c5
+  SOURCE_TREE: b30dd0b359857e8af6173348281bdeb2a7b2e65d
+  QA_SOURCE: 2191adcfd3665a6831ced8990ce35b0855e42e27
+  QA_TREE: dfe7759735b040358753c33366b75c187e0faa95
+  QA_WORKFLOW: .github/workflows/held-irish-real-field-material-qa.yml
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        arm: [stock, positive, negative, authored_stock, authored_positive, no_source]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-real-field-material-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Initialize exact held evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-irish-real-field-material-$GITHUB_RUN_ID-${{ matrix.arm }}"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact source and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-real-field-material-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$SOURCE^")" = 8b748648217e0b460cba327f2eddee31b702ac4b
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_field_material_qa.gd godot/tools/verify_irish_field_material.py | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/tests/irish_field_material_qa.gd)" = fb06e410e79b6022f3e22503bb8f7f43f316fd53
+          test "$(git hash-object godot/tools/verify_irish_field_material.py)" = deda5e6f6b06f8b90386d0fa898f66efc81a6b55
+          test "$(git hash-object godot/scripts/regional_landcover_art.gd)" = ddba7b66fcf64f5f2c15f2210a50b1711517e096
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = b5a9a42eb1b4c4248c703c72a8e9f6ea7d3c2e15
+          test "$(git hash-object godot/scripts/irish_mapped_field_pattern.gd)" = 4e61ee22ec2b3589ffa1a03cc92a029efa706825
+          test "$(git hash-object godot/shaders/irish_field_wetbed.gdshader)" = d8369a5cb33905b748b05c9d481203cec46c2f07
+          test "$(git hash-object godot/shaders/irish_field_wetbed_web.gdshader)" = 008f8ff4b68f472588495076579cd0d2b74911
+          test "$(git hash-object godot/shaders/irish_field_material_common.gdshaderinc)" = 679843b97536ca65a8d8f2895f333f8186e91fe5
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Native X11 and independent CPU Vulkan device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/plush-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/packages.txt"
+      - name: Clean exact full source import and QA parsers
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          for f in tests/irish_field_material_qa.gd scripts/regional_landcover_art.gd scripts/experimental_features.gd;do
+            log="$RAW/parser-$(basename "$f").log"
+            if timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://$f" > "$log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" >> "$RAW/parser-exit.txt";test "$rc" = 0
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_field_material.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual same ordinary field source and matched cameras
+        timeout-minutes: 36
+        shell: bash
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          test "$ARM" = stock || test "$ARM" = positive || test "$ARM" = negative || test "$ARM" = authored_stock || test "$ARM" = authored_positive || test "$ARM" = no_source
+          flags=(--v04-world-preview --irish-rolling-meadows --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-living-meadow --skate-handheld-review --irish-meadow-water-art --irish-meadow-render-lod-review --irish-meadow-distance-habitat-review --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-natural-banks --irish-broad-field-habitat --irish-pasture-render-detail --irish-far-geomorphology --irish-meadow-pool-riffle --irish-meadow-wetbed-review --irish-wildlife-pockets --irish-opengrass-renderer --skate-standoff-review --irish-opw-field-relief --irish-dense-habitat-corridors --no-irish-meadow-afternoon-review --no-impact-physics-clock-review)
+          case "$ARM" in
+            stock) flags+=(--irish-mapped-field-pattern-review);;
+            positive) flags+=(--irish-mapped-field-pattern-review --irish-field-material-review);;
+            negative) flags+=(--irish-mapped-field-pattern-review --irish-field-material-review --no-irish-field-material-review);;
+            authored_stock) flags+=(--irish-field-patchwork-review --no-irish-mapped-field-pattern-review);;
+            authored_positive) flags+=(--irish-field-patchwork-review --no-irish-mapped-field-pattern-review --irish-field-material-review);;
+            no_source) flags+=(--irish-field-material-review --no-irish-field-patchwork-review --no-irish-mapped-field-pattern-review);;
+          esac
+          failed=0
+          for kind in headless native;do
+            P="$RUNNER_TEMP/field-material-$kind-$ARM";D="$RAW/$kind/$ARM";mkdir -p "$P/data" "$P/config" "$P/cache" "$D"
+            printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+            cmd=("$GODOT_CI_BIN/godot" --path godot --audio-driver Dummy --fixed-fps 120 --script res://tests/irish_field_material_qa.gd -- "${flags[@]}" --capture-dir="$D" --field-material-arm="$ARM")
+            if [[ "$kind" = headless ]];then
+              if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 480 "${cmd[0]}" --headless "${cmd[@]:1}" > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+            else
+              if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 1580 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$D/xdpyinfo.log" "${cmd[0]}" --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --resolution 1280x720 "${cmd[@]:1}" > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+              if ! grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$D/run.log";then failed=1;fi
+            fi
+            echo "$rc" > "$D/exit"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:|^FAIL ' "$D/run.log";then failed=1;fi
+          done
+          test "$failed" = 0
+      - name: Final exact tracked source, even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-real-field-material-${{ matrix.arm }}-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
