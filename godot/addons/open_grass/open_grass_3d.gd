@@ -10,6 +10,9 @@ const PROFILES: Array[PackedFloat32Array] = [[0.0, 0.38, 0.7, 0.86], [0.0, 0.7, 
 ## bucket that holds the blades its distance asks for: close steps mean few blades are submitted only to be thinned away.
 const LOD_FRACTIONS: Array[float] = [1.0, 0.7, 0.5, 0.35, 0.2, 0.13, 0.08]
 const LOD_PROFILES: Array[int] = [0, 0, 1, 1, 2, 2, 3]
+const BOTANICAL_PROFILE:PackedFloat32Array=[0.0,0.14,0.28,0.42,0.56,0.70,0.84,0.93]
+const EXTRA_FRACTIONS:Array[float]=[1.0,0.60,0.35,0.15]
+const EXTRA_NEAR_DENSITY:=400.0
 const SHADER := preload("grass.gdshader")
 # Explicit local source dependencies allow isolated runtime loading without enabling editor plugin.
 const TRAILS_SOURCE := preload("open_grass_trails.gd")
@@ -90,6 +93,7 @@ var _external_trail_focus := Vector2.INF
 var calibrated_short_turf := false
 var photoleaf_review := false
 var photoleaf_atlas: Texture2D
+var rich_near_canopy := false
 ## Does not draw the tiles hidden behind hills and ridges of the heightmap. Gains nothing on flat ground.
 @export var horizon_culling := true: set = _set_horizon_culling
 ## Experimental, off: also collapses single blades behind hills in the shader. It saves no vertex work, and measured slower (see docs/HORIZON.md).
@@ -102,6 +106,9 @@ var _upload_wait := 0.0
 var _meshes: Array[MultiMesh] = []
 var _tiles: Array[MultiMeshInstance3D] = []
 var _cells: Array[Vector2i] = []
+var _extra_tiles:Array[MultiMeshInstance3D]=[]
+var _extra_cells:Array[Vector2i]=[]
+var _extra_meshes:Array[MultiMesh]=[]
 var _center := Vector2i(1 << 30, 0)
 var _dirty := true
 var _look_dirty := true
@@ -238,6 +245,8 @@ func blade_count() -> int:
 	for t in _tiles:
 		if t.visible:
 			n += t.multimesh.instance_count
+	for t in _extra_tiles:
+		if t.visible:n+=t.multimesh.instance_count
 	return n
 
 func _process(delta: float) -> void:
@@ -304,6 +313,8 @@ func _rebuild() -> void:
 	_tiles.clear()
 	_cells.clear()
 	_meshes.clear()
+	for t in _extra_tiles:t.queue_free()
+	_extra_tiles.clear();_extra_cells.clear();_extra_meshes.clear()
 	_horizon.invalidate()
 	_tile_tops.clear()
 	_tops_pending = true
@@ -323,12 +334,33 @@ func _rebuild() -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = true
-		mm.mesh = _blade_mesh(PROFILES[mini(LOD_PROFILES[l] + lod_bias, PROFILES.size() - 1)])
+		mm.mesh = _blade_mesh(BOTANICAL_PROFILE if rich_near_canopy and l<=1 else PROFILES[mini(LOD_PROFILES[l] + lod_bias, PROFILES.size() - 1)])
 		mm.instance_count = maxi(1, int(full * LOD_FRACTIONS[l]))
 		for i in mm.instance_count:
 			mm.set_instance_transform(i, Transform3D(Basis(), Vector3(points[i].x, 0, points[i].y)))
 			mm.set_instance_custom_data(i, Color((i + 0.5) / full, 0, 0, 0))
 		_meshes.append(mm)
+	if rich_near_canopy:
+		# Independent stratified source roots. The original source RNG and
+		# all baseline positions/ranks above remain exact. A stable random
+		# permutation of a fine grid gives dense soft roots without islands.
+		var side:=maxi(1,roundi(sqrt(EXTRA_NEAR_DENSITY)*tile_size));var extra_full:=side*side
+		var extra_points:=PackedVector2Array();var order:=PackedInt32Array();order.resize(extra_full)
+		var extra_rng:=RandomNumberGenerator.new();extra_rng.seed=284391
+		for i in extra_full:
+			order[i]=i
+			var p:=Vector2(i%side+extra_rng.randf_range(.15,.85),floori(float(i)/side)+extra_rng.randf_range(.15,.85))*tile_size/float(side)
+			extra_points.append(p)
+		for i in range(extra_full-1,0,-1):
+			var j:=extra_rng.randi_range(0,i);var prior:=order[i];order[i]=order[j];order[j]=prior
+		for k in EXTRA_FRACTIONS.size():
+			var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_custom_data=true
+			mm.mesh=_blade_mesh(BOTANICAL_PROFILE if k<2 else PackedFloat32Array([0.0,.22,.46,.70,.90]))
+			mm.instance_count=maxi(1,ceili(float(extra_full)*EXTRA_FRACTIONS[k]))
+			for i in mm.instance_count:
+				var p:Vector2=extra_points[order[i]];mm.set_instance_transform(i,Transform3D(Basis(),Vector3(p.x,0,p.y)))
+				mm.set_instance_custom_data(i,Color((float(i)+.5)/float(extra_full),1,0,0))
+			_extra_meshes.append(mm)
 
 	var span := ceili(radius / tile_size)
 	for z in range(-span, span + 1):
@@ -342,6 +374,12 @@ func _rebuild() -> void:
 			add_child(t, false, Node.INTERNAL_MODE_BACK)
 			_tiles.append(t)
 			_cells.append(Vector2i(x, z))
+			if rich_near_canopy:
+				var gap:=Vector2(maxi(absi(x)-1,0),maxi(absi(z)-1,0)).length()*tile_size
+				if gap>8.5:continue
+				var extra:=MultiMeshInstance3D.new();extra.top_level=true;extra.material_override=_material;extra.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				extra.name="NearSourceBlade_%d_%d"%[x,z];add_child(extra,false,Node.INTERNAL_MODE_BACK)
+				_extra_tiles.append(extra);_extra_cells.append(Vector2i(x,z))
 
 func _push_look() -> void:
 	_look_dirty = false
@@ -356,7 +394,7 @@ func _push_look() -> void:
 			[&"heightmap", heightmap], [&"use_heightmap", heightmap != null],
 			[&"terrain_rect", Vector4(terrain_rect.position.x, terrain_rect.position.y, terrain_rect.size.x, terrain_rect.size.y)],
 			[&"height_scale", height_scale], [&"base_height", global_position.y],
-			[&"exact_triangle_surface", exact_triangle_surface], [&"strict_mask_bounds", strict_mask_bounds], [&"calibrated_short_turf", calibrated_short_turf], [&"photoleaf_review", photoleaf_review], [&"photoleaf_atlas", photoleaf_atlas],
+			[&"exact_triangle_surface", exact_triangle_surface], [&"strict_mask_bounds", strict_mask_bounds], [&"calibrated_short_turf", calibrated_short_turf], [&"photoleaf_review", photoleaf_review], [&"photoleaf_atlas", photoleaf_atlas], [&"rich_near_canopy",rich_near_canopy],
 			[&"density_mask", mask], [&"use_mask", mask != null],
 			[&"mask_rect", Vector4(mask_rect.position.x, mask_rect.position.y, mask_rect.size.x, mask_rect.size.y)],
 			[&"trail_map", _trails.texture], [&"trail_any", _trails.texture], [&"use_trails", trails], [&"trail_size", trail_size]]:
@@ -382,6 +420,15 @@ func _place(center: Vector2i) -> void:
 			lod += 1
 		t.multimesh = _meshes[lod]
 		t.custom_aabb = AABB(Vector3(-2, low, -2), Vector3(tile_size + 4, high - low, tile_size + 4))
+	for i in _extra_tiles.size():
+		var t:=_extra_tiles[i];var c:=center+_extra_cells[i]
+		t.global_position=Vector3(c.x*tile_size,0,c.y*tile_size)
+		var gap:=Vector2(maxi(absi(_extra_cells[i].x)-1,0),maxi(absi(_extra_cells[i].y)-1,0)).length()*tile_size
+		var need:=1.0-smoothstep(3.2,8.5,gap)
+		var lod:=0
+		while lod+1<EXTRA_FRACTIONS.size() and EXTRA_FRACTIONS[lod+1]>=need:lod+=1
+		t.multimesh=_extra_meshes[lod];t.visible=need>.0001
+		t.custom_aabb=AABB(Vector3(-2,low,-2),Vector3(tile_size+4,high-low,tile_size+4))
 	_tops_pending = true
 	_cull_dirty = true
 

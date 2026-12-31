@@ -33,6 +33,8 @@ uniform bool strict_mask_bounds = false;
 uniform bool calibrated_short_turf = false;
 // Exact actual source leaf atlas interior; optional art-only material correction.
 uniform bool photoleaf_review = false;
+// Optional near botanical geometry: extra independent real leaf roots.
+uniform bool rich_near_canopy = false;
 uniform sampler2D photoleaf_atlas : source_color, filter_linear_mipmap, repeat_disable;
 uniform float base_height = 0.0;
 uniform vec4 bodies[16]; // xyz position, w radius
@@ -115,18 +117,20 @@ void vertex() {
 	// The test is on the safe side: the root moves less than 1.5 m below, so it can only be farther than this.
 	float nearest_d = max(distance(root.xz, focus.xz) - 1.5, 0.0);
 	float keep_most = nearest_d <= near_distance ? 1.0 : pow(near_distance / nearest_d, 1.5);
+	bool extra_leaf = rich_near_canopy && INSTANCE_CUSTOM.g > 0.5;
+	if (extra_leaf) keep_most = 1.0 - smoothstep(3.2, 8.5, nearest_d);
 	if (INSTANCE_CUSTOM.x >= keep_most || (edge_radius <= 0.0 && nearest_d >= radius)) {
 		VERTEX = root; // all its corners in one point: nothing to draw
 	} else {
 		// every tile shares one pattern: world-space hashes break the repeat
-		root.xz += (vec2(hash(root.xz), hash(root.zx + 19.7)) - 0.5) * 0.35;
+		root.xz += (vec2(hash(root.xz), hash(root.zx + 19.7)) - 0.5) * (extra_leaf ? 0.035 : 0.35);
 		// tussocks: pull blades toward one point per 0.55 m cell, and splay them out from it
 		// the cells are warped by noise, or the tussocks stand in rows
 		vec2 warp = (vec2(noise(root.xz * 0.9), noise(root.xz * 0.9 + 31.0)) - 0.5) * 0.9;
 		vec2 cell = floor((root.xz + warp) / 0.55);
 		vec2 heart = (cell + vec2(hash(cell), hash(cell + 41.0))) * 0.55 - warp;
 		vec2 splay = clamp(root.xz - heart, vec2(-0.45), vec2(0.45));
-		root.xz = mix(root.xz, heart, clumping * 0.8);
+		root.xz = mix(root.xz, heart, extra_leaf ? 0.0 : clumping * 0.8);
 		root.y = base_height;
 		if (use_heightmap) {
 			root.y += (exact_triangle_surface ? terrain_height_exact(root.xz) : textureLod(heightmap, (root.xz - terrain_rect.xy) / terrain_rect.zw, 0.0).r) * height_scale;
@@ -134,7 +138,8 @@ void vertex() {
 
 		float d = distance(root, focus);
 		float keep = d <= near_distance ? 1.0 : pow(near_distance / d, 1.5);
-		float alive = smoothstep(0.0, 0.2, 1.0 - INSTANCE_CUSTOM.x / keep); // thin out without popping
+		if (extra_leaf) keep = 1.0 - smoothstep(3.2, 8.5, d);
+		float alive = smoothstep(0.0, 0.2, 1.0 - INSTANCE_CUSTOM.x / (extra_leaf?max(keep,0.00001):keep)); // thin out without popping
 		if (edge_radius > 0.0) {
 			alive *= 1.0 - smoothstep(edge_radius * 0.75, edge_radius, distance(root.xz, edge_center));
 		} else {
@@ -157,6 +162,7 @@ void vertex() {
 
 		float tuft = noise(root.xz * 0.8);
 		float h = blade_height * (0.55 + 0.7 * hash(root.xz + 3.1)) * (0.6 + 0.8 * tuft) * (1.0 + clumping * (hash(cell + 9.0) - 0.5)) * alive;
+		if (extra_leaf) h *= mix(0.74,1.08,hash(root.xz+66.0));
 		float yaw = hash(root.xz + 7.9) * TAU;
 		vec3 side = vec3(cos(yaw), 0.0, sin(yaw));
 		vec3 front = vec3(-side.z, 0.0, side.x);
@@ -165,6 +171,11 @@ void vertex() {
 		float gust = noise(root.xz * 0.09 - wind_dir * TIME * 0.9);
 		float flutter = sin(TIME * (2.2 + wind_strength * 3.0) + hash(root.xz) * TAU);
 		vec2 bend = front.xz * lean * (1.0 - 0.6 * wind_strength) + splay * clumping * 1.6 + wind_dir * wind_strength * flexibility * (0.55 + 1.1 * gust * gust + 0.08 * flutter);
+		// Slim curved blade geometry, not taller solid spikes. All original
+		// solver bodies/trail sampling below remain exactly shared.
+		float botanical = rich_near_canopy ? (1.0-smoothstep(3.8,8.5,d)) : 0.0;
+		if (extra_leaf) bend += front.xz * (0.48 + 0.55 * hash(root.xz+31.0));
+		else bend += front.xz * botanical * (0.18 + 0.26 * hash(root.xz+31.0));
 
 		float flat_ = 0.0;
 		for (int i = 0; i < body_count; i++) {
@@ -192,7 +203,7 @@ void vertex() {
 		float curve = t * t;
 
 		// some blades are seed stalks: taller, stiffer, ending in a plume
-		head = step(hash(root.xz + 51.0), seed_heads);
+		head = extra_leaf ? 0.0 : step(hash(root.xz + 51.0), seed_heads);
 		h *= 1.0 + (head_shape == 3 ? 0.1 : 0.4) * head;
 		if (use_horizon && h > 0.0) {
 			// a blade whose highest possible tip is under the horizon of the ground nearer than it is behind a hill: collapse it
@@ -225,10 +236,15 @@ void vertex() {
 		vec3 v = root;
 		v.xz += off * h * curve * 0.85;
 		// long blades arch over: the tip comes back down
-		v.y += h * (rise * (1.0 - 0.35 * b * t) - arch * (1.0 - 0.7 * head) * b * t * t * t) * (1.0 - 0.78 * flat_);
+		float leaf_arch = extra_leaf ? 0.74 : mix(arch,0.66,botanical*(1.0-head));
+		v.y += h * (rise * (1.0 - 0.35 * b * t) - leaf_arch * (1.0 - 0.7 * head) * b * t * t * t) * (1.0 - 0.78 * flat_);
 
 		// no blade thinner than a pixel (Open Ground's anti-shimmer trick): widen it, and fade its colour by what it really covers
 		float shape = 1.0 - t * 0.92;
+		// Narrow seated root, wider soft leaf middle, tapered tip. Segmented
+		// near ribbon follows this shape; original far source retained.
+		float leaf_shape=(0.30+0.70*sin(PI*clamp(t,0.0,1.0)))*(1.0-smoothstep(0.77,1.0,t)*0.90);
+		shape=mix(shape,leaf_shape,extra_leaf?1.0:botanical*(1.0-head));
 		if (head > 0.5) {
 			// width up the stalk: rings sit at t = 0, 0.38, 0.7, 0.86 and the tip
 			float neck = t < 0.65 ? 0.35 : 0.0;
@@ -244,7 +260,8 @@ void vertex() {
 				shape = neck > 0.0 ? neck : (t < 0.8 ? 1.2 : (t < 0.99 ? 1.6 : 0.2));
 			}
 		}
-		float hw = 0.5 * blade_width * shape * min(inversesqrt(max(keep, 0.001)), 3.0) * step(0.001, alive);
+		float width_scale = extra_leaf ? 0.58 : min(inversesqrt(max(keep, 0.001)), 3.0);
+		float hw = 0.5 * blade_width * shape * width_scale * step(0.001, alive);
 		float depth = length((VIEW_MATRIX * vec4(v, 1.0)).xyz);
 		float px = (PROJECTION_MATRIX[3][3] > 0.5 ? 2.0 : 2.0 * depth) / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
 		float wide = max(hw, 0.4 * px * step(0.001, alive));

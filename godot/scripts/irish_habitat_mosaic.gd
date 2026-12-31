@@ -25,6 +25,7 @@ var source_ok:=false
 var bank_roots:=0
 var peak_banks:=0
 var broad:Node3D
+var riparian:IrishActualRiparianMargin
 
 func configure(land:Node3D,owner:Node3D,small_budget:bool)->bool:
 	world=land;meadow=owner;low=small_budget
@@ -50,7 +51,11 @@ func configure(land:Node3D,owner:Node3D,small_budget:bool)->bool:
 			var candidate:=preload("res://scripts/irish_broad_field_habitat.gd").new()
 			add_child(candidate)
 			if candidate.configure(self,world,meadow,low):
-				broad=candidate;candidate.build_all()
+				broad=candidate
+				if is_instance_valid(candidate.mapped_field):
+					var margin:=IrishActualRiparianMargin.new()
+					if margin.configure(world,self):riparian=margin
+				candidate.build_all()
 			else:remove_child(candidate);candidate.free()
 	return true
 
@@ -168,6 +173,7 @@ func _cell_plan(key:Vector2i)->Array[Dictionary]:
 					_append(rows,q,3,rng.randf_range(.56,.94),rng.randf()*TAU,false,is_instance_valid(broad))
 	_bank_rows(key,rows,rng)
 	if is_instance_valid(broad):broad.extend(key,rows)
+	if is_instance_valid(riparian):riparian.append(key,rows)
 	return rows
 
 func _create(key:Vector2i)->void:
@@ -241,6 +247,6 @@ func snapshot()->Dictionary:
 		for row in d.records:
 			var k:=str(models[row.id].source)
 			kinds[k]=int(kinds.get(k,0))+1
-	return {"source_ok":source_ok,"broad_field":broad.snapshot() if is_instance_valid(broad) else {},"live_cells":live.size(),"plants":live_count,"triangles":live_triangles,"bank_roots":bank_roots,"peak_banks":peak_banks,"peak_plants":peak_count,"peak_triangles":peak_triangles,"kinds":kinds,"physics_or_score_writes":0,"new_solid_trees":0}
+	return {"source_ok":source_ok,"actual_riparian_margin":riparian.snapshot() if is_instance_valid(riparian) else {},"broad_field":broad.snapshot() if is_instance_valid(broad) else {},"live_cells":live.size(),"plants":live_count,"triangles":live_triangles,"bank_roots":bank_roots,"peak_banks":peak_banks,"peak_plants":peak_count,"peak_triangles":peak_triangles,"kinds":kinds,"physics_or_score_writes":0,"new_solid_trees":0}
 
 
