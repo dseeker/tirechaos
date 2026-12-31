@@ -514,6 +514,46 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 	if running and manual==0:
 		ensure_framed(p)
 
+# Measure the real lower view rays of a prospective grounded return,
+# not the current orbit camera. This avoids seating the DEFAULT operator
+# where a raised ramp shoulder fills the entire lower view.
+func _grounded_return_ray_count(world:MountainWorld,eye:Vector3,focus:Vector3)->int:
+	var delta:=focus-eye
+	var yaw:=atan2(delta.z,delta.x)
+	var pitch:=clampf(atan2(delta.y,Vector2(delta.x,delta.z).length()),deg_to_rad(-27.),deg_to_rad(15. if subject_radius>1. else 9.))
+	var direction:=Vector3(cos(yaw)*cos(pitch),sin(pitch),sin(yaw)*cos(pitch))
+	var right:=direction.cross(Vector3.UP).normalized()
+	var up:=right.cross(direction).normalized()
+	var size:=get_viewport().get_visible_rect().size
+	var half:=tan(deg_to_rad(SkateCameraRig.VERTICAL_FOV)*.5)
+	var aspect:=size.x/maxf(1.,size.y)
+	var space:=get_world_3d().direct_space_state
+	var hits:=0
+	for x:float in [.28,.5,.72]:
+		for y:float in [.70,.87]:
+			var ray_dir:Vector3=(direction+right*((x*2.-1.)*half*aspect)+up*((1.-y*2.)*half)).normalized()
+			var ray:=PhysicsRayQueryParameters3D.create(eye,eye+ray_dir*80.,1)
+			ray.hit_back_faces=true
+			var result:=space.intersect_ray(ray)
+			if not result.is_empty() and (FreeExplorePlacement.is_ground(world,result.get("collider")) or absf(float(result.position.y)-CameraSubjectVisibility.surface(world,result.position))<.38):hits+=1
+	return hits
+
+func _readable_grounded_return(world:MountainWorld,p:Vector3,heading:Vector3,focus:Vector3,preferred:Vector3,range_m:float)->Dictionary:
+	var preferred_clear:=skate.handheld_clear(self,world,Callable(),preferred,p) and skate.visible(self,world,Callable(),p,preferred)
+	var preferred_hits:=_grounded_return_ray_count(world,preferred,focus) if preferred_clear else 0
+	if preferred_hits>0:return {"position":preferred,"ground_rays":preferred_hits,"alternate":false}
+	var best:=preferred;var best_hits:=0;var best_cost:=INF
+	# All alternatives use the identical actual crouched eye/range. No
+	# auto-normalizing tire scale, vertical camera rig or scripted route.
+	for turn:float in [-25.,25.,-50.,50.,-85.,85.,-115.,115.,-145.,145.,180.]:
+		var place:=skate.handheld_mount(self,world,Callable(),p,heading,turn,0.,range_m)
+		if not skate.handheld_clear(self,world,Callable(),place,p) or not skate.visible(self,world,Callable(),p,place):continue
+		var ground:=_grounded_return_ray_count(world,place,focus)
+		if ground<=0:continue
+		var cost:=place.distance_to(preferred)+absf(turn)*.006+float(6-ground)*.08
+		if cost<best_cost:best_cost=cost;best=place;best_hits=ground
+	return {"position":best,"ground_rays":best_hits,"alternate":is_finite(best_cost)}
+
 func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vector3,world:MountainWorld,tire_basis:Basis=Basis.IDENTITY,tire_width:float=.25,render_elapsed:float=-1.0)->void:
 	var real_dt:=minf(dt,.12)
 	var horizontal:=Vector3(v.x,0,v.z)
@@ -525,8 +565,10 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 	var chase_focus:=p+(forward*clampf(1.15+v.length()*.083,1.5,3.8)+Vector3.UP*clampf(v.y*.03,-.75,.65)+side*.55)*scale_factor
 	var chase:=chase_focus+(-forward*(4.8+minf(4.0,v.length()*.13))+Vector3.UP*(2.25+minf(.65,v.length()*.028))+side*2.15)*scale_factor
 	var chase_mm:=GroundEyeCamera.FOCAL_MM if career_scale_framing else clampf(29.0-v.length()*.20,24.0,29.0)
+	var all_auto_return:=career_scale_framing and manual==0 and not sequence.first_career_contact and SkateCameraRig.handheld_enabled() and ExperimentalFeatures.runtime_requested(&"skate_all_impact_return_review")
+	var return_measurement:Dictionary={}
 	if career_scale_framing:
-		if sequence.close_pair_review_active and manual==0:
+		if (sequence.close_pair_review_active or all_auto_return) and manual==0:
 			# Actual same crouched operator mount and ground-biased lookahead,
 			# with bounded real-speed anticipation. No per-size eye scaling.
 			var range_m:=SkateCameraRig.HANDHELD_STANDOFF_DISTANCE_M if ExperimentalFeatures.runtime_requested(SkateCameraRig.HANDHELD_STANDOFF_FLAG) else SkateCameraRig.HANDHELD_CLOSE_DISTANCE_M
@@ -543,6 +585,9 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 			var ground_focus:=world.height(ahead.x,ahead.z)+minf(.65,subject_radius*.6+.22)
 			chase_focus=Vector3(ahead.x,lerpf(ground_focus,p.y,.74),ahead.z)
 			chase_mm=SkateCameraRig.FOCAL_MM
+			if all_auto_return and (render_elapsed if render_elapsed>=0. else sequence.phase_elapsed())>=2.65:
+				return_measurement=_readable_grounded_return(world,p,forward,chase_focus,chase,range_m)
+				chase=return_measurement.position
 		else:
 			var handoff:=GroundEyeCamera.fixed_pose(self,world,p,forward,SkateCameraRig.EYE_M,SkateCameraRig.DISTANCE_M) if manual==0 else GroundEyeCamera.fixed_pose(self,world,p,forward)
 			chase=handoff.position;chase_focus=p
@@ -554,7 +599,7 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 	if aim.length()>.1:look_at(focal,Vector3.UP if absf(aim.normalized().dot(Vector3.UP))<.995 else forward)
 	shot=Shot.HERO
 	initialized=true
-	var profile:="IMPACT_TIRE_HANDOFF" if sequence.close_pair_review_active and not sequence.paired else "IMPACT_MOVING_ORBIT"
+	var profile:="IMPACT_TIRE_HANDOFF" if (sequence.close_pair_review_active and not sequence.paired) or (all_auto_return and bool(data.wide)) else "IMPACT_MOVING_ORBIT"
 	apply_cinematic_lens(real_dt,world,data.mm,data.aperture,p.lerp(data.target,.35 if sequence.paired else 0.0),data.wide,profile)
 	if career_scale_framing:
 		if sequence.close_pair_review_active and sequence.paired:
@@ -574,6 +619,10 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 			impact_framing_last=ImpactFrame.fit(self,focal,p,tire_basis,subject_radius,tire_width,lens)
 			focal=impact_framing_last.focus
 		impact_framing_last.erase("focus")
+		if all_auto_return and not return_measurement.is_empty():
+			impact_framing_last["grounded_return_candidate_rays"]=return_measurement.ground_rays
+			impact_framing_last["grounded_return_alternate"]=return_measurement.alternate
+			impact_framing_last["grounded_return_candidate"]=LabTrace.vec(return_measurement.position)
 		if sequence.close_pair_review_active:
 			impact_framing_last["close_pair_required"]=sequence.paired
 			impact_framing_last["close_pair_handoff_reason"]=sequence.close_pair_handoff_reason

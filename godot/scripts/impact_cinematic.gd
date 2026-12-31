@@ -371,7 +371,8 @@ func pose(dt:float,cam:Camera3D,terrain:Node3D,p:Vector3,radius:float,chase_posi
 	focus=focus.lerp(chase_focus,handoff)
 	mm=lerpf(mm,chase_mm,handoff)
 	if polar_handoff and handoff>0.0:
-		dest=_career_handoff(cam,terrain,p,focus,dest,chase_position,handoff,radius,tire_width)
+		var operator_eye:=SkateCameraRig.HANDHELD_EYE_M if not first_career_contact and SkateCameraRig.handheld_enabled() and ExperimentalFeatures.runtime_requested(&"skate_all_impact_return_review") else SkateCameraRig.EYE_M
+		dest=_career_handoff(cam,terrain,p,focus,dest,chase_position,handoff,radius,tire_width,operator_eye)
 	else:
 		dest=terrain_safe(cam,terrain,focus,dest.lerp(chase_position,handoff),radius)
 	last_focus=focus
