@@ -3,10 +3,16 @@ extends RefCounted
 ## Dense true-scale source patches rather than isolated twig models.
 ## Only read actual terrain/contact; never create a physics node.
 const ID:=&"irish_lush_pasture"
+const DETAIL:=&"irish_pasture_render_detail"
 const ROOT:="res://assets/models/irish_mosaic/"
 var owner:Node3D
 var world:Node3D
 var low:=false
+var detail:=false
+var base_lawn_id:=-1
+var high_lawn_id:=-1
+var upgraded_cells:=0
+var peak_upgraded_cells:=0
 var field:=preload("res://scripts/irish_habitat_mosaic_field.gd").new()
 var clock:=0.0
 var history:Array[Dictionary]=[]
@@ -25,7 +31,13 @@ func configure(meadow:Node3D,land:Node3D,small_budget:bool)->bool:
 	if not ExperimentalFeatures.runtime_requested(ID) or not ExperimentalFeatures.unavailable_reason(ID).is_empty():return false
 	if not field.configure(world):return false
 	var lod:=2 if low else 1
-	return _catalog("lawn-tufts",lod,0) and _catalog("meadow-grass-patch",2,1) and _catalog("wildflower-patch",2,2) and _catalog("sedge-tuft",2,3)
+	detail=ExperimentalFeatures.runtime_requested(DETAIL) and ExperimentalFeatures.unavailable_reason(DETAIL).is_empty()
+	if not _catalog("lawn-tufts",lod,0):return false
+	base_lawn_id=int(owner.roles[0][0])
+	if detail and not low:
+		if not _catalog("lawn-tufts",0,0):return false
+		high_lawn_id=int(owner.roles[0][-1])
+	return _catalog("meadow-grass-patch",2,1) and _catalog("wildflower-patch",2,2) and _catalog("sedge-tuft",2,3)
 
 func _catalog(asset:String,lod:int,role:int)->bool:
 	var path:=ROOT+asset+"/%s_lod%d.glb"%[asset,lod]
@@ -73,9 +85,22 @@ func _catalog(asset:String,lod:int,role:int)->bool:
 			a[Mesh.ARRAY_VERTEX]=v
 			if not n.is_empty():a[Mesh.ARRAY_NORMAL]=n
 			if not tg.is_empty():a[Mesh.ARRAY_TANGENT]=tg
-			combined.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+			var source_lods:Dictionary={}
+			if detail and asset=="lawn-tufts" and lod==0:
+				var importer:=ImporterMesh.from_mesh(mesh)
+				for k in importer.get_surface_lod_count(i):
+					var threshold:=importer.get_surface_lod_size(i,k)
+					var indices:=importer.get_surface_lod_indices(i,k)
+					if threshold>0.0 and indices.size()>=3:source_lods[threshold]=indices
+			combined.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,[],source_lods)
 			var material:=ShaderMaterial.new()
-			material.shader=preload("res://shaders/irish_lush_pasture.gdshader")
+			material.shader=preload("res://shaders/irish_pasture_blended.gdshader") if detail else preload("res://shaders/irish_lush_pasture.gdshader")
+			if detail:
+				material.set_shader_parameter("ground_short",load("res://assets/terrain/short_grass_albedo.jpg"))
+				material.set_shader_parameter("ground_lush",load("res://assets/irish_meadow_material/grass001_albedo.jpg"))
+				material.set_shader_parameter("ground_blend",.60 if asset=="lawn-tufts" else (.27 if asset=="meadow-grass-patch" else .13))
+				material.set_shader_parameter("normal_up",.82 if asset=="lawn-tufts" else (.50 if asset=="meadow-grass-patch" else .31))
+				material.set_shader_parameter("normal_strength",.34 if asset=="lawn-tufts" else (.57 if asset=="meadow-grass-patch" else .78))
 			material.set_shader_parameter("leaf_color",source_mat.albedo_texture)
 			material.set_shader_parameter("has_normal",source_mat.normal_texture!=null)
 			if source_mat.normal_texture!=null:material.set_shader_parameter("leaf_normal",source_mat.normal_texture)
@@ -103,8 +128,14 @@ func _patch_pose(p:Vector2,yaw:float,scale:Vector3)->Transform3D:
 	var elevation:float=world.surface_fx_height(p.x,p.y)-.008
 	return Transform3D(body,Vector3(p.x,elevation,p.y))
 
-func _safe_patch(p:Vector2,radius:float)->bool:
-	if not owner._safe(p):return false
+func _safe_patch(p:Vector2,radius:float,transitional_dirt:bool=false)->bool:
+	if not owner._safe(p):
+		if not transitional_dirt or not detail:return false
+		if not Rect2(owner.profile.minimum+Vector2.ONE,owner.profile.dimensions()-Vector2.ONE*2.0).has_point(p):return false
+		if world.in_lake(p.x,p.y) or world.surface_kind(p.x,p.y)!="DIRT" or world.earth_exposure(p.x,p.y)>.71 or world.normal_at(p.x,p.y).y<.83:return false
+		for v:Vector3 in owner.clearance.get(owner._key(p,8.0),[]):
+			if p.distance_squared_to(Vector2(v.x,v.y))<v.z*v.z:return false
+		if not is_finite(world.surface_fx_height(p.x,p.y)):return false
 	# True wet banks: reject source footprints that overhang actual water.
 	for sign_v in [Vector2(-1,-1),Vector2(-1,1),Vector2(1,-1),Vector2(1,1)]:
 		var q:Vector2=p+sign_v*radius
@@ -124,11 +155,26 @@ func plan(key:Vector2i)->Dictionary:
 	# offset and near-contiguous footprints. Terrain macro color fills real gaps.
 	for i in 8:
 		for j in 8:
-			var p:=origin+Vector2(float(i)+.5,float(j)+.5)*pitch+Vector2(rng.randf_range(-.075,.075),rng.randf_range(-.075,.075))
+			var jitter:=.12 if detail else .075
+			var p:=origin+Vector2(float(i)+.5,float(j)+.5)*pitch+Vector2(rng.randf_range(-jitter,jitter),rng.randf_range(-jitter,jitter))
 			var h:Color=field.sample(p,false)
 			var yaw:=float(rng.randi_range(0,3))*PI*.5+rng.randf_range(-.10,.10)
 			var scale:=Vector3(rng.randf_range(.98,1.08),rng.randf_range(.91,1.04),rng.randf_range(.98,1.08))
-			if rng.randf()>clampf(.66+h.r*.43,.78,.99) or not _safe_patch(p,.52):continue
+			var density:=clampf(.66+h.r*.43,.78,.99)
+			var transitional:=false
+			if detail:
+				var exposure:float=world.earth_exposure(p.x,p.y)
+				transitional=world.surface_kind(p.x,p.y)=="DIRT" and exposure<=.71
+				if transitional:
+					# Sparse natural grass roots break hard physical soil bands,
+					# actual DIRT friction remains untouched and high-exposure
+					# bare soil is deliberately not concealed.
+					density=lerpf(.72,.18,smoothstep(.57,.71,exposure))
+					scale*=Vector3(rng.randf_range(.63,.85),rng.randf_range(.70,.94),rng.randf_range(.63,.85))
+				else:
+					scale*=Vector3(rng.randf_range(1.02,1.12),rng.randf_range(.94,1.04),rng.randf_range(1.02,1.12))
+				yaw+=rng.randf_range(-.35,.35)
+			if rng.randf()>density or not _safe_patch(p,.52*maxf(scale.x,scale.z) if detail else .52,transitional):continue
 			var id:int=ids[0]
 			rows.append({"id":id,"pose":_patch_pose(p,yaw,scale),"p":p,"bank":false})
 			tris+=int(owner.models[id].triangles)
@@ -140,7 +186,7 @@ func plan(key:Vector2i)->Dictionary:
 		var bank:bool=h.b>.28
 		var flank:=p.x>48.0 or absf(p.y)>17.0
 		var role:=3 if bank else (1 if flank and h.a>.6 else 2)
-		if (role==1 and not flank) or (role==2 and h.a<.32) or not _safe_patch(p,.72):continue
+		if (role==1 and not flank) or (role==2 and h.a<(.22 if detail else .32)) or not _safe_patch(p,.72):continue
 		var size:=rng.randf_range(.78,1.02)
 		if role==2 and not flank:size*=.68
 		var id:int=owner.roles[role][0]
@@ -148,6 +194,53 @@ func plan(key:Vector2i)->Dictionary:
 		tris+=int(owner.models[id].triangles)
 		if role==2:floral.append(p)
 	return {"records":rows,"triangles":tris,"flowers":floral}
+
+func _swap_lawn_tier(key:Vector2i,to_id:int)->bool:
+	var d:Dictionary=owner.live[key]
+	var from_id:=high_lawn_id if bool(d.get("high_lawn",false)) else base_lawn_id
+	if from_id==to_id:return true
+	var changed:=0
+	for child in d.node.find_children("short_turf_*","MultiMeshInstance3D",true,false):
+		var node:=child as MultiMeshInstance3D
+		if node==null or node.multimesh.mesh!=owner.models[from_id].mesh:continue
+		changed+=node.multimesh.instance_count
+		node.multimesh.mesh=owner.models[to_id].mesh
+		node.name="short_turf_"+str(to_id)
+	if changed<=0:return false
+	var delta:=changed*(int(owner.models[to_id].triangles)-int(owner.models[from_id].triangles))
+	d.tris=int(d.tris)+delta;owner.live_triangles+=delta
+	d["high_lawn"]=to_id==high_lawn_id
+	if delta<0:owner.blocked.clear()
+	for row in d.records:
+		if int(row.id)==from_id:row.id=to_id
+	return true
+
+func refresh_tiers(center:Vector2)->void:
+	if not detail or high_lawn_id<0:return
+	# Keep exact root transforms and provider meter scale. Source imported LOD
+	# index sets preserve leaf geometry; cell hysteresis swaps only at distance.
+	upgraded_cells=0
+	var wanted:Array[Vector2i]=[]
+	for key:Vector2i in owner.live:
+		var d:Dictionary=owner.live[key]
+		var distance:=Vector2(owner._mid(key)).distance_to(center)
+		if bool(d.get("high_lawn",false)):
+			if distance>13.0:
+				if not _swap_lawn_tier(key,base_lawn_id):upgraded_cells+=1
+			else:upgraded_cells+=1
+		elif distance<8.5:wanted.append(key)
+	wanted.sort_custom(func(a,b):return Vector2(owner._mid(a)).distance_squared_to(center)<Vector2(owner._mid(b)).distance_squared_to(center))
+	for key in wanted:
+		var d:Dictionary=owner.live[key];var roots:=0
+		for row in d.records:
+			if int(row.id)==base_lawn_id:roots+=1
+		var increase:=roots*(int(owner.models[high_lawn_id].triangles)-int(owner.models[base_lawn_id].triangles))
+		if roots>0 and int(owner.live_triangles)+increase<=int(owner._max_triangles()):
+			if _swap_lawn_tier(key,high_lawn_id):upgraded_cells+=1
+	peak_upgraded_cells=maxi(peak_upgraded_cells,upgraded_cells)
+
+func detail_snapshot()->Dictionary:
+	return {"active":detail,"source_lawn_lod0_cells":upgraded_cells,"peak_source_lawn_lod0_cells":peak_upgraded_cells,"source_model_id":high_lawn_id,"physics_or_score_writes":0}
 
 func step(dt:float,tire_position:Vector3,motion:float)->void:
 	clock+=dt

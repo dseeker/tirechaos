@@ -305,6 +305,7 @@ func _sync(center:Vector2,force:bool)->void:
 	wanted.sort_custom(func(a,b):return _mid(a).distance_squared_to(center)<_mid(b).distance_squared_to(center))
 	var budget:=wanted.size() if force else (2 if low else 3)
 	for i in mini(budget,wanted.size()):_create(wanted[i],center)
+	if is_instance_valid(pasture):pasture.refresh_tiers(center)
 	peak_count=maxi(peak_count,live_count);peak_triangles=maxi(peak_triangles,live_triangles)
 	peak_butterflies=maxi(peak_butterflies,live_butterflies)
 	_sync_scenic_birds(center)
@@ -357,4 +358,4 @@ func snapshot()->Dictionary:
 			var k:String=KINDS[int(models[row.id].role)]
 			kinds[k]=int(kinds.get(k,0))+1
 			if row.bank:wet+=1
-	return {"source_ok":source_ok,"lush_pasture":is_instance_valid(pasture),"solver_tread":pasture.solver_tread_snapshot() if is_instance_valid(pasture) else {},"mosaic":mosaic.snapshot() if is_instance_valid(mosaic) else {},"live_cells":live.size(),"plants":live_count,"triangles":live_triangles,"kinds":kinds,"shore_plants":wet,"peak_plants":peak_count,"peak_triangles":peak_triangles,"roots_built":roots_built,"butterflies":live_butterflies,"wing_span_m":[.054,.04698],"peak_butterflies":peak_butterflies,"scenic_birds":birds.size(),"physical_birds":world.birds.size(),"world_wildlife":world.wildlife.size(),"physics_or_score_writes":0}
+	return {"source_ok":source_ok,"lush_pasture":is_instance_valid(pasture),"solver_tread":pasture.solver_tread_snapshot() if is_instance_valid(pasture) else {},"pasture_detail":pasture.detail_snapshot() if is_instance_valid(pasture) else {},"mosaic":mosaic.snapshot() if is_instance_valid(mosaic) else {},"live_cells":live.size(),"plants":live_count,"triangles":live_triangles,"kinds":kinds,"shore_plants":wet,"peak_plants":peak_count,"peak_triangles":peak_triangles,"roots_built":roots_built,"butterflies":live_butterflies,"wing_span_m":[.054,.04698],"peak_butterflies":peak_butterflies,"scenic_birds":birds.size(),"physical_birds":world.birds.size(),"world_wildlife":world.wildlife.size(),"physics_or_score_writes":0}
