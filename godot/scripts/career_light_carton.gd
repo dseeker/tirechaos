@@ -155,7 +155,7 @@ func _cadence_integrate(state:PhysicsDirectBodyState3D)->bool:
 		var actor:=state.get_contact_collider_object(i) as RigidBody3D
 		var point:=state.get_contact_local_position(i)
 		var impulse:=state.get_contact_impulse(i)
-		var row:Dictionary={"index":i,"actor_valid":is_instance_valid(actor),"direct":is_instance_valid(actor) and actor==game.tire,"point":LabTrace.vec(point),"impulse":LabTrace.vec(impulse),"impulse_ns":impulse.length(),"normal":LabTrace.vec(state.get_contact_local_normal(i))}
+		var row:Dictionary={"index":i,"actor_valid":is_instance_valid(actor),"direct":is_instance_valid(actor) and actor==game.tire,"point":LabTrace.vec(point),"collider_point":LabTrace.vec(state.get_contact_collider_position(i)),"impulse":LabTrace.vec(impulse),"impulse_ns":impulse.length(),"normal":LabTrace.vec(state.get_contact_local_normal(i))}
 		if is_instance_valid(actor):
 			row["actor_name"]=str(actor.name)
 			row["actor_mass_kg"]=actor.mass
