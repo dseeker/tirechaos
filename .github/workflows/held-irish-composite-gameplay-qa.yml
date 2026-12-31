@@ -1,0 +1,326 @@
+name: Held exact Irish composite strict first-run and long natural gameplay
+# Inactive source-only workflow. Unique reviewed activation only.
+on:
+  push:
+    branches:
+      - godot/qa-irish-composite-gameplay-20261231
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: held-irish-composite-gameplay
+  cancel-in-progress: false
+env:
+  RUNTIME: ec654aaa6ca037b5bd54cef90fb0330c619c4961
+  RUNTIME_TREE: 8fcdae8b1e17e24a5ce41db2478df7705bee2518
+  QA_SOURCE: 6a4b6863fd712d261eb971e28e61a17452b4bd10
+  QA_TREE: d97586e285d6e8a6a57ba35bb986ac4aa4fa4708
+  QA_WORKFLOW: .github/workflows/held-irish-composite-gameplay-qa.yml
+  RUNTIME_REGISTRY_BLOB: efd7096683c3e37b7bae90c6864dc0311a87fe84
+  RUNTIME_LAYOUT_BLOB: c559ee3b55d969fd4f950905f2e4fc68e95a8323
+  RUNTIME_TRACE_BLOB: a3a67de84379b3ba09b3608d4f4ab2dfdf870c3d
+  RUNTIME_RAMPS_BLOB: 02665dd06c6861dd744a3f5d2937cf03dc36a19d
+  QA_POLICY_BLOB: 0c9ce80fd5feaf417b3a11525d8428567238c785
+  QA_FIRST_BLOB: 56839af95cd8019dd036bb348851cde6c7acbb3c
+  QA_GEOMETRY_BLOB: 77b009145f66f1b85d12e7f9b5a4b881ae4bd6a7
+  QA_EXTENDED_BLOB: d849ff2163e5173f4bb84a9d85069e22762500e1
+  QA_VERIFY_BLOB: fec31d725c75d210b8b44130f77400fcc44b61d1
+  QA_LONG_VERIFY_BLOB: 906cfb69483c2facae2c26f60f6c45ef40e168ed
+  QA_AGGREGATE_BLOB: c7c268a92e312f86642ea4f0f353123acb3331da
+  QA_SIDECAR_BLOB: 83b71b87e5734541c4c04ea68f803985012bdf33
+  QA_DOC_BLOB: 17a28921e9e3ef2b5d4b4ccd6981732bce5bc504
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  arm:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/qa-irish-composite-gameplay-20261231' && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [stock, positive, negative]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ARM: ${{ matrix.arm }}
+    steps:
+      - name: Initialize exact independent arm evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/irish-first-run-matrix-$GITHUB_RUN_ID-$ARM"
+          mkdir -p "$EVIDENCE"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/irish-first-run-editor-$ARM/bin" >> "$GITHUB_ENV"
+          printf '{"run":"%s","attempt":"%s","ref":"%s","workflow":"%s","runtime":"%s","runtime_tree":"%s","qa":"%s","qa_tree":"%s","arm":"%s","native_raster_proven":false,"public_media_eligible":false}\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" "$RUNTIME" "$RUNTIME_TREE" "$QA_SOURCE" "$QA_TREE" "$ARM" > "$EVIDENCE/identity.json"
+      - name: Checkout exact held workflow child
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Verify exact runtime parent and QA-only changes, full tracked source bytes
+        shell: bash
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          exec > >(tee "$EVIDENCE/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/qa-irish-composite-gameplay-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse HEAD~2)" = "$RUNTIME"
+          test "$(git rev-parse "$RUNTIME^{tree}")" = "$RUNTIME_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          diff -u <(printf '%s\n' docs/IRISH-COMPOSITE-QUALIFICATION.md godot/tests/irish_composite_qa_policy.gd godot/tests/irish_composite_first_run_qa.gd godot/tests/irish_composite_extended_qa.gd godot/tests/irish_composite_ramp_geometry_qa.gd godot/tools/verify_irish_composite_qa.py godot/tools/verify_irish_extended_natural_run.py godot/tools/verify_fragment_contact_sidecar.py | sort) <(git diff --name-only "$RUNTIME" "$QA_SOURCE" | sort)
+          for spec in "godot/tests/irish_composite_qa_policy.gd:$QA_POLICY_BLOB" "godot/tests/irish_composite_first_run_qa.gd:$QA_FIRST_BLOB" "godot/tests/irish_composite_ramp_geometry_qa.gd:$QA_GEOMETRY_BLOB" "godot/tests/irish_composite_extended_qa.gd:$QA_EXTENDED_BLOB" "godot/tools/verify_irish_first_run.py:$QA_VERIFY_BLOB" "godot/tools/verify_irish_extended_natural_run.py:$QA_LONG_VERIFY_BLOB" "godot/tools/verify_irish_composite_qa.py:$QA_AGGREGATE_BLOB" "godot/tools/verify_fragment_contact_sidecar.py:$QA_SIDECAR_BLOB" "docs/IRISH-COMPOSITE-QUALIFICATION.md:$QA_DOC_BLOB";do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git rev-parse "$QA_SOURCE:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          for spec in "godot/scripts/experimental_features.gd:$RUNTIME_REGISTRY_BLOB" "godot/scripts/irish_starter_playfield.gd:$RUNTIME_LAYOUT_BLOB" "godot/scripts/lab_trace.gd:$RUNTIME_TRACE_BLOB" "godot/scripts/campaign_challenges.gd:$RUNTIME_RAMPS_BLOB";do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git rev-parse "$RUNTIME:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          test -z "$(git status --porcelain --untracked-files=all)"
+          python3 - <<'PY'
+          import ast,pathlib
+          for name in ('verify_irish_first_run.py','verify_irish_extended_natural_run.py','verify_irish_composite_qa.py','verify_fragment_contact_sidecar.py'):ast.parse((pathlib.Path('godot/tools')/name).read_text())
+          PY
+          cat > "$EVIDENCE/rehash-source.py" <<'PY'
+          import hashlib,json,pathlib,subprocess,sys
+          root=pathlib.Path('.').resolve(); dest=pathlib.Path(sys.argv[1])
+          rows=[];bad=[]
+          for record in subprocess.check_output(['git','ls-tree','-rz','--full-tree','HEAD']).split(b'\0'):
+              if not record:continue
+              meta,raw=record.split(b'\t',1);mode,kind,expected=meta.decode().split();name=raw.decode()
+              path=root/name
+              assert kind=='blob' and mode in ('100644','100755') and path.is_file() and not path.is_symlink(),name
+              size=path.stat().st_size
+              git_hash=hashlib.sha1(b'blob '+str(size).encode()+b'\0');sha=hashlib.sha256()
+              with path.open('rb') as f:
+                  for chunk in iter(lambda:f.read(1024*1024),b''):git_hash.update(chunk);sha.update(chunk)
+              actual=git_hash.hexdigest()
+              rows.append({'path':name,'mode':mode,'expected_git_blob':expected,'actual_git_blob':actual,'bytes':size,'sha256':sha.hexdigest()})
+              if actual!=expected:bad.append(name)
+          dest.write_text(json.dumps(rows,sort_keys=True,separators=(',',':'))+'\n')
+          print('actual tracked source files',len(rows),'bytes',sum(r['bytes'] for r in rows),'mismatches',bad)
+          assert not bad,bad
+          PY
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-pre.json"
+          sha256sum "$EVIDENCE/source-pre.json" | tee "$EVIDENCE/source-pre.sha256"
+      - name: Install exact official pinned Godot editor
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p "$GODOT_CI_BIN"
+          work="$RUNNER_TEMP/irish-first-run-engine-download-$ARM"
+          mkdir -p "$work"
+          cd "$work"
+          archive=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$archive" -o "$archive"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip' | sha256sum -c | tee "$EVIDENCE/editor-archive-sha256.log"
+          unzip -tq "$archive"
+          unzip -q "$archive"
+          install -m755 Godot_v4.8-stable_linux.x86_64 "$GODOT_CI_BIN/godot"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$EVIDENCE/engine-executable-sha256.log"
+          "$GODOT_CI_BIN/godot" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+      - name: Clean exact import, actual root parser and strict source guard
+        id: imported
+        shell: bash
+        timeout-minutes: 14
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/irish-first-run-import-$ARM"
+          mkdir -m 700 "$profile"
+          mkdir -m 700 "$profile"/{home,data,config,cache,runtime,state}
+          export HOME="$profile/home" XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" XDG_STATE_HOME="$profile/state"
+          timeout --kill-after=10 660 "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee "$EVIDENCE/import.log"
+          git diff --binary HEAD -- > "$EVIDENCE/post-import-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/post-import-staged.patch"
+          git status --porcelain --untracked-files=all > "$EVIDENCE/post-import-status.txt"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-post-import.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-post-import.json"
+          test ! -s "$EVIDENCE/post-import-tracked.patch"
+          test ! -s "$EVIDENCE/post-import-staged.patch"
+          if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log";then exit 1;fi
+          for driver in irish_composite_first_run_qa irish_composite_extended_qa irish_composite_ramp_geometry_qa;do
+            timeout --kill-after=5 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://tests/$driver.gd" 2>&1 | tee "$EVIDENCE/parse-$driver.log"
+            if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/parse-$driver.log";then exit 1;fi
+          done
+      - name: Actual physical READY geometry then seven short and three longer legal route witnesses
+        if: always() && steps.imported.outcome == 'success'
+        shell: bash
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          fail=0
+          flags=(--irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-starter-hard-clearance --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review)
+          optional=(--irish-rolling-meadows --irish-meadow-natural-banks --irish-meadow-render-lod-review --irish-meadow-water-art --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-distance-habitat-review --irish-starter-source-props --irish-starter-flat-cartons --irish-starter-ramp-shoulders --irish-far-geomorphology --irish-broad-field-habitat --irish-pasture-render-detail --irish-meadow-afternoon-review)
+          case "$ARM" in
+            stock) ;;
+            positive) flags+=("${optional[@]}");;
+            negative) flags+=("${optional[@]}");for flag in "${optional[@]}";do flags+=("--no-${flag#--}");done;;
+            *) exit 2;;
+          esac
+          run_one() {
+            local dir="$1" profile="$2" mode="$3" script="$4" limit="$5";shift 5
+            mkdir -p "$dir/save-files"
+            test ! -e "$profile"
+            mkdir -m 700 "$profile"
+            mkdir -m 700 "$profile"/{home,data,config,cache,runtime,state}
+            find "$profile" -type f -print > "$dir/profile-before-files.txt"
+            test ! -s "$dir/profile-before-files.txt"
+            cmd=("$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script "res://tests/$script.gd" -- --v04-world-preview "--ramp-shoulder-arm=$ARM" "--trace=$dir/trace.jsonl" --trace-stride=12 "${flags[@]}" "$@")
+            printf '%q ' "${cmd[@]}" > "$dir/command.txt";printf '\n' >> "$dir/command.txt"
+            t=$SECONDS
+            set +e
+            IRISH_RAMP_QA_ISOLATED=1 IRISH_EXTENDED_QA_ISOLATED=1 HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" XDG_STATE_HOME="$profile/state" timeout --signal=INT --kill-after=10 "$limit" "${cmd[@]}" > "$dir/run.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" > "$dir/exit"
+            printf '%s\n' "$((SECONDS-t))" > "$dir/actual-wall-seconds.txt"
+            for name in descent_career_v2.cfg descent_career_v2.cfg.previous descent_scores.cfg tirechaos-settings.cfg;do
+              mapfile -d '' -t files < <(find "$profile/data" -type f -name "$name" -print0)
+              if [[ "${#files[@]}" -eq 1 ]];then
+                cp -- "${files[0]}" "$dir/save-files/$name"
+              elif [[ "${#files[@]}" -gt 1 ]];then
+                fail=1
+                for i in "${!files[@]}";do cp -- "${files[$i]}" "$dir/save-files/$name.duplicate-$i";done
+              fi
+            done
+            find "$dir/save-files" -maxdepth 1 -type f -print0 | sort -z | xargs -0 -r sha256sum > "$dir/profile-after-files.txt"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script|Invalid call\.|Invalid access to property' "$dir/run.log";then fail=1;fi
+            printf 'Actual %s %s rc=%s\n' "$ARM" "$mode" "$rc"
+          }
+          run_one "$EVIDENCE/geometry" "$RUNNER_TEMP/irish-ramp-qa-$ARM-$GITHUB_RUN_ID" READY irish_composite_ramp_geometry_qa 300
+          for heading in -45 -25 -10 0 10 25 45;do
+            run_one "$EVIDENCE/routes/h$heading" "$RUNNER_TEMP/irish-flat-first-qa-$ARM-h$heading-$GITHUB_RUN_ID" "first heading $heading" irish_composite_first_run_qa 180 "--flat-matrix-arm=$ARM" "--first-run-heading=$heading"
+          done
+          for heading in -25 0 25;do
+            run_one "$EVIDENCE/long/$ARM/default/h$heading" "$RUNNER_TEMP/irish-extended-qa-$ARM-h$heading-$GITHUB_RUN_ID" "long heading $heading" irish_composite_extended_qa 600 "--extended-arm=$ARM" --extended-power=default "--extended-heading=$heading"
+          done
+          exit "$fail"
+      - name: Exact root strict experience and separate complete long-route mechanics
+        if: always() && steps.imported.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=("$EVIDENCE/routes" --output "$EVIDENCE/route-report.json")
+          if [[ "$ARM" != positive ]];then args+=(--diagnostic);fi
+          set +e
+          python3 godot/tools/verify_irish_first_run.py "${args[@]}" > "$EVIDENCE/root-verifier.stdout.log" 2> "$EVIDENCE/root-verifier.stderr.log"
+          short_rc=$?
+          python3 godot/tools/verify_irish_extended_natural_run.py "$EVIDENCE/long" --arms "$ARM" --powers default --output "$EVIDENCE/long-report.json" > "$EVIDENCE/long-verifier.stdout.log" 2> "$EVIDENCE/long-verifier.stderr.log"
+          long_rc=$?
+          set -e
+          printf '%s\n' "$short_rc" > "$EVIDENCE/verify-exit.txt"
+          printf '%s\n' "$long_rc" > "$EVIDENCE/long-verify-exit.txt"
+          cat "$EVIDENCE/root-verifier.stdout.log"
+          cat "$EVIDENCE/long-verifier.stdout.log"
+          test "$short_rc" = 0
+          test "$long_rc" = 0
+      - name: Independent durable raw callback sidecars all 11 actual sessions
+        if: always() && steps.imported.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 godot/tools/verify_fragment_contact_sidecar.py "$EVIDENCE" --output "$EVIDENCE/sidecar-report.json" | tee "$EVIDENCE/sidecar-verifier.log"
+          python3 - "$EVIDENCE/sidecar-report.json" <<'PY'
+          import sys,json
+          d=json.load(open(sys.argv[1]));assert d['actual_sidecar_preservation_valid'] and len(d['actual_routes'])==11
+          PY
+      - name: Strict final source manifest after every route
+        if: always()
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$EVIDENCE/final-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$RUNTIME"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-final.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-final.json"
+          test ! -s "$EVIDENCE/final-tracked.patch"
+          test ! -s "$EVIDENCE/final-staged.patch"
+      - name: Preserve every actual raw arm trace and exact source evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: irish-first-run-arm-${{ matrix.arm }}
+          path: ${{ env.EVIDENCE }}/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
+  independent:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/qa-irish-composite-gameplay-20261231' && github.run_attempt == 1
+    needs: arm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Initialize independent comparison
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/irish-first-run-aggregate-$GITHUB_RUN_ID"
+          mkdir -p "$base"/{arms,summary}
+          echo "ARTIFACT_ROOT=$base/arms" >> "$GITHUB_ENV"
+          echo "AGGREGATE_SUMMARY=$base/summary" >> "$GITHUB_ENV"
+      - name: Checkout exact trusted verifier source only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Guard actual independent verifier identity
+        id: aggregate_guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$RUNTIME"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$RUNTIME^{tree}")" = "$RUNTIME_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tools/verify_irish_first_run.py)" = "$QA_VERIFY_BLOB"
+          test "$(git hash-object godot/tools/verify_irish_extended_natural_run.py)" = "$QA_LONG_VERIFY_BLOB"
+          test "$(git hash-object godot/tools/verify_irish_composite_qa.py)" = "$QA_AGGREGATE_BLOB"
+          test "$(git hash-object godot/tools/verify_fragment_contact_sidecar.py)" = "$QA_SIDECAR_BLOB"
+      - name: Download exact same-run raw matrix artifacts (not executable source)
+        if: always()
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: irish-first-run-arm-*
+          path: ${{ env.ARTIFACT_ROOT }}
+          merge-multiple: false
+      - name: Independently replay actual raw composite gates and preserved fallback
+        if: always() && steps.aggregate_guard.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          python3 godot/tools/verify_irish_composite_qa.py "$ARTIFACT_ROOT" --runtime "$RUNTIME" --runtime-tree "$RUNTIME_TREE" --qa "$QA_SOURCE" --qa-tree "$QA_TREE" --workflow "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --output "$AGGREGATE_SUMMARY/composite-report.json" > "$AGGREGATE_SUMMARY/verifier.stdout.log" 2> "$AGGREGATE_SUMMARY/verifier.stderr.log"
+          rc=$?
+          set -e
+          echo "$rc" > "$AGGREGATE_SUMMARY/verify-exit.txt"
+          cat "$AGGREGATE_SUMMARY/verifier.stdout.log"
+          test "$rc" = 0
+      - name: Preserve independent actual composite raw validation verdict
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: irish-composite-independent-report
+          path: |
+            ${{ env.AGGREGATE_SUMMARY }}/composite-report.json
+            ${{ env.AGGREGATE_SUMMARY }}/verifier.stdout.log
+            ${{ env.AGGREGATE_SUMMARY }}/verifier.stderr.log
+            ${{ env.AGGREGATE_SUMMARY }}/verify-exit.txt
+          if-no-files-found: error
+          retention-days: 14
