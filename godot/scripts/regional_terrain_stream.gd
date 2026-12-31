@@ -68,6 +68,13 @@ var survey_facet_retires:=0
 var survey_facet_discards:=0
 var survey_facet_peak_upload_ms:=0.0
 var geographic_horizon_metrics:Dictionary={}
+# Ireland-only static visual plan, independent of fine collision residency.
+var irish_visual_spacings:Dictionary={}
+var irish_visual_static_edges:Dictionary={}
+var irish_visual_grid_indices:Dictionary={}
+var irish_visual_build_ms:=0.0
+var irish_visual_peak_tile_ms:=0.0
+var irish_visual_uploaded_tiles:=0
 func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:ShaderMaterial)->void:
 	world=land
 	profile=info
@@ -75,6 +82,9 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 	material=mat
 	dense_visuals=DisplayServer.get_name()!="headless"
 	bridges_enabled=RegionalLodSeam.allowed()
+	if IrishMeadowRenderLod.active(profile,bridges_enabled):
+		irish_visual_spacings=IrishMeadowRenderLod.spacings(profile as IrishRegionalTerrain)
+		for k in irish_visual_spacings:_add_edges(k,irish_visual_static_edges)
 	if bridges_enabled and profile is DolomiteSurveyTerrain and DolomiteSurveyCliffDetail.allowed():survey_cliff_spacings=DolomiteSurveyCliffDetail.tile_spacings()
 	if not survey_cliff_spacings.is_empty() and DolomiteCliffFacetPilot.allowed():
 		survey_facet_mapwide=DolomiteCliffFacetPilot.mapwide_allowed()
@@ -94,7 +104,14 @@ func configure(land:Node3D,info:RegionalTerrainScale,body:StaticBody3D,mat:Shade
 				coarse[k]=null
 			else:
 				var m:=MeshInstance3D.new()
-				m.mesh=_mesh(k,int(survey_cliff_spacings.get(k,profile.coarse_spacing_m)),profile.dense_geometry and not bridges_enabled)
+				if irish_visual_spacings.has(k):
+					var started:=Time.get_ticks_usec()
+					var spacing:int=irish_visual_spacings[k]
+					if not irish_visual_grid_indices.has(spacing):irish_visual_grid_indices[spacing]=_indices(TILE/spacing)
+					m.mesh=IrishMeadowRenderLod.visual_mesh(profile,_origin(k),spacing,irish_visual_grid_indices[spacing])
+					var elapsed:=float(Time.get_ticks_usec()-started)/1000.0
+					irish_visual_build_ms+=elapsed;irish_visual_peak_tile_ms=maxf(irish_visual_peak_tile_ms,elapsed);irish_visual_uploaded_tiles+=1
+				else:m.mesh=_mesh(k,int(survey_cliff_spacings.get(k,profile.coarse_spacing_m)),profile.dense_geometry and not bridges_enabled)
 				m.material_override=material
 				m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not survey_cliff_spacings.is_empty() else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				m.position=_origin(k)
@@ -517,7 +534,7 @@ func sync(p:Vector3,v:Vector3=Vector3.ZERO)->void:
 func _visual_spacing(k:Vector2i)->int:
 	if fine.has(k):return profile.fine_spacing_m
 	if medium_tiles.has(k):return maxi(4,profile.coarse_spacing_m/4)
-	return int(survey_cliff_spacings.get(k,profile.coarse_spacing_m))
+	return int(irish_visual_spacings.get(k,survey_cliff_spacings.get(k,profile.coarse_spacing_m)))
 func _add_edges(k:Vector2i,wanted:Dictionary)->void:
 	for edge in [Vector3i(k.x,k.y,0),Vector3i(k.x-1,k.y,0),Vector3i(k.x,k.y,1),Vector3i(k.x,k.y-1,1)]:wanted[edge]=true
 func _drop_seam(edge:Vector3i)->void:
@@ -528,6 +545,7 @@ func _drop_seam(edge:Vector3i)->void:
 func _reconcile_lod_seams()->void:
 	if not dense_visuals or not bridges_enabled:return
 	var candidates:Dictionary=survey_static_edges.duplicate()
+	for edge in irish_visual_static_edges:candidates[edge]=true
 	for k in fine:_add_edges(k,candidates)
 	for k in medium_tiles:_add_edges(k,candidates)
 	var wanted:Dictionary={}
@@ -633,4 +651,10 @@ func _local_scatter(k:Vector2i,parent:Node3D)->void:
 	inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(inst)
 func snapshot()->Dictionary:
-	return {"coarse_tiles":coarse.size(),"fine_tiles":fine.size(),"peak_fine_tiles":peak_fine,"fine_builds":builds,"tile_m":TILE,"fine_spacing_m":profile.fine_spacing_m,"peak_collision_triangles":peak_collision_triangles,"peak_mesh_build_ms":peak_mesh_build_ms,"peak_cached_upload_ms":peak_cached_upload_ms,"peak_ready_upload_ms":peak_ready_upload_ms,"ready_cache_hits":ready_cache_hits,"prefetch_waits":prefetch_waits,"peak_join_wait_ms":peak_join_wait_ms,"peak_medium_build_ms":peak_medium_build_ms,"peak_prefetch_ms":peak_prefetch_ms,"prefetch_hits":cache_hits,"sync_misses":cache_misses,"peak_array_cache":peak_array_cache,"peak_medium_tiles":peak_medium_tiles,"visual_lod_seams":seam_nodes.size(),"peak_visual_lod_seams":peak_seams,"visual_lod_seam_builds":seam_builds,"peak_visual_lod_seam_build_ms":peak_seam_build_ms,"coarse_spacing_m":profile.coarse_spacing_m,"survey_adaptive_tiles":survey_cliff_spacings.size(),"geographic_horizon":geographic_horizon_metrics,"survey_facet_eligible_tiles":survey_facet_keys.size(),"survey_facet_mapwide":survey_facet_mapwide,"survey_facet_active_tiles":survey_facet_active.size(),"survey_facet_peak":survey_facet_peak,"survey_facet_uploads":survey_facet_uploads,"survey_facet_retires":survey_facet_retires,"survey_facet_discards":survey_facet_discards,"survey_facet_peak_upload_ms":survey_facet_peak_upload_ms,"survey_static_edges":survey_static_edges.size(),"physical_bounds":[profile.minimum.x,profile.maximum.x,profile.minimum.y,profile.maximum.y]}
+	var result:Dictionary={"coarse_tiles":coarse.size(),"fine_tiles":fine.size(),"peak_fine_tiles":peak_fine,"fine_builds":builds,"tile_m":TILE,"fine_spacing_m":profile.fine_spacing_m,"peak_collision_triangles":peak_collision_triangles,"peak_mesh_build_ms":peak_mesh_build_ms,"peak_cached_upload_ms":peak_cached_upload_ms,"peak_ready_upload_ms":peak_ready_upload_ms,"ready_cache_hits":ready_cache_hits,"prefetch_waits":prefetch_waits,"peak_join_wait_ms":peak_join_wait_ms,"peak_medium_build_ms":peak_medium_build_ms,"peak_prefetch_ms":peak_prefetch_ms,"prefetch_hits":cache_hits,"sync_misses":cache_misses,"peak_array_cache":peak_array_cache,"peak_medium_tiles":peak_medium_tiles,"visual_lod_seams":seam_nodes.size(),"peak_visual_lod_seams":peak_seams,"visual_lod_seam_builds":seam_builds,"peak_visual_lod_seam_build_ms":peak_seam_build_ms,"coarse_spacing_m":profile.coarse_spacing_m,"survey_adaptive_tiles":survey_cliff_spacings.size(),"geographic_horizon":geographic_horizon_metrics,"survey_facet_eligible_tiles":survey_facet_keys.size(),"survey_facet_mapwide":survey_facet_mapwide,"survey_facet_active_tiles":survey_facet_active.size(),"survey_facet_peak":survey_facet_peak,"survey_facet_uploads":survey_facet_uploads,"survey_facet_retires":survey_facet_retires,"survey_facet_discards":survey_facet_discards,"survey_facet_peak_upload_ms":survey_facet_peak_upload_ms,"survey_static_edges":survey_static_edges.size(),"physical_bounds":[profile.minimum.x,profile.maximum.x,profile.minimum.y,profile.maximum.y]}
+	if not irish_visual_spacings.is_empty():
+		result["irish_visual_lod"]=IrishMeadowRenderLod.workload(irish_visual_spacings,profile.coarse_spacing_m)
+		result.irish_visual_lod["actual_uploaded_tiles"]=irish_visual_uploaded_tiles
+		result.irish_visual_lod["actual_build_ms"]=irish_visual_build_ms
+		result.irish_visual_lod["actual_peak_tile_ms"]=irish_visual_peak_tile_ms
+	return result
