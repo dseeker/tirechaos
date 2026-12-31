@@ -1,0 +1,228 @@
+name: Held corrected far routes with exact prior matched native evidence
+on:
+  push:
+    branches:
+      - godot/future-irish-far-geomorphology-qa-v2-20261231
+permissions:
+  contents: read
+concurrency:
+  group: held-irish-far-geomorphology-v2-20261231
+  cancel-in-progress: false
+env:
+  SOURCE: 2d457804cd274c63cfd53e5214c54b21d665e514
+  SOURCE_TREE: 6afb0a7e4218ec75691c374278e8f8241cfc2dfb
+  QA_SOURCE: 03db794459a648f6584575b2839ae0aa4eef71ad
+  QA_TREE: af85414238063286cf7725b723d52ddb43a31f00
+  QA_WORKFLOW: .github/workflows/held-irish-far-geomorphology-qa-v2.yml
+jobs:
+  qualification:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-far-geomorphology-qa-v2-20261231'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {kind: route, arm: negative, batch: 0}
+          - {kind: route, arm: negative, batch: 1}
+          - {kind: route, arm: positive, batch: 0}
+          - {kind: route, arm: positive, batch: 1}
+    env:
+      KIND: ${{ matrix.kind }}
+      ARM: ${{ matrix.arm }}
+      BATCH: ${{ matrix.batch }}
+    steps:
+      - name: Raw identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/far-$KIND-$ARM-$BATCH"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\nkind=%s\narm=%s\nbatch=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$KIND" "$ARM" "$BATCH" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Exact runtime and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-far-geomorphology-qa-v2-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~3)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_far_exploration_route_qa.gd godot/tests/irish_far_matched_views_qa.gd godot/tools/verify_irish_far_geomorphology_qa.py godot/docs/IRISH-FAR-ROUTE-QA-MEASUREMENT-CORRECTION.md | sort) <(git diff --name-only "$SOURCE" HEAD | sort)
+          test "$(git hash-object godot/tests/irish_far_exploration_route_qa.gd)" = 47834850291def4be613937b1f21867f3886c425
+          test "$(git hash-object godot/tests/irish_far_matched_views_qa.gd)" = 1510d5a8d188626945a2beca9410ee704a52ee81
+          test "$(git hash-object godot/tools/verify_irish_far_geomorphology_qa.py)" = 22e4f60f1b5de42f92674f6428a6c92e90dea904
+          test "$(git hash-object godot/docs/IRISH-FAR-ROUTE-QA-MEASUREMENT-CORRECTION.md)" = de3fbd30cf3905ea9a7b14e36dd33abe33899530
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/godot-ci/data" "$RUNNER_TEMP/godot-ci/config" "$RUNNER_TEMP/godot-ci/cache"
+          printf 'XDG_DATA_HOME=%s\nXDG_CONFIG_HOME=%s\nXDG_CACHE_HOME=%s\n' "$RUNNER_TEMP/godot-ci/data" "$RUNNER_TEMP/godot-ci/config" "$RUNNER_TEMP/godot-ci/cache" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          "$GODOT_CI_BIN/godot" --version | tee "$RAW/godot-version.txt"
+          grep -q '^4.8.stable.official.6b1d9928d' "$RAW/godot-version.txt"
+      - name: Actual full source importer and both QA parsers
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          timeout 450 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          for fixture in irish_far_exploration_route_qa irish_far_matched_views_qa;do
+            timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://tests/$fixture.gd" > "$RAW/parser-$fixture.log" 2>&1
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser-$fixture.log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_far_geomorphology_qa.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Five actual isolated Free Exploration routes
+        if: matrix.kind == 'route'
+        timeout-minutes: 35
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-rolling-meadows --irish-meadow-natural-banks --irish-far-geomorphology --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-water-art --irish-meadow-render-lod-review --surface-fx-textured)
+          if test "$ARM" = negative; then flags+=(--no-irish-far-geomorphology);fi
+          printf '%s\n' "${flags[@]}" > "$RAW/flags.txt"
+          fail=0
+          for site in $(seq "$((BATCH*5))" "$((BATCH*5+4))");do
+            P="$RUNNER_TEMP/profile-far-route-$ARM-$site"; D="$RAW/site$site"
+            mkdir -p "$P/data" "$P/config" "$P/cache" "$D"
+            set +e
+            timeout --signal=TERM --kill-after=10 350 env XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_far_exploration_route_qa.gd -- "${flags[@]}" --far-arm="$ARM" --far-site="$site" --far-output="$D" --source-sha="$SOURCE" --trace="$D/trace.jsonl" --trace-stride=12 > "$D/actual.log" 2>&1
+            rc=$?
+            set -e
+            echo "$rc" > "$D/exit"
+            if test "$rc" != 0 || grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:|Shader compilation failed|shader error|^FAIL ' "$D/actual.log";then fail=1;fi
+          done
+          test "$fail" = 0
+      - name: Final exact tracked source
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA";test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~3)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch";test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: far-${{ matrix.kind }}-${{ matrix.arm }}-${{ matrix.batch }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  independent:
+    if: always()
+    needs: [qualification]
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: far-route-*
+          path: ${{ runner.temp }}/download
+      - name: Reuse exact immutable native artifacts from original product-identical run
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          O="$RUNNER_TEMP/original-views";mkdir -p "$O"
+          for entry in negative:18347569223:c5c37349b7451d276b284d5a0e82161aa0c9e998ab2aaea89eaedc30866cab5c positive:18348327302:a6715dfcb7243ccafe49b1e7d152d53198d6743fce1eee39a59d41d164668d01;do
+            IFS=: read -r arm id digest <<< "$entry"
+            curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/$id" > "$O/$arm-meta.json"
+            curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/$id/zip" > "$O/$arm.zip"
+            printf '%s  %s\n' "$digest" "$O/$arm.zip" | sha256sum -c -
+          done
+          python3 - "$O" <<'PY'
+          import hashlib,json,pathlib,sys,zipfile
+          root=pathlib.Path(sys.argv[1])
+          expected={"negative":{"00-actual-ready.png":"3f8c58390b321359eebf9986960da2eb4a1b2cdc7e97066760df047ae8e77970","01-west_flank_340.png":"1527169e240f56c8e527e19e91633b00c84323f2aed6a40619b5e13a72dbda93","02-east_flank_340.png":"78ecc3db237a17a471c049e9b73e58ce0885eb5cfcc30b7cfad7ead82e53dcae","03-west_flank_620.png":"a6867ccebe83f9395c04d39169f2637dba7ca8d4f3d2112c301bd2d0a4af0896","04-east_flank_620.png":"2b3297e7c7bd76ceb2198f693071dd2f71e535588eddf657f265cf4cd28c1f5f","05-lower_west.png":"a5752e375c36cdfb26508e68faa512fcfdf404085e31dabe78e826adc5650805","06-lower_center.png":"97b9d32714c63ced016f218bbf60a99a26bece50c81e5d097893b9e294ef1d8c","07-lower_east.png":"b242a968def3faa48d6445060cd158bb387df8b649bba622d877b78408e4e950","08-far_west.png":"297300502c000871024af64d8bca0c7ae0ea28dab65e979eb97fbb688586a0b9","09-far_center.png":"afcfb3ef9cd12225b459b61cccf732c764250cb4bd9c2a5f4365d7893e61dd80","10-far_east.png":"724ddb62b1145ee947c4e05b0a0d112b4842e1e07d6f77903a0c60c9c567cbfd"},"positive":{"00-actual-ready.png":"ff31a8dc13008a3fb3c55c5f8f358285f919ff56e62f78b3dff040cd244a4866","01-west_flank_340.png":"a668aee7e3e7d8d43cf403bd76e398b5a21cc9c9d97b9f1e346344632bf2a5de","02-east_flank_340.png":"ca05139159ed4dda6f6242e28217ea4ed57781c34ac26f35676f9baa00df22ae","03-west_flank_620.png":"80fe4f5c0d77a7861a57e49b1d27713b09818c51b8701c4bea30d5761f120fd1","04-east_flank_620.png":"4870751463e66d3bc41a2ee3dec9835d9b01f7c10a1e978fec2db7a305884637","05-lower_west.png":"848ca0c8db74df123159422009b9fe59e0234e4389b31c96d7c207fe54898d92","06-lower_center.png":"6c31077fb9f19d44e54be0eef72a8071a30aee3f8fdddd45a35dbd3ef332ced0","07-lower_east.png":"15bce4ebf8417b37aef002239c396e46d7ec3fae1353c31fabac05edc9dff2d9","08-far_west.png":"cb5c56d89d344b9a4719b72d5140918ebae69c95c64c86ebc9f13f73d4a610cd","09-far_center.png":"11dd75e3ea66115f1a46835858b05f2c5b44aea174723ca7734a0ddc74e636f4","10-far_east.png":"2cb6c4b05f44b8c84934b319132def6f9d8cf6865b6009213ff4bbb391643618"}}
+          prior={"negative":{"artifact_id":18347569223,"archive_sha256":"c5c37349b7451d276b284d5a0e82161aa0c9e998ab2aaea89eaedc30866cab5c"},"positive":{"artifact_id":18348327302,"archive_sha256":"a6715dfcb7243ccafe49b1e7d152d53198d6743fce1eee39a59d41d164668d01"}}
+          for arm,record in prior.items():
+              m=json.loads((root/(arm+"-meta.json")).read_text())
+              assert m["id"]==record["artifact_id"] and m["digest"]=="sha256:"+record["archive_sha256"] and not m["expired"]
+              assert m["workflow_run"]["id"]==53009434548 and m["workflow_run"]["head_sha"]=="cb5af7fddf2912bc27666b272f65ab9b51f2a30d"
+              assert hashlib.sha256((root/(arm+".zip")).read_bytes()).hexdigest()==record["archive_sha256"]
+              with zipfile.ZipFile(root/(arm+".zip")) as z:
+                  assert z.testzip() is None
+                  for n in z.namelist():
+                      p=pathlib.PurePosixPath(n)
+                      assert not p.is_absolute() and ".." not in p.parts
+                  ident=dict(l.split("=",1) for l in z.read("identity.txt").decode().splitlines() if "=" in l)
+                  assert ident["source"]=="2d457804cd274c63cfd53e5214c54b21d665e514" and ident["tree"]=="6afb0a7e4218ec75691c374278e8f8241cfc2dfb"
+                  assert ident["run"]=="53009434548" and ident["head"]=="cb5af7fddf2912bc27666b272f65ab9b51f2a30d" and ident["qa"]=="f8089103b88786fbcd7327c088321ca67d737c4e"
+                  assert ident["arm"]==arm and ident["kind"]=="views"
+                  assert not z.read("final-tracked.patch") and not z.read("final-staged.patch") and z.read("exit").strip()==b"0"
+                  view=json.loads(z.read("far-views.json"))
+                  assert {r["path"]:r["sha256"] for r in view["rows"]}==expected[arm]
+                  assert all(hashlib.sha256(z.read(p)).hexdigest()==h for p,h in expected[arm].items())
+                  z.extractall(root/("far-views-"+arm+"-0"))
+              record["original_png_sha256"]=expected[arm]
+          (root/"native-origin.json").write_text(json.dumps({"original_run":53009434548,"source":"2d457804cd274c63cfd53e5214c54b21d665e514","original_head":"cb5af7fddf2912bc27666b272f65ab9b51f2a30d","original_native_view_fixture_unchanged":True,"reused_not_rerendered":True,"artifacts":prior},indent=2)+"\n")
+          PY
+      - name: Independent actual corrected solver trajectories and decoded prior matched native frames
+        shell: bash
+        run: |
+          set -euo pipefail
+          R="$RUNNER_TEMP/independent";mkdir -p "$R"
+          for arm in negative positive;do
+            mkdir -p "$R/route-$arm"
+            for batch in 0 1;do
+              D="$RUNNER_TEMP/download/far-route-$arm-$batch"
+              test "$(grep -Fxc "source=$SOURCE" "$D/identity.txt")" = 1
+              test "$(grep -Fxc "tree=$SOURCE_TREE" "$D/identity.txt")" = 1
+              test ! -s "$D/final-tracked.patch";test ! -s "$D/final-staged.patch"
+              for site in $(seq "$((batch*5))" "$((batch*5+4))");do
+                test "$(cat "$D/site$site/exit")" = 0
+                mv "$D/site$site" "$R/route-$arm/site$site"
+              done
+            done
+            D="$RUNNER_TEMP/original-views/far-views-$arm-0"
+            test "$(grep -Fxc "source=$SOURCE" "$D/identity.txt")" = 1
+            test "$(grep -Fxc "tree=$SOURCE_TREE" "$D/identity.txt")" = 1
+            test ! -s "$D/final-tracked.patch";test ! -s "$D/final-staged.patch"
+            test "$(cat "$D/exit")" = 0
+            mv "$D" "$R/views-$arm"
+          done
+          cp "$RUNNER_TEMP/original-views/native-origin.json" "$R/native-origin.json"
+          sudo apt-get update -q
+          sudo apt-get install -y python3-pil
+          /usr/bin/python3 godot/tools/verify_irish_far_geomorphology_qa.py "$R" "$SOURCE" > "$R/independent.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: far-independent-review
+          path: |
+            ${{ runner.temp }}/independent/far-independent.json
+            ${{ runner.temp }}/independent/independent.log
+            ${{ runner.temp }}/independent/native-origin.json
+          if-no-files-found: warn
+          retention-days: 10
