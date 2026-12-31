@@ -190,6 +190,10 @@ func _integrate_forces(state:PhysicsDirectBodyState3D)->void:
 	if solver_queue_enabled:
 		solver_snapshot_step=game.fixed_space_cinematic_gate.active_step
 		solver_snapshot={"transform":state.transform,"body_velocity":state.linear_velocity,"body_spin":state.angular_velocity,"body_before":previous_velocity,"body_spin_before":previous_spin}
+		# Retain a raw actual callback snapshot whenever a body genuinely
+		# changes motion (diagnostic threshold only; never used for scoring).
+		if cadence_forensic and (state.linear_velocity.distance_to(previous_velocity)>.05 or state.angular_velocity.distance_to(previous_spin)>.05):
+			_cadence("queue_actual_body_snapshot",{"source_active_step":solver_snapshot_step,"actual_transform":[LabTrace.vec(state.transform.basis.x),LabTrace.vec(state.transform.basis.y),LabTrace.vec(state.transform.basis.z),LabTrace.vec(state.transform.origin)],"body_before":LabTrace.vec(previous_velocity),"body_after":LabTrace.vec(state.linear_velocity),"body_spin_before":LabTrace.vec(previous_spin),"body_spin_after":LabTrace.vec(state.angular_velocity)})
 	var best:Dictionary={}
 	for i in state.get_contact_count():
 		var actor:=state.get_contact_collider_object(i) as RigidBody3D
