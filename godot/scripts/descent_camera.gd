@@ -517,10 +517,13 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 # Measure the real lower view rays of a prospective grounded return,
 # not the current orbit camera. This avoids seating the DEFAULT operator
 # where a raised ramp shoulder fills the entire lower view.
-func _grounded_return_ray_count(world:MountainWorld,eye:Vector3,focus:Vector3)->int:
+func _grounded_return_ray_count(world:MountainWorld,eye:Vector3,focus:Vector3,p:Vector3=Vector3.INF)->int:
 	var delta:=focus-eye
 	var yaw:=atan2(delta.z,delta.x)
 	var pitch:=clampf(atan2(delta.y,Vector2(delta.x,delta.z).length()),deg_to_rad(-27.),deg_to_rad(15. if subject_radius>1. else 9.))
+	if p.is_finite() and ExperimentalFeatures.runtime_requested(SkateCameraRig.AIRBORNE_FRAME_FLAG):
+		var window:=skate.handheld_vertical_window(eye,p,subject_radius)
+		if window.possible:pitch=clampf(pitch,float(window.low),float(window.high))
 	var direction:=Vector3(cos(yaw)*cos(pitch),sin(pitch),sin(yaw)*cos(pitch))
 	var right:=direction.cross(Vector3.UP).normalized()
 	var up:=right.cross(direction).normalized()
@@ -540,18 +543,27 @@ func _grounded_return_ray_count(world:MountainWorld,eye:Vector3,focus:Vector3)->
 
 func _readable_grounded_return(world:MountainWorld,p:Vector3,heading:Vector3,focus:Vector3,preferred:Vector3,range_m:float)->Dictionary:
 	var preferred_clear:=skate.handheld_clear(self,world,Callable(),preferred,p) and skate.visible(self,world,Callable(),p,preferred)
-	var preferred_hits:=_grounded_return_ray_count(world,preferred,focus) if preferred_clear else 0
-	if preferred_hits>0:return {"position":preferred,"ground_rays":preferred_hits,"alternate":false}
+	var vertical_review:=subject_radius<=SkateCameraRig.HANDHELD_OVERSIZE_RADIUS_M and ExperimentalFeatures.runtime_requested(SkateCameraRig.AIRBORNE_FRAME_FLAG)
+	var preferred_fit:=not vertical_review or bool(skate.handheld_vertical_window(preferred,p,subject_radius).possible)
+	var preferred_hits:=_grounded_return_ray_count(world,preferred,focus,p) if preferred_clear else 0
+	if preferred_hits>0 and preferred_fit:return {"position":preferred,"ground_rays":preferred_hits,"alternate":false}
 	var best:=preferred;var best_hits:=0;var best_cost:=INF
 	# All alternatives use the identical actual crouched eye/range. No
 	# auto-normalizing tire scale, vertical camera rig or scripted route.
-	for turn:float in [-25.,25.,-50.,50.,-85.,85.,-115.,115.,-145.,145.,180.]:
-		var place:=skate.handheld_mount(self,world,Callable(),p,heading,turn,0.,range_m)
-		if not skate.handheld_clear(self,world,Callable(),place,p) or not skate.visible(self,world,Callable(),p,place):continue
-		var ground:=_grounded_return_ray_count(world,place,focus)
-		if ground<=0:continue
-		var cost:=place.distance_to(preferred)+absf(turn)*.006+float(6-ground)*.08
-		if cost<best_cost:best_cost=cost;best=place;best_hits=ground
+	var extras:Array=[0.,.40,.80,1.20,1.60,2.0,2.4,2.8,3.2,4.,5.,6.] if vertical_review else [0.]
+	var turns:Array=[0.,-25.,25.,-50.,50.,-85.,85.,-115.,115.,-145.,145.,180.] if vertical_review else [-25.,25.,-50.,50.,-85.,85.,-115.,115.,-145.,145.,180.]
+	for extra:float in extras:
+		for turn:float in turns:
+			var place:=skate.handheld_mount(self,world,Callable(),p,heading,turn,0.,range_m+extra)
+			if not skate.handheld_clear(self,world,Callable(),place,p) or not skate.visible(self,world,Callable(),p,place):continue
+			if vertical_review and not bool(skate.handheld_vertical_window(place,p,subject_radius).possible):continue
+			var ground:=_grounded_return_ray_count(world,place,focus,p)
+			if ground<=0:continue
+			var cost:=place.distance_to(preferred)+absf(turn)*.006+float(6-ground)*.08
+			if cost<best_cost:best_cost=cost;best=place;best_hits=ground
+		# Use the nearest physical range that actually admits the real
+		# vertical envelope and visible ground; no aesthetic size scaling.
+		if is_finite(best_cost):break
 	return {"position":best,"ground_rays":best_hits,"alternate":is_finite(best_cost)}
 
 func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vector3,world:MountainWorld,tire_basis:Basis=Basis.IDENTITY,tire_width:float=.25,render_elapsed:float=-1.0)->void:
@@ -588,6 +600,8 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 			if all_auto_return and (render_elapsed if render_elapsed>=0. else sequence.phase_elapsed())>=2.65:
 				return_measurement=_readable_grounded_return(world,p,forward,chase_focus,chase,range_m)
 				chase=return_measurement.position
+				if ExperimentalFeatures.runtime_requested(SkateCameraRig.AIRBORNE_FRAME_FLAG) and subject_radius<=SkateCameraRig.HANDHELD_OVERSIZE_RADIUS_M:
+					chase_focus=skate.handheld_vertical_focus(chase,p,chase_focus,subject_radius)
 		else:
 			var handoff:=GroundEyeCamera.fixed_pose(self,world,p,forward,SkateCameraRig.EYE_M,SkateCameraRig.DISTANCE_M) if manual==0 else GroundEyeCamera.fixed_pose(self,world,p,forward)
 			chase=handoff.position;chase_focus=p

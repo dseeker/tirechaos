@@ -20,6 +20,7 @@ const HANDHELD_OVERSIZE_HEADING_SPEED:=1.6
 const HANDHELD_SPHERE_M:=.22
 const HANDHELD_MARGIN_M:=.32
 const HANDHELD_FLAG:=&"skate_handheld_review"
+const AIRBORNE_FRAME_FLAG:=&"skate_airborne_frame_review"
 const READY_FLAG:=&"skate_ready_operator_review"
 var active:=false
 var first_step:=true
@@ -255,6 +256,42 @@ func handheld_mount(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,head
 	eye.y=maxf(terrain_y(cam,terrain,provider,eye,p)+HANDHELD_EYE_M+lift,handheld_floor(cam,terrain,provider,eye,p))
 	return eye
 
+# An ordinary tire can be briefly far above or below the operator on a
+# real ramp/cliff. Compute whether its conservative physical envelope
+# fits between the bounded ground-biased pitch limits of the fixed lens.
+# This is an actual vertical clearance exception, not size normalization.
+func handheld_vertical_window(eye:Vector3,p:Vector3,subject_radius:float)->Dictionary:
+	var delta:=p-eye
+	var direct_pitch:=atan2(delta.y,Vector2(delta.x,delta.z).length())
+	var half:=deg_to_rad(VERTICAL_FOV*.5)
+	var extent:=asin(clampf(subject_radius*1.20/maxf(.05,delta.length()),0.,.98))
+	var padding:=deg_to_rad(5.)
+	var floor_pitch:=deg_to_rad(-27.)
+	var ceiling_pitch:=deg_to_rad(15. if subject_radius>1. else 9.)
+	var low:=maxf(floor_pitch,direct_pitch+extent-half+padding)
+	var high:=minf(ceiling_pitch,direct_pitch-extent+half-padding)
+	return {"possible":low<=high,"low":low,"high":high,"direct_pitch":direct_pitch,"angular_extent":extent}
+
+func handheld_vertical_focus(eye:Vector3,p:Vector3,focus:Vector3,subject_radius:float)->Vector3:
+	var w:=handheld_vertical_window(eye,p,subject_radius)
+	if not w.possible:return focus
+	var delta:=focus-eye
+	if delta.length_squared()<.001:return focus
+	var yaw:=atan2(delta.z,delta.x)
+	var pitch:=clampf(atan2(delta.y,Vector2(delta.x,delta.z).length()),float(w.low),float(w.high))
+	return eye+Vector3(cos(yaw)*cos(pitch),sin(pitch),sin(yaw)*cos(pitch))*delta.length()
+
+func handheld_vertical_fit_range(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,heading:Vector3,anticipation:Vector3,subject_radius:float,nominal:float)->float:
+	var distance:=nominal
+	# No normal running distance change unless the real vertical envelope
+	# cannot be contained at the ordinary fixed mounting point.
+	for i in 25:
+		var eye:=handheld_mount(cam,terrain,provider,p,heading,0.,0.,distance)+anticipation
+		eye.y=maxf(terrain_y(cam,terrain,provider,eye,p)+HANDHELD_EYE_M,handheld_floor(cam,terrain,provider,eye,p))
+		if bool(handheld_vertical_window(eye,p,subject_radius).possible):return distance
+		distance=minf(12.,distance+.40)
+	return distance
+
 # The giant is not allowed to shrink or lift the camera operator. Only
 # physically oversized carcasses get the minimum additional viewing range
 # needed for their actual enclosing volume and bounded pitch. Normal and
@@ -405,6 +442,14 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 	# follows with real lag instead of reproducing tire translation/spin.
 	var advance:=minf(flat_v.length()*.23,3.8)
 	var range_m:=handheld_ordinary_range_m
+	var vertical_review:=not oversized and ExperimentalFeatures.runtime_requested(AIRBORNE_FRAME_FLAG)
+	if vertical_review:
+		var required_range:=handheld_vertical_fit_range(cam,terrain,provider,p,forward,forward*advance+side*sway,subject_radius,handheld_ordinary_range_m)
+		if required_range>handheld_ordinary_range_m+.001 or handheld_range_m>handheld_ordinary_range_m+.001:
+			# Retreat target reacts promptly to real edge risk; physical
+			# camera movement still has the original swept damped springs.
+			handheld_range_m=required_range if first_step else lerpf(handheld_range_m,required_range,1.0-exp(-dt*(12.0 if required_range>handheld_range_m else 2.4)))
+			range_m=handheld_range_m
 	if oversized:
 		var fit_range:=handheld_fit_range(cam,terrain,provider,p,subject_radius,forward*advance+side*sway)
 		# Retreat promptly for a real top-edge risk, ease back in gently.
@@ -513,7 +558,16 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 	var min_pitch:=deg_to_rad(-27.0)
 	aim_pitch=clampf(aim_pitch,direct_pitch-vertical_half*.62,direct_pitch+vertical_half*.62)
 	aim_pitch=clampf(aim_pitch,min_pitch,max_pitch)
+	var vertical_window:Dictionary={}
+	if vertical_review:
+		vertical_window=handheld_vertical_window(position,p,subject_radius)
+		if vertical_window.possible:aim_pitch=clampf(aim_pitch,float(vertical_window.low),float(vertical_window.high))
 	handheld_pitch=clampf(lerpf(handheld_pitch,aim_pitch,1.0-exp(-dt*(6.8 if comfort else 5.0))),min_pitch,max_pitch)
+	if vertical_review and bool(vertical_window.get("possible",false)):
+		# An extra bounded edge correction is used only if the real tire
+		# leaves its padded optical envelope; otherwise original lag stays.
+		var safe_pitch:=clampf(handheld_pitch,float(vertical_window.low),float(vertical_window.high))
+		handheld_pitch=move_toward(handheld_pitch,safe_pitch,dt*3.8)
 	var target_roll:=clampf(-sway*.035+sin(handheld_age*2.1)*.006,-.015,.015) if not comfort else 0.0
 	handheld_roll=lerpf(handheld_roll,target_roll,1.0-exp(-dt*3.5))
 	var look:=Vector3(cos(handheld_yaw)*cos(handheld_pitch),sin(handheld_pitch),sin(handheld_yaw)*cos(handheld_pitch))
@@ -523,6 +577,9 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 	var eye_floor:=terrain_y(cam,terrain,provider,position,p)
 	var envelope_floor:=handheld_floor(cam,terrain,provider,position,p)
 	last={"active":true,"handheld":true,"position":LabTrace.vec(position),"ground_eye_m":position.y-eye_floor,"desired_ground_eye_m":HANDHELD_EYE_M,"horizontal_m":Vector2(position.x-p.x,position.z-p.z).length(),"ground_feed_m":feed,"camera_vertical_delta_m":position.y-old_pos.y,"camera_vertical_speed_mps":motion.y,"tire_vertical_speed_mps":v.y,"sway_m":sway,"strategy":strategy,"safety":safety,"safety_count":safety_count,"emergency_cuts":emergency_cuts,"camera_step_m":position.distance_to(old_pos),"camera_sphere_clear":handheld_clear(cam,terrain,provider,position,p),"ground_envelope_clear":position.y>=envelope_floor-.001,"ground_envelope_margin_m":position.y-envelope_floor,"subject_los":visible(cam,terrain,provider,p,position),"pitch_deg":rad_to_deg(handheld_pitch),"roll_deg":rad_to_deg(handheld_roll),"comfort":comfort,"lookahead_m":Vector2(ahead.x-p.x,ahead.z-p.z).length(),"subject_pitch_deg":rad_to_deg(direct_pitch)}
+	if vertical_review:
+		last["airborne_vertical_window"]=vertical_window.duplicate()
+		last["airborne_fit_range_m"]=range_m
 	if oversized:
 		last["oversize_fit_range_m"]=range_m
 		last["oversize_arc_active"]=oversize_arc_active
