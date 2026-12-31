@@ -9,6 +9,7 @@ uniform vec2 tarn_center;
 uniform vec2 tarn_radii;
 uniform float water_level=0.0;
 uniform float lake_clock=0.0;
+uniform bool meadow_water_art=false;
 uniform float sky_energy=.82;
 uniform vec3 sun_direction=vec3(0,1,0);
 uniform int impact_count=0;
@@ -29,7 +30,7 @@ void fragment(){
  if(shore>1.025||bed<=.005){discard;}
  float wave=sin(p.x*.80+p.y*.33+lake_clock*1.7)+sin(p.y*1.2-p.x*.30-lake_clock*1.3);
  vec3 n=normalize(vec3(.028*wave,1.0,.035*cos(p.x+lake_clock*1.2)));
- float foam=(1.0-smoothstep(.035,.18,bed))*.40;
+ float foam=(1.0-smoothstep(.035,.18,bed))*(meadow_water_art?.018:.40);
  for(int i=0;i<8;i++){
   if(i>=impact_count){break;}
   float age=lake_clock-impacts[i].z;
@@ -45,9 +46,10 @@ void fragment(){
  vec3 sky=texture(sky_panorama,uv_sky).rgb;
  sky=sky/(sky+vec3(1.0))*1.65;
  float f=.04+.96*pow(1.0-max(dot(eye_world,n),0.0),5.0);
- vec3 bed_col=mix(vec3(.24,.38,.42),vec3(.025,.16,.22),clamp(bed*.7,0.0,1.0));
- vec3 water=mix(bed_col,sky*sky_energy,clamp(f+.17,0.0,.85));
- water+=vec3(.65,.56,.40)*pow(max(dot(refl,normalize(sun_direction)),0.0),70.0)*.35;
+ vec3 bed_col=meadow_water_art?mix(vec3(.17,.18,.09),vec3(.055,.105,.065),clamp(bed*2.7,0.0,1.0)):mix(vec3(.24,.38,.42),vec3(.025,.16,.22),clamp(bed*.7,0.0,1.0));
+ float reflectance=meadow_water_art?.02037+.97963*pow(1.0-max(dot(eye_world,normalize(n)),0.0),5.0):clamp(f+.17,0.0,.85);
+ vec3 water=mix(bed_col,sky*sky_energy,reflectance);
+ water+=vec3(.65,.56,.40)*pow(max(dot(refl,normalize(sun_direction)),0.0),70.0)*(meadow_water_art?.12:.35);
  ALBEDO=mix(water,vec3(.68,.77,.78),clamp(foam,0.0,.72));
  ALPHA=smoothstep(.005,.04,bed)*(1.0-smoothstep(1.0,1.025,shore));
 }

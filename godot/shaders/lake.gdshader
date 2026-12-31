@@ -12,6 +12,7 @@ uniform float water_level=7.6;
 uniform vec2 tarn_center=vec2(139.0,-0.6);
 uniform vec2 tarn_radii=vec2(10.0,8.5);
 uniform float lake_clock=0.0;
+uniform bool meadow_water_art=false;
 uniform float sky_energy=.65;
 uniform vec3 sun_direction=vec3(-.25,.67,-.70);
 uniform int impact_count=0;
@@ -89,9 +90,11 @@ void fragment() {
 	vec3 refr_hit=reconstruct(refr_uv,INV_PROJECTION_MATRIX);
 	if(refr_hit.z>VERTEX.z-.015) refr_uv=SCREEN_UV;
 	float path=clamp(min(optical_depth,bathymetry/max(cos_theta,.20)),.015,7.0);
-	vec3 transmission=exp(-ABSORPTION*path);
+	// Shallow freshwater transmits a subtle amber/green tannin colour.
+	vec3 absorption=meadow_water_art?vec3(.30,.64,1.10):ABSORPTION;
+	vec3 transmission=exp(-absorption*path);
 	vec3 scene=textureLod(opaque_scene,refr_uv,clamp(path*.45,.0,1.3)).rgb;
-	vec3 scatter=vec3(.035,.145,.16);
+	vec3 scatter=meadow_water_art?vec3(.13,.14,.075):vec3(.035,.145,.16);
 	vec3 refraction=scene*transmission+scatter*(1.0-transmission);
 
 	vec3 refl=normalize(reflect(camera_ray,normal_v));
@@ -122,11 +125,13 @@ void fragment() {
 		}
 	}
 	float shoreline=(1.0-smoothstep(.04,.18,bathymetry))*smoothstep(.40,.68,noise(p*6.5+vec2(t*.06,-t*.04)));
-	float foam=clamp(shoreline*.75+ringfoam*.9,0.0,.9);
+	// Quiet inland ponds do not carry a persistent bright surf ring.
+	// Actual tire contact waves keep their source-driven foam.
+	float foam=meadow_water_art?clamp(shoreline*.035+ringfoam*.84,0.0,.84):clamp(shoreline*.75+ringfoam*.9,0.0,.9);
 	vec3 water=mix(refraction,reflection,fresnel);
 	// Small water glints, roughness-driven foam, not white geometric dots.
 	float glint=pow(max(0.0,dot(reflected_world,normalize(sun_direction))),160.0);
-	water+=vec3(.42,.52,.56)*glint;
+	water+=vec3(.42,.52,.56)*glint*(meadow_water_art?.45:1.0);
 	water=mix(water,vec3(.62,.72,.74),foam);
 	ALBEDO=water;
 	ALPHA=smoothstep(.005,.05,bathymetry)*(1.0-smoothstep(1.00,1.025,shore));

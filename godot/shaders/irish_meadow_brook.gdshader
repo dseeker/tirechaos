@@ -6,6 +6,7 @@ uniform sampler2D sky_panorama : source_color, filter_linear, repeat_enable;
 uniform float sky_energy=.82;
 uniform vec3 sun_direction=vec3(0,1,0);
 uniform float lake_clock=0.0;
+uniform bool meadow_water_art=false;
 uniform int impact_count=0;
 uniform vec4 impacts[8];
 varying vec3 wp;
@@ -21,7 +22,7 @@ void fragment(){
 	float wave=sin(phase+p.y*1.1)+sin(p.x*.8-p.y*1.35-lake_clock*2.7);
 	vec3 n=normalize(vec3(.045*wave,1.,.026*cos(phase+p.y*.6)));
 	float edge=1.-abs(UV.y*2.-1.);
-	float foam=(1.-smoothstep(.02,.11,bed))*.28*max(.15,sin(phase+p.y));
+	float foam=(1.-smoothstep(.02,.11,bed))*(meadow_water_art?.035:.28)*max(.15,sin(phase+p.y));
 	for(int i=0;i<8;i++){
 		if(i>=impact_count){break;}
 		float age=lake_clock-impacts[i].z;
@@ -36,9 +37,10 @@ void fragment(){
 	vec3 sky=texture(sky_panorama,uv_sky).rgb;
 	sky=sky/(sky+vec3(1.))*1.65;
 	float fresnel=.04+.96*pow(1.-max(dot(eye,n),0.),5.);
-	vec3 bed_col=mix(vec3(.22,.29,.15),vec3(.04,.16,.12),clamp(bed*4.,0.,1.));
-	vec3 water=mix(bed_col,sky*sky_energy,clamp(fresnel+.13,0.,.86));
-	water+=vec3(.65,.56,.40)*pow(max(dot(refl,normalize(sun_direction)),0.),70.)*.32;
+	vec3 bed_col=meadow_water_art?mix(vec3(.17,.18,.085),vec3(.055,.115,.066),clamp(bed*4.,0.,1.)):mix(vec3(.22,.29,.15),vec3(.04,.16,.12),clamp(bed*4.,0.,1.));
+	float reflectance=meadow_water_art?.02037+.97963*pow(1.-max(dot(eye,normalize(n)),0.),5.):clamp(fresnel+.13,0.,.86);
+	vec3 water=mix(bed_col,sky*sky_energy,reflectance);
+	water+=vec3(.65,.56,.40)*pow(max(dot(refl,normalize(sun_direction)),0.),70.)*(meadow_water_art?.12:.32);
 	ALBEDO=mix(water,vec3(.68,.77,.71),clamp(foam,0.,.62));
 	ALPHA=smoothstep(.005,.04,bed)*smoothstep(0.,.10,edge);
 }

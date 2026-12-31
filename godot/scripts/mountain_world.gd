@@ -885,6 +885,9 @@ func _regional_weather() -> void:
 	add_child(regional_drift)
 	regional_drift.position=Vector3(START,height(START,0)+0.4,0)
 
+func _irish_water_art_active()->bool:
+	return has_irish_meadow_water() and ExperimentalFeatures.runtime_requested(&"irish_meadow_water_art")
+
 func _lake() -> void:
 	var irish_water:=has_irish_meadow_water()
 	var sites:Array=(regional_profile as IrishRegionalTerrain).meadow_pond_sites if irish_water else TARN_SITES
@@ -914,6 +917,7 @@ func _lake() -> void:
 		var mat:=ShaderMaterial.new()
 		mat.shader=preload("res://shaders/lake_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/lake.gdshader")
 		mat.render_priority=-2
+		mat.set_shader_parameter("meadow_water_art",_irish_water_art_active())
 		mat.set_shader_parameter("lake_clock",life_clock)
 		mat.set_shader_parameter("water_level",water_level)
 		mat.set_shader_parameter("tarn_center",center)
@@ -969,6 +973,7 @@ func _irish_meadow_brook()->void:
 	water.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat:=ShaderMaterial.new();mat.shader=preload("res://shaders/irish_meadow_brook.gdshader")
 	mat.render_priority=-2
+	mat.set_shader_parameter("meadow_water_art",_irish_water_art_active())
 	mat.set_shader_parameter("sky_panorama",load("res://assets/skies/%s.hdr"%BIOMES[biome].sky_id))
 	mat.set_shader_parameter("sky_energy",env.background_energy_multiplier if is_instance_valid(env) else 0.65)
 	mat.set_shader_parameter("sun_direction",sky_sun_direction)
