@@ -1,0 +1,373 @@
+name: Held actual authoritative carton queue fresh source twins and cadence proof
+# Inactive source-only workflow. Unique reviewed activation only.
+on:
+  push:
+    branches:
+      - godot/qa-irish-carton-authority-queue-20261231
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: held-irish-carton-authority-queue
+  cancel-in-progress: false
+env:
+  RUNTIME: 1102b74ac9475c799de075b8d908c91be383c570
+  RUNTIME_TREE: 7bad9711963ef7204e12874b678ce18a12f95972
+  QA_SOURCE: 719991d7991fa689c62cfebb6d291c5d1ab01149
+  QA_TREE: ed1e13475e9b1640c70a2cba48009fd97f83ad32
+  QA_WORKFLOW: .github/workflows/held-irish-carton-authority-queue-qa.yml
+  RUNTIME_DESCENT_BLOB: a9d20189724f4d5ac8a142d496b5a928cd235d13
+  RUNTIME_CARTON_BLOB: 30aa01cb8db231a25b8ac7de5c2c5f2ccdac551b
+  RUNTIME_TIRE_BLOB: e8ba72f5238c129d2a13e787d049bee7b33de20b
+  RUNTIME_QUEUE_HELPER_BLOB: 5c2bced8d1ee6a6f3e3cdaed4e3cb26995dc3404
+  RUNTIME_FORENSIC_HELPER_BLOB: 11a0e2884ece3503f49082fe0c31d008def0ef83
+  QA_QUEUE_VERIFY_BLOB: 4b15cf9936d3117359c25b9cd4a8c7304e03c73c
+  RUNTIME_IMPACT_BLOB: fec85963e582941b3548e5f6a752e5498d03f957
+  RUNTIME_CAMERA_BLOB: a2874aa4ac37701bab1ab7c16b2bc50a7718f51e
+  RUNTIME_WILDLIFE_BLOB: f79be86e5ed8b05026ef0e47db3084b50b0e8150
+  RUNTIME_REGISTRY_BLOB: f98e5ea263d0ecf6c47388a81676bccb8b7a0d65
+  RUNTIME_GATE_BLOB: af8c328d1a8353b972aed6b4fe8f95766bd2b499
+  RUNTIME_PRESENTATION_BLOB: 38fe26acde00d1cc88af186557cfad79b55af4fe
+  RUNTIME_SKATE_BLOB: 412e41b24195bbd4afbbb4668f8b9daba7425d50
+  RUNTIME_FX_BLOB: cda1bab03c75183da57fe32da079759194f06006
+  RUNTIME_PROJECT_BLOB: ea29b8f6ef9dd252b7752f0157e5d4985cf7238f
+  RUNTIME_WEBSTATUS_BLOB: 66c6a00e8f5dcc7d78d782e1f9a9a9a4329e3e68
+  QA_DRIVER_BLOB: bf23914fe14280a94bd737776135191afa389bea
+  QA_POLICY_BLOB: a82cfc21db4bb5da12f590223e567a5e3d77be35
+  QA_VERIFY_BLOB: 872e4cba7887f9914efdb0a5c17c5c5e420d94ea
+  QA_SIDECAR_BLOB: 83b71b87e5734541c4c04ea68f803985012bdf33
+  QA_DOC_BLOB: c227ef3a5b3a3eae42b703dc659bf6f468c75c0d
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  arm:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/qa-irish-carton-authority-queue-20261231' && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [minus30, minus120, zero30, zero120, fallbackMinus120, fallbackZero120]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 78
+    env:
+      ARM: ${{ matrix.arm }}
+    steps:
+      - name: Initialize exact independent arm evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/irish-first-run-matrix-$GITHUB_RUN_ID-$ARM"
+          mkdir -p "$EVIDENCE"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/irish-first-run-editor-$ARM/bin" >> "$GITHUB_ENV"
+          printf '{"run":"%s","attempt":"%s","ref":"%s","workflow":"%s","runtime":"%s","runtime_tree":"%s","qa":"%s","qa_tree":"%s","arm":"%s","native_raster_proven":false,"public_media_eligible":false}\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" "$RUNTIME" "$RUNTIME_TREE" "$QA_SOURCE" "$QA_TREE" "$ARM" > "$EVIDENCE/identity.json"
+      - name: Checkout exact held workflow child
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 7
+          persist-credentials: false
+      - name: Verify exact runtime parent and QA-only changes, full tracked source bytes
+        shell: bash
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          exec > >(tee "$EVIDENCE/source-guard.log") 2>&1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/qa-irish-carton-authority-queue-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse HEAD~2)" = "$RUNTIME"
+          test "$(git rev-parse HEAD~3)" = "6282ce6b82d210b3a2d1651345e20d8c5c551c26"
+          test "$(git rev-parse HEAD~4)" = "aeaeff404fc443f487578eb09ca617fe176553de"
+          test "$(git rev-parse HEAD~5)" = "52da7929d7ebd3ce2397a0253ae3b9c317dfc328"
+          test "$(git rev-parse HEAD~6)" = "ee978ee600d97f8a1b1b3482320bda0009437f78"
+          diff -u <(printf '%s\n' godot/scripts/career_light_carton.gd godot/scripts/descent.gd | sort) <(git diff --name-only HEAD~3 "$RUNTIME" | sort)
+          diff -u <(printf '%s\n' godot/scripts/career_light_carton.gd godot/scripts/descent.gd godot/scripts/tire_deformable_body.gd godot/scripts/experimental_features.gd godot/scripts/irish_carton_solver_queue.gd | sort) <(git diff --name-only HEAD~4 "$RUNTIME" | sort)
+          diff -u <(printf '%s\n' godot/scripts/career_light_carton.gd godot/scripts/carton_cadence_trace.gd godot/scripts/descent.gd godot/scripts/tire_deformable_body.gd godot/scripts/experimental_features.gd godot/scripts/irish_carton_solver_queue.gd | sort) <(git diff --name-only HEAD~6 "$RUNTIME" | sort)
+          test "$(git rev-parse "$RUNTIME^{tree}")" = "$RUNTIME_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          diff -u <(printf '%s\n' docs/IRISH-COMBINED-CAMERA-OWNER-QA.md godot/tests/irish_combined_camera_owner_qa.gd godot/tests/irish_combined_full_source_policy.gd godot/tools/verify_irish_combined_camera_owner.py godot/tools/verify_fragment_contact_sidecar.py godot/tools/verify_irish_carton_solver_queue.py | sort) <(git diff --name-only "$RUNTIME" "$QA_SOURCE" | sort)
+          for spec in "godot/tests/irish_combined_camera_owner_qa.gd:$QA_DRIVER_BLOB" "godot/tests/irish_combined_full_source_policy.gd:$QA_POLICY_BLOB" "godot/tools/verify_irish_combined_camera_owner.py:$QA_VERIFY_BLOB" "godot/tools/verify_fragment_contact_sidecar.py:$QA_SIDECAR_BLOB" "godot/tools/verify_irish_carton_solver_queue.py:$QA_QUEUE_VERIFY_BLOB" "docs/IRISH-COMBINED-CAMERA-OWNER-QA.md:$QA_DOC_BLOB";do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git rev-parse "$QA_SOURCE:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          for spec in "godot/scripts/descent.gd:$RUNTIME_DESCENT_BLOB" "godot/scripts/career_light_carton.gd:$RUNTIME_CARTON_BLOB" "godot/scripts/tire_deformable_body.gd:$RUNTIME_TIRE_BLOB" "godot/scripts/carton_cadence_trace.gd:$RUNTIME_FORENSIC_HELPER_BLOB" "godot/scripts/irish_carton_solver_queue.gd:$RUNTIME_QUEUE_HELPER_BLOB" "godot/scripts/impact_cinematic.gd:$RUNTIME_IMPACT_BLOB" "godot/scripts/descent_camera.gd:$RUNTIME_CAMERA_BLOB" "godot/scripts/wildlife_impact_orbit.gd:$RUNTIME_WILDLIFE_BLOB" "godot/scripts/experimental_features.gd:$RUNTIME_REGISTRY_BLOB" "godot/scripts/fixed_space_cinematic_gate.gd:$RUNTIME_GATE_BLOB" "godot/scripts/fixed_camera_presentation.gd:$RUNTIME_PRESENTATION_BLOB" "godot/scripts/cinematic_lens_fx.gd:$RUNTIME_FX_BLOB" "godot/scripts/skate_camera_rig.gd:$RUNTIME_SKATE_BLOB" "godot/project.godot:$RUNTIME_PROJECT_BLOB" "godot/scripts/web_status.gd:$RUNTIME_WEBSTATUS_BLOB";do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git rev-parse "$RUNTIME:$p")" = "$want"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          test -z "$(git status --porcelain --untracked-files=all)"
+          python3 - <<'PY'
+          import ast,pathlib
+          for name in ('verify_irish_combined_camera_owner.py','verify_fragment_contact_sidecar.py','verify_irish_carton_solver_queue.py'):ast.parse((pathlib.Path('godot/tools')/name).read_text())
+          PY
+          cat > "$EVIDENCE/rehash-source.py" <<'PY'
+          import hashlib,json,pathlib,subprocess,sys
+          root=pathlib.Path('.').resolve(); dest=pathlib.Path(sys.argv[1])
+          rows=[];bad=[]
+          for record in subprocess.check_output(['git','ls-tree','-rz','--full-tree','HEAD']).split(b'\0'):
+              if not record:continue
+              meta,raw=record.split(b'\t',1);mode,kind,expected=meta.decode().split();name=raw.decode()
+              path=root/name
+              assert kind=='blob' and mode in ('100644','100755') and path.is_file() and not path.is_symlink(),name
+              size=path.stat().st_size
+              git_hash=hashlib.sha1(b'blob '+str(size).encode()+b'\0');sha=hashlib.sha256()
+              with path.open('rb') as f:
+                  for chunk in iter(lambda:f.read(1024*1024),b''):git_hash.update(chunk);sha.update(chunk)
+              actual=git_hash.hexdigest()
+              rows.append({'path':name,'mode':mode,'expected_git_blob':expected,'actual_git_blob':actual,'bytes':size,'sha256':sha.hexdigest()})
+              if actual!=expected:bad.append(name)
+          dest.write_text(json.dumps(rows,sort_keys=True,separators=(',',':'))+'\n')
+          print('actual tracked source files',len(rows),'bytes',sum(r['bytes'] for r in rows),'mismatches',bad)
+          assert not bad,bad
+          PY
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-pre.json"
+          sha256sum "$EVIDENCE/source-pre.json" | tee "$EVIDENCE/source-pre.sha256"
+      - name: Install exact official pinned Godot editor
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p "$GODOT_CI_BIN"
+          work="$RUNNER_TEMP/irish-first-run-engine-download-$ARM"
+          mkdir -p "$work"
+          cd "$work"
+          archive=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$archive" -o "$archive"
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip' | sha256sum -c | tee "$EVIDENCE/editor-archive-sha256.log"
+          unzip -tq "$archive"
+          unzip -q "$archive"
+          install -m755 Godot_v4.8-stable_linux.x86_64 "$GODOT_CI_BIN/godot"
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $GODOT_CI_BIN/godot" | sha256sum -c | tee "$EVIDENCE/engine-executable-sha256.log"
+          "$GODOT_CI_BIN/godot" --version | tee "$EVIDENCE/engine-version.txt"
+          grep -Fx '4.8.stable.official.6b1d9928d' "$EVIDENCE/engine-version.txt"
+      - name: Clean exact import, actual root parser and strict source guard
+        id: imported
+        shell: bash
+        timeout-minutes: 14
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/irish-first-run-import-$ARM"
+          mkdir -m 700 "$profile"
+          mkdir -m 700 "$profile"/{home,data,config,cache,runtime,state}
+          export HOME="$profile/home" XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" XDG_STATE_HOME="$profile/state"
+          timeout --kill-after=10 660 "$GODOT_CI_BIN/godot" --headless --path godot --editor --import --quit 2>&1 | tee "$EVIDENCE/import.log"
+          git diff --binary HEAD -- > "$EVIDENCE/post-import-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/post-import-staged.patch"
+          git status --porcelain --untracked-files=all > "$EVIDENCE/post-import-status.txt"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-post-import.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-post-import.json"
+          test ! -s "$EVIDENCE/post-import-tracked.patch"
+          test ! -s "$EVIDENCE/post-import-staged.patch"
+          if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/import.log";then exit 1;fi
+          for script in res://scripts/impact_cinematic.gd res://scripts/descent_camera.gd res://scripts/wildlife_impact_orbit.gd res://scripts/fixed_camera_presentation.gd res://scripts/cinematic_lens_fx.gd res://scripts/skate_camera_rig.gd res://scripts/carton_cadence_trace.gd res://scripts/irish_carton_solver_queue.gd res://scripts/career_light_carton.gd res://scripts/tire_deformable_body.gd res://tests/irish_combined_full_source_policy.gd res://tests/irish_combined_camera_owner_qa.gd;do
+            timeout --kill-after=5 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "$script" 2>&1 | tee "$EVIDENCE/parse-${script##*/}.log"
+            if grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$EVIDENCE/parse-${script##*/}.log";then exit 1;fi
+          done
+      - name: Actual native CPU Vulkan device for separate native frame cadences
+        if: startsWith(matrix.arm, 'native') && steps.imported.outcome == 'success'
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1
+          mkdir -p "$EVIDENCE/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$EVIDENCE/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}";printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\n' "$ICD" "$ICD" >> "$GITHUB_ENV"
+      - name: Actual independent natural gameplay and user-control clock contexts
+        if: always() && steps.imported.outcome == 'success'
+        shell: bash
+        timeout-minutes: 58
+        run: |
+          set -euo pipefail
+          fail=0
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-starter-hard-clearance --irish-rolling-meadows --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-natural-banks --irish-meadow-render-lod-review --irish-meadow-water-art --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-distance-habitat-review --irish-starter-source-props --irish-starter-flat-cartons --irish-starter-ramp-shoulders --irish-far-geomorphology --irish-broad-field-habitat --irish-pasture-render-detail --no-irish-meadow-afternoon-review --irish-meadow-pool-riffle --irish-meadow-wetbed-review --irish-wildlife-pockets --irish-opengrass-renderer --skate-standoff-review --irish-opw-field-relief --irish-dense-habitat-corridors --irish-physical-woodland-corridors --no-impact-physics-clock-review --irish-lower-brook-meander --irish-meadow-water-optics-review --irish-opengrass-art-calibration --irish-opengrass-contact-calibration --irish-ramp-earth-skin-review --irish-mapped-field-pattern-review --irish-field-material-review --irish-dingle-skyline --irish-clear-distance-fog-review --no-irish-field-patchwork-review --impact-fixed-space-gate-review --irish-fixed-camera-presentation-review)
+          run_one() {
+            local queue_arm="$1" twin="$2" fps="$3" heading="$4"
+            local dir="$EVIDENCE/routes/$queue_arm/$twin/positive/fps$fps/auto/h$heading"
+            local profile="$RUNNER_TEMP/irish-combined-camera-qa-$ARM-$queue_arm-$twin-$fps-h$heading-$GITHUB_RUN_ID"
+            local -a opts=("${flags[@]}" --skate-ready-operator-review --irish-carton-cadence-forensic)
+            case "$queue_arm" in
+              stock) ;;
+              positive) opts+=(--irish-carton-solver-queue-review);;
+              negative) opts+=(--irish-carton-solver-queue-review --no-irish-carton-solver-queue-review);;
+              *)exit 2;;
+            esac
+            mkdir -p "$dir/save-files"
+            test ! -e "$profile";mkdir -m 700 "$profile";mkdir -m 700 "$profile"/{home,data,config,cache,runtime,state}
+            find "$profile" -type f -print > "$dir/profile-before-files.txt";test ! -s "$dir/profile-before-files.txt"
+            cmd=("$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps "$fps" --script res://tests/irish_combined_camera_owner_qa.gd -- --combined-ready-arm=positive --combined-case=auto "--combined-heading=$heading" "--combined-fps=$fps" "--carton-queue-arm=$queue_arm" "--carton-queue-twin=$twin" "--trace=$dir/trace.jsonl" --trace-stride=12 "${opts[@]}")
+            printf '%q ' "${cmd[@]}" > "$dir/command.txt";printf '\n' >> "$dir/command.txt"
+            set +e
+            IRISH_COMBINED_CAMERA_ISOLATED=1 HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" XDG_STATE_HOME="$profile/state" timeout --signal=INT --kill-after=10 900 "${cmd[@]}" > "$dir/run.log" 2>&1
+            rc=$?
+            set -e
+            echo "$rc" > "$dir/exit"
+            for name in descent_career_v2.cfg descent_career_v2.cfg.previous descent_scores.cfg tirechaos-settings.cfg;do
+              mapfile -d '' -t files < <(find "$profile/data" -type f -name "$name" -print0)
+              if [[ "${#files[@]}" -eq 1 ]];then cp -- "${files[0]}" "$dir/save-files/$name";elif [[ "${#files[@]}" -gt 1 ]];then fail=1;fi
+            done
+            find "$dir/save-files" -maxdepth 1 -type f -print0 | sort -z | xargs -0 -r sha256sum > "$dir/profile-after-files.txt"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Failed to load script|Invalid call\.|Invalid access to property' "$dir/run.log";then fail=1;fi
+            printf 'Actual %s %s twin %s fps%s heading %s rc=%s\n' "$ARM" "$queue_arm" "$twin" "$fps" "$heading" "$rc"
+          }
+          case "$ARM" in
+            minus30) run_one positive a 30 -25; run_one positive b 30 -25;;
+            minus120) run_one positive a 120 -25; run_one positive b 120 -25;;
+            zero30) run_one positive a 30 0;;
+            zero120) run_one positive a 120 0;;
+            fallbackMinus120) run_one stock a 120 -25; run_one negative a 120 -25;;
+            fallbackZero120) run_one stock a 120 0; run_one negative a 120 0;;
+            *)exit 2;;
+          esac
+          exit "$fail"
+      - name: Strict final source manifest after every route
+        if: always()
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$EVIDENCE/final-status.txt"
+          git diff --binary HEAD -- > "$EVIDENCE/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$EVIDENCE/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$RUNTIME"
+          test "$(git rev-parse HEAD~3)" = "6282ce6b82d210b3a2d1651345e20d8c5c551c26"
+          test "$(git rev-parse HEAD~4)" = "aeaeff404fc443f487578eb09ca617fe176553de"
+          test "$(git rev-parse HEAD~5)" = "52da7929d7ebd3ce2397a0253ae3b9c317dfc328"
+          test "$(git rev-parse HEAD~6)" = "ee978ee600d97f8a1b1b3482320bda0009437f78"
+          diff -u <(printf '%s\n' godot/scripts/career_light_carton.gd godot/scripts/descent.gd | sort) <(git diff --name-only HEAD~3 "$RUNTIME" | sort)
+          diff -u <(printf '%s\n' godot/scripts/career_light_carton.gd godot/scripts/descent.gd godot/scripts/tire_deformable_body.gd godot/scripts/experimental_features.gd godot/scripts/irish_carton_solver_queue.gd | sort) <(git diff --name-only HEAD~4 "$RUNTIME" | sort)
+          diff -u <(printf '%s\n' godot/scripts/career_light_carton.gd godot/scripts/carton_cadence_trace.gd godot/scripts/descent.gd godot/scripts/tire_deformable_body.gd godot/scripts/experimental_features.gd godot/scripts/irish_carton_solver_queue.gd | sort) <(git diff --name-only HEAD~6 "$RUNTIME" | sort)
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          python3 "$EVIDENCE/rehash-source.py" "$EVIDENCE/source-final.json"
+          cmp "$EVIDENCE/source-pre.json" "$EVIDENCE/source-final.json"
+          test ! -s "$EVIDENCE/final-tracked.patch"
+          test ! -s "$EVIDENCE/final-staged.patch"
+      - name: Preserve every actual raw arm trace and exact source evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: irish-carton-authority-queue-group-${{ matrix.arm }}
+          path: ${{ env.EVIDENCE }}/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
+  independent:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/qa-irish-carton-authority-queue-20261231' && github.run_attempt == 1
+    needs: arm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Initialize independent comparison
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/irish-first-run-aggregate-$GITHUB_RUN_ID"
+          mkdir -p "$base"/{arms,summary}
+          echo "ARTIFACT_ROOT=$base/arms" >> "$GITHUB_ENV"
+          echo "AGGREGATE_SUMMARY=$base/summary" >> "$GITHUB_ENV"
+      - name: Checkout exact trusted verifier source only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 7
+          persist-credentials: false
+      - name: Guard actual independent verifier identity
+        id: aggregate_guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$RUNTIME"
+          test "$(git rev-parse HEAD~3)" = "6282ce6b82d210b3a2d1651345e20d8c5c551c26"
+          test "$(git rev-parse HEAD~4)" = "aeaeff404fc443f487578eb09ca617fe176553de"
+          test "$(git rev-parse HEAD~5)" = "52da7929d7ebd3ce2397a0253ae3b9c317dfc328"
+          test "$(git rev-parse HEAD~6)" = "ee978ee600d97f8a1b1b3482320bda0009437f78"
+          diff -u <(printf '%s\n' godot/scripts/career_light_carton.gd godot/scripts/descent.gd | sort) <(git diff --name-only HEAD~3 "$RUNTIME" | sort)
+          diff -u <(printf '%s\n' godot/scripts/career_light_carton.gd godot/scripts/descent.gd godot/scripts/tire_deformable_body.gd godot/scripts/experimental_features.gd godot/scripts/irish_carton_solver_queue.gd | sort) <(git diff --name-only HEAD~4 "$RUNTIME" | sort)
+          diff -u <(printf '%s\n' godot/scripts/career_light_carton.gd godot/scripts/carton_cadence_trace.gd godot/scripts/descent.gd godot/scripts/tire_deformable_body.gd godot/scripts/experimental_features.gd godot/scripts/irish_carton_solver_queue.gd | sort) <(git diff --name-only HEAD~6 "$RUNTIME" | sort)
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$RUNTIME^{tree}")" = "$RUNTIME_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tools/verify_irish_combined_camera_owner.py)" = "$QA_VERIFY_BLOB"
+          test "$(git hash-object godot/tools/verify_fragment_contact_sidecar.py)" = "$QA_SIDECAR_BLOB"
+          test "$(git hash-object godot/tools/verify_irish_carton_solver_queue.py)" = "$QA_QUEUE_VERIFY_BLOB"
+      - name: Download exact same-run raw matrix artifacts (not executable source)
+        if: always()
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: irish-carton-authority-queue-group-*
+          path: ${{ env.ARTIFACT_ROOT }}
+          merge-multiple: false
+      - name: Download original exact prior ordinary default source control artifacts
+        if: always()
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: irish-combined-ready-camera-group-hzero*
+          path: ${{ env.AGGREGATE_SUMMARY }}/prior
+          repository: ${{ github.repository }}
+          run-id: 53027400171
+          github-token: ${{ github.token }}
+          merge-multiple: false
+      - name: Independently verify actual direct source queue, fresh twins, old fallback and raw traces
+        if: always() && steps.aggregate_guard.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$AGGREGATE_SUMMARY/routes"
+          for group in minus30 minus120 zero30 zero120 fallbackMinus120 fallbackZero120;do
+            dir="$ARTIFACT_ROOT/irish-carton-authority-queue-group-$group"
+            cmp "$ARTIFACT_ROOT/irish-carton-authority-queue-group-minus30/source-pre.json" "$dir/source-pre.json"
+            python3 - "$dir" "$group" "$RUNTIME" "$RUNTIME_TREE" "$QA_SOURCE" "$QA_TREE" "$AGGREGATE_SUMMARY/routes" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_REF" <<'PY'
+          import json,pathlib,sys
+          root=pathlib.Path(sys.argv[1]);group,runtime,tree,qa,qatree=sys.argv[2:7];target=pathlib.Path(sys.argv[7])
+          d=json.loads((root/'identity.json').read_text())
+          assert d['arm']==group and d['runtime']==runtime and d['runtime_tree']==tree and d['qa']==qa and d['qa_tree']==qatree and d['attempt']=='1' and d['workflow']==sys.argv[8] and d['run']==sys.argv[9] and d['ref']==sys.argv[10]
+          assert (root/'source-pre.json').read_bytes()==(root/'source-post-import.json').read_bytes()==(root/'source-final.json').read_bytes()
+          assert not (root/'post-import-tracked.patch').stat().st_size and not (root/'final-tracked.patch').stat().st_size
+          rows=json.loads((root/'source-pre.json').read_text());assert len(rows)>3000 and len({r['path'] for r in rows})==len(rows) and all(r['expected_git_blob']==r['actual_git_blob'] for r in rows)
+          assert (root/'engine-version.txt').read_text().strip()=='4.8.stable.official.6b1d9928d'
+          assert 'OK' in (root/'editor-archive-sha256.log').read_text() and 'OK' in (root/'engine-executable-sha256.log').read_text()
+          for p in (root/'routes').rglob('run.log'):
+              rel=p.parent.relative_to(root/'routes');dst=target/rel;dst.parent.mkdir(parents=True,exist_ok=True)
+              assert not dst.exists();dst.symlink_to(p.parent)
+          PY
+          done
+          python3 - "$AGGREGATE_SUMMARY/prior" <<'PY'
+          import json,pathlib,sys
+          root=pathlib.Path(sys.argv[1])
+          for group in ("hzero30","hzero120"):
+              p=root/("irish-combined-ready-camera-group-"+group)
+              d=json.loads((p/"identity.json").read_text())
+              assert d["run"]=="53027400171" and d["workflow"]=="b01ae56aabe4d98bd4fd66a1af569297ac12b839" and d["runtime"]=="ee978ee600d97f8a1b1b3482320bda0009437f78" and d["runtime_tree"]=="a41572931e54a21db6f4d4fa322d202434a7c66b" and d["arm"]==group and d["attempt"]=="1"
+              assert (p/"source-pre.json").read_bytes()==(p/"source-post-import.json").read_bytes()==(p/"source-final.json").read_bytes()
+          PY
+          set +e
+          python3 godot/tools/verify_irish_carton_solver_queue.py "$AGGREGATE_SUMMARY/routes" --prior "$AGGREGATE_SUMMARY/prior" --output "$AGGREGATE_SUMMARY/carton-authority-queue-report.json" > "$AGGREGATE_SUMMARY/verifier.stdout.log" 2> "$AGGREGATE_SUMMARY/verifier.stderr.log"
+          rc=$?
+          set -e
+          echo "$rc" > "$AGGREGATE_SUMMARY/verify-exit.txt"
+          cat "$AGGREGATE_SUMMARY/verifier.stdout.log"
+          test "$rc" = 0
+      - name: Preserve independent actual rig/render and raw physics verdict
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: irish-carton-authority-queue-independent-report
+          path: |
+            ${{ env.AGGREGATE_SUMMARY }}/carton-authority-queue-report.json
+            ${{ env.AGGREGATE_SUMMARY }}/verifier.stdout.log
+            ${{ env.AGGREGATE_SUMMARY }}/verifier.stderr.log
+            ${{ env.AGGREGATE_SUMMARY }}/verify-exit.txt
+          if-no-files-found: error
+          retention-days: 14
