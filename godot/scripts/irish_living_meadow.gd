@@ -37,6 +37,9 @@ var wing_meshes:Array[Mesh]=[]
 var butterfly_body:Mesh
 var flocks_key:=Vector2i(-9999,-9999)
 var bird_anim_clock:=0.0
+var richer_fauna:=false
+var scenic_flocks:Dictionary={}
+var scenic_flock_candidates:Dictionary={}
 var source_ok:=false
 var pasture:RefCounted
 var mosaic:Node3D
@@ -48,6 +51,7 @@ static func allowed(land:Node3D)->bool:
 func configure(owner:Node3D,land:Node3D,low_budget:bool)->bool:
 	landscape=owner;world=land;profile=world.regional_profile;low=low_budget
 	if not allowed(world):return false
+	richer_fauna=ExperimentalFeatures.runtime_requested(&"irish_meadow_living_fauna_review") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_living_fauna_review").is_empty()
 	habitat.seed=783619;habitat.frequency=.055;habitat.fractal_octaves=3
 	# Local source-only meshes and textures, prepared from already verified
 	# CC0 Poly Haven imports. No external runtime asset or copied image.
@@ -242,7 +246,7 @@ func _replacement_plan(plan:Dictionary)->Dictionary:
 
 func _max_instances()->int:return 3400 if low else 14500
 func _max_triangles()->int:return 510000 if low else 1480000
-func _max_insects()->int:return 7 if low else 16
+func _max_insects()->int:return (12 if low else 24) if richer_fauna else (7 if low else 16)
 
 func _create(key:Vector2i,center:Vector2)->void:
 	var plan:=_cell_plan(key)
@@ -280,7 +284,24 @@ func _create(key:Vector2i,center:Vector2)->void:
 	var flowers:Array=plan.flowers
 	# One or two small natural flyers only at a qualifying flower patch;
 	# keep near insects within the actual measured visual budget.
-	if not flowers.is_empty() and live_butterflies<_max_insects() and _mid(key).distance_to(center)<(12.0 if low else 19.0):
+	if richer_fauna and not flowers.is_empty() and _mid(key).distance_to(center)<(15.0 if low else 20.0):
+		var candidates:Array[Vector2]=[];candidates.assign(flowers)
+		# Flora records are actual existing imported flower roots, not arbitrary
+		# camera companions. Retain two/three distinct source pollinator sites.
+		var chosen:Array[Vector2]=[];var first:=absi(key.x+key.y)%candidates.size()
+		for i in candidates.size():
+			if chosen.size()>=(2 if low else 3) or live_butterflies>=_max_insects():break
+			var index:=(first+i)%candidates.size();var p:Vector2=candidates[index]
+			if world.in_lake(p.x,p.y):continue
+			var separated:=true
+			for other in chosen:
+				if other.distance_to(p)<.88:separated=false
+			if not separated:continue
+			var morph:=absi(key.x*19+key.y*31+index*7)%2
+			var b:=IrishMeadowButterfly.new();b.name="Pollinator_%d_%d_%d"%[key.x,key.y,index];add_child(b)
+			b.configure(world,p,float(key.x*17+key.y*61+index*13)*.79,morph,wing_meshes[morph],butterfly_body)
+			b.step(clock);insects.append(b);chosen.append(p);live_butterflies+=1
+	elif not richer_fauna and not flowers.is_empty() and live_butterflies<_max_insects() and _mid(key).distance_to(center)<(12.0 if low else 19.0):
 		var morph:=absi(key.x*19+key.y*31)%2
 		var b:=IrishMeadowButterfly.new();add_child(b)
 		var p:Vector2=flowers[absi(key.x+key.y)%flowers.size()]
@@ -325,7 +346,54 @@ func _sync(center:Vector2,force:bool)->void:
 	if is_instance_valid(mosaic):mosaic.sync(center,force)
 	if force and is_instance_valid(grass_renderer):grass_renderer.prime()
 
+func _flock_candidate(key:Vector2i)->Dictionary:
+	if scenic_flock_candidates.has(key):return scenic_flock_candidates[key]
+	var rng:=RandomNumberGenerator.new();rng.seed=57243+key.x*73856093+key.y*19349663
+	var center:=(Vector2(key)+Vector2(.5,.5))*128.0
+	for attempt in 8:
+		var p:=center+Vector2(rng.randf_range(-32.0,32.0),rng.randf_range(-32.0,32.0))
+		if not Rect2(profile.minimum+Vector2.ONE*36.0,profile.maximum-profile.minimum-Vector2.ONE*72.0).has_point(p) or world.in_lake(p.x,p.y):continue
+		var clear:=true
+		for physical:LivingBird in world.birds:
+			if p.distance_to(Vector2(physical.anchor.x,physical.anchor.z))<36.0:clear=false;break
+		if not clear:continue
+		var row:={"p":p,"phase":rng.randf()*TAU,"count":rng.randi_range(3,4),"height":rng.randf_range(7.5,10.5),"orbit":Vector2(rng.randf_range(23.0,29.0),rng.randf_range(15.0,20.0))}
+		scenic_flock_candidates[key]=row;return row
+	scenic_flock_candidates[key]={};return {}
+
+func _sync_world_flocks(center:Vector2)->void:
+	# Nearby fixed-world clusters; individual paths always derive from the
+	# same absolute anchor and world clock. No collision/score actor or
+	# duplicated physical bird. A distant flock can be reloaded identically.
+	var cell:=_key(center,128.0)
+	for key:Vector2i in scenic_flocks.keys():
+		var row:Dictionary=scenic_flock_candidates[key]
+		if center.distance_to(row.p)<=177.0:continue
+		for bird:LivingBird in scenic_flocks[key]:birds.erase(bird);remove_child(bird);bird.queue_free()
+		scenic_flocks.erase(key)
+	var candidates:Array[Dictionary]=[]
+	for x in range(-1,2):
+		for z in range(-1,2):
+			var key:=cell+Vector2i(x,z)
+			if scenic_flocks.has(key):continue
+			var row:=_flock_candidate(key)
+			if row.is_empty():continue
+			var distance:=center.distance_to(row.p)
+			if distance>=30.0 and distance<=145.0:candidates.append({"key":key,"row":row,"distance":distance})
+	candidates.sort_custom(func(a,b):return a.distance<b.distance)
+	for candidate in candidates:
+		if scenic_flocks.size()>=(1 if low else 2):break
+		var row:Dictionary=candidate.row;var key:Vector2i=candidate.key;var members:Array[LivingBird]=[]
+		for i in int(row.count):
+			var p:Vector2=row.p+Vector2.from_angle(float(i)*2.399963)*(1.3+float(i)*.45)
+			var bird:=LivingBird.new();add_child(bird)
+			bird.configure("ScenicCorvid_%d_%d_%d"%[key.x,key.y,i],Vector3(p.x,world.height(p.x,p.y),p.y),float(row.phase)+float(i)*.105,Vector2(row.orbit)+Vector2(float(i)*.95,float(i)*.64),float(row.height)+float(i)*.37,0,world)
+			bird.position=bird._flight(clock);bird.previous_position=bird._flight(maxf(0.0,clock-.01));bird._animate(clock,0.0)
+			members.append(bird);birds.append(bird)
+		scenic_flocks[key]=members
+
 func _sync_scenic_birds(center:Vector2)->void:
+	if richer_fauna:_sync_world_flocks(center);return
 	# Extra high corvids are explicitly scenic; the original swept physical
 	# gameplay birds in world.birds and wildlife array are untouched.
 	# Anchor flocks in world metre cells, far away from the rolling tire.
@@ -373,5 +441,5 @@ func snapshot()->Dictionary:
 			var k:String=KINDS[int(models[row.id].role)]
 			kinds[k]=int(kinds.get(k,0))+1
 			if row.bank:wet+=1
-	return {"source_ok":source_ok,"open_grass":grass_renderer.snapshot() if is_instance_valid(grass_renderer) else {},"lush_pasture":is_instance_valid(pasture),"solver_tread":pasture.solver_tread_snapshot() if is_instance_valid(pasture) else {},"pasture_detail":pasture.detail_snapshot() if is_instance_valid(pasture) else {},"mosaic":mosaic.snapshot() if is_instance_valid(mosaic) else {},"live_cells":live.size(),"plants":live_count,"triangles":live_triangles,"kinds":kinds,"shore_plants":wet,"peak_plants":peak_count,"peak_triangles":peak_triangles,"roots_built":roots_built,"butterflies":live_butterflies,"wing_span_m":[.054,.04698],"peak_butterflies":peak_butterflies,"scenic_birds":birds.size(),"physical_birds":world.birds.size(),"world_wildlife":world.wildlife.size(),"physics_or_score_writes":0}
+	return {"source_ok":source_ok,"open_grass":grass_renderer.snapshot() if is_instance_valid(grass_renderer) else {},"lush_pasture":is_instance_valid(pasture),"solver_tread":pasture.solver_tread_snapshot() if is_instance_valid(pasture) else {},"pasture_detail":pasture.detail_snapshot() if is_instance_valid(pasture) else {},"mosaic":mosaic.snapshot() if is_instance_valid(mosaic) else {},"live_cells":live.size(),"plants":live_count,"triangles":live_triangles,"kinds":kinds,"shore_plants":wet,"peak_plants":peak_count,"peak_triangles":peak_triangles,"roots_built":roots_built,"butterflies":live_butterflies,"wing_span_m":[.054,.04698],"peak_butterflies":peak_butterflies,"scenic_birds":birds.size(),"living_fauna_review":richer_fauna,"scenic_fixed_flock_count":scenic_flocks.size(),"physical_birds":world.birds.size(),"world_wildlife":world.wildlife.size(),"physics_or_score_writes":0}
 
