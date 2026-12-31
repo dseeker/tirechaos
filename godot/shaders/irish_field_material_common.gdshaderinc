@@ -2,6 +2,7 @@
 // New source-backed field mask bands in the same actual padded weight
 // atlas. Only grass material proportions change; existing earth and
 // wetbed weights never change. Shared seed field, not painted hedges.
+uniform bool irish_field_distance_review=false;
 uniform vec2 irish_field_meadow_origin=vec2(0.);
 uniform vec2 irish_field_opening_origin=vec2(0.);
 vec4 meadow_field_sample(vec3 p){
@@ -20,7 +21,7 @@ vec4 meadow_field_sample(vec3 p){
  float moisture=clamp(field.a/max(sampled_weight,.001),0.,1.);
  return vec4(field.rgb*coverage,moisture);
 }
-vec4 meadow_field_weights(vec4 w,vec3 p){
+vec4 meadow_field_weights(vec4 w,vec3 p,float distance_m){
  vec4 field=meadow_field_sample(p);
  float source_sum=dot(field.rgb,vec3(1.));
  float coverage=clamp(source_sum,0.,1.);
@@ -34,14 +35,25 @@ vec4 meadow_field_weights(vec4 w,vec3 p){
  float dense=dot(types,vec3(.08,.50,.94));
  dense=clamp(dense+(field.a-.5)*mix(.16,.36,types.y),.035,.97);
  float protect_earth=1.-smoothstep(.055,.30,w.z+w.w);
- vec2 mixed=mix(w.xy,grass_sum*vec2(1.-dense,dense),coverage*protect_earth);
+ // Actual source type masks have physical DIRT holes. Do not recolor dry
+ // terrain to conceal checker patterns: suppress long-range field type
+ // contrast continuously while preserving the original physical mask.
+ float detail_range=irish_field_distance_review?1.-smoothstep(85.,230.,distance_m):1.;
+ vec2 mixed=mix(w.xy,grass_sum*vec2(1.-dense,dense),coverage*protect_earth*detail_range);
  return vec4(mixed,w.zw);
 }
 // Keep physically metric source texture frequency and real mip selection.
 // Previous broad artificial footprint reached 9x by 85m, obscuring all
 // mid-distance source detail; still use mip derivatives and 5x distant
 // footprint to avoid shimmer. Native/Compatibility explicit new variant.
-float meadow_field_foot(float d){return 1.+4.*smoothstep(22.,135.,d);}
+float meadow_field_foot(float d){
+ float detail=1.+4.*smoothstep(22.,135.,d);
+ if(!irish_field_distance_review)return detail;
+ // Match existing stock 9x anti-shimmer footprint at long range,
+ // retain actual near source texture derivatives and normal/ORM detail.
+ float stock=1.+8.*smoothstep(12.,85.,d);
+ return mix(detail,stock,smoothstep(35.,90.,d));
+}
 float meadow_field_normal_gain(vec4 w){
  float grass=max(.001,w.x+w.y);
  float dense=w.y/grass;

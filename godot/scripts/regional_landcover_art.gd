@@ -33,6 +33,7 @@ var mosaic_aux_stats:Dictionary={}
 # wetland weights/sampler remain unchanged. Two padded auxiliary atlas
 # bands carry actual shared field types and physical moisture.
 var field_material_active:=false
+var field_distance_active:=false
 var field_material_plan:RefCounted
 var field_material_source:=""
 var field_material_meadow_origin:=Vector2i.ZERO
@@ -221,7 +222,7 @@ func _copy_padded(dest:Image,src:Image,origin:Vector2i)->void:
 		dest.set_pixelv(origin+Vector2i(size.x,y),src.get_pixel(size.x-1,y))
 
 func configure_opening_fan(source:Node3D)->void:
-	wetbed_active=false;wetbed_sites.clear();wetbed_lower_recipe.clear();field_material_active=false;field_material_plan=null;field_material_source="";field_material_stats.clear()
+	wetbed_active=false;wetbed_sites.clear();wetbed_lower_recipe.clear();field_material_active=false;field_distance_active=false;field_material_plan=null;field_material_source="";field_material_stats.clear()
 	if not profile is IrishRegionalTerrain or profile is IrishMappedTerrain or not ExperimentalFeatures.runtime_requested(&"irish_opening_habitat_review"):return
 	# One atlas, same linear non-mipped original weight sampler. Original
 	# apron bytes and both duplicated borders are left intact; new broad
@@ -277,6 +278,7 @@ func configure_opening_fan(source:Node3D)->void:
 				field_material_opening_origin=Vector2i(1,atlas_height+meadow_size.y+3)
 				atlas_height+=meadow_size.y+OPENING_SIZE.y+4
 				field_material_active=true
+				field_distance_active=ExperimentalFeatures.runtime_requested(&"irish_field_material_distance_review") and ExperimentalFeatures.unavailable_reason(&"irish_field_material_distance_review").is_empty()
 	opening_atlas=Image.create(maxi(maxi(base.x,OPENING_SIZE.x),meadow_size.x)+2,atlas_height,false,Image.FORMAT_RGBA8)
 	_copy_padded(opening_atlas,image,Vector2i.ONE)
 	_copy_padded(opening_atlas,whole_field,meadow_origin)
@@ -423,6 +425,7 @@ func material(web:bool)->ShaderMaterial:
 			mat.set_shader_parameter("normal_"+str(k),load(bases[k]+"_normal.jpg"))
 			mat.set_shader_parameter("orm_"+str(k),load(orm[k]))
 	if field_material_active:
+		mat.set_shader_parameter("irish_field_distance_review",field_distance_active)
 		mat.set_shader_parameter("irish_field_meadow_origin",Vector2(field_material_meadow_origin))
 		mat.set_shader_parameter("irish_field_opening_origin",Vector2(field_material_opening_origin))
 		if web:
