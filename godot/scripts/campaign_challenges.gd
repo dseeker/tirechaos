@@ -297,8 +297,9 @@ func _ramp_point(game:Node3D,lx:float,lz:float,length:float,half:float,crest:flo
 	return Vector3(lx,y,lz)
 
 func _ramp_quad(a:Vector3,b:Vector3,c:Vector3,d:Vector3)->PackedVector3Array:
-	# Positive-y winding, identical for the physical and rendered triangles.
-	return PackedVector3Array([a,c,b,b,c,d])
+	# Godot clockwise front-face winding matches actual regional terrain
+	# (positive-y surface in engine convention), visual and collision exact.
+	return PackedVector3Array([a,b,c,b,d,c])
 
 func _ramp_shoulder_plan(game:Node3D,length:float,width:float,crest:float,wing:float,apron:float)->Dictionary:
 	var faces:=PackedVector3Array()
@@ -333,7 +334,7 @@ func _ramp_shoulder_plan(game:Node3D,length:float,width:float,crest:float,wing:f
 	for side in [-1,1]:boundary.append(_ramp_point(game,front-apron*.5,side*outer,length,half,crest,wing,apron))
 	var min_normal:=1.
 	for i in range(0,faces.size(),3):
-		var n:Vector3=(faces[i+1]-faces[i]).cross(faces[i+2]-faces[i]).normalized()
+		var n:Vector3=(faces[i+2]-faces[i]).cross(faces[i+1]-faces[i]).normalized()
 		min_normal=minf(min_normal,n.y)
 		for j in 3:
 			var q:=ramp.to_global(faces[i+j])
