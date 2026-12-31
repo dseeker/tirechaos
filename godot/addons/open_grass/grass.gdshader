@@ -37,6 +37,10 @@ uniform bool photoleaf_review = false;
 uniform bool rich_near_canopy = false;
 // Genuine CC0 original blade island mesh and exact source alpha/PBR maps.
 uniform bool actual_source_leaf_review = false;
+uniform bool short_pasture_species_review = false;
+uniform sampler2D short_species_color:source_color,filter_linear_mipmap_anisotropic;
+uniform sampler2D short_species_normal:hint_normal,filter_linear_mipmap_anisotropic;
+uniform sampler2D short_species_orm:filter_linear_mipmap_anisotropic;
 uniform sampler2D actual_leaf_normal : hint_normal, filter_linear_mipmap, repeat_disable;
 uniform sampler2D actual_leaf_orm : filter_linear_mipmap, repeat_disable;
 uniform sampler2D photoleaf_atlas : source_color, filter_linear_mipmap, repeat_disable;
@@ -68,6 +72,8 @@ varying float head;
 varying float shade;
 varying float hue;
 varying float actual_source_leaf_v;
+varying float short_source_species_v;
+varying float photo_understorey_v;
 
 float hash(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -118,6 +124,10 @@ float terrain_height_exact(vec2 at) {
 void vertex() {
 	bool source_leaf = actual_source_leaf_review && INSTANCE_CUSTOM.g > 0.5 && INSTANCE_CUSTOM.g < 0.9;
 	actual_source_leaf_v = source_leaf ? 1.0 : 0.0;
+	bool photo_under = short_pasture_species_review && source_leaf && INSTANCE_CUSTOM.g < 0.60;
+	bool narrow_species02 = short_pasture_species_review && source_leaf && INSTANCE_CUSTOM.g >= 0.60 && INSTANCE_CUSTOM.g < 0.70;
+	short_source_species_v=narrow_species02 ? 1.0 : 0.0;
+	photo_understorey_v=photo_under ? 1.0 : 0.0;
 	t = source_leaf ? UV2.y : UV.y;
 	vec3 root = MODEL_MATRIX[3].xyz;
 	// world_vertex_coords with identity instance basis: retain actual original
@@ -131,7 +141,7 @@ void vertex() {
 	float nearest_d = max(distance(root.xz, focus.xz) - 1.5, 0.0);
 	float keep_most = nearest_d <= near_distance ? 1.0 : pow(near_distance / nearest_d, 1.5);
 	bool extra_leaf = rich_near_canopy && INSTANCE_CUSTOM.g > 0.5;
-	if (extra_leaf) keep_most = 1.0 - smoothstep(3.2, 8.5, nearest_d);
+	if (extra_leaf) keep_most = photo_under ? 1.0-smoothstep(1.9,5.0,nearest_d) : 1.0 - smoothstep(3.2, 8.5, nearest_d);
 	if (INSTANCE_CUSTOM.x >= keep_most || (edge_radius <= 0.0 && nearest_d >= radius)) {
 		VERTEX = root; // all its corners in one point: nothing to draw
 	} else {
@@ -151,7 +161,7 @@ void vertex() {
 
 		float d = distance(root, focus);
 		float keep = d <= near_distance ? 1.0 : pow(near_distance / d, 1.5);
-		if (extra_leaf) keep = 1.0 - smoothstep(3.2, 8.5, d);
+		if (extra_leaf) keep = photo_under ? 1.0-smoothstep(1.9,5.0,d) : 1.0 - smoothstep(3.2, 8.5, d);
 		float alive = smoothstep(0.0, 0.2, 1.0 - INSTANCE_CUSTOM.x / (extra_leaf?max(keep,0.00001):keep)); // thin out without popping
 		if (edge_radius > 0.0) {
 			alive *= 1.0 - smoothstep(edge_radius * 0.75, edge_radius, distance(root.xz, edge_center));
@@ -176,6 +186,7 @@ void vertex() {
 		float tuft = noise(root.xz * 0.8);
 		float h = blade_height * (0.55 + 0.7 * hash(root.xz + 3.1)) * (0.6 + 0.8 * tuft) * (1.0 + clumping * (hash(cell + 9.0) - 0.5)) * alive;
 		if (extra_leaf) h *= mix(0.74,1.08,hash(root.xz+66.0));
+		if (photo_under) h*=mix(.53,.79,hash(root.xz+88.1));
 		float yaw = hash(root.xz + 7.9) * TAU;
 		vec3 side = vec3(cos(yaw), 0.0, sin(yaw));
 		vec3 front = vec3(-side.z, 0.0, side.x);
@@ -187,7 +198,7 @@ void vertex() {
 		// Slim curved blade geometry, not taller solid spikes. All original
 		// solver bodies/trail sampling below remain exactly shared.
 		float botanical = rich_near_canopy ? (1.0-smoothstep(3.8,8.5,d)) : 0.0;
-		if (extra_leaf) bend += front.xz * (0.48 + 0.55 * hash(root.xz+31.0));
+		if (extra_leaf) bend += front.xz * (photo_under ? (0.16+0.24*hash(root.xz+31.0)) : (0.48 + 0.55 * hash(root.xz+31.0)));
 		else bend += front.xz * botanical * (0.18 + 0.26 * hash(root.xz+31.0));
 
 		float flat_ = 0.0;
@@ -356,15 +367,24 @@ void fragment() {
 	if (actual_source_leaf_v > 0.5) {
 		// Original full atlas UV0 and exact existing source texture policy.
 		// Cutout rather than transparent rectangle; retain actual leaf edge.
-		vec4 tex = texture(photoleaf_atlas, UV);
+		vec4 tex = short_source_species_v>0.5 ? texture(short_species_color, UV) : texture(photoleaf_atlas, UV);
 		if (tex.a < 0.42) discard;
 		ALBEDO = tex.rgb * mix(0.86,1.07,hue) * mix(0.82,1.0,t) * shade * dim;
-		vec2 orm = texture(actual_leaf_orm,UV).rg;
+		vec2 orm = short_source_species_v>0.5 ? texture(short_species_orm,UV).rg : texture(actual_leaf_orm,UV).rg;
 		AO = mix(1.0,orm.r,0.48);
 		ROUGHNESS = clamp(orm.g,0.67,0.99);
 		SPECULAR = 0.24;
-		NORMAL_MAP = texture(actual_leaf_normal,UV).rgb;
+		NORMAL_MAP = short_source_species_v>0.5 ? texture(short_species_normal,UV).rgb : texture(actual_leaf_normal,UV).rgb;
 		NORMAL_MAP_DEPTH = 0.63;
+		if (short_pasture_species_review) {
+			// Real photo source colours, no artificial hue or painted grass.
+			// Lift duplicate root occlusion on the low dense source layer;
+			// preserve actual normal/roughness texture and alpha coverage.
+			ALBEDO = tex.rgb * mix(.92,1.08,hue) * mix(.91,1.0,t) * shade * dim;
+			AO = mix(1.0,orm.r,photo_understorey_v>0.5 ? .24 : .40);
+			AO_LIGHT_AFFECT = photo_understorey_v>0.5 ? .32 : .45;
+			NORMAL_MAP_DEPTH = photo_understorey_v>0.5 ? .52 : .63;
+		}
 	}
 }
 
