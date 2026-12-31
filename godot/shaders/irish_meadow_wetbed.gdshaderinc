@@ -27,7 +27,11 @@ float pond_bed(vec3 p,vec4 q,float level){
  float shore=length(rel)/outline;
  float depth=level-p.y;
  // Original physical site uses shore<1.02 and collision height<level-.025.
- if(shore>=1.02 || depth<=.025)return 0.0;
+ // The physical natural bank query compares height to the already
+ // formed level-minus-.025 threshold, not a second subtract. Keep the
+ // same ordered float predicate; a GPU rounded depth otherwise leaked
+ // the actual dry sample (270.75,99.74147034,-73.5).
+ if(shore>=1.02 || (wetbed_natural_banks?!(p.y<level-.025):depth<=.025))return 0.0;
  return smoothstep(.025,.065,depth);
 }
 float wetbed_river_level(float x){
@@ -67,7 +71,9 @@ float brook_bed(vec3 p){
  float center=67.0+22.0*sin(x*.011+.7)+15.0*sin(x*.024+.5);
  float width=wetbed_river_width(x,sign(p.z-center))*smoothstep(99.0,116.0,x)*(1.0-smoothstep(792.0,808.0,x));
  if(width<.25 || abs(p.z-center)/width>=1.0)return 0.0;
- float depth=wetbed_river_level(x)-p.y;
+ float level=wetbed_river_level(x);
+ float depth=level-p.y;
+ if(wetbed_natural_banks && !(p.y<level-.025))return 0.0;
  return depth>.025?smoothstep(.025,.065,depth):0.0;
 }
 float wetbed_weight(vec3 p){
