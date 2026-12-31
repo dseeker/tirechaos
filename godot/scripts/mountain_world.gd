@@ -564,7 +564,8 @@ func _lighting(detailed: bool) -> void:
 	if not OutdoorAtmospherePilot.active(self):
 		DesktopVisualQuality.try_outdoor_contact_look(env,biome,detailed)
 	if regional_profile is IrishRegionalTerrain and not regional_profile is IrishMappedTerrain and not OutdoorAtmospherePilot.active(self) and ExperimentalFeatures.runtime_requested(&"irish_meadow_daylight_review"):
-		RegionalLandcoverArt.meadow_daylight(env,sun,WebProfile.compatibility())
+		var clear_distance_fog:bool=not irish_meadow_afternoon_active and not WebProfile.compatibility() and ExperimentalFeatures.runtime_requested(&"irish_clear_distance_fog_review") and ExperimentalFeatures.unavailable_reason(&"irish_clear_distance_fog_review").is_empty()
+		RegionalLandcoverArt.meadow_daylight(env,sun,WebProfile.compatibility(),clear_distance_fog)
 	if irish_meadow_afternoon_active:
 		# Clear direct sunlight, measured source sky retains its lower natural
 		# radiance. These lux/temperature values are calibrated artistic

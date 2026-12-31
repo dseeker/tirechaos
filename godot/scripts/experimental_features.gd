@@ -62,6 +62,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_meadow_distance_habitat_review","Ireland • natural distant pasture","Continuously reduce far periodic exposed-earth contrast using the shared natural habitat field. Exact close physical dirt and actual wet beds/banks retained. Requires whole-map meadow habitat; restart to change.",false,Support.ANY,["--irish-meadow-distance-habitat-review"],["--no-irish-meadow-distance-habitat-review"]),
 			Definition.new(&"irish_meadow_wetbed_review","Ireland • physical wetbed sediment","Real metric mud and stone PBR on actual submerged terrain only. Requires rolling meadow, whole-map habitat and exact wetland visual LOD; dry ground and physics unchanged. Restart to change.",false,Support.ANY,["--irish-meadow-wetbed-review"],["--no-irish-meadow-wetbed-review"],[],["res://assets/terrain/highland_survey/wet_mud_albedo.jpg","res://assets/terrain/highland_survey/wet_mud_normal.jpg","res://assets/terrain/highland_survey/wet_mud_orm.jpg"]),
 			Definition.new(&"irish_meadow_daylight_review","Ireland • meadow daylight","Separate neutral daylight and lighter natural aerial haze, retaining actual HDR panorama and solar direction. Restart to change.",false,Support.ANY,["--irish-meadow-daylight-review"],["--no-irish-meadow-daylight-review"]),
+			Definition.new(&"irish_clear_distance_fog_review","Ireland • clear distant field visibility","Optional native Forward+ lighter distance haze in ordinary regional Irish meadow daylight only. Retains physical terrain, light, exposure, fog colour and all gameplay. Requires meadow daylight; restart to change.",false,Support.FORWARD_PLUS,["--irish-clear-distance-fog-review"],["--no-irish-clear-distance-fog-review"]),
 			Definition.new(&"irish_meadow_afternoon_review","Ireland • clear afternoon sunlight","Optional real low-sun clear sky, matched direct source and reflections, stronger ridge contrast. Native-only review; original cloud-rich sky remains default. Restart to change.",false,Support.DESKTOP,["--irish-meadow-afternoon-review"],["--no-irish-meadow-afternoon-review"],[],["res://assets/skies/rustig_koppie_puresky.hdr"]),
 			Definition.new(&"irish_starter_terrain_review","Ireland • rolling starter terrain","Optional desktop physical opening relief: gentle branching grass swales, asymmetric banks and natural knolls. Existing tire physics and score rules retained; restart to change.",false,Support.DESKTOP,["--irish-starter-terrain-review"],["--no-irish-starter-terrain-review"]),
 			Definition.new(&"irish_yielding_props_review","Irish Meadows • yielding starter props","Use distinct low finite wood, pail, fruit and stone recipes in approved starter sites. Existing tire physics and score rules retained; restart to change.",false,Support.DESKTOP,["--irish-yielding-props-review"],["--no-irish-yielding-props-review"],[],["res://assets/models/photogrammetry_detail/rock_09.glb"]),
@@ -110,6 +111,7 @@ static func _dependency(id:StringName)->StringName:
 	if id==&"irish_wildlife_pockets":return &"irish_rolling_meadows"
 	if id==&"irish_meadow_pool_riffle":return &"irish_meadow_natural_banks"
 	if id==&"irish_opengrass_renderer":return &"irish_living_meadow"
+	if id==&"irish_clear_distance_fog_review":return &"irish_meadow_daylight_review"
 	if id==&"skate_standoff_review":return &"skate_handheld_review"
 	return &""
 
@@ -126,6 +128,7 @@ static func _dependency_reason(id:StringName)->String:
 	if id==&"irish_meadow_pool_riffle":return "Enable Ireland natural banks first • saved brook choice is retained"
 	if id==&"irish_meadow_wetbed_review":return "Enable Irish rolling meadow, whole-map habitat and visual terrain LOD first • saved wetbed choice retained"
 	if id==&"skate_standoff_review":return "Enable grounded handheld Skate camera first • saved standoff choice retained"
+	if id==&"irish_clear_distance_fog_review":return "Enable Ireland meadow daylight first • saved distance haze choice is retained"
 	if id==&"irish_pasture_render_detail":return "Enable Ireland true-scale dense pasture and Living Meadow first • saved detail choice is retained"
 	if id==&"irish_broad_field_habitat":return "Enable Ireland contour habitat mosaic and Living Meadow first • saved field choice is retained"
 	if id==&"irish_dense_habitat_corridors":return "Enable Ireland whole-map field silhouettes, contour habitat mosaic and Living Meadow first • saved corridor choice is retained"

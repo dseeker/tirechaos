@@ -189,8 +189,10 @@ func configure_opening_fan(source:Node3D)->void:
 # source panorama and authored solar direction. A cooler neutral daytime
 # direct light and lower near-field atmospheric extinction are intentional
 # art parameters in physically sensible units, not new measured HDR data.
-static func meadow_daylight(env:Environment,sun:DirectionalLight3D,web:bool)->void:
-	env.fog_density=.00030 if web else .00027
+static func meadow_daylight(env:Environment,sun:DirectionalLight3D,web:bool,clear_distance_fog:bool=false)->void:
+	# Only the optical distance haze changes. Near terrain, light/exposure,
+	# volumetric fog and the authored HDR sky remain exactly the same.
+	env.fog_density=.00030 if web else (.00020 if clear_distance_fog else .00027)
 	env.fog_light_color=Color("#a8b8c2")
 	env.fog_sky_affect=.025
 	env.fog_sun_scatter=0.0 if web else .035
