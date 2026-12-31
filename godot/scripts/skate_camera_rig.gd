@@ -9,6 +9,8 @@ const VERTICAL_FOV:=67.38
 const CLEARANCE_M:=.30
 const HANDHELD_EYE_M:=.68
 const HANDHELD_DISTANCE_M:=3.25
+# Revised held intimate skate framing for all ordinary tires, never radius-scaled.
+const HANDHELD_CLOSE_DISTANCE_M:=2.25
 const HANDHELD_OVERSIZE_RADIUS_M:=1.45
 const HANDHELD_OVERSIZE_FIT:=2.25
 const HANDHELD_OVERSIZE_HEADING_SPEED:=1.6
@@ -339,7 +341,7 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 		handheld_yaw=atan2(looked.z,looked.x)
 		handheld_pitch=atan2(looked.y,Vector2(looked.x,looked.z).length())
 		handheld_focus=p
-		handheld_range_m=maxf(HANDHELD_DISTANCE_M,subject_radius*HANDHELD_OVERSIZE_FIT) if subject_radius>HANDHELD_OVERSIZE_RADIUS_M else HANDHELD_DISTANCE_M
+		handheld_range_m=maxf(HANDHELD_DISTANCE_M,subject_radius*HANDHELD_OVERSIZE_FIT) if subject_radius>HANDHELD_OVERSIZE_RADIUS_M else HANDHELD_CLOSE_DISTANCE_M
 		handheld_initialized=true
 		active=true
 	else:
@@ -356,7 +358,7 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 	# Anticipate only a bounded distance; the critically damped operator
 	# follows with real lag instead of reproducing tire translation/spin.
 	var advance:=minf(flat_v.length()*.23,3.8)
-	var range_m:=HANDHELD_DISTANCE_M
+	var range_m:=HANDHELD_CLOSE_DISTANCE_M
 	if oversized:
 		var fit_range:=handheld_fit_range(cam,terrain,provider,p,subject_radius,forward*advance+side*sway)
 		# Retreat promptly for a real top-edge risk, ease back in gently.
