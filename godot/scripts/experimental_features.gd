@@ -43,6 +43,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_living_meadow","Ireland • living meadow habitat","Optional close source grass, natural flower patches, tiny articulated butterflies and high scenic corvids. Existing physical wildlife and scoring stay unchanged.",false,Support.ANY,["--irish-living-meadow"],["--no-irish-living-meadow"],[],["res://assets/irish_surface/grass_medium_01.glb","res://assets/irish_surface/dandelion_01.glb","res://assets/irish_surface/shrub_03.glb","res://assets/models/upland_ground/grass_medium_02-near.glb","res://assets/models/upland_ground/grass_medium_01_padded_color.png","res://assets/models/upland_ground/grass_medium_02_padded_color.png","res://assets/models/hooded-crow.glb"]),
 			Definition.new(&"irish_lush_pasture","Ireland • true-scale dense pasture","Optional contiguous CC0 source lawn/flowers and real measured visual tread compression. Requires Living Meadow; original physics and scoring unchanged.",false,Support.ANY,["--irish-lush-pasture"],["--no-irish-lush-pasture"],[],["res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod1.glb","res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod2.glb","res://assets/models/irish_mosaic/wildflower-patch/wildflower-patch_lod2.glb","res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb"]),
 			Definition.new(&"irish_habitat_mosaic","Ireland • contour habitat mosaic","Optional whole-route low flexible source coppice, meadow grasses and actual dry riparian banks. Requires Living Meadow; original physics and scoring unchanged.",false,Support.ANY,["--irish-habitat-mosaic"],["--no-irish-habitat-mosaic"],[],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb","res://assets/models/irish_mosaic/common-reed/common-reed_lod2.glb","res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb"]),
+			Definition.new(&"irish_dense_habitat_corridors","Ireland • continuous hedge and riparian banks","Optional denser naturally connected short flexible source hazel and actual sedge/reed margins, preserving real dry roots and open gaps. Requires whole-map field silhouettes, mosaic and Living Meadow.",false,Support.ANY,["--irish-dense-habitat-corridors"],["--no-irish-dense-habitat-corridors"],[],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb","res://assets/models/irish_mosaic/common-reed/common-reed_lod1.glb"]),
 			Definition.new(&"irish_broad_field_habitat","Ireland • whole-map field silhouettes","Optional globally rooted connected source hedgerows, actual field-scale distant geometry and detailed dry-bank reeds. Requires contour habitat mosaic and Living Meadow; original physical bodies and scoring unchanged.",false,Support.ANY,["--irish-broad-field-habitat"],["--no-irish-broad-field-habitat"],[],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/common-reed/common-reed_lod1.glb","res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb"]),
 			Definition.new(&"irish_pasture_render_detail","Ireland • calibrated close pasture","Optional source-to-ground calibrated leaf shading, actual high-detail source grass nearest camera and natural sparse dry-soil transition. Requires source pasture and Living Meadow; original physics and scores unchanged.",false,Support.ANY,["--irish-pasture-render-detail"],["--no-irish-pasture-render-detail"],[],["res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod0.glb","res://assets/terrain/short_grass_albedo.jpg","res://assets/irish_meadow_material/grass001_albedo.jpg"]),
 			Definition.new(&"stable_regional_ground_stream","Stable regional vegetation stream","Prefetches nearby ground ecology and avoids visible grass-root replacement around the tire on supported regional terrain.",false,Support.ANY,["--stable-regional-ground-stream"],["--legacy-ground-stream","--no-stable-regional-ground-stream"]),
@@ -85,6 +86,7 @@ static func validate(values:Dictionary)->Dictionary:
 static func _dependency(id:StringName)->StringName:
 	if id==&"material_shard_tier":return &"surface_fx_textured"
 	if id==&"irish_lush_pasture" or id==&"irish_habitat_mosaic":return &"irish_living_meadow"
+	if id==&"irish_dense_habitat_corridors":return &"irish_broad_field_habitat"
 	if id==&"irish_broad_field_habitat":return &"irish_habitat_mosaic"
 	if id==&"irish_pasture_render_detail":return &"irish_lush_pasture"
 	return &""
@@ -92,6 +94,7 @@ static func _dependency(id:StringName)->StringName:
 static func _dependency_reason(id:StringName)->String:
 	if id==&"material_shard_tier":return "Enable Textured surface and contact effects first • saved fragment choice is retained"
 	if _dependency(id)==&"irish_living_meadow":return "Enable Ireland Living Meadow first • saved habitat choice is retained"
+	if id==&"irish_dense_habitat_corridors":return "Enable Ireland whole-map field silhouettes, contour habitat mosaic and Living Meadow first • saved corridor choice is retained"
 	if id==&"irish_broad_field_habitat":return "Enable Ireland contour habitat mosaic and Living Meadow first • saved field choice is retained"
 	if id==&"irish_pasture_render_detail":return "Enable Ireland true-scale dense pasture and Living Meadow first • saved detail choice is retained"
 	return ""
@@ -223,3 +226,4 @@ static func snapshot(saved:Dictionary)->Dictionary:
 	var result:Dictionary={}
 	for spec in definitions():result[String(spec.id)]=status(spec.id,saved)
 	return result
+

@@ -11,6 +11,11 @@ var world:Node3D
 var field:RefCounted
 var low:=false
 var source_ok:=false
+var dense_corridors:=false
+var dense_edge_roots:=0
+var allocated_dense_corridor_roots:=0
+var allocated_dense_connected_roots:=0
+var allocated_dense_bank_roots:=0
 var plans:Dictionary={}
 var far_tiles:Dictionary={}
 var far_models:Array[Mesh]=[]
@@ -27,8 +32,9 @@ var max_far_triangles:=900000
 func configure(host:Node3D,land:Node3D,owner:Node3D,small_budget:bool)->bool:
 	mosaic=host;world=land;meadow=owner;field=host.field;low=small_budget
 	if not ExperimentalFeatures.runtime_requested(ID) or not ExperimentalFeatures.unavailable_reason(ID).is_empty():return false
-	max_far_plants=2400 if low else 5600
-	max_far_triangles=320000 if low else 900000
+	dense_corridors=ExperimentalFeatures.runtime_requested(&"irish_dense_habitat_corridors") and ExperimentalFeatures.unavailable_reason(&"irish_dense_habitat_corridors").is_empty()
+	max_far_plants=7200 if dense_corridors else (2400 if low else 5600)
+	max_far_triangles=1350000 if dense_corridors else (320000 if low else 900000)
 	for id in mosaic.models.size():
 		var mesh:=_far_mesh(mosaic.models[id],id)
 		if mesh==null:return false
@@ -117,15 +123,17 @@ func _edge_extension(key:Vector2i,rows:Array[Dictionary],rng:RandomNumberGenerat
 	var delta:=b-a;var length:=delta.length()
 	var side:=Vector2(-delta.y,delta.x).normalized()
 	var bend:=rng.randf_range(-11.0,11.0)
-	var count:=maxi(3,floori(length/rng.randf_range(2.2,3.3)))
+	var count:=maxi(3,floori(length/(rng.randf_range(.92,1.35) if dense_corridors else rng.randf_range(2.2,3.3))))
 	var opening:=rng.randf_range(.27,.71);var opening_width:=rng.randf_range(8.0,17.0)/length
 	var initial:=rows.size()
 	for i in count:
 		var t:float=(float(i)+.5)/float(count)
-		if absf(t-opening)<opening_width*.5 or rng.randf()<.10:continue
-		var p:=a+delta*t+side*(sin(t*PI)*bend+rng.randf_range(-.75,.75))
+		if absf(t-opening)<opening_width*.5 or rng.randf()<(.025 if dense_corridors else .10):continue
+		var p:=a+delta*t+side*(sin(t*PI)*bend+(rng.randf_range(-.44,.44) if dense_corridors else rng.randf_range(-.75,.75)))
 		if field._protected(p):continue
-		mosaic._append(rows,p,0,rng.randf_range(.23,.41),rng.randf()*TAU,false,true)
+		var before:=rows.size()
+		mosaic._append(rows,p,0,rng.randf_range(.34,.48) if dense_corridors else rng.randf_range(.23,.41),rng.randf()*TAU,false,true)
+		if dense_corridors and rows.size()>before:rows[-1]["corridor"]=true;dense_edge_roots+=1
 		if rng.randf()<.38:
 			var q:=p+side*rng.randf_range(1.6,3.0)*(1.0 if rng.randf()<.5 else -1.0)
 			mosaic._append(rows,q,3,rng.randf_range(.62,.95),rng.randf()*TAU,false,true)
@@ -195,9 +203,31 @@ func build_all()->void:
 			var row:Dictionary=spaced[i];var tri:=far_model_tris[row.id]
 			if allocated_count>=max_far_plants or allocated_tri+tri>max_far_triangles:continue
 			selections[key].append(row);allocated_count+=1;allocated_tri+=tri
+	if dense_corridors:_measure_dense_selection(selections)
 	for key:Vector2i in selections:
 		var selected:Array[Dictionary]=[]
 		selected.assign(selections[key]);_make_far_tile(key,selected)
+
+func _measure_dense_selection(selections:Dictionary)->void:
+	var spatial:Dictionary={}
+	for rows in selections.values():
+		for row in rows:
+			if row.bank:allocated_dense_bank_roots+=1
+			if not bool(row.get("corridor",false)):continue
+			allocated_dense_corridor_roots+=1
+			var p:Vector2=row.p
+			var key:=Vector2i(floori(p.x/2.0),floori(p.y/2.0))
+			if not spatial.has(key):spatial[key]=[]
+			spatial[key].append(p)
+	for key:Vector2i in spatial:
+		for p:Vector2 in spatial[key]:
+			var neighbor:=false
+			for i in range(-1,2):
+				for j in range(-1,2):
+					for q:Vector2 in spatial.get(key+Vector2i(i,j),[]):
+						var d:=p.distance_squared_to(q)
+						if d>.01 and d<3.24:neighbor=true
+			if neighbor:allocated_dense_connected_roots+=1
 
 func _make_far_tile(key:Vector2i,rows:Array[Dictionary])->void:
 	var tri:=0
@@ -237,4 +267,5 @@ func snapshot()->Dictionary:
 	for row in far_tiles.values():
 		if row.node.visible:visible_roots+=int(row.count);visible_tri+=int(row.tris)
 		else:detailed_tiles+=1
-	return {"source_ok":source_ok,"candidate_cells":candidate_cells,"whole_map_far_cells":far_tiles.size(),"all_candidate_roots":total_detailed_candidates,"allocated_far_plants":total_far_plants,"allocated_far_triangles":total_far_triangles,"shown_far_plants":visible_roots,"shown_far_triangles":visible_tri,"near_replaced_tiles":detailed_tiles,"connected_edges":connected_edges,"actual_existing_tree_anchor_ids":anchor_tree_ids.keys(),"real_source_far_triangles":far_model_tris,"physics_or_score_writes":0,"new_solid_trees":0}
+	return {"source_ok":source_ok,"dense_corridors":dense_corridors,"dense_edge_roots":dense_edge_roots,"allocated_dense_corridor_roots":allocated_dense_corridor_roots,"allocated_dense_connected_roots":allocated_dense_connected_roots,"allocated_dense_bank_roots":allocated_dense_bank_roots,"candidate_cells":candidate_cells,"whole_map_far_cells":far_tiles.size(),"all_candidate_roots":total_detailed_candidates,"allocated_far_plants":total_far_plants,"allocated_far_triangles":total_far_triangles,"shown_far_plants":visible_roots,"shown_far_triangles":visible_tri,"near_replaced_tiles":detailed_tiles,"connected_edges":connected_edges,"actual_existing_tree_anchor_ids":anchor_tree_ids.keys(),"real_source_far_triangles":far_model_tris,"physics_or_score_writes":0,"new_solid_trees":0}
+
