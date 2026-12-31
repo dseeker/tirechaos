@@ -8,6 +8,7 @@ const SLOW_FACTOR:=0.30
 var target: DescentTarget
 var elapsed:=0.0
 var physics_previous_elapsed:=0.0
+var physics_elapsed_ticks:=0
 var active:=false
 var center:=Vector3.ZERO
 var contact_point:=Vector3.ZERO
@@ -25,6 +26,7 @@ func start(animal: DescentTarget, point: Vector3, cam: DescentCamera, incoming: 
 	direction_sign=1.0 if Vector3(cos(start_angle),0,sin(start_angle)).cross(incoming).y>=0 else -1.0
 	elapsed=0.0
 	physics_previous_elapsed=0.0
+	physics_elapsed_ticks=0
 	active=true
 	cam.water_shot=false
 	cam.water_cooldown=0.0
@@ -43,7 +45,8 @@ func update(dt: float,cam: DescentCamera,tire_position: Vector3,world: MountainW
 func step_physics_clock(real_step:float)->void:
 	if not active:return
 	physics_previous_elapsed=elapsed
-	elapsed=minf(DURATION,elapsed+maxf(0.,real_step))
+	physics_elapsed_ticks+=1
+	elapsed=minf(DURATION,float(physics_elapsed_ticks)*real_step)
 
 func render_physics_pose(dt:float,cam:DescentCamera,tire_position:Vector3,world:MountainWorld,fraction:float)->void:
 	if not active:return
@@ -107,3 +110,4 @@ func reset() -> void:
 	target=null
 	elapsed=0.0
 	physics_previous_elapsed=0.0
+	physics_elapsed_ticks=0

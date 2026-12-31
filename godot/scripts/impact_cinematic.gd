@@ -13,6 +13,7 @@ var first_career_contact:bool=false
 var active:=false
 var elapsed:=0.0
 var physics_previous_elapsed:=0.0
+var physics_elapsed_ticks:=0
 var cooldown:=0.0
 var origin:=Vector3.ZERO
 var contact:=Vector3.ZERO
@@ -50,6 +51,7 @@ func reset()->void:
 	active=false
 	elapsed=0.0
 	physics_previous_elapsed=0.0
+	physics_elapsed_ticks=0
 	cooldown=0.0
 	sequence_duration=DURATION;sequence_factor=SLOW_FACTOR;first_career_contact=false
 	tracked=null
@@ -62,6 +64,7 @@ func begin(cam:Camera3D,p:Vector3,point:Vector3,incoming:Vector3,target:Node3D=n
 	active=true
 	elapsed=0.0
 	physics_previous_elapsed=0.0
+	physics_elapsed_ticks=0
 	first_career_contact=first_career
 	sequence_duration=FIRST_CAREER_DURATION if first_career else DURATION
 	sequence_factor=FIRST_CAREER_FACTOR if first_career else SLOW_FACTOR
@@ -99,7 +102,10 @@ func step_clock(dt:float)->void:
 # The render camera may interpolate these values but never mutates them.
 func step_physics_clock(real_step:float)->void:
 	physics_previous_elapsed=elapsed
-	step_clock(real_step)
+	if active:
+		physics_elapsed_ticks+=1
+		elapsed=minf(sequence_duration,float(physics_elapsed_ticks)*real_step)
+	else:cooldown=maxf(0.,cooldown-maxf(0.,real_step))
 
 func interpolated_elapsed(fraction:float)->float:
 	return lerpf(physics_previous_elapsed,elapsed,clampf(fraction,0.,1.))
