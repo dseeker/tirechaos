@@ -62,6 +62,8 @@ var slow_time:=0.0
 var slow_enabled:=true
 var wildlife_orbit:=WildlifeImpactOrbit.new()
 var impact_cinematic:=ImpactCinematic.new()
+var fixed_space_cinematic_gate:=FixedSpaceCinematicGate.new()
+var fixed_camera_presentation:=FixedCameraPresentation.new()
 var automatic_cinematics_used:=0
 var first_career_contact_used:bool=false
 const MAX_AUTO_CINEMATICS:=3
@@ -277,6 +279,9 @@ func _ready() -> void:
 	if everest_returning and is_instance_valid(career_panel):career_panel.call_deferred("toggle")
 
 func _exit_tree() -> void:
+	if is_instance_valid(fixed_camera_presentation.proxy) and is_instance_valid(lens_fx):lens_fx.clear()
+	fixed_camera_presentation.close(camera)
+	fixed_space_cinematic_gate.close_space()
 	Engine.time_scale=1.0
 	trace.close()
 
@@ -309,6 +314,8 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 		career.start_stage()
 		career_hits.reset(index)
 	if reset_campaign: campaign_score=0
+	_release_fixed_camera()
+	fixed_space_cinematic_gate.close_space()
 	if is_instance_valid(world):
 		remove_child(world)
 		world.queue_free()
@@ -456,6 +463,7 @@ func _enter_true_scale_swiss()->void:
 	_cancel_auto_return("Swiss Alps handoff")
 	career.start_stage()
 	get_tree().set_meta(SWISS_IN_RUNTIME,career)
+	fixed_space_cinematic_gate.close_space()
 	Engine.time_scale=1.0
 	get_tree().call_deferred("change_scene_to_file",SWISS_SCALE_STAGE)
 
@@ -467,6 +475,7 @@ func _enter_true_scale_everest()->void:
 	# One authoritative RefCounted runtime moves between scenes. No file
 	# copying, no re-award, no resetting mode or selected tire at transition.
 	get_tree().set_meta(EVEREST_IN_RUNTIME,career)
+	fixed_space_cinematic_gate.close_space()
 	Engine.time_scale=1.0
 	get_tree().call_deferred("change_scene_to_file",TRUE_SCALE_STAGE)
 
@@ -477,6 +486,8 @@ func _remove_tire() -> void:
 		tire=null
 
 func prepare() -> void:
+	fixed_camera_presentation.reset_pose()
+	fixed_space_cinematic_gate.restore(true)
 	auto_return_remaining=-1.0
 	auto_return_elapsed=0.0
 	if is_instance_valid(world) and is_instance_valid(world.scenery):
@@ -614,6 +625,9 @@ func prepare() -> void:
 	camera.reset_transient()
 	camera.last_forward=Vector3(cos(aim),0,sin(aim))
 	camera.update_camera(0.016,tire.position,Vector3.ZERO,false,world)
+	if _fixed_camera_presentation_enabled():
+		if not is_instance_valid(fixed_camera_presentation.proxy) and is_instance_valid(lens_fx):lens_fx.clear()
+		fixed_camera_presentation.prime_ready(camera,world.exposure,trace.path,trace.session_index)
 	event_label.text="LINE UP YOUR SHOT"
 	if next_gen_career and biome==0 and not exploration_mode and career.mode==CareerRuntimeProfile.Progress.Mode.CAREER and world.regional_profile is IrishRegionalTerrain and not world.regional_profile is IrishMappedTerrain and ExperimentalFeatures.runtime_requested(&"irish_starter_playfield") and ExperimentalFeatures.unavailable_reason(&"irish_starter_playfield").is_empty():
 		for target in world.regional_cartons:
@@ -1173,6 +1187,7 @@ func _moving_prop_contact(data:Dictionary,target:DescentTarget)->void:
 	var measured:Dictionary={"target":target.target_id,"kind":"steel_barrel" if body.is_barrel else "timber_crate","direct":data.direct,"first_scored_hit":new_hit,"source_mass_kg":actor.mass,"body_mass_kg":body.mass,"impulse_ns":data.impulse_ns,"relative_energy_estimate_j":data.relative_energy_j,"body_before":LabTrace.vec(data.body_before),"body_after":LabTrace.vec(data.body_after),"body_spin":LabTrace.vec(data.body_spin),"dent_depth_m":data.get("dent_depth_m",0.0),"evidence_type":data.evidence_type,"position":LabTrace.vec(point),"visual_dent_rigid_collider":body.is_barrel}
 	if irish_yielding:
 		measured.kind=body.recipe_id;measured.material_role=body.material_role;measured.actual_shape=data.get("shape_index",-1);measured.actual_other_shape=data.get("other_shape_index",-1);measured.actual_physics_frame=data.get("actual_physics_frame",-1);measured.signed_gap_m=data.get("signed_gap_m",1.0);measured.physical_intact=true
+		if data.has("actual_simulation_step"):measured.actual_simulation_step=data.actual_simulation_step
 	measured.fracture_gate=gate
 	event("career_moving_prop_impact",measured)
 	if gate.stud_assisted:event("fitting_stud_moving_crate_yield",{"target":target.target_id,"original_yield_j":24.0,"yield_j":gate.threshold_j,"relative_energy_j":gate.relative_energy_j,"impulse_ns":gate.impulse_ns,"measured_tread_work_j":gate.measured_tread_work_j,"score_boost":false})
@@ -1609,10 +1624,13 @@ func _scenery_impacts(after:Vector3)->void:
 # unscaled envelope, never a render-frame or wall-clock callback.
 # Clean career has no active enhanced power-up clock. Other modes keep
 # their existing behavior until separately qualified.
-func _physics_cinematic_clock_enabled()->bool:
-	return ExperimentalFeatures.runtime_requested(&"impact_physics_clock_review") and next_gen_career and career!=null and int(career.mode)==CareerProgress.Mode.CAREER and not exploration_mode and not practice_mode
+func _fixed_space_cinematic_gate_enabled()->bool:
+	return ExperimentalFeatures.runtime_requested(&"impact_fixed_space_gate_review") and next_gen_career and career!=null and int(career.mode)==CareerProgress.Mode.CAREER and not exploration_mode and not practice_mode and biome==0 and is_instance_valid(world) and world.regional_profile is IrishRegionalTerrain and not world.regional_profile is IrishMappedTerrain and not OS.has_feature("web") and ProjectSettings.get_setting("physics/3d/physics_engine","")=="Jolt Physics" and not bool(ProjectSettings.get_setting("physics/3d/run_on_separate_thread",false))
 
-func _advance_cinematic_physics_clock(solver_delta:float)->void:
+func _physics_cinematic_clock_enabled()->bool:
+	return _fixed_space_cinematic_gate_enabled() or (ExperimentalFeatures.runtime_requested(&"impact_physics_clock_review") and next_gen_career and career!=null and int(career.mode)==CareerProgress.Mode.CAREER and not exploration_mode and not practice_mode)
+
+func _advance_cinematic_physics_clock(solver_delta:float)->bool:
 	var real_step:=1.0/float(Engine.physics_ticks_per_second)
 	var settings:=get_node_or_null("/root/PlayerSettings")
 	var comfort:bool=bool(settings.get("values").get("reduce_motion",false)) if is_instance_valid(settings) else camera.reduce_motion
@@ -1669,14 +1687,83 @@ func _advance_cinematic_physics_clock(solver_delta:float)->void:
 	# This is the sole ordinary clock-owner write in flagged clean career.
 	# The current tick's actual delta and previous/new factors are retained
 	# for independent gameplay verification; no score or tire force here.
-	Engine.time_scale=minf(cinematic_factor,campaign_powerups.time_factor())
+	var gated:=_fixed_space_cinematic_gate_enabled()
+	var allow:=true
+	if gated:
+		# Pinned Godot samples Engine.time_scale once per outer frame;
+		# changing it here cannot independently control batched substeps.
+		# Instead permit only full-size fixed steps in the current space.
+		Engine.time_scale=1.
+		fixed_space_cinematic_gate.bind(get_world_3d())
+		allow=fixed_space_cinematic_gate.permit_step(cinematic_factor)
+		if allow:tire.set_meta("irish_fixed_space_active_step",fixed_space_cinematic_gate.active_step)
+	else:
+		if is_instance_valid(tire) and tire.has_meta("irish_fixed_space_active_step"):tire.remove_meta("irish_fixed_space_active_step")
+		Engine.time_scale=minf(cinematic_factor,campaign_powerups.time_factor())
 	if not kind.is_empty():
-		event("cinematic_physics_clock_sample",{"kind":kind,"id":identity,"real_step_s":real_step,"solver_delta_s":solver_delta,"elapsed_real_s":elapsed,"duration_real_s":duration,
-			"remaining_real_s":slow_time,"prior_scale":prior_scale,"factor":cinematic_factor,"next_engine_scale":Engine.time_scale,"completed":completed,"clock_owner":"physics_tick"})
+		var detail:Dictionary={"kind":kind,"id":identity,"real_step_s":real_step,"solver_delta_s":solver_delta,"elapsed_real_s":elapsed,"duration_real_s":duration,
+			"remaining_real_s":slow_time,"prior_scale":prior_scale,"factor":cinematic_factor,"next_engine_scale":Engine.time_scale,"completed":completed,"clock_owner":"physics_tick"}
+		if gated:
+			detail["clock_owner"]="fixed_space_gate"
+			detail["actual_space_active"]=PhysicsServer3D.space_is_active(get_world_3d().space)
+			detail["actual_active_step"]=fixed_space_cinematic_gate.active_step
+			detail["actual_skipped_steps"]=fixed_space_cinematic_gate.skipped_steps
+			detail["allow_solver_step"]=allow
+		event("cinematic_physics_clock_sample",detail)
+	return allow
+
+func _fixed_camera_presentation_enabled()->bool:
+	return ExperimentalFeatures.runtime_requested(&"irish_fixed_camera_presentation_review") and _fixed_space_cinematic_gate_enabled() and not replaying
+
+func _release_fixed_camera()->void:
+	if is_instance_valid(fixed_camera_presentation.proxy) and is_instance_valid(lens_fx):lens_fx.clear()
+	fixed_camera_presentation.release(camera)
+
+func _step_fixed_camera()->void:
+	# Canonical camera uses actual current physics state, not the previously
+	# interpolated render view. Real-time 120Hz even during withheld Jolt
+	# steps, so cinematic orbit/lens/handheld lag do not freeze with the tire.
+	var real_step:=1./float(Engine.physics_ticks_per_second)
+	var settings:=get_node_or_null("/root/PlayerSettings")
+	if is_instance_valid(settings):
+		var values:Variant=settings.get("values")
+		if values is Dictionary:
+			camera.reduce_motion=bool(values.get("reduce_motion",false))
+			camera.lens_effect_strength=clampf(float(values.get("lens_strength",1.)),0.,1.)
+	if state=="READY":camera.last_forward=Vector3(cos(aim),0,sin(aim))
+	if impact_cinematic.active:
+		camera.update_impact_cinematic(impact_cinematic,real_step,tire.position,tire.linear_velocity,world,tire.global_basis,float(effective_spec().width),impact_cinematic.elapsed)
+		impact_cinematic.marker_clock-=real_step
+		if impact_cinematic.marker_clock<=0.:
+			impact_cinematic.marker_clock=.20
+			event("impact_cinematic_sample",impact_cinematic.snapshot(camera,tire.position))
+	elif wildlife_orbit.active:
+		wildlife_orbit.render_physics_pose(real_step,camera,tire.global_position,world,1.)
+	else:
+		camera.update_camera(real_step,tire.position,tire.linear_velocity,state=="RUNNING",world)
+	if int(camera.shot)!=previous_shot:
+		previous_shot=int(camera.shot)
+		event("camera_cut",{"shot":camera.shot,"position":LabTrace.vec(camera.position),"fov":camera.fov,"lens":camera.lens_snapshot(),"director":camera.director_snapshot()})
+	if not is_instance_valid(fixed_camera_presentation.proxy) and is_instance_valid(lens_fx):lens_fx.clear()
+	fixed_camera_presentation.capture_tick(camera,world.exposure,trace.path,trace.session_index)
 
 func _physics_process(delta: float) -> void:
-	if not is_instance_valid(tire) or not is_instance_valid(world) or paused or replaying: return
-	if _physics_cinematic_clock_enabled():_advance_cinematic_physics_clock(delta)
+	if not is_instance_valid(tire) or not is_instance_valid(world) or paused or replaying:
+		fixed_space_cinematic_gate.restore()
+		return
+	var allow_step:=true
+	if _physics_cinematic_clock_enabled():
+		# On withheld ticks the entire ordinary gameplay, AI, water,
+		# force/score/rest/time and regional streaming step is skipped.
+		# A callback already flushed from a prior permitted solver step is
+		# genuine and remains attributed to its actual active-step index.
+		allow_step=_advance_cinematic_physics_clock(delta)
+	else:
+		fixed_space_cinematic_gate.restore(true)
+		if tire.has_meta("irish_fixed_space_active_step"):tire.remove_meta("irish_fixed_space_active_step")
+	if _fixed_camera_presentation_enabled():_step_fixed_camera()
+	elif is_instance_valid(fixed_camera_presentation.proxy):_release_fixed_camera()
+	if not allow_step:return
 	var motion:=clampf(tire.linear_velocity.length()/8.0,0.0,1.0) if state=="RUNNING" else 0.0
 	if is_instance_valid(world.caldera_lava_geometry):
 		var lava_spec:=effective_spec();world.caldera_lava_geometry.set_subject(tire.position,float(lava_spec.radius),float(lava_spec.width))
@@ -1831,6 +1918,7 @@ func _process(delta: float) -> void:
 	var tick_owned:=_physics_cinematic_clock_enabled()
 	impact_clock=maxf(0.0,impact_clock-unscaled)
 	if replaying:
+		if is_instance_valid(fixed_camera_presentation.proxy):_release_fixed_camera()
 		foley.update_roll(0.0,false,biome)
 		_play_replay(unscaled)
 		_update_lens_fx(unscaled)
@@ -1850,7 +1938,7 @@ func _process(delta: float) -> void:
 	if state=="RUNNING": campaign_powerups.step_real(self,unscaled)
 	# Read comfort preference before the automatic director advances.
 	var settings:=get_node_or_null("/root/PlayerSettings")
-	if is_instance_valid(settings):camera.reduce_motion=bool(settings.get("values").get("reduce_motion",false))
+	if is_instance_valid(settings) and not _fixed_camera_presentation_enabled():camera.reduce_motion=bool(settings.get("values").get("reduce_motion",false))
 	if not tick_owned and (camera.manual!=0 or camera.reduce_motion or not slow_enabled):
 		_cancel_impact_cinematic("manual_or_comfort")
 		if wildlife_orbit.active:
@@ -1861,8 +1949,13 @@ func _process(delta: float) -> void:
 			slow_time=0.0
 			event("slow_motion_exit",{"reason":"manual_or_comfort"})
 	if state=="READY":
-		camera.last_forward=Vector3(cos(aim),0,sin(aim))
+		if not _fixed_camera_presentation_enabled():camera.last_forward=Vector3(cos(aim),0,sin(aim))
 		challenges.update_ready(unscaled)
+	if _fixed_camera_presentation_enabled():
+		fixed_camera_presentation.render(Engine.get_physics_interpolation_fraction(),world,tire.global_position)
+		_update_lens_fx(unscaled)
+		_update_hud()
+		return
 	if not tick_owned:impact_cinematic.step_clock(cinematic_dt)
 	if impact_cinematic.active:
 		var visual_elapsed:float=impact_cinematic.interpolated_elapsed(Engine.get_physics_interpolation_fraction()) if tick_owned else -1.
@@ -1915,13 +2008,17 @@ func _update_lens_fx(dt: float) -> void:
 		if values is Dictionary:
 			intensity=clampf(float(values.get("lens_strength",1.0)),0.0,1.0)
 			tier=mini(tier if not quality and not compatibility else 3,int(values.get("quality",2)))
-			camera.lens_effect_strength=intensity
-			camera.reduce_motion=bool(values.get("reduce_motion",false))
-			enabled=enabled and not camera.reduce_motion
-	lens_fx.refresh(dt,camera.lens.profile,enabled,intensity,camera,world,tier,compatibility)
+			var comfort:=bool(values.get("reduce_motion",false))
+			if not _fixed_camera_presentation_enabled():
+				camera.lens_effect_strength=intensity
+				camera.reduce_motion=comfort
+			enabled=enabled and not comfort
+	var render_camera:Camera3D=fixed_camera_presentation.proxy if is_instance_valid(fixed_camera_presentation.proxy) else camera
+	lens_fx.refresh(dt,camera.lens.profile,enabled,intensity,render_camera,world,tier,compatibility)
 
 func _finish(reason: String) -> void:
 	if state!="RUNNING": return
+	fixed_space_cinematic_gate.restore(true)
 	var final_motion:=run_rest.snapshot()
 	final_motion["linear_mps"]=tire.linear_velocity.length()
 	final_motion["rim_mps"]=tire.angular_velocity.length()*float(effective_spec().radius)
@@ -2223,7 +2320,9 @@ func _toggle_pause() -> void:
 	paused=not paused
 	# User pause freezes the clock. Restore the exact previous authoritative
 	# factor on resume; UI is not left at a stale slow-motion scale.
-	if _physics_cinematic_clock_enabled():Engine.time_scale=1. if paused else minf(cinematic_factor,campaign_powerups.time_factor())
+	if _fixed_space_cinematic_gate_enabled():
+		fixed_space_cinematic_gate.restore();Engine.time_scale=1.
+	elif _physics_cinematic_clock_enabled():Engine.time_scale=1. if paused else minf(cinematic_factor,campaign_powerups.time_factor())
 	world.freeze_wildlife_impacts(paused)
 	if paused and is_instance_valid(terrain_fx):terrain_fx.stop()
 	_park_light_cartons(paused)

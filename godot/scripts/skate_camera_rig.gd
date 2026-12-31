@@ -20,6 +20,7 @@ const HANDHELD_OVERSIZE_HEADING_SPEED:=1.6
 const HANDHELD_SPHERE_M:=.22
 const HANDHELD_MARGIN_M:=.32
 const HANDHELD_FLAG:=&"skate_handheld_review"
+const READY_FLAG:=&"skate_ready_operator_review"
 var active:=false
 var first_step:=true
 var emergency_cuts:=0
@@ -40,19 +41,25 @@ var handheld_roll:=0.0
 var handheld_focus:=Vector3.ZERO
 var handheld_range_m:=HANDHELD_DISTANCE_M
 var handheld_ordinary_range_m:=HANDHELD_CLOSE_DISTANCE_M
+var ready_primed:=false
 
 static func handheld_enabled()->bool:
 	return ExperimentalFeatures.runtime_requested(HANDHELD_FLAG)
+
+static func ready_enabled()->bool:
+	return handheld_enabled() and ExperimentalFeatures.runtime_requested(READY_FLAG)
 
 static func comfort(cam:Camera3D)->bool:
 	var settings:=cam.get_node_or_null("/root/PlayerSettings")
 	return is_instance_valid(settings) and bool(settings.values.get("reduce_motion",false))
 
 func reset()->void:
+	ready_primed=false
 	active=false;first_step=true;motion=Vector3.ZERO;sway=0.0;last.clear();safety_count=0;emergency_cuts=0
 	handheld_initialized=false;handheld_age=0.0;handheld_roll=0.0;handheld_range_m=HANDHELD_DISTANCE_M
 
 func resume(cam:Camera3D)->void:
+	ready_primed=false
 	position=cam.global_position;motion=Vector3.ZERO
 	focal=position-cam.global_basis.z*DISTANCE_M
 	active=true;first_step=true
@@ -332,11 +339,45 @@ func handheld_oversize_arc(p:Vector3,old:Vector3,wanted:Vector3,minimum:float,dt
 	var offset:=Vector2.from_angle(angle)*maxf(next.length(),allowed_radius)
 	return Vector3(p.x+offset.x,wanted.y,p.z+offset.y)
 
-func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,provider:Callable,comfort:bool,subject_radius:float)->void:
+# The first READY frame already seats the same physical operator that
+# follows the run; no high/wide launch pose is fed into the spring.
+# Actual aim changes only the camera heading, never simulated tire velocity.
+func step_ready_handheld(cam:Camera3D,p:Vector3,aim:Vector3,dt:float,terrain:Node3D,provider:Callable,comfort:bool,subject_radius:float,initial_scene:bool)->void:
+	var heading:=GroundEyeCamera.planar(aim)
+	var old_eye:=cam.global_position
+	if not handheld_initialized:
+		forward=heading
+		handheld_ordinary_range_m=HANDHELD_STANDOFF_DISTANCE_M if ExperimentalFeatures.runtime_requested(HANDHELD_STANDOFF_FLAG) else HANDHELD_CLOSE_DISTANCE_M
+		if initial_scene:
+			var range_m:=handheld_ordinary_range_m
+			if subject_radius>HANDHELD_OVERSIZE_RADIUS_M:
+				range_m=handheld_fit_range(cam,terrain,provider,p,subject_radius,Vector3.ZERO)
+			var eye:=handheld_mount(cam,terrain,provider,p,heading,0.,0.,range_m)
+			if not handheld_clear(cam,terrain,provider,eye,p) or not visible(cam,terrain,provider,p,eye):
+				var found:=handheld_find(cam,terrain,provider,p,heading,eye,range_m)
+				if found.clear:eye=found.position
+			if handheld_clear(cam,terrain,provider,eye,p) and visible(cam,terrain,provider,p,eye):
+				# This is scene initialization, before the first actual READY
+				# view; returning from a user-selected camera keeps swept easing.
+				cam.global_position=eye
+				cam.look_at(p,Vector3.UP)
+	ready_primed=true
+	step_handheld(cam,p,Vector3.ZERO,dt,terrain,provider,comfort,subject_radius,heading)
+	var old_angle:=atan2(old_eye.z-p.z,old_eye.x-p.x)
+	var actual_angle:=atan2(cam.global_position.z-p.z,cam.global_position.x-p.x)
+	var target_eye:=handheld_mount(cam,terrain,provider,p,heading,0.,0.,handheld_range_m if subject_radius>HANDHELD_OVERSIZE_RADIUS_M else handheld_ordinary_range_m)
+	last["ready_primed"]=true
+	last["ready_actual_azimuth_deg"]=rad_to_deg(actual_angle)
+	last["ready_target_azimuth_deg"]=rad_to_deg(atan2(target_eye.z-p.z,target_eye.x-p.x))
+	last["ready_angular_speed_deg_s"]=0. if initial_scene else rad_to_deg(wrapf(actual_angle-old_angle,-PI,PI))/maxf(dt,.001)
+	last["ready_ordinary_nominal_standoff_m"]=handheld_ordinary_range_m
+
+func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,provider:Callable,comfort:bool,subject_radius:float,ready_heading:Vector3=Vector3.ZERO)->void:
 	var dt:=clampf(dt0,.001,.12)
 	var flat_v:=Vector3(v.x,0.0,v.z)
 	var oversized:=subject_radius>HANDHELD_OVERSIZE_RADIUS_M
-	var heading:=GroundEyeCamera.planar(flat_v) if flat_v.length()>(HANDHELD_OVERSIZE_HEADING_SPEED if oversized else .8) else forward
+	var ready_mode:=ready_heading.length_squared()>.5
+	var heading:=GroundEyeCamera.planar(ready_heading) if ready_mode else (GroundEyeCamera.planar(flat_v) if flat_v.length()>(HANDHELD_OVERSIZE_HEADING_SPEED if oversized else .8) else forward)
 	if not handheld_initialized:
 		if not active:position=cam.global_position;motion=Vector3.ZERO
 		forward=heading
@@ -381,8 +422,10 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 	var candidate:=Vector3(x.x,position.y,z.x)
 	motion.x=x.y;motion.z=z.y
 	var oversize_arc_active:=false
-	var minimum_view_range:=maxf(subject_radius*2.15,range_m*.92) if oversized else 0.
-	if oversized:
+	# READY aim turns may not cut a chord through any size of tire.
+	var constrain_arc:=oversized or ready_mode
+	var minimum_view_range:=maxf(subject_radius*2.15,range_m*.92) if constrain_arc else 0.
+	if constrain_arc:
 		var arc:=handheld_oversize_arc(p,old_pos,candidate,minimum_view_range,dt,flat_v.length())
 		oversize_arc_active=arc.distance_squared_to(candidate)>.000001
 		if oversize_arc_active:
@@ -396,7 +439,7 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 	var y:=spring(position.y+feed,motion.y,floor_y+HANDHELD_EYE_M+bob,7.0 if comfort else 5.4,dt)
 	candidate.y=maxf(y.x,handheld_floor(cam,terrain,provider,candidate,p))
 	motion.y=y.y if candidate.y==y.x else maxf(0.0,y.y)
-	var strategy:="handheld_oversize_arc" if oversize_arc_active else "handheld_spring"
+	var strategy:=("handheld_ready_arc" if ready_mode else "handheld_oversize_arc") if oversize_arc_active else "handheld_spring"
 	var safety:=false
 	var path:=handheld_path(cam,terrain,provider,p,old_pos,candidate)
 	if path.clear:
@@ -410,7 +453,7 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 			if alternative.clear:
 				var bound:=maxf(.14,(flat_v.length()+6.0)*dt)
 				var approach:=old_pos.move_toward(alternative.position,bound)
-				if oversized:approach=handheld_oversize_arc(p,old_pos,approach,minimum_view_range,dt,flat_v.length())
+				if constrain_arc:approach=handheld_oversize_arc(p,old_pos,approach,minimum_view_range,dt,flat_v.length())
 				approach.y=maxf(approach.y,handheld_floor(cam,terrain,provider,approach,p))
 				var sidestep:=handheld_path(cam,terrain,provider,p,old_pos,approach)
 				if sidestep.clear and not sidestep.limited and (not visible(cam,terrain,provider,p,candidate) or visible(cam,terrain,provider,p,sidestep.position)):

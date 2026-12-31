@@ -20,8 +20,11 @@ var wildlife_witnesses:Dictionary={}
 func wildlife_contact_witness(target:Node)->Dictionary:
 	if not is_instance_valid(target):return {}
 	var witness:Dictionary=wildlife_witnesses.get(target.get_instance_id(),{})
-	if witness.is_empty() or Engine.get_physics_frames()-int(witness.frame)>3:return {}
+	if witness.is_empty() or _contact_clock_frame()-int(witness.frame)>3:return {}
 	return witness.duplicate()
+
+func _contact_clock_frame()->int:
+	return int(get_meta("irish_fixed_space_active_step",Engine.get_physics_frames()))
 
 func _integrate_forces(state:PhysicsDirectBodyState3D) -> void:
 	var contacts:Array[Dictionary]=[]
@@ -29,7 +32,7 @@ func _integrate_forces(state:PhysicsDirectBodyState3D) -> void:
 	fitting_contact_tick+=1
 	for key in fitting_contact_manifolds.keys():
 		if fitting_contact_tick-int(fitting_contact_manifolds[key].tick)>2:fitting_contact_manifolds.erase(key)
-	var frame:=Engine.get_physics_frames()
+	var frame:=_contact_clock_frame()
 	for id in wildlife_witnesses.keys():
 		if frame-int(wildlife_witnesses[id].frame)>3:wildlife_witnesses.erase(id)
 	var center:=state.transform.origin

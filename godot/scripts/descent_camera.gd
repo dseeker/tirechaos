@@ -305,7 +305,11 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 		if shot==Shot.GOPRO:
 			gopro_cooldown=5.0
 			gopro_anchored=false
-		if desired==Shot.SKATE and initialized:skate.resume(self)
+		if desired==Shot.SKATE and initialized:
+			if SkateCameraRig.ready_enabled() and shot==Shot.LAUNCH and skate.ready_primed:
+				# Retain the same operator spring/heading/pitch across release.
+				skate.ready_primed=false
+			else:skate.resume(self)
 		shot=desired
 		shot_age=0.0
 	if shot==Shot.SKATE and running:
@@ -319,6 +323,22 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 		# re-aim would defeat its ground composition after the lens update.
 		if SkateCameraRig.handheld_enabled():skate.refresh_handheld_frame(self,p)
 		else:ensure_framed(p)
+		initialized=true
+		return
+	if not running and career_scale_framing and shot==Shot.LAUNCH and manual in [Shot.DIRECTOR,Shot.SKATE] and SkateCameraRig.ready_enabled():
+		# READY has the final grounded operator and same wide glass from the
+		# first view. On a manual camera return, do not snap the eye.
+		near=.08
+		if not initialized:apply_cinematic_lens(0.,world,SkateCameraRig.FOCAL_MM,9.0,p,true,"SKATE_READY",true)
+		skate.step_ready_handheld(self,p,forward,real_dt,world,Callable(),reduce_motion,subject_radius,not initialized)
+		focal=skate.focal
+		apply_cinematic_lens(real_dt,world,SkateCameraRig.FOCAL_MM,9.0,p,true,"SKATE_READY",not initialized)
+		skate.refresh_handheld_frame(self,p)
+		var pose:Dictionary={"position":global_position,"strategy":skate.last.get("strategy","ready_handheld"),"exception":skate.last.get("safety",false),"clear":skate.last.get("subject_los",false)}
+		ground_eye_last=GroundEyeCamera.telemetry(world,global_position,p,pose)
+		for key in ["ready_primed","ready_actual_azimuth_deg","ready_target_azimuth_deg","ready_angular_speed_deg_s","ready_ordinary_nominal_standoff_m"]:
+			ground_eye_last[key]=skate.last.get(key)
+		ground_eye_last["ready_target_pending"]=false
 		initialized=true
 		return
 	if skate.active:skate.reset()

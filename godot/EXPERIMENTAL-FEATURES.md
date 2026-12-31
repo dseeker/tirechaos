@@ -120,3 +120,10 @@ These source reviews default OFF. They have not been approved for publication. E
 - `--irish-field-material-review` / negative: optional metric real-source field material, requires base whole-map meadow art and at least one independently effective field plan.
 - `--irish-dingle-skyline` / negative: exact source-derived visual-only apron; requires Rolling Meadows. Source provenance in the included asset manifest.
 - Each remains default OFF, explicit OFF wins and user save is preserved. No public activation.
+
+### Held cinema/Skate controller reviews
+
+- `--impact-fixed-space-gate-review` / negative: native actual Jolt solver/playback fixed-step clock without global time scale changes.
+- `--irish-fixed-camera-presentation-review` / negative: one actual canonical unscaled 120Hz camera owner and independent interpolated physical render camera; requires fixed-space gate.
+- `--skate-ready-operator-review` / negative: same crouched camera before and during actual launch with lag; requires handheld Skate. No physics or scoring change.
+- All remain default OFF; native actual combined qualification and independent cinematic editorial review pending. Older exact RED preserved.

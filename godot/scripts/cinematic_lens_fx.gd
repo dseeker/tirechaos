@@ -224,6 +224,7 @@ func refresh(dt:float, profile:String, enabled:bool=true, intensity:float=1.0, c
 	_set_source(cam,world,terrain)
 	var mm:=24.0
 	if cam is DescentCamera:mm=cam.lens.focal_mm
+	elif is_instance_valid(cam) and cam.has_meta("irish_fixed_render_focal_mm"):mm=float(cam.get_meta("irish_fixed_render_focal_mm"))
 	elif is_instance_valid(cam):mm=12.0/tan(deg_to_rad(maxf(2.0,cam.fov)*.5))
 	var optics:=response(mm,intensity,quality_tier,compatibility,profile)
 	target_distortion=optics.x
