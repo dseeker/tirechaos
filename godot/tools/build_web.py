@@ -26,6 +26,7 @@ EXACT_DATA_TEXTURES = (
     "assets/career_tires/source_art/rubber_class_photo_residual.png",
     "assets/elevation/everest/everest_survey_relief.png",
 )
+EXACT_AFTERNOON_HDR = "assets/skies/rustig_koppie_puresky.hdr"
 EXACT_ALPHA_SPRITES = (
     "assets/surface_fx/contact_atlas.png",
     "assets/impact_fx/contact_chips.png",
@@ -139,8 +140,26 @@ def configure_texture_imports(stage: Path):
     for path in exact_sidecars | alpha_sidecars:
         if not path.is_file() or not path.with_suffix("").is_file():
             raise RuntimeError(f"Missing exact shader data / import policy: {path}")
+    afternoon = stage / (EXACT_AFTERNOON_HDR + ".import")
+    if not afternoon.is_file() or not afternoon.with_suffix("").is_file():
+        raise RuntimeError(f"Missing exact CC0 afternoon HDR source: {afternoon}")
     for path in (stage/"assets").rglob("*.import"):
-        adjust_import(path, exact_data=path in exact_sidecars, exact_alpha=path in alpha_sidecars)
+        if path == afternoon:
+            # Keep the optional clear sky original 2048×1024 linear RGBE
+            # source; no resize, gamma reinterpretation or lossy compression.
+            s = path.read_text()
+            expected = {"compress/mode": "0", "mipmaps/generate": "false",
+                        "process/size_limit": "0", "process/hdr_as_srgb": "false",
+                        "process/hdr_clamp_exposure": "false"}
+            for key, value in expected.items():
+                if len(re.findall(rf"(?m)^{re.escape(key)}={re.escape(value)}$", s)) != 1:
+                    raise RuntimeError(f"Invalid exact afternoon source import {key}: {path}")
+            s, count = re.subn(r"(?m)^detect_3d/compress_to=.*$", "detect_3d/compress_to=0", s)
+            if count != 1:
+                raise RuntimeError(f"Missing or ambiguous afternoon detect policy: {path}")
+            path.write_text(s)
+        else:
+            adjust_import(path, exact_data=path in exact_sidecars, exact_alpha=path in alpha_sidecars)
 
 def build(stage: Path, output: Path, godot: str, reuse: bool, world_preview: bool = False):
     if stage == ROOT.resolve() or ROOT.resolve() in stage.parents:

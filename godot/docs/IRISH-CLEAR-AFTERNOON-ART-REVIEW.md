@@ -13,3 +13,5 @@ On 425 source terrain posts the existing 43° solar angle occluded zero posts in
 No painted cloud shadows, new fog filter or saturation boost. No additional quality fallback. The existing actual ClayJohn compute clouds and atmosphere pilot remain independent; a consistent world-anchored volumetric cloud shadow receiver is future work.
 
 Actual matched native and exported Web image comparisons are required before acceptance. Physical Windows GPU and user interpretation remain separate.
+
+Web export explicitly preserves the optional candidate 2048×1024 linear RGBE import (lossless, no resize, same HDR exposure/no-mips semantics, only stage auto-compression disabled). The pre-existing default Web textures and original strict pack budget are not changed. Actual exported browser output remains a separate qualification.
