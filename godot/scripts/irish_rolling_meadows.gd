@@ -35,14 +35,17 @@ static func pond_distance(p:Vector2,site:Dictionary)->float:
 	return rel.length()/(1.+.07*sin(angle*3.+float(site.level)*.041)+.04*cos(angle*5.-.8))
 static func pond_ground(original:float,p:Vector2,site:Dictionary)->float:
 	var center:Vector2=site.center;var radii:Vector2=site.radii
-	if absf(p.x-center.x)>radii.x*2.7 or absf(p.y-center.y)>radii.y*2.7:return original
+	if absf(p.x-center.x)>radii.x*3.65 or absf(p.y-center.y)>radii.y*3.65:return original
 	var d:=pond_distance(p,site)
-	if d>=2.2:return original
+	if d>=3.2:return original
 	var level:float=site.level
 	# Shallow physical basin, no invisible walls. Smooth shoulders blend
-	# across a full pond width, leaving a broad fordable edge.
+	# across wider rolling wetland shoulders, leaving a broad fordable edge.
+	# Actual v1 profile reads showed a −0.930 grade near the far pond's
+	# former 1.1–2.2-radii blend. Broaden only the dry shoulder; water bed
+	# and shoreline inside d<=1.1 remain exactly the same.
 	var bed:=level-.25*(1.-smoothstep(.0,1.0,d))+.45*smoothstep(1.0,1.5,d)
-	return lerpf(bed,original,smoothstep(1.1,2.2,d))
+	return lerpf(bed,original,smoothstep(1.15,3.2,d))
 static func river_center(x:float)->float:
 	return 67.+22.*sin(x*.011+.7)+15.*sin(x*.024+.5)
 static func river_width(x:float)->float:
