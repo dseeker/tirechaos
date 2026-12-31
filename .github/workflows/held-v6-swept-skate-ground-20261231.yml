@@ -1,0 +1,187 @@
+name: Held exact V6 swept Skate ground trajectory
+on:
+  push:
+    branches:
+      - godot/future-v6-swept-skate-ground-20261231
+permissions:
+  contents: read
+concurrency:
+  group: held-v6-swept-skate-ground-20261231
+  cancel-in-progress: false
+env:
+  BASE_SOURCE: 4c4011f28681513e98b9b3062871584830183198
+  BASE_TREE: 65e819139513c817939061316a27c1c482f5370c
+  SOURCE: 1383821c557da41e90e337fd7784981572534688
+  SOURCE_TREE: b99425582576ba5690a685eeb0af94a106826cdd
+  QA_SOURCE: fd3b8bc2049fdcc96e1537d35f358ac6a2870937
+  QA_TREE: c6527dc9d91337d178d32f8e04642188f98b5076
+  QA_WORKFLOW: .github/workflows/held-v6-swept-skate-ground-20261231.yml
+  RIG_BLOB: 0b0380e4f87dde6cd25972da2fa7d29283638e8b
+  REGISTRY_BLOB: 392ecdaa4c46e880750abe4253c539d456b9f6e6
+  DRIVER_BLOB: 010e9ec7cda493d3bc3d809072b5db1520ee8356
+  POLICY_BLOB: d8332b457570e899f5ad091a505fd53c361edd1a
+  VERIFY_BLOB: 1575f1ceb95c36acc97f395de2fda7b67a3b482e
+  BASE_FLAGS_SHA: 52b5c7e8cf4f438cc7c234af5daaae5b0d70c53a9941d9e7a82993194a1f3e31
+jobs:
+  route:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v6-swept-skate-ground-20261231'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [stock, negative, positive]
+        fps: [30, 120]
+    env:
+      ARM: ${{ matrix.arm }}
+      FPS: ${{ matrix.fps }}
+    steps:
+      - name: Immutable route capture location
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/swept-skate-$GITHUB_RUN_ID"
+          D="$RAW/$ARM/fps$FPS"
+          mkdir -p "$D"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          echo "D=$D" >> "$GITHUB_ENV"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nhead=%s\nrun=%s\narm=%s\nfps=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$ARM" "$FPS" > "$D/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact source and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-v6-swept-skate-ground-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse HEAD~3)" = "$BASE_SOURCE"
+          test "$(git rev-parse "$BASE_SOURCE^{tree}")" = "$BASE_TREE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          diff -u <(printf '%s\n' godot/scripts/skate_camera_rig.gd godot/scripts/experimental_features.gd | sort) <(git diff --name-only "$BASE_SOURCE" "$SOURCE" | sort)
+          diff -u <(printf '%s\n' godot/tests/irish_v6_swept_bypass_qa.gd godot/tests/irish_v6_swept_full_source_policy.gd godot/tools/verify_irish_v6_swept_bypass.py | sort) <(git diff --name-only "$SOURCE" "$QA_SOURCE" | sort)
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/scripts/skate_camera_rig.gd)" = "$RIG_BLOB"
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = "$REGISTRY_BLOB"
+          test "$(git hash-object godot/tests/irish_v6_swept_bypass_qa.gd)" = "$DRIVER_BLOB"
+          test "$(git hash-object godot/tests/irish_v6_swept_full_source_policy.gd)" = "$POLICY_BLOB"
+          test "$(git hash-object godot/tools/verify_irish_v6_swept_bypass.py)" = "$VERIFY_BLOB"
+          test -z "$(git diff --name-only HEAD)"
+      - name: Pinned Godot installation and full actual parser
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh > "$D/install.log" 2>&1
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$D/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version | tee "$D/godot-version.txt"
+          grep -Fxq '4.8.stable.official.6b1d9928d' "$D/godot-version.txt"
+          if timeout --signal=TERM --kill-after=10 650 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$D/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$D/import.exit"; test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$D/import.log"
+          for fixture in irish_v6_swept_bypass_qa irish_v6_swept_full_source_policy;do
+            if timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://tests/$fixture.gd" > "$D/$fixture.parser.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$D/$fixture.parser.exit";test "$rc" = 0
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$D/$fixture.parser.log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_v6_swept_bypass.py
+      - name: Actual ordinary child +25 READY aim and natural 1200-step run
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/irish-combined-camera-qa-$ARM-$FPS"
+          mkdir -p "$P/data" "$P/config" "$P/cache"
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-starter-hard-clearance --irish-rolling-meadows --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-natural-banks --irish-meadow-render-lod-review --irish-meadow-water-art --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-distance-habitat-review --irish-starter-source-props --irish-starter-flat-cartons --irish-starter-ramp-shoulders --irish-far-geomorphology --irish-broad-field-habitat --irish-pasture-render-detail --no-irish-meadow-afternoon-review --irish-meadow-pool-riffle --irish-meadow-wetbed-review --irish-wildlife-pockets --irish-opengrass-renderer --skate-standoff-review --irish-opw-field-relief --irish-dense-habitat-corridors --irish-physical-woodland-corridors --no-impact-physics-clock-review --irish-lower-brook-meander --irish-meadow-water-optics-review --irish-opengrass-art-calibration --irish-opengrass-contact-calibration --irish-ramp-earth-skin-review --irish-mapped-field-pattern-review --irish-field-material-review --irish-dingle-skyline --irish-clear-distance-fog-review --no-irish-field-patchwork-review --impact-fixed-space-gate-review --irish-fixed-camera-presentation-review --skate-ready-operator-review --irish-glacial-meadow-relief --irish-meadow-water-turbidity-review --irish-opengrass-photoleaf-review --irish-meadow-living-fauna-review --first-career-close-pair-review --irish-mapped-hedge-canopy-review)
+          printf '%s\n' "${flags[@]}" > "$D/full-base-flags.txt"
+          printf '%s  %s\n' "$BASE_FLAGS_SHA" "$D/full-base-flags.txt" | sha256sum -c -
+          case "$ARM" in
+            stock) ;;
+            negative) flags+=(--no-skate-swept-sidestep-review) ;;
+            positive) flags+=(--skate-swept-sidestep-review) ;;
+            *) exit 2 ;;
+          esac
+          printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+          if IRISH_COMBINED_CAMERA_ISOLATED=1 XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 850 "$GODOT_CI_BIN/godot" --headless --path godot --audio-driver Dummy --resolution 1280x720 --fixed-fps "$FPS" --script res://tests/irish_v6_swept_bypass_qa.gd -- "${flags[@]}" --combined-ready-arm=positive --combined-case=auto --combined-heading=25 --combined-fps="$FPS" --swept-bypass-arm="$ARM" --swept-source-sha="$SOURCE" --trace="$D/trace.jsonl" --trace-stride=1 > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$D/exit"
+          # Preserve the actual driver's original RED on controls; independent
+          # aggregate judges the six immutable raw receipts, never a fake pass.
+          test -s "$D/run.log"
+          grep -q '^IRISH_COMBINED_CAMERA_ROUTE ' "$D/run.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$D/run.log"
+          test "$rc" = 0 || test "$rc" = 1
+      - name: Final exact source and original raw sidecars
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$D/final-status.txt"
+          git diff --binary HEAD -- > "$D/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$D/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test ! -s "$D/final-tracked.patch";test ! -s "$D/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: swept-raw-${{ matrix.arm }}-${{ matrix.fps }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  aggregate:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-v6-swept-skate-ground-20261231'
+    needs: route
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact aggregate source and verifier
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tools/verify_irish_v6_swept_bypass.py)" = "$VERIFY_BLOB"
+          mkdir -p "$RUNNER_TEMP/swept-aggregate"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: swept-raw-*
+          path: ${{ runner.temp }}/swept-aggregate
+          merge-multiple: true
+      - name: Independent strict six-arm actual source, physical and camera review
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/swept-aggregate"
+          if python3 godot/tools/verify_irish_v6_swept_bypass.py "$ROOT" "$SOURCE" > "$ROOT/verification.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$ROOT/verification.exit"
+          cat "$ROOT/verification.log"
+          test "$rc" = 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: swept-actual-strict-aggregate
+          path: |
+            ${{ runner.temp }}/swept-aggregate/verification.*
+            ${{ runner.temp }}/swept-aggregate/swept-bypass-verification.json
+          if-no-files-found: error
+          retention-days: 10
