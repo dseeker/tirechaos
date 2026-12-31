@@ -1,0 +1,504 @@
+name: Held Irish actual submerged water optics native and Web
+on:
+  push:
+    branches:
+      - godot/future-irish-real-water-optics-qa
+permissions:
+  contents: read
+concurrency:
+  group: held-irish-real-water-optics
+  cancel-in-progress: false
+env:
+  SOURCE: 6f839fa57361ff7265d92af6e0c2d5da733e4677
+  SOURCE_TREE: d8a11e4e2002fe0fb646f02fc58a64d34dc213ad
+  QA_SOURCE: e2ae331ee130c3b525cc47e6eddd1a3f164e0337
+  QA_TREE: 162104eaff0e0a0323129be38b5dabfa367a0b24
+  QA_WORKFLOW: .github/workflows/held-irish-real-water-optics-qa.yml
+jobs:
+  native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-real-water-optics-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Initialize exact held evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-irish-real-water-optics-$GITHUB_RUN_ID"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact source and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-real-water-optics-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$SOURCE^")" = b4e8191bb84c956b51c0b7fb8e20f8d882f215f5
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_meadow_water_optics_qa.gd godot/tools/verify_irish_meadow_water_optics.py godot/scripts/web_status.gd godot/tools/test_irish_meadow_water_optics_web.py godot/tests/irish_optical_buffer_fixture.gd godot/tools/test_optical_buffer_fixture_web.py godot/tools/verify_optical_buffer_fixture.py | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/tests/irish_meadow_water_optics_qa.gd)" = 5c9586595ca899a6ebbd7758785aade2ca8dc79c
+          test "$(git hash-object godot/tools/verify_irish_meadow_water_optics.py)" = 7922e8047e3d19d3df6331a325eca4353cfdbabe
+          test "$(git hash-object godot/scripts/web_status.gd)" = 02f32471d252b62828aa87b6e80f6594519beb97
+          test "$(git hash-object godot/tools/test_irish_meadow_water_optics_web.py)" = e1946e37d53c91f2f4111d4b30577ce65e6c8529
+          test "$(git hash-object godot/tests/irish_optical_buffer_fixture.gd)" = d8e6d5d3c715a596c8c0763f2b6f88404112409a
+          test "$(git hash-object godot/tools/test_optical_buffer_fixture_web.py)" = 3cb5593cade6181818e8e4ebaf6a11d0b853f4da
+          test "$(git hash-object godot/tools/verify_optical_buffer_fixture.py)" = ca9d222331489b748ab79eb6c9723b3081e6c26b
+          test "$(git hash-object godot/scripts/mountain_world.gd)" = 6b02765c993bac61d6bda3199f6f22bb6745c093
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = a9f737b4a96796a7f63a98ddea23d186f27f2ae9
+          test "$(git hash-object godot/shaders/irish_meadow_brook_optical.gdshader)" = 2e37d7da5a6d0bed60c89398499fa39fd3d82d5e
+          test "$(git hash-object godot/shaders/irish_meadow_pond_optical.gdshader)" = fb927f16d43510b7b465058aa7250604e388c2a3
+          test "$(git hash-object godot/shaders/irish_meadow_pond_optical_web.gdshader)" = 8467b776e46a139f4f35f7e1d811068a17bc52cd
+          test "$(git hash-object godot/shaders/irish_meadow_water_optics.gdshaderinc)" = ea4759ab0ac76f55b9fb8bc9c1a43fb5e9735085
+          test "$(git hash-object godot/shaders/irish_meadow_brook.gdshader)" = 4e2a5025b7db70985f448b990c48b26d3f46933b
+          test "$(git hash-object godot/shaders/lake.gdshader)" = 780d2e1e7b6c41e5bb16d340370e48dc354329a2
+          test "$(git hash-object godot/shaders/lake_web.gdshader)" = 96f486357f7a2feb84a22c11efa8da38425e3645
+          test "$(git hash-object godot/scripts/regional_landcover_art.gd)" = f8ba46247fa600a861d668d04d22162a7c6cafcb
+          test "$(git hash-object godot/shaders/irish_meadow_wetbed.gdshaderinc)" = 0f5cf3e3f7dc62a713e27062d94e7f8f80dabf65
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Native X11 and independent CPU Vulkan device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/plush-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/packages.txt"
+      - name: Clean exact full source import and QA parsers
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          for f in tests/irish_meadow_water_optics_qa.gd scripts/web_status.gd;do
+            log="$RAW/parser-$(basename "$f").log"
+            if timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://$f" > "$log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" >> "$RAW/parser-exit.txt";test "$rc" = 0
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_meadow_water_optics.py godot/tools/test_irish_meadow_water_optics_web.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual original Free Exploration source water route headless and strict physics
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          failed=0
+          for arm in stock positive negative;do
+            P="$RUNNER_TEMP/wetbed-headless-$arm";D="$RAW/headless/$arm";mkdir -p "$P/data" "$P/config" "$P/cache" "$D"
+            flags=(--v04-world-preview --irish-rolling-meadows --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-living-meadow --skate-handheld-review --irish-meadow-water-art --irish-meadow-render-lod-review --irish-meadow-distance-habitat-review --irish-meadow-natural-banks --irish-meadow-pool-riffle --irish-meadow-wetbed-review --no-irish-meadow-afternoon-review --no-impact-physics-clock-review)
+            case "$arm" in
+              positive) flags+=(--irish-meadow-water-optics-review);;
+              negative) flags+=(--irish-meadow-water-optics-review --no-irish-meadow-water-optics-review);;
+            esac
+            printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+            if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 260 "$GODOT_CI_BIN/godot" --headless --path godot --audio-driver Dummy --fixed-fps 120 --script res://tests/irish_meadow_water_optics_qa.gd -- "${flags[@]}" --capture-dir="$D" --source-sha="$SOURCE" --optics-arm="$arm" > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$D/exit"
+            if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:|^FAIL ' "$D/run.log";then failed=1;fi
+          done
+          test "$failed" = 0
+      - name: Actual fixed prelaunch water and real source-bed diagnostic frames
+        timeout-minutes: 62
+        shell: bash
+        run: |
+          set -euo pipefail
+          failed=0
+          for arm in stock positive negative;do
+            P="$RUNNER_TEMP/wetbed-native-$arm";D="$RAW/native/$arm";mkdir -p "$P/data" "$P/config" "$P/cache" "$D"
+            flags=(--v04-world-preview --irish-rolling-meadows --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-living-meadow --skate-handheld-review --irish-meadow-water-art --irish-meadow-render-lod-review --irish-meadow-distance-habitat-review --irish-meadow-natural-banks --irish-meadow-pool-riffle --irish-meadow-wetbed-review --no-irish-meadow-afternoon-review --no-impact-physics-clock-review)
+            case "$arm" in
+              positive) flags+=(--irish-meadow-water-optics-review);;
+              negative) flags+=(--irish-meadow-water-optics-review --no-irish-meadow-water-optics-review);;
+            esac
+            printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+            if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 1160 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$D/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/irish_meadow_water_optics_qa.gd -- "${flags[@]}" --capture-dir="$D" --source-sha="$SOURCE" --optics-arm="$arm" > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$D/exit"
+            if [[ "$rc" != 0 ]] || ! grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$D/run.log" || grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:|^FAIL ' "$D/run.log";then failed=1;fi
+          done
+          test "$failed" = 0
+      - name: Independent actual underwater source correlation and exact physical route
+        if: always()
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 godot/tools/verify_irish_meadow_water_optics.py "$RAW" "$SOURCE" 2>&1 | tee "$RAW/independent.log"
+      - name: Final exact tracked source, even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-real-water-optics-native-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  web:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-real-water-optics-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    steps:
+      - name: Initialize exact held evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-irish-real-water-optics-$GITHUB_RUN_ID"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact source and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-real-water-optics-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$SOURCE^")" = b4e8191bb84c956b51c0b7fb8e20f8d882f215f5
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_meadow_water_optics_qa.gd godot/tools/verify_irish_meadow_water_optics.py godot/scripts/web_status.gd godot/tools/test_irish_meadow_water_optics_web.py godot/tests/irish_optical_buffer_fixture.gd godot/tools/test_optical_buffer_fixture_web.py godot/tools/verify_optical_buffer_fixture.py | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/tests/irish_meadow_water_optics_qa.gd)" = 5c9586595ca899a6ebbd7758785aade2ca8dc79c
+          test "$(git hash-object godot/tools/verify_irish_meadow_water_optics.py)" = 7922e8047e3d19d3df6331a325eca4353cfdbabe
+          test "$(git hash-object godot/scripts/web_status.gd)" = 02f32471d252b62828aa87b6e80f6594519beb97
+          test "$(git hash-object godot/tools/test_irish_meadow_water_optics_web.py)" = e1946e37d53c91f2f4111d4b30577ce65e6c8529
+          test "$(git hash-object godot/tests/irish_optical_buffer_fixture.gd)" = d8e6d5d3c715a596c8c0763f2b6f88404112409a
+          test "$(git hash-object godot/tools/test_optical_buffer_fixture_web.py)" = 3cb5593cade6181818e8e4ebaf6a11d0b853f4da
+          test "$(git hash-object godot/tools/verify_optical_buffer_fixture.py)" = ca9d222331489b748ab79eb6c9723b3081e6c26b
+          test "$(git hash-object godot/scripts/mountain_world.gd)" = 6b02765c993bac61d6bda3199f6f22bb6745c093
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = a9f737b4a96796a7f63a98ddea23d186f27f2ae9
+          test "$(git hash-object godot/shaders/irish_meadow_brook_optical.gdshader)" = 2e37d7da5a6d0bed60c89398499fa39fd3d82d5e
+          test "$(git hash-object godot/shaders/irish_meadow_pond_optical.gdshader)" = fb927f16d43510b7b465058aa7250604e388c2a3
+          test "$(git hash-object godot/shaders/irish_meadow_pond_optical_web.gdshader)" = 8467b776e46a139f4f35f7e1d811068a17bc52cd
+          test "$(git hash-object godot/shaders/irish_meadow_water_optics.gdshaderinc)" = ea4759ab0ac76f55b9fb8bc9c1a43fb5e9735085
+          test "$(git hash-object godot/shaders/irish_meadow_brook.gdshader)" = 4e2a5025b7db70985f448b990c48b26d3f46933b
+          test "$(git hash-object godot/shaders/lake.gdshader)" = 780d2e1e7b6c41e5bb16d340370e48dc354329a2
+          test "$(git hash-object godot/shaders/lake_web.gdshader)" = 96f486357f7a2feb84a22c11efa8da38425e3645
+          test "$(git hash-object godot/scripts/regional_landcover_art.gd)" = f8ba46247fa600a861d668d04d22162a7c6cafcb
+          test "$(git hash-object godot/shaders/irish_meadow_wetbed.gdshaderinc)" = 0f5cf3e3f7dc62a713e27062d94e7f8f80dabf65
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Actual exact source staged Web export
+        timeout-minutes: 25
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/wetbed-web-stage";DIST="$RUNNER_TEMP/wetbed-web-dist"
+          echo "STAGE=$STAGE" >> "$GITHUB_ENV"
+          echo "DIST=$DIST" >> "$GITHUB_ENV"
+          python3 godot/tools/build_web.py --godot "$GODOT_CI_BIN/godot" --world-preview --stage-dir "$STAGE" --output "$DIST" 2>&1 | tee "$RAW/web-build.log"
+          cp "$DIST/build-manifest.json" "$RAW/build-manifest.json"
+          test "$(stat -c%s "$DIST/index.pck")" -le 167772160
+          ! grep -aFq 'rustig_koppie_puresky.hdr-' "$DIST/index.pck"
+          test "$(git hash-object "$STAGE/assets/terrain/highland_survey/wet_mud_albedo.jpg")" = 5240afe4824538f82c29859587630114114ca495
+          test "$(git hash-object "$STAGE/assets/terrain/highland_survey/wet_mud_normal.jpg")" = dfb7f02248c318ed353cc5bece0a6c106636a2dc
+          test "$(git hash-object "$STAGE/assets/terrain/highland_survey/wet_mud_orm.jpg")" = 3e0dbe73ed77ec615cee7f469b5e6fc5c3896241
+          for suffix in albedo normal orm;do
+            f="$STAGE/assets/terrain/highland_survey/wet_mud_$suffix.jpg.import"
+            grep -Fx 'process/size_limit=0' "$f";grep -Fx 'compress/mode=0' "$f";grep -Fx 'mipmaps/generate=true' "$f"
+            cp "$f" "$RAW/wet_mud_$suffix.import"
+          done
+          sha256sum "$DIST/index.pck" "$DIST/index.wasm" "$DIST/index.js" "$DIST/index.html" > "$RAW/pack.sha256"
+          test -z "$(git diff --name-only HEAD)"
+      - name: Exact actual Web PBR import source pixels and mipmaps
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/wetbed-pbr-witness.gd" <<'GDSCRIPT'
+          extends SceneTree
+          func _initialize()->void:
+           var all:=true
+           for suffix in ["albedo","normal","orm"]:
+            var path:String="res://assets/terrain/highland_survey/wet_mud_"+suffix+".jpg"
+            var orig:=Image.load_from_file(path)
+            var tex:=load(path) as Texture2D;var im:=tex.get_image()
+            if im.is_compressed():im.decompress()
+            var good:bool=orig.get_size()==Vector2i(2048,2048) and im.get_size()==orig.get_size() and im.get_format()==orig.get_format() and im.has_mipmaps() and orig.get_data()==im.get_data().slice(0,orig.get_data().size())
+            all=all and good
+            print("ACTUAL WETBED SOURCE IMPORT EXACT ",suffix," ",good," SIZE ",im.get_size()," MIPS ",im.has_mipmaps())
+           quit(0 if all else 1)
+          GDSCRIPT
+          "$GODOT_CI_BIN/godot" --headless --path "$STAGE" --script "$RUNNER_TEMP/wetbed-pbr-witness.gd" 2>&1 | tee "$RAW/actual-pbr-readback.log"
+          for suffix in albedo normal orm;do grep -F "ACTUAL WETBED SOURCE IMPORT EXACT $suffix true SIZE (2048, 2048) MIPS true" "$RAW/actual-pbr-readback.log";done
+      - name: Install actual browser QA dependencies
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/wetbed-web-venv"
+          "$RUNNER_TEMP/wetbed-web-venv/bin/pip" install playwright==1.62.0 Pillow==11.3.0
+          if ! command -v google-chrome && ! command -v chromium;then "$RUNNER_TEMP/wetbed-web-venv/bin/python" -m playwright install chromium;fi
+          (google-chrome --version || chromium --version || true) > "$RAW/browser-version.txt"
+      - name: Actual exported browser real Free Exploration map and water route
+        timeout-minutes: 45
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RAW/browser"
+          "$RUNNER_TEMP/wetbed-web-venv/bin/python" godot/tools/test_irish_meadow_water_optics_web.py "$DIST" "$RAW/browser" 2>&1 | tee "$RAW/browser-run.log"
+          sha256sum -c "$RAW/pack.sha256"
+      - name: Final exact tracked source, even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-real-water-optics-web-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  web_capability:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-real-water-optics-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Initialize exact held evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-irish-real-water-optics-$GITHUB_RUN_ID"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact source and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-real-water-optics-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$SOURCE^")" = b4e8191bb84c956b51c0b7fb8e20f8d882f215f5
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_meadow_water_optics_qa.gd godot/tools/verify_irish_meadow_water_optics.py godot/scripts/web_status.gd godot/tools/test_irish_meadow_water_optics_web.py godot/tests/irish_optical_buffer_fixture.gd godot/tools/test_optical_buffer_fixture_web.py godot/tools/verify_optical_buffer_fixture.py | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/tests/irish_meadow_water_optics_qa.gd)" = 5c9586595ca899a6ebbd7758785aade2ca8dc79c
+          test "$(git hash-object godot/tools/verify_irish_meadow_water_optics.py)" = 7922e8047e3d19d3df6331a325eca4353cfdbabe
+          test "$(git hash-object godot/scripts/web_status.gd)" = 02f32471d252b62828aa87b6e80f6594519beb97
+          test "$(git hash-object godot/tools/test_irish_meadow_water_optics_web.py)" = e1946e37d53c91f2f4111d4b30577ce65e6c8529
+          test "$(git hash-object godot/tests/irish_optical_buffer_fixture.gd)" = d8e6d5d3c715a596c8c0763f2b6f88404112409a
+          test "$(git hash-object godot/tools/test_optical_buffer_fixture_web.py)" = 3cb5593cade6181818e8e4ebaf6a11d0b853f4da
+          test "$(git hash-object godot/tools/verify_optical_buffer_fixture.py)" = ca9d222331489b748ab79eb6c9723b3081e6c26b
+          test "$(git hash-object godot/scripts/mountain_world.gd)" = 6b02765c993bac61d6bda3199f6f22bb6745c093
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = a9f737b4a96796a7f63a98ddea23d186f27f2ae9
+          test "$(git hash-object godot/shaders/irish_meadow_brook_optical.gdshader)" = 2e37d7da5a6d0bed60c89398499fa39fd3d82d5e
+          test "$(git hash-object godot/shaders/irish_meadow_pond_optical.gdshader)" = fb927f16d43510b7b465058aa7250604e388c2a3
+          test "$(git hash-object godot/shaders/irish_meadow_pond_optical_web.gdshader)" = 8467b776e46a139f4f35f7e1d811068a17bc52cd
+          test "$(git hash-object godot/shaders/irish_meadow_water_optics.gdshaderinc)" = ea4759ab0ac76f55b9fb8bc9c1a43fb5e9735085
+          test "$(git hash-object godot/shaders/irish_meadow_brook.gdshader)" = 4e2a5025b7db70985f448b990c48b26d3f46933b
+          test "$(git hash-object godot/shaders/lake.gdshader)" = 780d2e1e7b6c41e5bb16d340370e48dc354329a2
+          test "$(git hash-object godot/shaders/lake_web.gdshader)" = 96f486357f7a2feb84a22c11efa8da38425e3645
+          test "$(git hash-object godot/scripts/regional_landcover_art.gd)" = f8ba46247fa600a861d668d04d22162a7c6cafcb
+          test "$(git hash-object godot/shaders/irish_meadow_wetbed.gdshaderinc)" = 0f5cf3e3f7dc62a713e27062d94e7f8f80dabf65
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Exact production shader capability project
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          FIX="$RUNNER_TEMP/optical-buffer";DIST="$RUNNER_TEMP/optical-buffer-dist"
+          mkdir -p "$FIX/shaders" "$FIX/assets/skies" "$FIX/assets/terrain/highland_survey" "$FIX/assets/irish_meadow_material" "$DIST"
+          printf 'FIX=%s\nOPTICAL_DIST=%s\n' "$FIX" "$DIST" >> "$GITHUB_ENV"
+          cp godot/shaders/irish_meadow_*_optical*.gdshader "$FIX/shaders/"
+          cp godot/shaders/irish_meadow_water_optics.gdshaderinc "$FIX/shaders/"
+          cp godot/tests/irish_optical_buffer_fixture.gd "$FIX/main.gd"
+          cp godot/assets/skies/sunflowers_puresky.hdr* "$FIX/assets/skies/"
+          cp godot/assets/terrain/highland_survey/wet_mud_{albedo,normal,orm}.jpg* "$FIX/assets/terrain/highland_survey/"
+          cp godot/assets/irish_meadow_material/grass001_{albedo,normal,orm}.jpg* "$FIX/assets/irish_meadow_material/"
+          cat > "$FIX/project.godot" <<'GODOT'
+          config_version=5
+          [application]
+          config/name="Actual Irish optical buffer capability"
+          run/main_scene="res://main.tscn"
+          [display]
+          window/size/viewport_width=960
+          window/size/viewport_height=540
+          window/stretch/mode="canvas_items"
+          [rendering]
+          renderer/rendering_method="gl_compatibility"
+          renderer/rendering_method.mobile="gl_compatibility"
+          GODOT
+          cat > "$FIX/main.tscn" <<'GODOT'
+          [gd_scene load_steps=2 format=3]
+          [ext_resource type="Script" path="res://main.gd" id="1"]
+          [node name="ActualOpticalBuffer" type="Node3D"]
+          script = ExtResource("1")
+          GODOT
+          cat > "$FIX/export_presets.cfg" <<'GODOT'
+          [preset.0]
+          name="Web"
+          platform="Web"
+          runnable=true
+          advanced_options=false
+          dedicated_server=false
+          custom_features=""
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_path="../optical-buffer-dist/index.html"
+          patches=PackedStringArray()
+          encryption_include_filters=""
+          encryption_exclude_filters=""
+          encrypt_pck=false
+          encrypt_directory=false
+          [preset.0.options]
+          custom_template/debug=""
+          custom_template/release=""
+          variant/extensions_support=false
+          variant/thread_support=false
+          vram_texture_compression/for_desktop=true
+          vram_texture_compression/for_mobile=false
+          html/export_icon=true
+          html/custom_html_shell=""
+          html/head_include=""
+          html/canvas_resize_policy=2
+          html/focus_canvas_on_start=true
+          html/experimental_virtual_keyboard=false
+          progressive_web_app/enabled=false
+          GODOT
+          "$GODOT_CI_BIN/godot" --headless --path "$FIX" --editor --import --quit 2>&1 | tee "$RAW/fixture-import.log"
+          "$GODOT_CI_BIN/godot" --headless --path "$FIX" --check-only --script res://main.gd 2>&1 | tee "$RAW/fixture-parser.log"
+          "$GODOT_CI_BIN/godot" --headless --path "$FIX" --export-release Web "$DIST/index.html" 2>&1 | tee "$RAW/fixture-export.log"
+          sha256sum "$DIST/index.pck" "$DIST/index.wasm" "$DIST/index.js" "$DIST/index.html" > "$RAW/fixture-pack.sha256"
+      - name: Install actual browser QA dependencies
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/wetbed-web-venv"
+          "$RUNNER_TEMP/wetbed-web-venv/bin/pip" install playwright==1.62.0 Pillow==11.3.0
+          if ! command -v google-chrome && ! command -v chromium;then "$RUNNER_TEMP/wetbed-web-venv/bin/python" -m playwright install chromium;fi
+          (google-chrome --version || chromium --version || true) > "$RAW/browser-version.txt"
+      - name: Real WebGL2 screen and depth buffer capability
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RAW/browser"
+          "$RUNNER_TEMP/wetbed-web-venv/bin/python" godot/tools/test_optical_buffer_fixture_web.py "$OPTICAL_DIST" "$RAW/browser" 2>&1 | tee "$RAW/browser-run.log"
+          "$RUNNER_TEMP/wetbed-web-venv/bin/python" godot/tools/verify_optical_buffer_fixture.py "$RAW/browser" 2>&1 | tee "$RAW/independent.log"
+          sha256sum -c "$RAW/fixture-pack.sha256"
+      - name: Final exact tracked source, even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-real-water-optics-web_capability-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
