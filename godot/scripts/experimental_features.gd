@@ -51,6 +51,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"ring_compact_loft_hud","Ring Toss • compact loft controls","Reflow existing manual Ring Toss loft controls below the power meter at narrow logical widths; stock controls and score retained.",false,Support.ANY,["--ring-compact-loft-hud"],["--no-ring-compact-loft-hud"]),
 			Definition.new(&"irish_opening_habitat_review","Ireland • whole-map meadow habitat","Source-green metric PBR ground, terrain-responsive moisture and actual exposed soil. Existing geometry, surface physics and scoring unchanged; restart to change.",false,Support.ANY,["--irish-opening-habitat-review","--irish-meadow-habitat-art"],["--no-irish-opening-habitat-review","--no-irish-meadow-habitat-art"],[],["res://assets/irish_meadow_material/grass001_albedo.jpg","res://assets/irish_meadow_material/grass001_normal.jpg","res://assets/irish_meadow_material/grass001_orm.jpg"]),
 			Definition.new(&"irish_meadow_daylight_review","Ireland • meadow daylight","Separate neutral daylight and lighter natural aerial haze, retaining actual HDR panorama and solar direction. Restart to change.",false,Support.ANY,["--irish-meadow-daylight-review"],["--no-irish-meadow-daylight-review"]),
+			Definition.new(&"irish_meadow_distance_habitat_review","Ireland • natural distant pasture","Continuously reduce far periodic exposed-earth contrast using the shared natural habitat field. Exact close physical dirt and actual wet beds/banks retained. Requires whole-map meadow habitat; restart to change.",false,Support.ANY,["--irish-meadow-distance-habitat-review"],["--no-irish-meadow-distance-habitat-review"]),
 			Definition.new(&"irish_starter_terrain_review","Ireland • rolling starter terrain","Optional desktop physical opening relief: gentle branching grass swales, asymmetric banks and natural knolls. Existing tire physics and score rules retained; restart to change.",false,Support.DESKTOP,["--irish-starter-terrain-review"],["--no-irish-starter-terrain-review"]),
 			Definition.new(&"irish_yielding_props_review","Irish Meadows • yielding starter props","Use distinct low finite wood, pail, fruit and stone recipes in approved starter sites. Existing tire physics and score rules retained; restart to change.",false,Support.DESKTOP,["--irish-yielding-props-review"],["--no-irish-yielding-props-review"],[],["res://assets/models/photogrammetry_detail/rock_09.glb"]),
 			Definition.new(&"irish_rolling_meadows","Ireland • rolling meadow landscape","Optional whole-map physical hills, asymmetric contours and shallow streams/ponds through the regional Irish descent. Existing starter terrain and score rules retained; restart to change.",false,Support.ANY,["--irish-rolling-meadows"],["--no-irish-rolling-meadows"]),
@@ -85,7 +86,7 @@ static func begin_session(values:Dictionary)->void:
 	_session=validate(values)
 	for spec in definitions():_active[spec.id]=requested(spec.id)
 	for spec in definitions():
-		_effective[spec.id]=bool(_active[spec.id]) and (spec.id!=&"material_shard_tier" or bool(_active[&"surface_fx_textured"]))
+		_effective[spec.id]=bool(_active[spec.id]) and (spec.id!=&"material_shard_tier" or bool(_active[&"surface_fx_textured"])) and (spec.id!=&"irish_meadow_distance_habitat_review" or bool(_active[&"irish_opening_habitat_review"]))
 	_latched=true
 
 static func _flag_matches(flag:String,args:PackedStringArray)->bool:
@@ -164,7 +165,7 @@ static func requested(id:StringName,args:PackedStringArray=OS.get_cmdline_user_a
 	return _requested_from(id,args,preferences,_session)
 
 static func effective_requested(id:StringName,args:PackedStringArray=OS.get_cmdline_user_args(),preferences:=true)->bool:
-	return requested(id,args,preferences) and (id!=&"material_shard_tier" or requested(&"surface_fx_textured",args,preferences))
+	return requested(id,args,preferences) and (id!=&"material_shard_tier" or requested(&"surface_fx_textured",args,preferences)) and (id!=&"irish_meadow_distance_habitat_review" or requested(&"irish_opening_habitat_review",args,preferences))
 
 # Constant-time read during a hot terrain or particle path. The current
 # launch's CLI and saved choices are resolved once, before the game loads.
@@ -183,11 +184,11 @@ static func status(id:StringName,saved:Dictionary)->Dictionary:
 	var active:bool=bool(_active.get(id,false)) if _latched else requested(id)
 	var effective:=runtime_requested(id)
 	var next_requested:=_requested_from(id,args,true,saved)
-	var dependency_blocked:bool=id==&"material_shard_tier" and not _requested_from(&"surface_fx_textured",args,true,saved)
+	var dependency_blocked:bool=(id==&"material_shard_tier" and not _requested_from(&"surface_fx_textured",args,true,saved)) or (id==&"irish_meadow_distance_habitat_review" and not _requested_from(&"irish_opening_habitat_review",args,true,saved))
 	var next_effective:bool=next_requested and not dependency_blocked
 	var locked:bool=override is bool or _qa_baseline(args)
 	var base_available:=reason.is_empty()
-	if dependency_blocked and base_available:reason="Enable Textured surface and contact effects first • saved fragment choice is retained"
+	if dependency_blocked and base_available:reason="Enable Ireland whole-map meadow habitat first • saved distance art choice is retained" if id==&"irish_meadow_distance_habitat_review" else "Enable Textured surface and contact effects first • saved fragment choice is retained"
 	return {"id":String(id),"available":reason.is_empty(),"reason":reason,"default_on":spec.default_on,"persistent":persistent,"saved":stored,"session_requested":active,"runtime_effective":effective,"next_effective":next_effective,"dependency_blocked":dependency_blocked,"cli_locked":locked,"pending_restart":base_available and not locked and (stored!=active or effective!=next_effective),"apply":"next application startup"}
 
 static func snapshot(saved:Dictionary)->Dictionary:

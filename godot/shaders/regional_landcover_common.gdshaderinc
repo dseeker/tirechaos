@@ -15,6 +15,12 @@ uniform vec2 irish_meadow_origin=vec2(0.0);
 uniform vec2 irish_meadow_size=vec2(1.0);
 uniform vec2 irish_meadow_min=vec2(0.0);
 uniform vec2 irish_meadow_span=vec2(1.0);
+// Optional additional source mask rects share the existing weight sampler.
+uniform bool irish_distance_earth_damping=false;
+uniform vec2 irish_mosaic_meadow_origin=vec2(0.0);
+uniform vec2 irish_mosaic_opening_origin=vec2(0.0);
+uniform vec2 irish_mosaic_tire_anchor=vec2(0.0);
+uniform bool irish_mosaic_tire_anchor_valid=false;
 uniform bool distant_backdrop=false;
 uniform float wind_clock=0.0;
 uniform vec4 metric_scale=vec4(1.35,2.0,2.0,1.0);
@@ -56,6 +62,37 @@ vec4 cover_weights(vec3 p){
   w=texture(landcover_weights,cover_field_uv(p));
  }
  return w/max(.01,dot(w,vec4(1.0)));
+}
+// Distance-continuous visual attenuation of periodic exposed-earth
+// contrast. The exact source weights remain intact in the atlas. Near
+// camera OR actual tire, and actual wet bed/bank, preserve full weights.
+// Far source dirt remains irregularly visible, not a painted lane or tint.
+vec4 meadow_distance_weights(vec4 w,vec3 p,float camera_distance){
+ if(!irish_opening_atlas || !irish_distance_earth_damping)return w;
+ float protected_distance=camera_distance;
+ if(irish_mosaic_tire_anchor_valid)protected_distance=min(protected_distance,length(p.xz-irish_mosaic_tire_anchor));
+ float far_mix=smoothstep(18.0,115.0,protected_distance);
+ if(far_mix<=0.0)return w;
+ vec2 meadow_max=irish_meadow_min+irish_meadow_span;
+ vec2 outside=max(max(irish_meadow_min-p.xz,p.xz-meadow_max),vec2(0.0));
+ float coverage=1.0-smoothstep(0.0,160.0,length(outside));
+ if(coverage<=0.0)return w;
+ vec2 broad_uv=clamp((p.xz-irish_meadow_min)/irish_meadow_span,vec2(0),vec2(1));
+ vec4 mosaic=texture(landcover_weights,(irish_mosaic_meadow_origin+broad_uv*(irish_meadow_size-1.0)+.5)/irish_atlas_size);
+ float near_mix=smoothstep(-20.0,-12.0,p.x)*(1.0-smoothstep(135.0,200.0,p.x))*(1.0-smoothstep(95.0,140.0,abs(p.z)));
+ if(near_mix>0.0){
+  vec2 near_uv=clamp((p.xz-irish_opening_min)/irish_opening_span,vec2(0),vec2(1));
+  vec4 near_mask=texture(landcover_weights,(irish_mosaic_opening_origin+near_uv*(irish_opening_size-1.0)+.5)/irish_atlas_size);
+  mosaic=mix(mosaic,near_mask,near_mix);
+ }
+ // R comes from the same pure shared nonperiodic turf vigor source.
+ // B is actual dry bank/submerged protection. G is explicitly zero.
+ float retention=mix(.16,.42,clamp(mosaic.r,0.0,1.0));
+ float blend=far_mix*coverage*(1.0-clamp(mosaic.b,0.0,1.0))*(1.0-retention);
+ vec2 removed=w.zw*blend;
+ float green_sum=w.x+w.y;
+ vec2 green_mix=green_sum>.0001?w.xy/green_sum:vec2(.5,.5);
+ return vec4(w.xy+green_mix*(removed.x+removed.y),w.zw-removed);
 }
 vec3 cover_light_normal(vec3 p,vec3 source_normal,float distance_m){
  if(!use_highland_light_field)return normalize(source_normal);

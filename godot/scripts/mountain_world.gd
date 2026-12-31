@@ -1849,6 +1849,9 @@ func step_life(delta: float,tire_position: Vector3,tire_motion: float) -> void:
 		meadow_material.set_shader_parameter("tire_motion",tire_motion)
 	if is_instance_valid(ground_material):
 		ground_material.set_shader_parameter("wind_clock",life_clock)
+		if regional_landcover_art!=null and regional_landcover_art.distance_damping_active:
+			ground_material.set_shader_parameter("irish_mosaic_tire_anchor",Vector2(tire_position.x,tire_position.z))
+			ground_material.set_shader_parameter("irish_mosaic_tire_anchor_valid",true)
 
 
 func freeze_wildlife_impacts(enable: bool) -> void:
