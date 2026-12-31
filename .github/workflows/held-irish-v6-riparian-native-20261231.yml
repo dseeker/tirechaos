@@ -1,0 +1,223 @@
+name: Held Ireland V6 actual dry riparian meadow native review
+on:
+  push:
+    branches:
+      - godot/future-irish-v6-riparian-native-20261231
+permissions:
+  contents: read
+concurrency:
+  group: held-irish-v6-riparian-native-20261231
+  cancel-in-progress: false
+env:
+  SOURCE: f561c506ddaf709b02fde50be278dc3b1e357ff1
+  SOURCE_TREE: 51fada2ca7bf4752e4db3f70dc030bebe9a0a923
+  QA_SOURCE: 758475afa7112ddcfca5ede7ca22276720731f7c
+  QA_TREE: 8edebad897d234c9aaeb762ac175ebde701776d1
+  QA_WORKFLOW: .github/workflows/held-irish-v6-riparian-native-20261231.yml
+jobs:
+  actual-native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-v6-riparian-native-20261231'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 78
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        arm: [stock, positive, negative]
+    env:
+      ARM: ${{ matrix.arm }}
+    steps:
+      - name: Immutable raw identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/irish-v6-riparian-native-$ARM";mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\narm=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$ARM" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Guard exact source, canonical security and QA-only additions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-v6-riparian-native-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_actual_riparian_native_qa.gd | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object .github/workflows/deploy.yml)" = 56c65899a36a48cbc26b488e9b245b99edf481c8
+          test "$(git hash-object .github/workflows/macos-preview.yml)" = cf98778e8f67307508c77ff8b5d7b6d7701b16d7
+          test "$(git hash-object godot/tests/irish_actual_riparian_native_qa.gd)" = 8b7d875c2bd623803daa743000ab0cbdbb081255
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/godot-ci/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/godot-ci/cache" >> "$GITHUB_ENV"
+      - name: Pinned Godot 4.8 and exact import
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          "$GODOT_CI_BIN/godot" --version | tee "$RAW/version.txt"
+          grep -Fxq '4.8.stable.official.6b1d9928d' "$RAW/version.txt"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          timeout --signal=TERM --kill-after=10 420 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|shader compile error|shader_set_code|Parse Error:|Compile Error:' "$RAW/import.log"
+          for script in res://tests/irish_actual_riparian_native_qa.gd res://scripts/irish_actual_riparian_margin.gd res://scripts/irish_habitat_mosaic.gd res://scripts/irish_broad_field_habitat.gd res://tests/irish_first_run_route_qa.gd res://tests/v5_registry_pure_qa.gd;do
+            timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "$script" >> "$RAW/parser.log" 2>&1
+          done
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser.log"
+          timeout 90 "$GODOT_CI_BIN/godot" --headless --path godot --script res://tests/v5_registry_pure_qa.gd > "$RAW/registry.log" 2>&1
+          ! grep -Ei 'SCRIPT ERROR:|FAIL |Parse Error:|Compile Error:' "$RAW/registry.log"
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual direct solver routes untouched by field visuals
+        continue-on-error: true
+        timeout-minutes: 25
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-starter-hard-clearance --irish-rolling-meadows --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-natural-banks --irish-meadow-render-lod-review --irish-meadow-water-art --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-distance-habitat-review --irish-starter-source-props --irish-starter-flat-cartons --irish-starter-ramp-shoulders --irish-far-geomorphology --irish-broad-field-habitat --irish-pasture-render-detail --no-irish-meadow-afternoon-review --irish-meadow-pool-riffle --irish-meadow-wetbed-review --irish-wildlife-pockets --irish-opengrass-renderer --skate-standoff-review --irish-opw-field-relief --irish-dense-habitat-corridors --irish-physical-woodland-corridors --no-impact-physics-clock-review --irish-lower-brook-meander --irish-meadow-water-optics-review --irish-opengrass-art-calibration --irish-opengrass-contact-calibration --irish-ramp-earth-skin-review --irish-mapped-field-pattern-review --irish-field-material-review --irish-dingle-skyline --irish-clear-distance-fog-review --no-irish-field-patchwork-review --impact-fixed-space-gate-review --irish-fixed-camera-presentation-review --skate-ready-operator-review --irish-glacial-meadow-relief --irish-meadow-water-turbidity-review --irish-opengrass-photoleaf-review --irish-meadow-living-fauna-review --first-career-close-pair-review --irish-mapped-hedge-canopy-review)
+          if [[ "$ARM" != stock ]];then flags+=(--irish-actual-riparian-margin-review);fi
+          if [[ "$ARM" = negative ]];then flags+=(--no-irish-actual-riparian-margin-review);fi
+          route_failed=0
+          if true;then
+            for h in -25 0 25;do
+              D="$RAW/routes/h$h";P="$RUNNER_TEMP/irish-route-$ARM-$h";mkdir -p "$D" "$P"/{data,config,cache}
+              printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+              if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 280 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_first_run_route_qa.gd -- "${flags[@]}" --first-run-heading="$h" --trace="$D/trace.jsonl" --trace-stride=12 > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+              echo "$rc" > "$D/exit"
+              if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|FAIL |Parse Error:|Compile Error:|Invalid call.:' "$D/run.log" || [[ "$(grep -c '^IRISH_FIRST_RUN_ROUTE ' "$D/run.log")" != 1 ]];then route_failed=1;fi
+            done
+          fi
+          echo "$route_failed" > "$RAW/strict-route-exit"
+          test "$route_failed" = 0
+      - name: Real native Linux X11 CPU Vulkan device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/irish-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}";printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+      - name: Actual native V6 generic dry shore source and fixed real bank comparison PNGs
+        timeout-minutes: 25
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-starter-hard-clearance --irish-rolling-meadows --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-natural-banks --irish-meadow-render-lod-review --irish-meadow-water-art --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-distance-habitat-review --irish-starter-source-props --irish-starter-flat-cartons --irish-starter-ramp-shoulders --irish-far-geomorphology --irish-broad-field-habitat --irish-pasture-render-detail --no-irish-meadow-afternoon-review --irish-meadow-pool-riffle --irish-meadow-wetbed-review --irish-wildlife-pockets --irish-opengrass-renderer --skate-standoff-review --irish-opw-field-relief --irish-dense-habitat-corridors --irish-physical-woodland-corridors --no-impact-physics-clock-review --irish-lower-brook-meander --irish-meadow-water-optics-review --irish-opengrass-art-calibration --irish-opengrass-contact-calibration --irish-ramp-earth-skin-review --irish-mapped-field-pattern-review --irish-field-material-review --irish-dingle-skyline --irish-clear-distance-fog-review --no-irish-field-patchwork-review --impact-fixed-space-gate-review --irish-fixed-camera-presentation-review --skate-ready-operator-review --irish-glacial-meadow-relief --irish-meadow-water-turbidity-review --irish-opengrass-photoleaf-review --irish-meadow-living-fauna-review --first-career-close-pair-review --irish-mapped-hedge-canopy-review)
+          if [[ "$ARM" != stock ]];then flags+=(--irish-actual-riparian-margin-review);fi
+          if [[ "$ARM" = negative ]];then flags+=(--no-irish-actual-riparian-margin-review);fi
+          D="$RAW/woodland-native";P="$RUNNER_TEMP/irish-woodland-views-$ARM";mkdir -p "$D" "$P"/{data,config,cache}
+          printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 1250 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$D/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script res://tests/irish_actual_riparian_native_qa.gd -- "${flags[@]}" --riparian-dir="$D" --trace="$D/trace.jsonl" --trace-stride=12 > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$D/exit";test "$rc" = 0
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$D/run.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|shader compile error|shader_set_code|Parse Error:|Compile Error:|FAIL ' "$D/run.log"
+      - name: Strict original route failures remain failures
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat "$RAW/strict-route-exit")" = 0
+          for h in -25 0 25;do test "$(cat "$RAW/routes/h$h/exit")" = 0;done
+      - name: Final exact tracked source
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test ! -s "$RAW/final-tracked.patch";test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: irish-v6-riparian-native-${{ matrix.arm }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  aggregate:
+    if: always()
+    needs: actual-native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: irish-v6-riparian-native-*
+          path: held-habitat
+      - name: Exact original body identity and direct solver route parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p aggregate
+          /usr/bin/python3 - <<'PY' | tee aggregate/result.txt
+          import json,pathlib,math,hashlib
+          root=pathlib.Path('held-habitat')
+          arms=('stock','positive','negative')
+          base={a:root/f'irish-v6-riparian-native-{a}' for a in arms}
+          records={}
+          for a,p in base.items():
+              d=p/'woodland-native';assert (d/'exit').read_text().strip()=='0'
+              q=[json.loads(l.split('IRISH_ACTUAL_RIPARIAN_NATIVE_QA ',1)[1]) for l in (d/'run.log').read_text().splitlines() if l.startswith('IRISH_ACTUAL_RIPARIAN_NATIVE_QA ')]
+              assert len(q)==1;q=q[0];assert q['failures']==0 and q['expected']==(a=='positive') and len(q['frames'])==7
+              assert q['actual_source_errors']==q['actual_driver_errors']==q['actual_wet_root_errors']==0
+              for view in q['frames']:
+                  f=d/(view['name']+'.png');assert hashlib.sha256(f.read_bytes()).hexdigest()==view['hash']
+              records[a]=q
+          assert len({q['actual_original_rows_digest'] for q in records.values()})==1
+          assert len({q['actual_world_body_names_sha256'] for q in records.values()})==1
+          assert records['stock']['actual_selected_roots']==records['negative']['actual_selected_roots']==0 and records['positive']['actual_selected_roots']>=150
+          assert len(records['positive']['actual_water_sites'])>=2
+          # Water and scenic animals animate in actual native source; exact
+          # fallback verified on all actual driver original roots/physical IDs,
+          # not misleading byte equality of time-varying water/sky pixels.
+          keys=('step','solver_s','game_s','position','velocity','speed_mps','hit_count','score','state','scale')
+          routes={}
+          for h in (-25,0,25):
+              reports={}
+              for a in arms:
+                  d=base[a]/'routes'/f'h{h}';assert (d/'exit').read_text().strip()=='0'
+                  recs=[json.loads(l.split('IRISH_FIRST_RUN_ROUTE ',1)[1]) for l in (d/'run.log').read_text().splitlines() if l.startswith('IRISH_FIRST_RUN_ROUTE ')]
+                  assert len(recs)==1;rec=recs[0];assert rec['heading']==h and rec['failures']==0 and rec['save_before']=='absent' and rec['physics_hz']==120
+                  trace=[json.loads(l) for l in (d/'trace.jsonl').read_text().splitlines() if l.strip()]
+                  assert trace[0]['event']=='session_start' and trace[-1]['event']=='session_end' and all(x['seq']==i+1 for i,x in enumerate(trace))
+                  launches=[x for x in trace if x['event']=='launch'];assert len(launches)==1
+                  tick=launches[0]['physics_tick']
+                  hits=[(x['physics_tick']-tick,x['data'].get('target'),x['data'].get('evidence_type'),x['data'].get('evidence_ns')) for x in trace if x['event']=='career_hit']
+                  reports[a]={'observations':[{k:o[k] for k in keys} for o in rec['observations']],'ledger':rec['ledger'],'score':rec['score'],'state':rec['state'],'start':rec['start_position'],'save_after':rec['save_after'],'hits':hits}
+              assert all(reports[a]==reports['stock'] for a in arms),(h,'visual-only V6 actual riparian source solver/ledger/score mismatch')
+              routes[h]={'samples':len(reports['stock']['observations']),'hits':reports['stock']['hits'],'score':reports['stock']['score']}
+          out={'routes':routes,'actual_native_views_per_arm':7,'actual_generic_riparian':records['positive'],'editorial_accepted':False,'browser_or_gpu_qualified':False}
+          pathlib.Path('aggregate/report.json').write_text(json.dumps(out,indent=2));print(json.dumps(out))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: irish-v6-riparian-native-aggregate
+          path: aggregate
+          if-no-files-found: error
+          retention-days: 10
+
