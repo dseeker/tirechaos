@@ -32,6 +32,43 @@ var mosaic_aux_stats:Dictionary={}
 # Physical wet substrate only, optional shader variant (stock samplers unchanged).
 var wetbed_active:=false
 var wetbed_sites:Array[Dictionary]=[]
+var wetbed_lower_recipe:Dictionary={}
+# Actual active physical plan owns all coefficients and width recipe.
+static func lower_wetbed_recipe(active_profile:RegionalTerrainScale)->Dictionary:
+	if not "lower_brook_active" in active_profile or not bool(active_profile.get("lower_brook_active")):return {}
+	const PLAN_PATH:="res://scripts/irish_lower_brook_plan.gd"
+	if not ResourceLoader.exists(PLAN_PATH):return {"invalid":true}
+	var plan:=load(PLAN_PATH) as Script
+	if plan==null:return {"invalid":true}
+	var c:=plan.get_script_constant_map()
+	for key in ["REACHES","START","WIDTH_BLEND_END","WATER_END_START","WATER_END_FINISH","POOL_REACHES","RIFFLE_REACHES","POCKET_REACHES","WIDTH_BOUNDS","BEND_CURVATURE_RANGE","ARC_FALL_RANGE","BASE_WIDTH","BEND_WIDTH","SLOW_WIDTH","FAST_WIDTH","OUTER_WIDTH","CURVATURE_SIDE_SCALE"]:
+		if not c.has(key):return {"invalid":true}
+	for key in ["REACHES","POOL_REACHES","RIFFLE_REACHES","POCKET_REACHES","WIDTH_BOUNDS","BEND_CURVATURE_RANGE","ARC_FALL_RANGE"]:
+		if not c[key] is Array:return {"invalid":true}
+	if c.REACHES.size()!=9 or c.POOL_REACHES.size()!=4 or c.RIFFLE_REACHES.size()!=3 or c.POCKET_REACHES.size()!=2 or c.WIDTH_BOUNDS.size()!=2 or c.BEND_CURVATURE_RANGE.size()!=2 or c.ARC_FALL_RANGE.size()!=2:return {"invalid":true}
+	for key in ["REACHES","POOL_REACHES","RIFFLE_REACHES","POCKET_REACHES"]:
+		var size:=8 if key=="REACHES" else 3
+		for row in c[key]:
+			if not row is Array or row.size()!=size:return {"invalid":true}
+			for value in row:
+				if not (value is float or value is int) or not is_finite(float(value)):return {"invalid":true}
+	for key in ["WIDTH_BOUNDS","BEND_CURVATURE_RANGE","ARC_FALL_RANGE"]:
+		for value in c[key]:
+			if not (value is float or value is int) or not is_finite(float(value)):return {"invalid":true}
+	for key in ["START","WIDTH_BLEND_END","WATER_END_START","WATER_END_FINISH","BASE_WIDTH","BEND_WIDTH","SLOW_WIDTH","FAST_WIDTH","OUTER_WIDTH","CURVATURE_SIDE_SCALE"]:
+		var value:Variant=c[key]
+		if not (value is float or value is int) or not is_finite(float(value)):return {"invalid":true}
+	if c.CURVATURE_SIDE_SCALE<=0. or c.WIDTH_BLEND_END<=c.START or c.WATER_END_FINISH<=c.WATER_END_START:return {"invalid":true}
+	var reach_a:=PackedVector4Array();var reach_b:=PackedVector4Array()
+	for row in c.REACHES:
+		if row.size()!=8:return {"invalid":true}
+		reach_a.append(Vector4(row[0],row[1],row[2],row[3]))
+		reach_b.append(Vector4(row[4],row[5],row[6],row[7]))
+	var pools:=PackedVector3Array();var riffles:=PackedVector3Array();var pockets:=PackedVector3Array()
+	for row in c.POOL_REACHES:pools.append(Vector3(row[0],row[1],row[2]))
+	for row in c.RIFFLE_REACHES:riffles.append(Vector3(row[0],row[1],row[2]))
+	for row in c.POCKET_REACHES:pockets.append(Vector3(row[0],row[1],row[2]))
+	return {"wetbed_lower_reach_a":reach_a,"wetbed_lower_reach_b":reach_b,"wetbed_lower_pools":pools,"wetbed_lower_riffles":riffles,"wetbed_lower_pockets":pockets,"wetbed_lower_limits":Vector4(c.START,c.WIDTH_BLEND_END,c.WATER_END_START,c.WATER_END_FINISH),"wetbed_lower_bend_fall":Vector4(c.BEND_CURVATURE_RANGE[0],c.BEND_CURVATURE_RANGE[1],c.ARC_FALL_RANGE[0],c.ARC_FALL_RANGE[1]),"wetbed_lower_width":Vector4(c.BASE_WIDTH,c.BEND_WIDTH,c.SLOW_WIDTH,c.FAST_WIDTH),"wetbed_lower_side":Vector4(c.OUTER_WIDTH,c.CURVATURE_SIDE_SCALE,c.WIDTH_BOUNDS[0],c.WIDTH_BOUNDS[1])}
 
 # Whole playable field: actual sampled geometry, physical surface and real
 # water distance when the separately authored meadow hydrology is active.
@@ -106,6 +143,7 @@ func mosaic_aux_field(source:Node3D,origin:Vector2,extent:Vector2,size:Vector2i)
 	var probe_step:=2.0 if maxf(step.x,step.y)>=4.0 else 1.0
 	var radius:=ceili(pad/probe_step)
 	var model=IrishRegionalTerrain.MEADOWS
+	var lower:bool=source.regional_profile is IrishRegionalTerrain and (source.regional_profile as IrishRegionalTerrain).lower_brook_active
 	var wet_count:=0;var submerged_count:=0;var invalid:=0
 	for j in size.y:
 		for i in size.x:
@@ -116,7 +154,8 @@ func mosaic_aux_field(source:Node3D,origin:Vector2,extent:Vector2,size:Vector2i)
 			# actual wet locations, including all four corners of a sampled
 			# brook texel. Only potential real shoreline posts need the
 			# extra source read; never extrapolate a fictional wet ribbon.
-			var river_end_margin:bool=source.has_irish_meadow_water() and d>=999.0 and p.x>=model.RIVER_START-pad and p.x<=model.RIVER_END+pad and absf(p.y-model.river_center(clampf(p.x,model.RIVER_START,model.RIVER_END)))<=model.RIVER_HALF_BANK+pad
+			var rx:float=clampf(p.x,model.RIVER_START,model.RIVER_END)
+			var river_end_margin:bool=source.has_irish_meadow_water() and d>=999.0 and p.x>=model.RIVER_START-pad and p.x<=model.RIVER_END+pad and absf(p.y-model.river_center(rx,lower))<=model.river_bank_extent(rx,lower)+pad
 			if d<6.0 or river_end_margin:
 				for ix in range(-radius,radius+1):
 					for iz in range(-radius,radius+1):
@@ -142,7 +181,7 @@ func _copy_padded(dest:Image,src:Image,origin:Vector2i)->void:
 		dest.set_pixelv(origin+Vector2i(size.x,y),src.get_pixel(size.x-1,y))
 
 func configure_opening_fan(source:Node3D)->void:
-	wetbed_active=false;wetbed_sites.clear()
+	wetbed_active=false;wetbed_sites.clear();wetbed_lower_recipe.clear()
 	if not profile is IrishRegionalTerrain or profile is IrishMappedTerrain or not ExperimentalFeatures.runtime_requested(&"irish_opening_habitat_review"):return
 	# One atlas, same linear non-mipped original weight sampler. Original
 	# apron bytes and both duplicated borders are left intact; new broad
@@ -182,15 +221,19 @@ func configure_opening_fan(source:Node3D)->void:
 		# If layout gains a new site, hold original until shader parity updated.
 		if pond_rows.size()==3:
 			for row in pond_rows:wetbed_sites.append(row.duplicate(true))
-			wetbed_active=true
+			wetbed_lower_recipe=lower_wetbed_recipe(profile)
+			# Never render a legacy mask on an active but unknown source plan.
+			wetbed_active=not wetbed_lower_recipe.has("invalid")
 	print("IRISH MEADOW HABITAT source ",meadow_source_stats," atlas ",opening_atlas.get_size())
 
 # Independent visual-only daylight candidate. Preserve the existing
 # source panorama and authored solar direction. A cooler neutral daytime
 # direct light and lower near-field atmospheric extinction are intentional
 # art parameters in physically sensible units, not new measured HDR data.
-static func meadow_daylight(env:Environment,sun:DirectionalLight3D,web:bool)->void:
-	env.fog_density=.00030 if web else .00027
+static func meadow_daylight(env:Environment,sun:DirectionalLight3D,web:bool,clear_distance_fog:bool=false)->void:
+	# Only the optical distance haze changes. Near terrain, light/exposure,
+	# volumetric fog and the authored HDR sky remain exactly the same.
+	env.fog_density=.00030 if web else (.00020 if clear_distance_fog else .00027)
 	env.fog_light_color=Color("#a8b8c2")
 	env.fog_sky_affect=.025
 	env.fog_sun_scatter=0.0 if web else .035
@@ -319,6 +362,8 @@ func material(web:bool)->ShaderMaterial:
 		var pool_riffle:bool=natural_banks and "pool_riffle_active" in profile and bool(profile.get("pool_riffle_active"))
 		mat.set_shader_parameter("wetbed_natural_banks",natural_banks)
 		mat.set_shader_parameter("wetbed_pool_riffle",pool_riffle)
+		mat.set_shader_parameter("wetbed_lower_active",not wetbed_lower_recipe.is_empty())
+		for key in wetbed_lower_recipe:mat.set_shader_parameter(key,wetbed_lower_recipe[key])
 		var mud:="res://assets/terrain/highland_survey/wet_mud"
 		mat.set_shader_parameter("wetbed_color",load(mud+"_albedo.jpg"))
 		mat.set_shader_parameter("wetbed_normal",load(mud+"_normal.jpg"))

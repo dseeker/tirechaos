@@ -244,6 +244,7 @@ func _make_ramp(game:Node3D,x:float,z:float) -> void:
 	visual.material_override=mat
 	ramp.add_child(visual)
 	# Paint traction bars on the genuine ramp surface.
+	var traction_bars:Array[MeshInstance3D]=[]
 	for i in 6:
 		var stripe:=MeshInstance3D.new()
 		var box:=BoxMesh.new()
@@ -254,10 +255,12 @@ func _make_ramp(game:Node3D,x:float,z:float) -> void:
 		stripe.position=Vector3(lerpf(-length*0.5,length*0.5,t),lerpf(0.04,crest,t)+0.02,0)
 		stripe.rotation.z=atan2(crest-0.04,length)
 		ramp.add_child(stripe)
+		traction_bars.append(stripe)
 	game.world.add_child(ramp)
 	ramp.global_position=Vector3(x,a,z)
 	ramp.rotation.y=-course_heading
 	if _irish_ramp_shoulders_enabled(game):_add_irish_ramp_shoulders(game,length,width,crest)
+	if IrishRampSkin.active(game):IrishRampSkin.apply(game,ramp,visual,traction_bars,ramp.get_node_or_null("SkillRampShouldersVisual") as MeshInstance3D)
 
 # Early Irish station only: preserve the exact central top, body identity,
 # heading, existing award and all planned ring centres. The added physical

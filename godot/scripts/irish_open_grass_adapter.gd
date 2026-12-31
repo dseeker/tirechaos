@@ -12,6 +12,8 @@ const FULL_DENSITY:=6.0
 const TILE:=4.0
 const TRAIL_SIZE:=16.0
 const ROOT_EMBED:=.008
+const CONTACT_CALIBRATION:=&"irish_opengrass_contact_calibration"
+const ART_CALIBRATION:=&"irish_opengrass_art_calibration"
 var grass:Node3D
 var world:Node3D
 var meadow:Node3D
@@ -36,11 +38,18 @@ var current_support:=false
 var current_point:=Vector3.INF
 var current_impulse:=0.0
 var current_width:=0.0
+var current_load_ratio:=0.0
+var current_stamp_strength:=0.0
+var current_nominal_pressure_pa:=0.0
+var calibrated_contact:=false
+var calibrated_art:=false
 var last_stamp:=Vector2.INF
 var last_stamp_clock:=-10.0
 
 func configure(land:Node3D,owner:Node3D)->bool:
 	world=land;meadow=owner
+	calibrated_contact=ExperimentalFeatures.runtime_requested(CONTACT_CALIBRATION) and ExperimentalFeatures.unavailable_reason(CONTACT_CALIBRATION).is_empty()
+	calibrated_art=ExperimentalFeatures.runtime_requested(ART_CALIBRATION) and ExperimentalFeatures.unavailable_reason(ART_CALIBRATION).is_empty()
 	if land==null or int(land.get("biome"))!=0:return false
 	var profile:RefCounted=land.get("regional_profile") as RefCounted
 	if profile==null or profile.get_script().resource_path!="res://scripts/irish_regional_terrain.gd":return false
@@ -84,6 +93,13 @@ func configure(land:Node3D,owner:Node3D)->bool:
 	# scans (short_grass and Grass001); modest natural hue variation.
 	grass.root_color=Color8(82,107,39);grass.tip_color=Color8(117,151,51);grass.dry_color=Color8(135,135,66)
 	grass.backlight=.65;grass.flexibility=.32;grass.arch=.30
+	if calibrated_art:
+		# True-scale soft Irish pasture leaf coverage; geometry submission
+		# density/radius/LOD/tile profile is identical on every renderer.
+		grass.blade_height=.09;grass.blade_width=.0135;grass.clumping=.045;grass.dryness=.07
+		grass.root_color=Color8(77,110,35);grass.tip_color=Color8(108,157,48);grass.dry_color=Color8(131,127,67)
+		grass.seed_heads=.003;grass.head_color=Color8(143,140,83);grass.head_color_2=Color8(118,121,68)
+		grass.arch=.54;grass.flexibility=.46;grass.calibrated_short_turf=true
 	grass.horizon_culling=false;grass.blade_horizon_culling=false
 	grass.exact_triangle_surface=true;grass.strict_mask_bounds=true
 	grass.external_contact_only=true
@@ -137,6 +153,7 @@ func step(dt:float,tire_position:Vector3,motion:float)->void:
 	clock+=dt
 	grass.set_tread_focus(tire_position)
 	current_support=false;current_point=Vector3.INF;current_impulse=0.0;current_width=0.0
+	current_load_ratio=0.0;current_stamp_strength=0.0;current_nominal_pressure_pa=0.0
 	var game:Node=world.get_parent()
 	if motion<=.005 or not is_instance_valid(game) or not game.has_method("effective_spec"):
 		unsupported_frames+=1;return
@@ -164,9 +181,14 @@ func step(dt:float,tire_position:Vector3,motion:float)->void:
 	current_support=true;current_point=best.point;current_impulse=float(best.impulse);current_width=half_width*2.0
 	real_support_frames+=1
 	var p:=Vector2(current_point.x,current_point.z)
-	if last_stamp.is_finite() and p.distance_to(last_stamp)<.021 and clock-last_stamp_clock<.08:return
 	var reference:=maxf(.0005,actor.mass*9.81*maxf(.001,float(best.dt)))
-	var strength:=clampf(current_impulse/reference,.35,1.0)
+	var load_ratio:=maxf(0.0,current_impulse/reference)
+	var nominal_length:=sqrt(maxf(.0004,2.0*radius*.016))
+	var nominal_area:=maxf(.001,4.0*half_width*nominal_length)
+	var nominal_pressure:=actor.mass*9.81/nominal_area
+	var strength:=contact_strength(load_ratio,nominal_pressure) if calibrated_contact else clampf(load_ratio,.35,1.0)
+	current_load_ratio=load_ratio;current_nominal_pressure_pa=nominal_pressure;current_stamp_strength=strength
+	if last_stamp.is_finite() and p.distance_to(last_stamp)<.021 and clock-last_stamp_clock<.08:return
 	var contact_length:=sqrt(maxf(.0004,2.0*radius*lerpf(.016,.038,strength)))
 	var forward:=Vector2(-axle.y,axle.x)
 	var minor:=minf(half_width,contact_length)
@@ -193,7 +215,7 @@ func snapshot()->Dictionary:
 			if tile.visible and tile.multimesh!=null:
 				tiles+=1;triangles+=tile.multimesh.instance_count*floori(float(tile.multimesh.mesh.get_faces().size())/3.0)
 		if current_point.is_finite():pressure=grass.flattened_at(current_point)
-	return {"source_ok":source_ok,"grid_size":[grid_size.x,grid_size.y],"actual_collision_spacing_m":grid_spacing,"actual_height_sample_error_m":height_validation_error,"mask_nonzero":mask_nonzero,"mask_excluded_wet":mask_excluded_wet,"mask_exposed_zero":mask_exposed_zero,"submitted_blades":blades,"submitted_triangles":triangles,"source_tiles":tiles,"fixed_density_near":DENSITY*DENSITY_SCALE,"fixed_radius_m":RADIUS,"trail_resolution_m":TRAIL_SIZE/512.0,"actual_solver_support_frames":real_support_frames,"unsupported_frames":unsupported_frames,"actual_stamp_groups":real_stamp_groups,"actual_stamp_discs":real_stamp_discs,"current_solver_support":current_support,"contact_point":[current_point.x,current_point.y,current_point.z] if current_point.is_finite() else [],"contact_width_m":current_width,"contact_impulse_ns":current_impulse,"current_source_trail_pressure":pressure,"physics_or_score_writes":0}
+	return {"source_ok":source_ok,"grid_size":[grid_size.x,grid_size.y],"actual_collision_spacing_m":grid_spacing,"actual_height_sample_error_m":height_validation_error,"mask_nonzero":mask_nonzero,"mask_excluded_wet":mask_excluded_wet,"mask_exposed_zero":mask_exposed_zero,"submitted_blades":blades,"submitted_triangles":triangles,"source_tiles":tiles,"fixed_density_near":DENSITY*DENSITY_SCALE,"fixed_radius_m":RADIUS,"trail_resolution_m":TRAIL_SIZE/512.0,"actual_solver_support_frames":real_support_frames,"unsupported_frames":unsupported_frames,"actual_stamp_groups":real_stamp_groups,"actual_stamp_discs":real_stamp_discs,"calibrated_art":calibrated_art,"actual_source_blade_height_m":float(grass.blade_height) if is_instance_valid(grass) else 0.0,"actual_source_blade_width_m":float(grass.blade_width) if is_instance_valid(grass) else 0.0,"actual_source_seed_heads":float(grass.seed_heads) if is_instance_valid(grass) else 0.0,"calibrated_contact":calibrated_contact,"current_load_ratio":current_load_ratio,"current_stamp_strength":current_stamp_strength,"current_nominal_pressure_pa":current_nominal_pressure_pa,"current_solver_support":current_support,"contact_point":[current_point.x,current_point.y,current_point.z] if current_point.is_finite() else [],"contact_width_m":current_width,"contact_impulse_ns":current_impulse,"current_source_trail_pressure":pressure,"physics_or_score_writes":0}
 
 func covers(p:Vector2)->bool:
 	if not source_ok or density_image==null:return false
@@ -203,4 +225,13 @@ func covers(p:Vector2)->bool:
 
 func prime()->void:
 	if source_ok and is_instance_valid(grass):grass._process(0.0)
+
+## Visual response only, not a substrate force law. Real supported normal
+## impulse, actor mass, radius and contact footprint drive the stamp. One
+## resting-weight contact produces a trace, rather than flattening every
+## blade at maximum pressure; high load reaches the full visual response.
+static func contact_strength(load_ratio:float,nominal_pressure_pa:float)->float:
+	var support:=lerpf(.18,.95,smoothstep(.35,8.0,maxf(0.0,load_ratio)))
+	var size_bias:=.18*smoothstep(1000.0,12000.0,maxf(0.0,nominal_pressure_pa))
+	return clampf(support+size_bias,.18,.98)
 

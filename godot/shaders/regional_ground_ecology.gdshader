@@ -21,6 +21,7 @@ uniform vec2 detail_fade=vec2(18.0,30.0);
 uniform vec2 close_fade=vec2(9.0,17.0);
 uniform bool replacement_eligible=false;
 uniform bool replacement_active=false;
+uniform bool replacement_calibrated=false;
 uniform sampler2D replacement_mask:filter_nearest,repeat_disable;
 uniform vec4 replacement_rect=vec4(0.,0.,1.,1.);
 uniform vec3 replacement_camera=vec3(0.);
@@ -46,7 +47,14 @@ void vertex(){
    vec2 dims=vec2(textureSize(replacement_mask,0));
    float mask=textureLod(replacement_mask,(uv*(dims-1.)+.5)/dims,0.).r;
    float coverage=smoothstep(.35,.68,mask);
-   plant_coverage*=1.-coverage*(1.-smoothstep(10.,19.,length(origin.xz-replacement_camera.xz)));
+   float camera_range=length(origin.xz-replacement_camera.xz);
+   float old_share=1.-coverage*(1.-smoothstep(replacement_calibrated?6.:10.,replacement_calibrated?15.:19.,camera_range));
+   if(replacement_calibrated){
+    // Static per-root coverage, not screen/temporal noise. The source
+    // renderer begins density taper at 6 m; old source joins gradually.
+    float rank=variation.b*.60;
+    plant_coverage*=smoothstep(rank,rank+.40,old_share);
+   }else{plant_coverage*=old_share;}
   }
  }
  float wind=(sin(origin.x*.21+origin.z*.18-clock*1.5+variation.r*6.28)+.32*sin(origin.z*.51+clock*2.7));

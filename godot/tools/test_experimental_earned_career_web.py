@@ -54,11 +54,13 @@ with tempfile.TemporaryDirectory() as tmp:
    # Allow existing normal career save synchronization and independently
    # prove it survives a browser restart before touching any preferences.
    page.wait_for_timeout(10000);d=boot('earned-profile-reloaded');assert d['actual_career_file_sha256']==earned_hash,(earned_hash,d)
-   a=menu(d,'fresh');assert len(a['experimental_features'])==51
-   for key in ('terrain3d_swiss','terrain3d_caldera','voxel_native','photogrammetry_detail','everest_survey_relief','surveyed_cinema_lighting','standalone_daylight','outdoor_contact_grade','irish_starter_terrain_review','irish_yielding_props_review','irish_starter_hard_clearance','irish_starter_source_props'):
+   a=menu(d,'fresh');assert len(a['experimental_features'])==58
+   for key in ('terrain3d_swiss','terrain3d_caldera','voxel_native','photogrammetry_detail','everest_survey_relief','surveyed_cinema_lighting','standalone_daylight','outdoor_contact_grade','irish_starter_terrain_review','irish_yielding_props_review','irish_starter_hard_clearance','irish_starter_source_props','irish_ramp_earth_skin_review','irish_clear_distance_fog_review'):
     x=a['experimental_features'][key];assert not x['available'] and x['reason'] and a['experimental_control_disabled'][key],(key,x)
    for key in ('irish_starter_playfield','first_career_impact_feedback','irish_rolling_meadows','skate_handheld_review','irish_living_meadow','irish_opening_habitat_review','irish_meadow_daylight_review','irish_meadow_water_art','irish_meadow_render_lod_review','irish_meadow_natural_banks'):
     x=a['experimental_features'][key];assert x['available'] and not x['default_on'] and not x['session_requested'],(key,x)
+   for key in ('irish_lower_brook_meander','irish_meadow_water_optics_review','irish_opengrass_art_calibration','irish_opengrass_contact_calibration','irish_field_patchwork_review','irish_far_geomorphology'):
+    x=a['experimental_features'][key];assert not x['default_on'] and not x['session_requested'] and x['dependency_blocked'],x
    assert a['experimental_features']['proton_scatter_bake']['available'] and a['experimental_features']['avalanche_summit']['available']
    snap('01-web-experiments-default')
    if 'terrain3d_swiss' in a['experimental_feature_centers']:

@@ -324,6 +324,7 @@ func set_replacement_grass(adapter:IrishOpenGrassAdapter)->void:
 	replacement_grass=adapter
 	for m in mats:
 		m.set_shader_parameter("replacement_active",true)
+		m.set_shader_parameter("replacement_calibrated",adapter.calibrated_art)
 		m.set_shader_parameter("replacement_mask",adapter.grass.mask)
 		m.set_shader_parameter("replacement_rect",Vector4(adapter.grid_min.x,adapter.grid_min.y,adapter.grid_max.x-adapter.grid_min.x,adapter.grid_max.y-adapter.grid_min.y))
 

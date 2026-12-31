@@ -96,3 +96,20 @@ OpenGrass source pin: version 0.3.1, commit b68e4cc9bc8465e8f5e96a14c892b2fa7aee
 See `../docs/source/opengrass-v0.3.1/` for the audited upstream URL, SHA and license;
 source code remains under its original MIT license. OPW source attribution
 and exact extraction manifest: `assets/elevation/irish_opw_fields/`.
+
+**Lower brook meander:** `--irish-lower-brook-meander` / `--no-irish-lower-brook-meander`. The independently measured actual dry game profile inspired the new lower route. It is an authored C² curve, not a surveyed Irish stream; the authoritative terrain bed, water site query and native mesh use the same source. The upstream x≤500, all existing pond levels and canonical dry shoulders, all 356 original native mesh stations and original fallback remain exact; nine terminal stations are appended downstream. Genuine tributaries require separate physical and render qualification, not painted water.
+
+### Independent next visual draft (all OFF, not qualified)
+- `--irish-meadow-water-optics-review`: rendered real sediment backdrop and physical water depth, for natural water/physical wetbed.
+- `--irish-opengrass-art-calibration`: lower naturally arched source leaf silhouettes and real near/far visible transition; no density reduction.
+- `--irish-opengrass-contact-calibration`: supported solver contact pressure affects only turf visualization, not physics.
+- `--irish-ramp-earth-skin-review`: desktop visual natural earth and grass skin, unchanged collision and eight skill rings.
+- Explicit negative forms take precedence, saved OFF retained. See [current draft gate record](docs/IRISH-WHOLE-MAP-FOLLOWUP-V5-DRAFT.md).
+
+### Held Ireland whole-map reviews
+
+These source reviews default OFF. They have not been approved for publication. Explicit negative CLI or saved OFF remains authoritative, and visual acceptance is independent of parsing.
+
+- `--irish-field-patchwork-review` / `--no-irish-field-patchwork-review`: connected terrain-shaped field boundaries and diverse meadow interior. Requires dense habitat, broad habitat, mosaic and Living Meadow. Native actual MultiMesh readback and matched visual review pending.
+- `--irish-clear-distance-fog-review` / `--no-irish-clear-distance-fog-review`: optional Forward+ lighter distant haze, requires meadow daylight. Actual isolated native contrast check passed; no physical world changes. Not available on Compatibility/Web.
+- `--irish-far-geomorphology` / `--no-irish-far-geomorphology`: requires Rolling Meadows. Source is now actually invoked in both runtime terrain paths; explicit negative retains original terrain. Actual mesh/collision and paired route qualification passed, full landscape screenshot review pending.

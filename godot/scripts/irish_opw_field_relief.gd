@@ -91,14 +91,15 @@ func _read_patch(spec:Dictionary)->FieldPatch:
 			values[y*w+x]=total*.0625
 	out.values=values
 	return out
-static func protection(x:float,z:float)->float:
+static func protection(x:float,z:float,lower:bool=false)->float:
 	# Leave the entire protected early rolling starter, outer geomorphology
 	# sectors, polygonal water masks, wetland bank shoulders and river
 	# longitudinal datum untouched. Continuous fades begin OUTSIDE those
 	# exact areas, never alter water crossings or source placement.
 	if x<=116. or x>=840. or absf(z)>=220.:return 0.
 	var m:=smoothstep(116.,174.,x)*(1.-smoothstep(782.,840.,x))*(1.-smoothstep(160.,220.,absf(z)))
-	m*=smoothstep(28.,76.,absf(z-MEADOWS.river_center(x)))
+	var protected_bank:=maxf(28.,MEADOWS.river_bank_extent(x,lower)+3.) if lower else 28.
+	m*=smoothstep(protected_bank,protected_bank+48.,absf(z-MEADOWS.river_center(x,lower)))
 	if m<=0.:return 0.
 	var p:=Vector2(x,z)
 	for plan in MEADOWS.POND_PLANS:
@@ -110,9 +111,9 @@ static func protection(x:float,z:float)->float:
 		m*=smoothstep(0.,42.,(d-4.6)*minf(radii.x,radii.y))
 		if m<=0.:return 0.
 	return m
-func correction(x:float,z:float,old_rolling:float)->float:
+func correction(x:float,z:float,old_rolling:float,lower:bool=false)->float:
 	if _patches.is_empty():return 0.
-	var m:=protection(x,z)
+	var m:=protection(x,z,lower)
 	if m<=0.:return 0.
 	var p:=Vector2(x,z)
 	var total:=0.

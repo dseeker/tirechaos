@@ -564,7 +564,8 @@ func _lighting(detailed: bool) -> void:
 	if not OutdoorAtmospherePilot.active(self):
 		DesktopVisualQuality.try_outdoor_contact_look(env,biome,detailed)
 	if regional_profile is IrishRegionalTerrain and not regional_profile is IrishMappedTerrain and not OutdoorAtmospherePilot.active(self) and ExperimentalFeatures.runtime_requested(&"irish_meadow_daylight_review"):
-		RegionalLandcoverArt.meadow_daylight(env,sun,WebProfile.compatibility())
+		var clear_distance_fog:bool=not irish_meadow_afternoon_active and not WebProfile.compatibility() and ExperimentalFeatures.runtime_requested(&"irish_clear_distance_fog_review") and ExperimentalFeatures.unavailable_reason(&"irish_clear_distance_fog_review").is_empty()
+		RegionalLandcoverArt.meadow_daylight(env,sun,WebProfile.compatibility(),clear_distance_fog)
 	if irish_meadow_afternoon_active:
 		# Clear direct sunlight, measured source sky retains its lower natural
 		# radiance. These lux/temperature values are calibrated artistic
@@ -917,6 +918,10 @@ func _regional_weather() -> void:
 func _irish_water_art_active()->bool:
 	return has_irish_meadow_water() and ExperimentalFeatures.runtime_requested(&"irish_meadow_water_art")
 
+func _irish_water_optics_active()->bool:
+	# Positive-only shader variants; original water resources remain exact
+	# for stock, explicit negative, unsupported/no actual wetbed or other maps.
+	return _irish_water_art_active() and regional_landcover_art!=null and regional_landcover_art.wetbed_active and ExperimentalFeatures.runtime_requested(&"irish_meadow_water_optics_review") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_water_optics_review").is_empty()
 func _lake() -> void:
 	var irish_water:=has_irish_meadow_water()
 	var natural_banks:=irish_water and (regional_profile as IrishRegionalTerrain).natural_banks_active
@@ -945,7 +950,10 @@ func _lake() -> void:
 				for q in [a,b,a+1,b,b+1,a+1]: st.add_index(q)
 		st.generate_tangents()
 		var mat:=ShaderMaterial.new()
-		mat.shader=preload("res://shaders/lake_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/lake.gdshader")
+		if _irish_water_optics_active():
+			mat.shader=preload("res://shaders/irish_meadow_pond_optical_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/irish_meadow_pond_optical.gdshader")
+		else:
+			mat.shader=preload("res://shaders/lake_web.gdshader") if WebProfile.compatibility() else preload("res://shaders/lake.gdshader")
 		mat.render_priority=-2
 		mat.set_shader_parameter("meadow_water_art",_irish_water_art_active())
 		mat.set_shader_parameter("meadow_natural_banks",natural_banks)
@@ -981,21 +989,21 @@ func _irish_meadow_brook()->void:
 	var model=IrishRegionalTerrain.MEADOWS
 	var natural_banks:bool=(regional_profile as IrishRegionalTerrain).natural_banks_active
 	var pool_riffle:bool=(regional_profile as IrishRegionalTerrain).pool_riffle_active
+	var lower_brook:bool=(regional_profile as IrishRegionalTerrain).lower_brook_active
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	const CROSS_SEGMENTS:=8
-	var first:float=model.RIVER_START+25.0
-	var last:float=model.RIVER_END-32.0
-	var length_steps:=ceili((last-first)/2.0)
+	var sections:Array[float]=model.river_render_sections(lower_brook)
+	var length_steps:=sections.size()-1
 	for i in length_steps+1:
-		var x:=lerpf(first,last,float(i)/float(length_steps))
+		var x:float=sections[i]
 		var width:float=maxf(.01,model.river_water_width(x))
-		var left_width:float=maxf(.01,model.river_water_width(x,-1.,natural_banks,pool_riffle))
-		var right_width:float=maxf(.01,model.river_water_width(x,1.,natural_banks,pool_riffle))
+		var left_width:float=maxf(.01,model.river_water_width(x,-1.,natural_banks,pool_riffle,lower_brook))
+		var right_width:float=maxf(.01,model.river_water_width(x,1.,natural_banks,pool_riffle,lower_brook))
 		var level:float=model.river_level(x)
 		for j in CROSS_SEGMENTS+1:
 			var u:=float(j)/float(CROSS_SEGMENTS)
 			var offset:=u*2.-1.
-			var z:float=model.river_center(x)+offset*(left_width if offset<0. else right_width) if natural_banks else model.river_center(x)+offset*width
+			var z:float=model.river_center(x,lower_brook)+offset*(left_width if offset<0. else right_width) if natural_banks else model.river_center(x)+offset*width
 			var depth:=clampf(level-surface_fx_height(x,z),0.,1.)
 			st.set_normal(Vector3.UP)
 			st.set_uv(Vector2(x*.1,u))
@@ -1008,7 +1016,8 @@ func _irish_meadow_brook()->void:
 			for q in [a,b,a+1,b,b+1,a+1]:st.add_index(q)
 	var water:=MeshInstance3D.new();water.name="IrishMeadowBrook";water.mesh=st.commit()
 	water.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var mat:=ShaderMaterial.new();mat.shader=preload("res://shaders/irish_meadow_brook.gdshader")
+	var mat:=ShaderMaterial.new()
+	mat.shader=preload("res://shaders/irish_meadow_brook_optical.gdshader") if _irish_water_optics_active() else preload("res://shaders/irish_meadow_brook.gdshader")
 	mat.render_priority=-2
 	mat.set_shader_parameter("meadow_water_art",_irish_water_art_active())
 	mat.set_shader_parameter("sky_panorama",load(IRISH_AFTERNOON_SKY if irish_meadow_afternoon_active else "res://assets/skies/%s.hdr"%BIOMES[biome].sky_id))
