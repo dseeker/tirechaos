@@ -31,6 +31,7 @@ var mosaic_opening_origin:=Vector2i.ZERO
 var mosaic_aux_stats:Dictionary={}
 # Physical wet substrate only, optional shader variant (stock samplers unchanged).
 var wetbed_active:=false
+var wetbank_surface_active:=false
 var wetbed_sites:Array[Dictionary]=[]
 var wetbed_lower_recipe:Dictionary={}
 var wetbed_tributary_recipe:Dictionary={}
@@ -219,7 +220,7 @@ func _copy_padded(dest:Image,src:Image,origin:Vector2i)->void:
 		dest.set_pixelv(origin+Vector2i(size.x,y),src.get_pixel(size.x-1,y))
 
 func configure_opening_fan(source:Node3D)->void:
-	wetbed_active=false;wetbed_sites.clear();wetbed_lower_recipe.clear();wetbed_tributary_recipe.clear()
+	wetbed_active=false;wetbank_surface_active=false;wetbed_sites.clear();wetbed_lower_recipe.clear();wetbed_tributary_recipe.clear()
 	if not profile is IrishRegionalTerrain or profile is IrishMappedTerrain or not ExperimentalFeatures.runtime_requested(&"irish_opening_habitat_review"):return
 	# One atlas, same linear non-mipped original weight sampler. Original
 	# apron bytes and both duplicated borders are left intact; new broad
@@ -263,6 +264,7 @@ func configure_opening_fan(source:Node3D)->void:
 			wetbed_tributary_recipe=tributary_wetbed_recipe(profile)
 			# Never render a legacy mask on an active but unknown source plan.
 			wetbed_active=not wetbed_lower_recipe.has("invalid") and not wetbed_tributary_recipe.has("invalid")
+			wetbank_surface_active=wetbed_active and ExperimentalFeatures.runtime_requested(&"irish_meadow_bank_surface_review") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_bank_surface_review").is_empty()
 	print("IRISH MEADOW HABITAT source ",meadow_source_stats," atlas ",opening_atlas.get_size())
 
 # Independent visual-only daylight candidate. Preserve the existing
@@ -399,6 +401,7 @@ func material(web:bool)->ShaderMaterial:
 		var pool_riffle:bool=natural_banks and "pool_riffle_active" in profile and bool(profile.get("pool_riffle_active"))
 		mat.set_shader_parameter("wetbed_natural_banks",natural_banks)
 		mat.set_shader_parameter("wetbed_pool_riffle",pool_riffle)
+		mat.set_shader_parameter("wetbank_surface_review",wetbank_surface_active)
 		mat.set_shader_parameter("wetbed_tributary_active",not wetbed_tributary_recipe.is_empty())
 		for key in wetbed_tributary_recipe:mat.set_shader_parameter(key,wetbed_tributary_recipe[key])
 		mat.set_shader_parameter("wetbed_lower_active",not wetbed_lower_recipe.is_empty())

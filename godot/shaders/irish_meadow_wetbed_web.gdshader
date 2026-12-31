@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_lambert,specular_disabled;
 #include "res://shaders/regional_landcover_common.gdshaderinc"
 #include "res://shaders/irish_meadow_wetbed.gdshaderinc"
+#include "res://shaders/irish_meadow_bank_surface.gdshaderinc"
 void vertex(){world_p=(MODEL_MATRIX*vec4(VERTEX,1)).xyz;world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);}
 void fragment(){
  vec4 w=cover_weights(world_p);vec2 p=cover_domain(world_p.xz);
@@ -13,6 +14,7 @@ void fragment(){
  ALBEDO=macro_grade(scan_color(w,a,b,c,d,foot),world_p,dist,true);
  SPECULAR=.20;ROUGHNESS=dot(w,vec4(.87,.90,.93,.84));
  float wet=wetbed_weight(world_p);
+ float damp=wetbank_surface_weight(world_p,wet,dist);
  if(wet>0.0){
   vec2 uv=wetbed_uv(world_p);
   ALBEDO=mix(ALBEDO,scan_sample(wetbed_color,uv,foot),wet);
@@ -25,4 +27,9 @@ void fragment(){
    ROUGHNESS=mix(ROUGHNESS,clamp(orm.g,.45,.99),wet*(1.0-fade));
   }
  }
+ if(wetbank_surface_review){
+  vec2 bank_uv=wetbed_uv(world_p);vec2 bank_dx=dFdx(bank_uv)*foot,bank_dy=dFdy(bank_uv)*foot;
+  if(damp>0.){ALBEDO=wetbank_ground_color(ALBEDO,w,damp,bank_uv,bank_dx,bank_dy);ROUGHNESS=mix(ROUGHNESS,max(.58,ROUGHNESS-.13),damp);}
+ }
+
 }

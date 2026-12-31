@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_burley,specular_schlick_ggx;
 #include "res://shaders/regional_landcover_common.gdshaderinc"
 #include "res://shaders/irish_meadow_wetbed.gdshaderinc"
+#include "res://shaders/irish_meadow_bank_surface.gdshaderinc"
 uniform sampler2D normal_0:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D normal_1:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D normal_2:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
@@ -26,8 +27,13 @@ void fragment(){
  color+=w.w*(scan_sample(color_3,terrain_uv(world_p.zy,metric_scale.w,-.31),foot)*tr.x+scan_sample(color_3,terrain_uv(world_p.xy,metric_scale.w,-.31),foot)*tr.z-scan_sample(color_3,d,foot)*(tr.x+tr.z));
  ALBEDO=macro_grade(max(color,vec3(0)),world_p,dist,false);
  float wet=wetbed_weight(world_p);
+ float damp=wetbank_surface_weight(world_p,wet,dist);
  vec2 wetuv=wetbed_uv(world_p);
  if(wet>0.0)ALBEDO=mix(ALBEDO,scan_sample(wetbed_color,wetuv,foot),wet);
+ if(wetbank_surface_review){
+  vec2 bank_uv=wetbed_uv(world_p);vec2 bank_dx=dFdx(bank_uv)*foot,bank_dy=dFdy(bank_uv)*foot;
+  if(damp>0.)ALBEDO=wetbank_ground_color(ALBEDO,w,damp,bank_uv,bank_dx,bank_dy);
+ }
  SPECULAR=.22;ROUGHNESS=.88;
  if(!distant_backdrop && fade<.99){
   vec3 norm=normalize(w.x*normal_decode(texture(normal_0,a).rgb,.17)+w.y*normal_decode(texture(normal_1,b).rgb,-.61)+w.z*normal_decode(texture(normal_2,c).rgb,1.17)+w.w*normal_decode(texture(normal_3,d).rgb,-.31));
@@ -45,5 +51,6 @@ void fragment(){
   }
   NORMAL_MAP=norm*.5+.5;NORMAL_MAP_DEPTH=strength;
   AO=mix(1.0,orm.r,.55*(1.0-fade));ROUGHNESS=mix(rough,.88,fade);
+  if(damp>0.)ROUGHNESS=mix(ROUGHNESS,max(.58,ROUGHNESS-.13),damp*(1.-fade));
  }
 }

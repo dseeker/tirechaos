@@ -61,6 +61,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_opening_habitat_review","Ireland • whole-map meadow habitat","Source-green metric PBR ground, terrain-responsive moisture and actual exposed soil. Existing geometry, surface physics and scoring unchanged; restart to change.",false,Support.ANY,["--irish-opening-habitat-review","--irish-meadow-habitat-art"],["--no-irish-opening-habitat-review","--no-irish-meadow-habitat-art"],[],["res://assets/irish_meadow_material/grass001_albedo.jpg","res://assets/irish_meadow_material/grass001_normal.jpg","res://assets/irish_meadow_material/grass001_orm.jpg"]),
 			Definition.new(&"irish_meadow_distance_habitat_review","Ireland • natural distant pasture","Continuously reduce far periodic exposed-earth contrast using the shared natural habitat field. Exact close physical dirt and actual wet beds/banks retained. Requires whole-map meadow habitat; restart to change.",false,Support.ANY,["--irish-meadow-distance-habitat-review"],["--no-irish-meadow-distance-habitat-review"]),
 			Definition.new(&"irish_meadow_wetbed_review","Ireland • physical wetbed sediment","Real metric mud and stone PBR on actual submerged terrain only. Requires rolling meadow, whole-map habitat and exact wetland visual LOD; dry ground and physics unchanged. Restart to change.",false,Support.ANY,["--irish-meadow-wetbed-review"],["--no-irish-meadow-wetbed-review"],[],["res://assets/terrain/highland_survey/wet_mud_albedo.jpg","res://assets/terrain/highland_survey/wet_mud_normal.jpg","res://assets/terrain/highland_survey/wet_mud_orm.jpg"]),
+			Definition.new(&"irish_meadow_bank_surface_review","Ireland • natural damp bank material","Optional narrow actual shoreline damp turf and limited exposed sediment transition; real water geometry, wetbed, collisions and scoring unchanged.",false,Support.ANY,["--irish-meadow-bank-surface-review"],["--no-irish-meadow-bank-surface-review"]),
 			Definition.new(&"irish_meadow_daylight_review","Ireland • meadow daylight","Separate neutral daylight and lighter natural aerial haze, retaining actual HDR panorama and solar direction. Restart to change.",false,Support.ANY,["--irish-meadow-daylight-review"],["--no-irish-meadow-daylight-review"]),
 			Definition.new(&"irish_meadow_afternoon_review","Ireland • clear afternoon sunlight","Optional real low-sun clear sky, matched direct source and reflections, stronger ridge contrast. Native-only review; original cloud-rich sky remains default. Restart to change.",false,Support.DESKTOP,["--irish-meadow-afternoon-review"],["--no-irish-meadow-afternoon-review"],[],["res://assets/skies/rustig_koppie_puresky.hdr"]),
 			Definition.new(&"irish_starter_terrain_review","Ireland • rolling starter terrain","Optional desktop physical opening relief: gentle branching grass swales, asymmetric banks and natural knolls. Existing tire physics and score rules retained; restart to change.",false,Support.DESKTOP,["--irish-starter-terrain-review"],["--no-irish-starter-terrain-review"]),
@@ -120,6 +121,7 @@ static func _dependency(id:StringName)->StringName:
 	return &""
 
 static func _dependencies(id:StringName)->Array[StringName]:
+	if id==&"irish_meadow_bank_surface_review":return [&"irish_meadow_wetbed_review",&"irish_meadow_natural_banks"]
 	if id==&"irish_lower_brook_meander":return [&"irish_meadow_pool_riffle",&"irish_opw_field_relief"]
 	if id==&"irish_meadow_wetbed_review":return [&"irish_opening_habitat_review",&"irish_rolling_meadows",&"irish_meadow_render_lod_review"]
 	var dep:=_dependency(id)
@@ -127,6 +129,7 @@ static func _dependencies(id:StringName)->Array[StringName]:
 	return [dep]
 
 static func _dependency_reason(id:StringName)->String:
+	if id==&"irish_meadow_bank_surface_review":return "Enable Ireland actual wetbed sediment and natural banks first • saved bank choice retained"
 	if id==&"irish_meadow_tributary":return "Enable Ireland lower brook first • saved tributary choice is retained"
 	if id==&"irish_glacial_meadow_relief":return "Enable Ireland actual OPW fields first • saved knoll choice is retained"
 	if id==&"irish_lower_brook_meander":return "Enable Ireland natural pools and verified real field elevation first • saved lower creek choice is retained"
