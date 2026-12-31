@@ -84,6 +84,8 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_rolling_meadows","Ireland • rolling meadow landscape","Optional whole-map physical hills, asymmetric contours and shallow streams/ponds through the regional Irish descent. Existing starter terrain and score rules retained; restart to change.",false,Support.ANY,["--irish-rolling-meadows"],["--no-irish-rolling-meadows"]),
 			Definition.new(&"irish_meadow_natural_banks","Ireland • natural irregular banks","Optional physically aligned pond bays, asymmetric brook pools and shallow irregular wetland edges. Requires rolling meadow landscape; restart to change.",false,Support.ANY,["--irish-meadow-natural-banks"],["--no-irish-meadow-natural-banks"]),
 			Definition.new(&"irish_lower_brook_meander","Ireland • natural lower brook meander","Optional real-field-following lower reach and shallow terminal marsh; canonical terrain and water, requires natural pools and riffles and verified OPW field relief. Restart to change.",false,Support.ANY,["--irish-lower-brook-meander"],["--no-irish-lower-brook-meander"]),
+			Definition.new(&"irish_meadow_bank_landforms","Ireland • natural cut banks and exposed bars","Optional source-informed dry sculpted river shoulders across all unguarded reaches. Actual terrain only, preserves wet core and exact established fords. Restart to change.",false,Support.ANY,["--irish-meadow-bank-landforms"],["--no-irish-meadow-bank-landforms"]),
+			Definition.new(&"irish_meadow_tributary","Ireland • flowing lower meadow tributary","Optional source-informed shallow fordable rill joining the lower brook. Actual terrain, water routing and mesh; requires lower brook. Restart to change.",false,Support.ANY,["--irish-meadow-tributary"],["--no-irish-meadow-tributary"]),
 			Definition.new(&"irish_meadow_pool_riffle","Ireland • natural brook pools and riffles","Optional varying asymmetric channel widths and shallow inside-bank shelves from actual authored stream bend and grade. Requires natural banks; restart to change.",false,Support.ANY,["--irish-meadow-pool-riffle"],["--no-irish-meadow-pool-riffle"]),
 			Definition.new(&"irish_opw_field_relief","Ireland • real Irish field elevation","Optional 1:1 horizontal OPW bare-earth LiDAR field composite in the central grass landscape, with exact protected opening and water; requires rolling meadows. Restart to change.",false,Support.ANY,["--irish-opw-field-relief"],["--no-irish-opw-field-relief"],[],["res://assets/elevation/irish_opw_fields/suir_a.tres","res://assets/elevation/irish_opw_fields/suir_b.tres","res://assets/elevation/irish_opw_fields/suir_c.tres","res://assets/elevation/irish_opw_fields/west_e.tres","res://assets/elevation/irish_opw_fields/donegal_f.tres"]),
 			Definition.new(&"irish_glacial_meadow_relief","Ireland • rolling glacial-style meadow knolls","Optional three varied native-source-derived knolls and saddles in independent playable dry fields. Shared physical/rendered terrain; requires real OPW fields. Restart to change.",false,Support.ANY,["--irish-glacial-meadow-relief"],["--no-irish-glacial-meadow-relief"]),
@@ -120,6 +122,7 @@ static func validate(values:Dictionary)->Dictionary:
 	return result
 
 static func _dependency(id:StringName)->StringName:
+	if id in [&"irish_meadow_tributary",&"irish_meadow_bank_landforms"]:return &"irish_lower_brook_meander"
 	if id==&"irish_field_material_distance_review":return &"irish_field_material_review"
 	if id==&"irish_mapped_hedge_canopy_review":return &"irish_mapped_field_pattern_review"
 	if id==&"irish_meadow_living_fauna_review":return &"irish_living_meadow"
@@ -155,6 +158,8 @@ static func _dependencies(id:StringName)->Array[StringName]:
 	return [dep]
 
 static func _dependency_reason(id:StringName)->String:
+	if id==&"irish_meadow_tributary":return "Enable Ireland lower brook first • saved tributary choice is retained"
+	if id==&"irish_meadow_bank_landforms":return "Enable Ireland lower brook first • saved bank terrain choice is retained"
 	if id==&"irish_field_material_distance_review":return "Enable Ireland actual source field materials first • saved distance detail retained"
 	if id==&"irish_satellite_field_macro_review":return "Enable actual mapped working fields and source field material first • saved satellite choice retained"
 	if id==&"irish_mapped_hedge_canopy_review":return "Enable Ireland actual mapped working fields first • saved full-width hedge choice is retained"

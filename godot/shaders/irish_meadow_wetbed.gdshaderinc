@@ -23,6 +23,13 @@ uniform vec4 wetbed_lower_limits;
 uniform vec4 wetbed_lower_bend_fall;
 uniform vec4 wetbed_lower_width;
 uniform vec4 wetbed_lower_side;
+// Actual optional small tributary source. Disabled stock never reads arrays.
+uniform bool wetbed_tributary_active=false;
+uniform vec4 wetbed_tributary_reach[8];
+uniform float wetbed_tributary_level_tangent[8];
+uniform vec3 wetbed_tributary_bank[9];
+uniform vec4 wetbed_tributary_limits;
+uniform float wetbed_tributary_min_width;
 uniform sampler2D wetbed_color:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D wetbed_normal:hint_normal,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D wetbed_orm:repeat_enable,filter_linear_mipmap_anisotropic;
@@ -126,9 +133,53 @@ float brook_bed(vec3 p){
  if(wetbed_natural_banks && !(p.y<level-.025))return 0.0;
  return depth>.025?smoothstep(.025,.065,depth):0.0;
 }
+// Same monotonic Hermite operation order as IrishMeadowTributary.
+float wetbed_tributary_hermite(float a,float b,float ma,float mb,float t,float dx){
+ float t2=t*t;float t3=t2*t;
+ return (2.*t3-3.*t2+1.)*a+(t3-2.*t2+t)*ma*dx+(-2.*t3+3.*t2)*b+(t3-t2)*mb*dx;
+}
+vec2 wetbed_tributary_curve(float x){
+ float q=clamp(x,wetbed_tributary_limits.x,wetbed_tributary_limits.y);
+ for(int i=0;i<7;i++){
+  vec4 a=wetbed_tributary_reach[i];vec4 b=wetbed_tributary_reach[i+1];
+  if(q<=b.x){
+   float span=b.x-a.x;float t=(q-a.x)/span;
+   return vec2(wetbed_tributary_hermite(a.y,b.y,a.z,b.z,t,span),wetbed_tributary_hermite(a.w,b.w,wetbed_tributary_level_tangent[i],wetbed_tributary_level_tangent[i+1],t,span));
+  }
+ }
+ return wetbed_tributary_reach[7].yw;
+}
+float wetbed_tributary_half_width(float x,float side){
+ float q=clamp(x,wetbed_tributary_limits.x,wetbed_tributary_limits.y);
+ float width=side<0.?wetbed_tributary_bank[8].y:wetbed_tributary_bank[8].z;
+ for(int i=0;i<8;i++){
+  vec3 a=wetbed_tributary_bank[i];vec3 b=wetbed_tributary_bank[i+1];
+  if(q<=b.x){
+   width=mix(side<0.?a.y:a.z,side<0.?b.y:b.z,smoothstep(a.x,b.x,q));break;
+  }
+ }
+ return width*smoothstep(wetbed_tributary_limits.x,wetbed_tributary_limits.z,x);
+}
+float tributary_bed(vec3 p){
+ if(!wetbed_tributary_active)return 0.;
+ float x=p.x;
+ if(x<wetbed_tributary_limits.x || x>wetbed_tributary_limits.y)return 0.;
+ vec2 course=wetbed_tributary_curve(x);
+ float offset=abs(p.z-course.x);
+ float width=wetbed_tributary_half_width(x,sign(p.z-course.x));
+ if(width<wetbed_tributary_min_width || offset/width>=1.)return 0.;
+ // Same actual lower main-channel west edge, prior physical site priority.
+ float main_width=wetbed_river_width(x,-1.)*smoothstep(99.,116.,x)*(1.-smoothstep(wetbed_lower_limits.z,wetbed_lower_limits.w,x));
+ float main_edge=wetbed_lower_course(x).x-main_width;
+ if(p.z>main_edge)return 0.;
+ float level=x>=wetbed_tributary_limits.y?wetbed_river_level(wetbed_tributary_limits.y):mix(course.y,wetbed_river_level(x),smoothstep(wetbed_tributary_limits.w,wetbed_tributary_limits.y,x));
+ if(!(p.y<level-.025))return 0.;
+ return smoothstep(.025,.065,level-p.y);
+}
 float wetbed_weight(vec3 p){
  if(distant_backdrop)return 0.0;
- return max(max(pond_bed(p,wetbed_pond0,wetbed_levels.x),pond_bed(p,wetbed_pond1,wetbed_levels.y)),max(pond_bed(p,wetbed_pond2,wetbed_levels.z),brook_bed(p)));
+ float original=max(max(pond_bed(p,wetbed_pond0,wetbed_levels.x),pond_bed(p,wetbed_pond1,wetbed_levels.y)),max(pond_bed(p,wetbed_pond2,wetbed_levels.z),brook_bed(p)));
+ return wetbed_tributary_active?max(original,tributary_bed(p)):original;
 }
 vec2 wetbed_uv(vec3 p){return terrain_uv(p.xz,1.3,.37);}
 vec3 wetbed_norm(vec3 tex){

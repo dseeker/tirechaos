@@ -20,6 +20,15 @@ static func water_near(profile:IrishRegionalTerrain,area:Rect2)->bool:
 		var pad:Vector2=Vector2(site.radii)*(1.36 if profile.natural_banks_active else 1.14)+Vector2.ONE*WATER_PAD_M
 		var extent:=Rect2(Vector2(site.center)-pad,pad*2.)
 		if area.intersects(extent,true):return true
+	if profile.tributary_active:
+		var trib=IrishRegionalTerrain.TRIBUTARY
+		var tx0:=maxf(area.position.x-float(WATER_PAD_M),trib.START)
+		var tx1:=minf(area.end.x+float(WATER_PAD_M),trib.END)
+		if tx0<=tx1:
+			for i in ceili((tx1-tx0)/2.)+1:
+				var x:=minf(tx1,tx0+float(i)*2.)
+				var b:Vector2=trib.water_bounds(x)
+				if b.y-b.x>.25 and b.y+WATER_PAD_M>=area.position.y and b.x-WATER_PAD_M<=area.end.y:return true
 	var model=IrishRegionalTerrain.MEADOWS
 	var lo:=maxf(area.position.x-float(WATER_PAD_M),model.RIVER_START)
 	var hi:=minf(area.end.x+float(WATER_PAD_M),model.RIVER_END)

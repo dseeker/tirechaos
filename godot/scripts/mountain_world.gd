@@ -1028,6 +1028,18 @@ func _irish_meadow_brook()->void:
 	mat.set_shader_parameter("sky_energy",env.background_energy_multiplier if is_instance_valid(env) else 0.65)
 	mat.set_shader_parameter("sun_direction",sky_sun_direction)
 	water.material_override=mat;lake_materials.append(mat);add_child(water)
+	if (regional_profile as IrishRegionalTerrain).tributary_active:_irish_meadow_tributary(mat)
+
+func _irish_meadow_tributary(brook_material:ShaderMaterial)->void:
+	var profile:=regional_profile as IrishRegionalTerrain
+	if profile==null or not profile.tributary_active:return
+	var water:=MeshInstance3D.new();water.name="IrishMeadowTributary"
+	water.mesh=profile.TRIBUTARY.build_water_mesh(profile)
+	water.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Clone the ACTUAL chosen main material and its live optical/art
+	# uniforms, not a second hardcoded shader or texture path.
+	var mat:=brook_material.duplicate() as ShaderMaterial
+	water.material_override=mat;lake_materials.append(mat);add_child(water)
 
 func add_lake_impulse(p: Vector3,velocity: Vector3,radius: float,skip: bool) -> void:
 	if biome!=4 and not has_irish_meadow_water(): return

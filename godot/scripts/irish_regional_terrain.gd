@@ -10,6 +10,10 @@ const OPW_FIELDS=preload("res://scripts/irish_opw_field_relief.gd")
 const FAR_GEOM=preload("res://scripts/irish_far_geomorphology.gd")
 const DINGLE=preload("res://scripts/irish_dingle_apron.gd")
 const GLACIAL=preload("res://scripts/irish_glacial_meadow_relief.gd")
+const TRIBUTARY=preload("res://scripts/irish_meadow_tributary.gd")
+const BANK_LANDFORMS=preload("res://scripts/irish_meadow_bank_landforms.gd")
+var bank_landforms_active:=false
+var tributary_active:=false
 var glacial_meadow_active:=false
 var dingle_apron_active:=false
 var dingle_apron_field:=DINGLE.new()
@@ -33,6 +37,8 @@ func configure(_index:int=0)->void:
 	opw_field_relief_active=rolling_meadows_active and ExperimentalFeatures.runtime_requested(&"irish_opw_field_relief") and ExperimentalFeatures.unavailable_reason(&"irish_opw_field_relief").is_empty() and opw_field_relief.configure()
 	lower_brook_active=pool_riffle_active and opw_field_relief_active and MEADOWS.lower_brook_allowed()
 	glacial_meadow_active=opw_field_relief_active and GLACIAL.allowed()
+	tributary_active=lower_brook_active and TRIBUTARY.allowed()
+	bank_landforms_active=lower_brook_active and BANK_LANDFORMS.allowed()
 	meadow_pond_sites.clear()
 	minimum=Vector2(-160,-480)
 	maximum=Vector2(1280,480)
@@ -109,6 +115,8 @@ func height(x:float,z:float)->float:
 	result=MEADOWS.river_ground(result,x,z,natural_banks_active,pool_riffle_active,lower_brook_active)
 	var p:=Vector2(x,z)
 	for site in meadow_pond_sites:result=MEADOWS.pond_ground(result,p,site,natural_banks_active)
+	if tributary_active:result=TRIBUTARY.ground(result,x,z)
+	if bank_landforms_active:result=BANK_LANDFORMS.ground(result,x,z,opw_field_relief,tributary_active)
 	return result
 func meadow_water_site_at(x:float,z:float)->int:
 	if not rolling_meadows_active:return -1
@@ -120,15 +128,18 @@ func meadow_water_site_at(x:float,z:float)->int:
 		if absf(p.x-center.x)>radii.x*cutoff or absf(p.y-center.y)>radii.y*cutoff:continue
 		if MEADOWS.pond_distance(p,site,natural_banks_active)<1.02 and collision_height(x,z)<float(site.level)-.025:return i
 	if MEADOWS.river_distance(x,z,natural_banks_active,pool_riffle_active,lower_brook_active)<1.0 and collision_height(x,z)<MEADOWS.river_level(x)-.025:return meadow_pond_sites.size()
+	if tributary_active and TRIBUTARY.distance(x,z)<1.0 and collision_height(x,z)<TRIBUTARY.level(x)-.025:return meadow_pond_sites.size()+1
 	return -1
 func meadow_water_level(x:float,z:float)->float:
 	var site:=meadow_water_site_at(x,z)
 	if site<0:return -999.
+	if tributary_active and site==meadow_pond_sites.size()+1:return TRIBUTARY.level(x)
 	return MEADOWS.river_level(x) if site==meadow_pond_sites.size() else float(meadow_pond_sites[site].level)
 func meadow_water_distance(x:float,z:float)->float:
 	if not rolling_meadows_active:return 999.
 	var d:=MEADOWS.river_distance(x,z,natural_banks_active,pool_riffle_active,lower_brook_active)
 	for site in meadow_pond_sites:d=minf(d,MEADOWS.pond_distance(Vector2(x,z),site,natural_banks_active))
+	if tributary_active:d=minf(d,TRIBUTARY.distance(x,z))
 	return d
 func meadow_pond_canonical_depth(x:float,z:float,site:Dictionary)->float:
 	# Baked texture owns the exact natural contour plus collision-height bathymetry.
