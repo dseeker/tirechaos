@@ -125,6 +125,9 @@ func configure(land:Node3D,owner:Node3D)->bool:
 		if is_instance_valid(leaf) and leaf.get_width()==1024 and leaf.get_height()==1024:
 			grass.photoleaf_review=true;grass.photoleaf_atlas=leaf
 		else:photoleaf_review=false
+	if calibrated_art and photoleaf_review and ExperimentalFeatures.runtime_requested(&"irish_natural_leaf_color_review") and ExperimentalFeatures.unavailable_reason(&"irish_natural_leaf_color_review").is_empty():
+		grass.root_color=Color8(66,91,39);grass.tip_color=Color8(94,126,45);grass.dry_color=Color8(120,119,70)
+		grass.backlight=.44
 	if rich_near_canopy and photoleaf_review:grass.rich_near_canopy=true
 	else:rich_near_canopy=false
 	if actual_source_leaf_review and rich_near_canopy:
