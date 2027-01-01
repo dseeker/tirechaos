@@ -55,6 +55,10 @@ var actual_empty_cache_hits:=0
 var actual_empty_plan_probes:=0
 var actual_empty_cache_peak:=0
 var actual_empty_cache_evictions:=0
+var hybrid_active:=false
+var hybrid_requested:=false
+var hybrid_failure:=""
+var hybrid_texture_receipt:Dictionary={}
 
 static func allowed(a:IrishDingleCSurfaceHabitat)->bool:
 	return a!=null and a.source_ok and ExperimentalFeatures.runtime_requested(ID) and ExperimentalFeatures.unavailable_reason(ID).is_empty()
@@ -83,7 +87,31 @@ func _init_catalog()->bool:
 			var row:=_patch_mesh(tier,variant,count,cell)
 			if row.is_empty():return false
 			var mesh:ArrayMesh=row.mesh;mesh.surface_set_material(0,mat);catalog.append(row)
-	return catalog.size()==4 and materials.size()==2
+	if catalog.size()!=4 or materials.size()!=2:return false
+	hybrid_requested=ExperimentalFeatures.runtime_requested(IrishDingleCPhotoCanopy.ID)
+	if hybrid_requested:
+		if IrishDingleCPhotoCanopy.allowed():_install_hybrid_catalog()
+		else:hybrid_failure="optional source canopy unavailable; original photo retained"
+	return true
+
+func _install_hybrid_catalog()->void:
+	# Prepare all source assets/materials/geometry independently. If any
+	# optional source fails, retain original actual photo catalog verbatim.
+	var tex:=IrishDingleCPhotoCanopy.source_textures()
+	if tex.is_empty():hybrid_failure="optional exact canopy source texture unavailable";return
+	var candidate_materials:Array[ShaderMaterial]=[];var candidate_catalog:Array[Dictionary]=[]
+	for tier in 2:
+		var mat:=IrishDingleCPhotoCanopy.material(materials[tier],tier,tex)
+		if mat==null:hybrid_failure="optional source canopy material unavailable";return
+		candidate_materials.append(mat)
+		for variant in VARIANTS:
+			var original:Dictionary=catalog[tier*VARIANTS+variant]
+			var row:=IrishDingleCPhotoCanopy.build(original,tier,variant)
+			if row.is_empty():hybrid_failure="optional source canopy topology or footprint rejected";return
+			var mesh:ArrayMesh=row.mesh;mesh.surface_set_material(0,mat);candidate_catalog.append(row)
+	if candidate_catalog.size()!=4 or candidate_materials.size()!=2:hybrid_failure="optional source canopy catalog incomplete";return
+	catalog=candidate_catalog;materials=candidate_materials;hybrid_active=true
+	hybrid_texture_receipt={"actual_color_base_sha":tex.actual_color_base_sha,"actual_normal_base_sha":tex.actual_normal_base_sha,"actual_color_mips":tex.actual_color_mips,"actual_normal_mips":tex.actual_normal_mips,"actual_source_card_counts":tex.actual_source_card_counts}
 
 func _patch_mesh(tier:int,variant:int,count:int,cell:float)->Dictionary:
 	# Original 7 single-photo blade source contours; no fern/fan card
@@ -199,6 +227,9 @@ func plan(k:Vector2i,tier:int)->Array[Dictionary]:
 			var shape_basis:Basis=seat.basis
 			var tr:=Transform3D(shape_basis*Basis.from_scale(Vector3(1.,height_scale,1.)),Vector3(p.x,float(seat.y)-float(seat.embed),p.y))
 			out.append({"root_id":"%d:%d:%d"%[tier,gx,gz],"p":p,"source_oid":int(support.source_oid),"source_class":c,"role":role,"tier":tier,"pose":tr,"triangles":int(mesh.triangles),"seat_y":float(seat.y),"embed":float(seat.embed),"blade_count":int(mesh.blades),"max_blade_m":float(mesh.max_blade_m)*height_scale})
+			if hybrid_active:
+				out[-1]["hybrid_card_count"]=int(mesh.hybrid_cards)
+				out[-1]["represented_photo_samples"]=int(mesh.represented_photo_samples)
 	return out
 
 func _add_tile(k:Vector2i,tier:int,id:String)->bool:
@@ -276,8 +307,16 @@ func configure(land:Node3D,a:IrishDingleCSurfaceHabitat,initial_center:=Vector2(
 
 func snapshot()->Dictionary:
 	var blades:=0;var class_counts:Dictionary={};var oids:Dictionary={};var max_height:=0.
+	var hybrid_cards:=0;var hybrid_samples:=0
 	for r in live.values():
 		for q in r.roots:
 			blades+=int(q.blade_count);max_height=maxf(max_height,float(q.max_blade_m));oids[int(q.source_oid)]=true
 			var c:=str(q.source_class);class_counts[c]=int(class_counts.get(c,0))+1
-	return {"source_ok":source_ok,"source_failure":source_failure,"actual_source_geometry_roots":actual_roots,"actual_photo_blades":blades,"actual_triangles":actual_triangles,"actual_batches":actual_batches,"actual_live_tiles":live.size(),"peak_roots":peak_roots,"peak_triangles":peak_triangles,"fixed_triangle_cap":MAX_TRIANGLES,"source_classes":class_counts,"actual_source_polygon_count":oids.size(),"max_actual_blade_m":max_height,"actual_loaded_fade_safety_m":min_loaded_fade_margin,"actual_tile_reloads":actual_reloads,"actual_tile_unloads":actual_unloads,"actual_source_native_cell_reads":actual_source_native_cell_reads,"actual_source_native_cell_cache_hits":actual_source_native_cell_cache_hits,"actual_empty_cache_hits":actual_empty_cache_hits,"actual_empty_plan_probes":actual_empty_plan_probes,"actual_empty_cache_peak":actual_empty_cache_peak,"actual_empty_cache_evictions":actual_empty_cache_evictions,"actual_known_empty_count":known_empty.size(),"fixed_empty_tile_cache_cap":EMPTY_TILE_CAP,"initial_source_center":initial_source_center,"last_near_source_key":previous_near,"last_mid_source_key":previous_mid,"actual_new_colliders":0,"physics_or_score_writes":0,"source_photo":"ambientCG Foliage008; original UV/metric authored bent blade geometry"}
+			if hybrid_active:
+				hybrid_cards+=int(q.hybrid_card_count);hybrid_samples+=int(q.represented_photo_samples)
+	var report:Dictionary={"source_ok":source_ok,"source_failure":source_failure,"actual_source_geometry_roots":actual_roots,"actual_photo_blades":blades,"actual_triangles":actual_triangles,"actual_batches":actual_batches,"actual_live_tiles":live.size(),"peak_roots":peak_roots,"peak_triangles":peak_triangles,"fixed_triangle_cap":MAX_TRIANGLES,"source_classes":class_counts,"actual_source_polygon_count":oids.size(),"max_actual_blade_m":max_height,"actual_loaded_fade_safety_m":min_loaded_fade_margin,"actual_tile_reloads":actual_reloads,"actual_tile_unloads":actual_unloads,"actual_source_native_cell_reads":actual_source_native_cell_reads,"actual_source_native_cell_cache_hits":actual_source_native_cell_cache_hits,"actual_empty_cache_hits":actual_empty_cache_hits,"actual_empty_plan_probes":actual_empty_plan_probes,"actual_empty_cache_peak":actual_empty_cache_peak,"actual_empty_cache_evictions":actual_empty_cache_evictions,"actual_known_empty_count":known_empty.size(),"fixed_empty_tile_cache_cap":EMPTY_TILE_CAP,"initial_source_center":initial_source_center,"last_near_source_key":previous_near,"last_mid_source_key":previous_mid,"actual_new_colliders":0,"physics_or_score_writes":0,"source_photo":"ambientCG Foliage008; original UV/metric authored bent blade geometry"}
+	if hybrid_requested:
+		report["hybrid_canopy_active"]=hybrid_active;report["hybrid_canopy_failure"]=hybrid_failure
+		if hybrid_active:
+			report["actual_hybrid_cards"]=hybrid_cards;report["represented_photo_leaf_samples"]=hybrid_samples;report["actual_hybrid_individual_blades"]=blades;report["actual_hybrid_source_textures"]=hybrid_texture_receipt.duplicate(true);report["source_photo"]="ambientCG Foliage008; original UV/metric actual individual geometry plus genuine derived metric multi-leaf cards"
+	return report

@@ -62,7 +62,7 @@ func run()->void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--experimental-test-phase="):phase=arg.trim_prefix("--experimental-test-phase=")
 	var p:=root.get_node("PlayerSettings")
-	check(p.experimental_values.size()==135 and p.values.master==.65,"existing settings format migrates all 135 real features without changing audio preference")
+	check(p.experimental_values.size()==136 and p.values.master==.65,"existing settings format migrates all 136 real features without changing audio preference")
 	var dingle_fixed_args:=PackedStringArray(["--irish-actual-dingle-c-review","--impact-fixed-space-gate-review","--irish-fixed-camera-presentation-review","--irish-dingle-c-fixed-camera-review"])
 	check(ExperimentalFeatures.effective_requested(&"irish_dingle_c_fixed_camera_review",dingle_fixed_args,false),"actual C fixed camera requires source, clock and rig")
 	for blocked in ["--no-irish-actual-dingle-c-review","--no-impact-fixed-space-gate-review","--no-irish-fixed-camera-presentation-review","--no-irish-dingle-c-fixed-camera-review"]:check(not ExperimentalFeatures.effective_requested(&"irish_dingle_c_fixed_camera_review",dingle_fixed_args+PackedStringArray([blocked]),false),"explicit OFF blocks C fixed camera "+blocked)
@@ -109,6 +109,14 @@ func run()->void:
 		check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_photo_sward_review",c_photo_args+PackedStringArray([blocked]),false),"actual C photo source explicit OFF "+blocked)
 		check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_photo_sward_review",PackedStringArray([blocked])+c_photo_args,false),"actual C photo source negative wins order "+blocked)
 	check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_photo_sward_review",PackedStringArray(["--irish-actual-dingle-c-review","--irish-actual-dingle-c-habitat-review","--irish-actual-dingle-c-photo-sward-review"]),false),"actual C photo source without existing low flora stays OFF")
+	var c_canopy_args:=c_photo_args+PackedStringArray(["--irish-actual-dingle-c-photo-canopy-review"])
+	check(ExperimentalFeatures.find(&"irish_actual_dingle_c_photo_canopy_review").support==ExperimentalFeatures.Support.DESKTOP,"actual hybrid photo canopy native-only")
+	check(not ExperimentalFeatures.requested(&"irish_actual_dingle_c_photo_canopy_review",PackedStringArray(),false) and not bool(ExperimentalFeatures.validate({"irish_actual_dingle_c_photo_canopy_review":false})["irish_actual_dingle_c_photo_canopy_review"]),"actual hybrid independent default OFF saved OFF")
+	check(ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_photo_canopy_review",c_canopy_args,false),"actual hybrid requires original actual photo hierarchy")
+	for blocked in ["--no-irish-actual-dingle-c-review","--no-irish-actual-dingle-c-habitat-review","--no-irish-actual-dingle-c-low-flora-review","--no-irish-actual-dingle-c-photo-sward-review","--no-irish-actual-dingle-c-photo-canopy-review"]:
+		check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_photo_canopy_review",c_canopy_args+PackedStringArray([blocked]),false),"actual hybrid source explicit OFF "+blocked)
+		check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_photo_canopy_review",PackedStringArray([blocked])+c_canopy_args,false),"actual hybrid negative wins order "+blocked)
+	check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_photo_canopy_review",PackedStringArray(["--irish-actual-dingle-c-review","--irish-actual-dingle-c-habitat-review","--irish-actual-dingle-c-low-flora-review","--irish-actual-dingle-c-photo-canopy-review"]),false),"actual hybrid without original photo stays OFF")
 	for pair:Array in [[&"irish_actual_dingle_c_visual_normals","--irish-actual-dingle-c-visual-normals","--no-irish-actual-dingle-c-visual-normals"],[&"irish_actual_dingle_c_wide_vista","--irish-actual-dingle-c-wide-vista","--no-irish-actual-dingle-c-wide-vista"]]:
 		var visual_args:=PackedStringArray(["--irish-actual-dingle-c-review",pair[1]])
 		check(ExperimentalFeatures.effective_requested(pair[0],visual_args,false),"actual C independent visual source chain "+str(pair[0]))
