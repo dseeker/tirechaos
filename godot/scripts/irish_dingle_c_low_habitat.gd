@@ -28,7 +28,8 @@ var peak_triangles:=0
 var source_ok:=false
 var source_failure:=""
 var habitat:=FastNoiseLite.new()
-var tread_observer:IrishLushPasture
+var tread_step:=Callable()
+var tread_snapshot:=Callable()
 
 static func allowed(a:IrishDingleCSurfaceHabitat)->bool:
 	return a!=null and a.source_ok and ExperimentalFeatures.runtime_requested(ID) and ExperimentalFeatures.unavailable_reason(ID).is_empty()
@@ -40,10 +41,9 @@ func configure(land:Node3D,a:IrishDingleCSurfaceHabitat)->bool:
 	for row in SOURCE_MODELS:
 		if not _catalog(str(row[0]),int(row[1]),int(row[2])):
 			source_failure="actual imported low plant source missing";catalog.clear();materials.clear();return false
-	tread_observer=IrishLushPasture.new();tread_observer.world=world;tread_observer.material_rows=materials
 	source_ok=true
 	_sync(Vector2(-12.,0.))
-	set_process(source_ok);set_physics_process(source_ok)
+	set_process(source_ok)
 	return source_ok
 
 func _catalog(asset:String,lod:int,expected_faces:int)->bool:
@@ -162,23 +162,25 @@ func plan(key:Vector2i)->Array[Dictionary]:
 func _process(dt:float)->void:
 	if not source_ok:return
 	clock+=dt
+	# Pure source/asset fixtures deliberately bind no solver observer.
+	# Production world requires the explicit actual owner callback.
+	if not tread_step.is_valid():
+		for mat in materials:mat.set_shader_parameter("wind_clock",clock)
 	var camera:=get_viewport().get_camera_3d()
 	if camera==null:return
 	var p:=world.to_local(camera.global_position)
 	var center:=Vector2(p.x,p.z)
 	if _key(center)!=previous_key:_sync(center)
 
-func _physics_process(dt:float)->void:
-	if not source_ok or tread_observer==null:return
-	# Reuse the already audited actual solver-manifold observer. It reads
-	# genuine contact point/normal impulse/tread dimensions, never infers
-	# support merely from current terrain height or moves a physics body.
-	var game:Node=world.get_parent()
-	var actor:TireDeformableBody
-	if is_instance_valid(game) and game.has_method("effective_spec"):actor=game.get("tire") as TireDeformableBody
-	var p:=actor.global_position if is_instance_valid(actor) else Vector3(-999.,-999.,-999.)
-	var motion:=actor.linear_velocity.length() if is_instance_valid(actor) else 0.
-	tread_observer.step(dt,p,motion)
+func bind_actual_tread_observer(step_callback:Callable,snapshot_callback:Callable)->bool:
+	# Production MountainWorld owns the actual audited IrishLushPasture
+	# instance; no replacement, heuristic support or fixture stub.
+	if not source_ok or not step_callback.is_valid() or not snapshot_callback.is_valid():return false
+	tread_step=step_callback;tread_snapshot=snapshot_callback
+	return true
+
+func observe_actual_tread(dt:float,tire_position:Vector3,tire_motion:float)->void:
+	if source_ok and tread_step.is_valid():tread_step.call(dt,tire_position,tire_motion)
 
 func _sync(center:Vector2)->void:
 	var key:=_key(center);previous_key=key
@@ -233,4 +235,4 @@ func snapshot()->Dictionary:
 		for row in tile.rows:
 			counts[str(row.source_class)]=int(counts.get(str(row.source_class),0))+1
 			ids[int(row.source_oid)]=true
-	return {"source_ok":source_ok,"source_failure":source_failure,"actual_source":authority.macro_receipt() if authority!=null else {},"source_class_counts":counts,"actual_source_polygon_count":ids.size(),"actual_roots":live_roots,"actual_live_tiles":live.size(),"actual_triangles":live_triangles,"peak_roots":peak_roots,"peak_triangles":peak_triangles,"fixed_triangle_cap":MAX_TRIANGLES,"max_flexible_height_m":MAX_HEIGHT,"actual_new_colliders":0,"physics_or_score_writes":0,"source_meshes":SOURCE_MODELS,"actual_solver_tread":tread_observer.solver_tread_snapshot() if tread_observer!=null else {}}
+	return {"source_ok":source_ok,"source_failure":source_failure,"actual_source":authority.macro_receipt() if authority!=null else {},"source_class_counts":counts,"actual_source_polygon_count":ids.size(),"actual_roots":live_roots,"actual_live_tiles":live.size(),"actual_triangles":live_triangles,"peak_roots":peak_roots,"peak_triangles":peak_triangles,"fixed_triangle_cap":MAX_TRIANGLES,"max_flexible_height_m":MAX_HEIGHT,"actual_new_colliders":0,"physics_or_score_writes":0,"source_meshes":SOURCE_MODELS,"actual_tread_observer_bound":tread_step.is_valid() and tread_snapshot.is_valid(),"actual_solver_tread":tread_snapshot.call() if tread_snapshot.is_valid() else {}}

@@ -67,6 +67,7 @@ func _run()->void:
 		check(rows>100 and invalid_roots==0 and repeated==0,"actual imported deterministic source low geometry seats and class IDs")
 		check(foliage.live_triangles<=IrishDingleCLowHabitat.MAX_TRIANGLES and foliage.live_roots>0,"actual imported mesh budget and launch landscape")
 		check(foliage.snapshot().actual_new_colliders==0 and foliage.snapshot().physics_or_score_writes==0,"visual-only low layer")
+		check(not foliage.snapshot().actual_tread_observer_bound and foliage.snapshot().actual_solver_tread.is_empty(),"tiny source fixture intentionally has no bound gameplay solver; tread not claimed")
 	_finish({"macro_valid":valid,"safe_cells":class_safe,"grass_safe_cells":grass_safe,"source_field_sum":[types.x,types.y,types.z],"source_low_geo_rows":rows,"invalid_roots":invalid_roots,"deterministic_repeats_failed":repeated,"root_class_counts":source_classes,"root_polygon_count":src_ids.size(),"actual_low_geometry":foliage.snapshot() if live else {},"source_cpu_only":true})
 func _finish(result:Dictionary)->void:
 	print(JSON.stringify({"checks":checks,"failures":errors,"actual":result}))

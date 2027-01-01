@@ -60,6 +60,7 @@ var regional_profile:RegionalTerrainScale
 var dingle_c_surface_habitat:IrishDingleCSurfaceHabitat
 var dingle_c_surface_material:IrishDingleCSurfaceMaterial
 var dingle_c_low_habitat:IrishDingleCLowHabitat
+var dingle_c_tread_observer:IrishLushPasture
 var dingle_c_living_fauna:IrishDingleCLivingFauna
 var dolomite_survey_fallback_status:=""
 var highland_survey_art:RefCounted
@@ -424,6 +425,13 @@ func _build_actual_dingle_c_habitat()->void:
 	var low:=IrishDingleCLowHabitat.new();low.name="ActualDingleCLowHabitat";add_child(low)
 	if not low.configure(self,dingle_c_surface_habitat):
 		remove_child(low);low.queue_free();return
+	# Explicitly bind the genuine audited solver-manifold observer. The
+	# low source mesh is a standalone art dependency; production must
+	# have actual supported-tread data, never a fixture/heuristic fallback.
+	var tread:=IrishLushPasture.new();tread.world=self;tread.material_rows=low.materials
+	if not low.bind_actual_tread_observer(Callable(tread,"step"),Callable(tread,"solver_tread_snapshot")):
+		remove_child(low);low.queue_free();return
+	dingle_c_tread_observer=tread
 	dingle_c_low_habitat=low
 	if not IrishDingleCLivingFauna.allowed(dingle_c_surface_habitat,dingle_c_low_habitat):return
 	var life:=IrishDingleCLivingFauna.new();life.name="ActualDingleCLivingFauna";add_child(life)
@@ -1973,6 +1981,7 @@ func _spawn_birds() -> void:
 
 func step_life(delta: float,tire_position: Vector3,tire_motion: float) -> void:
 	life_clock+=delta
+	if is_instance_valid(dingle_c_low_habitat):dingle_c_low_habitat.observe_actual_tread(delta,tire_position,tire_motion)
 	if is_instance_valid(dingle_c_living_fauna):dingle_c_living_fauna.step(delta)
 	if is_instance_valid(highland_survey_ecology):highland_survey_ecology.step(delta,tire_position,tire_motion)
 	if is_instance_valid(regional_upland_landscape):regional_upland_landscape.step(delta,tire_position,tire_motion)

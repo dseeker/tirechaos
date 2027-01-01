@@ -5,13 +5,17 @@ func _initialize()->void:call_deferred("run")
 func check(ok:bool,label:String)->void:
 	tests+=1;failed+=int(not ok);print(("PASS " if ok else "FAIL ")+label)
 func run()->void:
-	check(ExperimentalFeatures.definitions().size()==125,"exact 125 draft registry definitions")
+	check(ExperimentalFeatures.definitions().size()==126,"exact 126 draft registry definitions")
 	check(not ExperimentalFeatures.effective_requested(&"irish_carton_solver_queue_review",PackedStringArray(["--irish-carton-solver-queue-review"]),false),"actual carton source cannot bypass fixed-space owner")
 	check(ExperimentalFeatures.effective_requested(&"irish_carton_solver_queue_review",PackedStringArray(["--irish-carton-solver-queue-review","--impact-fixed-space-gate-review","--irish-starter-playfield","--first-career-impact-feedback"]),false),"actual carton source requires real fixed-space owner")
 	check(not ExperimentalFeatures.effective_requested(&"irish_carton_solver_queue_review",PackedStringArray(["--irish-carton-solver-queue-review","--impact-fixed-space-gate-review","--no-impact-fixed-space-gate-review"]),false),"explicit negative fixed-space blocks carton source")
 	var dingle_target_args:=PackedStringArray(["--irish-actual-dingle-c-review","--irish-actual-dingle-targets-review","--irish-yielding-props-review","--irish-starter-source-props","--irish-starter-flat-cartons","--irish-starter-playfield"])
 	check(ExperimentalFeatures.effective_requested(&"irish_actual_dingle_targets_review",dingle_target_args,false),"actual C gameplay requires verified terrain and existing genuine recipe flags")
 	for blocked in ["--no-irish-actual-dingle-c-review","--no-irish-actual-dingle-targets-review","--no-irish-yielding-props-review","--no-irish-starter-source-props","--no-irish-starter-flat-cartons","--no-irish-starter-playfield"]:check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_targets_review",dingle_target_args+PackedStringArray([blocked]),false),"actual C target explicit OFF dependency "+blocked)
+	var c_material_args:=PackedStringArray(["--irish-actual-dingle-c-review","--irish-actual-dingle-c-habitat-review","--irish-actual-dingle-c-material-review"])
+	check(ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_material_review",c_material_args,false),"actual C material source chain positive")
+	check(ExperimentalFeatures.find(&"irish_actual_dingle_c_material_review").support==ExperimentalFeatures.Support.FORWARD_PLUS,"actual C material Forward+ only")
+	for blocked in ["--no-irish-actual-dingle-c-review","--no-irish-actual-dingle-c-habitat-review","--no-irish-actual-dingle-c-material-review"]:check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_material_review",c_material_args+PackedStringArray([blocked]),false),"actual C material ancestor explicit OFF "+blocked)
 	var c_habitat_args:=PackedStringArray(["--irish-actual-dingle-c-review","--irish-actual-dingle-c-habitat-review","--irish-actual-dingle-c-low-flora-review","--irish-actual-dingle-c-living-fauna-review"])
 	for id:StringName in [&"irish_actual_dingle_c_habitat_review",&"irish_actual_dingle_c_low_flora_review",&"irish_actual_dingle_c_living_fauna_review"]:
 		check(ExperimentalFeatures.effective_requested(id,c_habitat_args,false),"actual C source habitat chain positive "+str(id))
