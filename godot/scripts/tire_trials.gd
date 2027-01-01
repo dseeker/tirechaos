@@ -46,6 +46,8 @@ var aim_line: MeshInstance3D
 var entities: Node3D
 var camera: Camera3D
 var lens_fx:CinematicLensFX
+var physical_focus:=preload("res://scripts/trial_physical_focus.gd").new()
+var trial_exposure:CameraAttributesPhysical
 var formation:=preload("res://scripts/formation_drone.gd").new()
 var drone_enabled:=false
 var camera_choice:=0
@@ -89,6 +91,7 @@ func _ready() -> void:
 	set_physics_process(true)
 
 func _exit_tree() -> void:
+	physical_focus.release(camera)
 	trace.close()
 
 func _event(name: String, data: Dictionary={}) -> void:
@@ -123,6 +126,7 @@ func _reset() -> void:
 	_aim_ready()
 
 func _aim_ready() -> void:
+	physical_focus.release(camera)
 	state=State.AIM
 	power=power_slider.min_value;aim=0.;offset=0.
 	power_slider.value=power;angle_slider.value=0.;offset_slider.value=0.
@@ -368,6 +372,11 @@ func _camera_ground(x:float,z:float)->float:
 	return 0.0 if absf(z)<=3.0 and x>=-17.0 and x<=19.0 else -.37
 
 func _update_trial_optics(dt:float)->void:
+	if ExperimentalFeatures.runtime_requested(&"trial_physical_focus_review"):
+		var settings:=get_node_or_null("/root/PlayerSettings")
+		var values:Dictionary=settings.values if is_instance_valid(settings) else {}
+		var enabled:=physical_focus.allowed(true,RenderingServer.get_current_rendering_method()=="forward_plus" and not WebProfile.compatibility() and not OS.has_feature("mobile") and ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false),is_instance_valid(lens_fx) and lens_fx.allowed,values,"--low-quality" in OS.get_cmdline_user_args())
+		physical_focus.step(camera,trial_exposure,active_tire if state==State.ROLLING else null,dt/maxf(Engine.time_scale,.01),enabled,float(values.get("lens_strength",1.0)))
 	# Indoor key lights are not the sun. Keep only lens curvature/dispersion.
 	if is_instance_valid(lens_fx):lens_fx.refresh_scene(dt/maxf(Engine.time_scale,.01),("TRIAL_SKATE_CAM" if skate.active else "TRIAL_WIDE") if state==State.ROLLING else "LAUNCH_WIDE",camera)
 
@@ -425,6 +434,7 @@ func _setup_lights() -> void:
 	exposure.exposure_shutter_speed=200.0
 	exposure.exposure_sensitivity=200.0
 	env_node.camera_attributes=exposure
+	trial_exposure=exposure
 	add_child(env_node)
 	var key:=DirectionalLight3D.new()
 	key.rotation_degrees=Vector3(-60,-32,0)

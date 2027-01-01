@@ -62,7 +62,7 @@ func run()->void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--experimental-test-phase="):phase=arg.trim_prefix("--experimental-test-phase=")
 	var p:=root.get_node("PlayerSettings")
-	check(p.experimental_values.size()==135 and p.values.master==.65,"existing settings format migrates all 135 real features without changing audio preference")
+	check(p.experimental_values.size()==136 and p.values.master==.65,"existing settings format migrates all 136 real features without changing audio preference")
 	var dingle_fixed_args:=PackedStringArray(["--irish-actual-dingle-c-review","--impact-fixed-space-gate-review","--irish-fixed-camera-presentation-review","--irish-dingle-c-fixed-camera-review"])
 	check(ExperimentalFeatures.effective_requested(&"irish_dingle_c_fixed_camera_review",dingle_fixed_args,false),"actual C fixed camera requires source, clock and rig")
 	for blocked in ["--no-irish-actual-dingle-c-review","--no-impact-fixed-space-gate-review","--no-irish-fixed-camera-presentation-review","--no-irish-dingle-c-fixed-camera-review"]:check(not ExperimentalFeatures.effective_requested(&"irish_dingle_c_fixed_camera_review",dingle_fixed_args+PackedStringArray([blocked]),false),"explicit OFF blocks C fixed camera "+blocked)
@@ -109,6 +109,9 @@ func run()->void:
 		check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_photo_sward_review",c_photo_args+PackedStringArray([blocked]),false),"actual C photo source explicit OFF "+blocked)
 		check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_photo_sward_review",PackedStringArray([blocked])+c_photo_args,false),"actual C photo source negative wins order "+blocked)
 	check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_photo_sward_review",PackedStringArray(["--irish-actual-dingle-c-review","--irish-actual-dingle-c-habitat-review","--irish-actual-dingle-c-photo-sward-review"]),false),"actual C photo source without existing low flora stays OFF")
+	check(ExperimentalFeatures.find(&"trial_physical_focus_review").support==ExperimentalFeatures.Support.FORWARD_PLUS and not ExperimentalFeatures.requested(&"trial_physical_focus_review",PackedStringArray(),false) and not bool(ExperimentalFeatures.validate({"trial_physical_focus_review":false})["trial_physical_focus_review"]),"trial physical focus native-only default OFF and saved OFF")
+	check(ExperimentalFeatures.effective_requested(&"trial_physical_focus_review",PackedStringArray(["--trial-physical-focus-review"]),false),"trial physical focus independent")
+	for a in [PackedStringArray(["--trial-physical-focus-review","--no-trial-physical-focus-review"]),PackedStringArray(["--no-trial-physical-focus-review","--trial-physical-focus-review"])]:check(not ExperimentalFeatures.effective_requested(&"trial_physical_focus_review",a,false),"trial physical focus explicit OFF both orders")
 	for pair:Array in [[&"irish_actual_dingle_c_visual_normals","--irish-actual-dingle-c-visual-normals","--no-irish-actual-dingle-c-visual-normals"],[&"irish_actual_dingle_c_wide_vista","--irish-actual-dingle-c-wide-vista","--no-irish-actual-dingle-c-wide-vista"]]:
 		var visual_args:=PackedStringArray(["--irish-actual-dingle-c-review",pair[1]])
 		check(ExperimentalFeatures.effective_requested(pair[0],visual_args,false),"actual C independent visual source chain "+str(pair[0]))
