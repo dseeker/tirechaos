@@ -584,6 +584,12 @@ func prepare() -> void:
 	if next_gen_career or tire_index>=TireSpec.Type.ICE:
 		tire.linear_damp=spec.linear_damp
 		tire.angular_damp=spec.angular_damp
+	# The audited C tire coefficients are authored absolute values, not an
+	# additional project-wide .1 resistance. Never modify global physics.
+	if IrishDingleTargetLayout.source_world(world) and next_gen_career and not exploration_mode and career!=null and int(career.mode)==CareerProgress.Mode.CAREER and ExperimentalFeatures.runtime_requested(&"irish_actual_dingle_tire_damping_review") and ExperimentalFeatures.unavailable_reason(&"irish_actual_dingle_tire_damping_review").is_empty():
+		tire.linear_damp_mode=RigidBody3D.DAMP_MODE_REPLACE
+		tire.angular_damp_mode=RigidBody3D.DAMP_MODE_REPLACE
+		event("irish_dingle_tire_damping",{"linear_mode":int(tire.linear_damp_mode),"angular_mode":int(tire.angular_damp_mode),"authored_linear":tire.linear_damp,"authored_angular":tire.angular_damp,"project_linear":ProjectSettings.get_setting("physics/3d/default_linear_damp"),"project_angular":ProjectSettings.get_setting("physics/3d/default_angular_damp")})
 	tire.continuous_cd=true
 	tire.contact_monitor=true
 	tire.max_contacts_reported=24
