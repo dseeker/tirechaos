@@ -78,6 +78,9 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"skate_standoff_review","Skate camera • common operator standoff","Optional 2.35m ordinary-tire physical standoff, only with grounded handheld enabled. Same fixed eye, lens, operator lag and large-carcass safety; no tire/terrain-specific scale.",false,Support.ANY,["--skate-standoff-review"],["--no-skate-standoff-review"]),
 			Definition.new(&"skate_ready_operator_review","Skate camera • ready operator","Optional same grounded handheld operator before ordinary career launch, with actual aim heading and continuous rig handoff. Constant physical eye, original tire physics/score and manual camera controls retained. Requires handheld Skate; restart to change.",false,Support.ANY,["--skate-ready-operator-review"],["--no-skate-ready-operator-review"]),
 			Definition.new(&"skate_ready_hud_clearance_review","Skate camera • clear navigation controls","Optional projected actual tire clearance for Main Menu and Explore Map buttons. Preserves fixed physical camera, same touch/focus targets, and all launch physics. Requires READY operator; restart to change.",false,Support.ANY,["--skate-ready-hud-clearance-review"],["--no-skate-ready-hud-clearance-review"]),
+			Definition.new(&"skate_all_impact_return_review","Skate camera • every automatic impact returns to operator","Optional same safe grounded handheld mount after subsequent automatic career impact orbits, with actual lower-view terrain rays guiding alternate safe mount. Preserves first paired cue and impact timing/physics.",false,Support.ANY,["--skate-all-impact-return-review"],["--no-skate-all-impact-return-review"]),
+			Definition.new(&"skate_airborne_frame_review","Skate camera • actual airborne framing safety","Optional physical vertical envelope clearance at fixed low eye and wide lens. Temporarily retreats only when airborne/descending ordinary tire cannot fit bounded pitch; gentle bounded edge pan, no tier normalization.",false,Support.ANY,["--skate-airborne-frame-review"],["--no-skate-airborne-frame-review"]),
+			Definition.new(&"skate_reachable_return_review","Skate camera • reachable low return","Optional real polar arc and running sphere preflight for low legacy impact return; retains actual operator azimuth while original mount obstructed. No camera height normalization or gameplay changes.",false,Support.ANY,["--skate-reachable-return-review"],["--no-skate-reachable-return-review"]),
 			Definition.new(&"skate_swept_sidestep_review","Skate camera • swept obstacle sidestep","Optional bounded physical tangent when the ordinary running operator sphere cannot advance around a ramp or bank. Preserves camera eye spring and every collision/ground check; no tire/score changes.",false,Support.ANY,["--skate-swept-sidestep-review"],["--no-skate-swept-sidestep-review"]),
 			Definition.new(&"trial_run_hud_review","Trials • clear-view live telemetry","Optional compact lower-side live speed, peak, objective and camera telemetry; existing aim, result, score and navigation remain.",false,Support.ANY,["--trial-run-hud-review"],["--no-trial-run-hud-review"]),
 			Definition.new(&"ring_compact_loft_hud","Ring Toss • compact loft controls","Reflow existing manual Ring Toss loft controls below the power meter at narrow logical widths; stock controls and score retained.",false,Support.ANY,["--ring-compact-loft-hud"],["--no-ring-compact-loft-hud"]),
@@ -143,6 +146,9 @@ static func _dependency(id:StringName)->StringName:
 	if id==&"irish_opengrass_actual_leaf_geometry_review":return &"irish_opengrass_rich_near_canopy_review"
 	if id==&"irish_opengrass_short_pasture_species_review":return &"irish_opengrass_actual_leaf_geometry_review"
 	if id==&"skate_ready_hud_clearance_review":return &"skate_ready_operator_review"
+	if id==&"skate_all_impact_return_review":return &"skate_handheld_review"
+	if id==&"skate_airborne_frame_review":return &"skate_all_impact_return_review"
+	if id==&"skate_reachable_return_review":return &"skate_airborne_frame_review"
 	if id==&"skate_swept_sidestep_review":return &"skate_handheld_review"
 	if id==&"irish_actual_riparian_margin_review":return &"irish_mapped_field_pattern_review"
 	if id==&"irish_riparian_dense_margin_review":return &"irish_actual_riparian_margin_review"
@@ -200,6 +206,9 @@ static func _dependency_reason(id:StringName)->String:
 	if id==&"irish_near_meadow_landforms":return "Enable Ireland starter terrain and actual OPW fields first • saved near-meadow choice is retained"
 	if id==&"irish_broad_meadow_landforms":return "Enable Ireland starter terrain and actual OPW fields first • saved broad meadow choice is retained"
 	if id==&"skate_ready_hud_clearance_review":return "Enable the READY Skate operator first • saved navigation clearance choice retained"
+	if id==&"skate_all_impact_return_review":return "Enable grounded handheld Skate camera first • saved automatic impact return choice retained"
+	if id==&"skate_airborne_frame_review":return "Enable automatic grounded impact return first • saved airborne framing choice retained"
+	if id==&"skate_reachable_return_review":return "Enable actual airborne frame safety first • saved reachable return choice retained"
 	if id==&"skate_swept_sidestep_review":return "Enable grounded handheld Skate camera first • saved swept sidestep choice retained"
 	if id==&"irish_actual_riparian_margin_review":return "Enable Ireland actual mapped working fields first • saved dry riparian choice is retained"
 	if id==&"irish_riparian_dense_margin_review":return "Enable Ireland actual dry riparian meadow margin first • saved dense source choice retained"
