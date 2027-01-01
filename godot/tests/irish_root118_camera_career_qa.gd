@@ -193,6 +193,28 @@ func safe(g:Dictionary,ready:bool)->bool:
 	var ok:bool=bool(g.get("sphere_clear",false)) and bool(g.get("sphere_envelope_framed",false)) and bool(g.get("physical_cylinder_framed",false)) and bool(g.get("los_clear",false)) and float(g.get("near_min_clearance_m",0))>=.05 and int(g.get("ground_ray_hits",0))>=1
 	if ready:ok=ok and bool(g.get("actual_launch_panel_visible",false)) and bool(g.get("actual_launch_panel_in_viewport",false)) and float(g.get("actual_launch_panel_overlap_fraction",1.))<.001
 	return ok
+func visible_click(point:Vector2)->void:
+	for pressed:bool in [true,false]:
+		var e:=InputEventMouseButton.new();e.button_index=MOUSE_BUTTON_LEFT;e.position=point;e.global_position=point;e.pressed=pressed;root.push_input(e,true)
+		await process_frame
+
+func current_aim_pointer(slider:HSlider,value:float)->bool:
+	var inst:=game.get("career_launch_instrument") as CareerLaunchInstrument
+	if not is_instance_valid(inst) or not inst.is_visible_in_tree() or not inst.angle.available() or inst.angle.source!=slider:return false
+	var box:=inst.angle.get_global_rect()
+	if not root.get_visible_rect().encloses(box):return false
+	var a:=deg_to_rad(value)
+	await visible_click(box.get_center()+Vector2(sin(a),-cos(a))*minf(box.size.x,box.size.y)*.33)
+	return absf(wrapf(slider.value-value,-180.,180.))<=.11
+
+func current_power_pointer(slider:HSlider,value:float)->bool:
+	var inst:=game.get("career_launch_instrument") as CareerLaunchInstrument
+	if not is_instance_valid(inst) or not inst.is_visible_in_tree() or not inst.power.available() or inst.power.source!=slider:return false
+	var box:=inst.power.get_global_rect()
+	if not root.get_visible_rect().encloses(box):return false
+	await visible_click(box.position+Vector2(7.+(value-slider.min_value)/(slider.max_value-slider.min_value)*(box.size.x-14.),box.size.y*.5))
+	return absf(slider.value-value)<.11
+
 func run()->void:
 	var arm:="positive";var mode:="auto";var heading:=0;var fps:=120
 	var intimate_arm:="";var source_sha:=""
@@ -237,7 +259,7 @@ func run()->void:
 	var ready_active:int=game.fixed_space_cinematic_gate.active_step;var ready_skips:int=game.fixed_space_cinematic_gate.skipped_steps
 	owner_start=game.fixed_camera_presentation.tick_count
 	var ready_rows:Array[Dictionary]=[owner_sample(0,ready_active,ready_skips)]
-	if heading!=0:game.aim_slider.value=float(heading)
+	if heading!=0:check(await current_aim_pointer(game.aim_slider,float(heading)),"actual current visible compass pointer")
 	check(is_equal_approx(rad_to_deg(game.aim),float(heading)),"actual user aim selection")
 	for i in range(1,121):
 		await physics_frame

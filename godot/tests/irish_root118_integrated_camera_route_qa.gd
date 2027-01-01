@@ -218,12 +218,38 @@ func enter_free_stage(stage:int)->bool:
 	check(game.career.exploring() and game.career.read_only and game.state=="READY" and not game.career.progress.developer_sandbox and panel.visible and panel.map.map_texture!=null and panel.tire_picker.item_count==15,"actual selected mountain and read-only 15-tire map")
 	return failures==0
 
+func visible_click(point:Vector2)->void:
+	for pressed:bool in [true,false]:
+		var e:=InputEventMouseButton.new();e.button_index=MOUSE_BUTTON_LEFT;e.position=point;e.global_position=point;e.pressed=pressed;root.push_input(e,true)
+		await process_frame
+
+func current_aim_pointer(slider:HSlider,value:float)->bool:
+	var inst:=game.get("career_launch_instrument") as CareerLaunchInstrument
+	if not is_instance_valid(inst) or not inst.is_visible_in_tree() or not inst.angle.available() or inst.angle.source!=slider:return false
+	var box:=inst.angle.get_global_rect()
+	if not root.get_visible_rect().encloses(box):return false
+	var a:=deg_to_rad(value)
+	await visible_click(box.get_center()+Vector2(sin(a),-cos(a))*minf(box.size.x,box.size.y)*.33)
+	return absf(wrapf(slider.value-value,-180.,180.))<=.11
+
+func current_power_pointer(slider:HSlider,value:float)->bool:
+	var inst:=game.get("career_launch_instrument") as CareerLaunchInstrument
+	if not is_instance_valid(inst) or not inst.is_visible_in_tree() or not inst.power.available() or inst.power.source!=slider:return false
+	var box:=inst.power.get_global_rect()
+	if not root.get_visible_rect().encloses(box):return false
+	await visible_click(box.position+Vector2(7.+(value-slider.min_value)/(slider.max_value-slider.min_value)*(box.size.x-14.),box.size.y*.5))
+	return absf(slider.value-value)<.11
+
 func set_normal_heading(east_deg:float)->bool:
 	if game.state!="READY":return false
 	if "aim_slider" in game:
 		var slider:=game.get("aim_slider") as HSlider
-		if not is_instance_valid(slider) or not slider.is_visible_in_tree():return false
-		slider.value=fposmod(east_deg+90.,360.) if slider.min_value>=0. else wrapf(east_deg,-180.,180.)
+		if not is_instance_valid(slider):return false
+		var value:=fposmod(east_deg+90.,360.) if slider.min_value>=0. else wrapf(east_deg,-180.,180.)
+		if game.career_launch_review_active():
+			if not await current_aim_pointer(slider,value):return false
+		elif slider.is_visible_in_tree():slider.value=value
+		else:return false
 	else:
 		var lp:=game.get("exploration_launch_panel") as EverestLaunchPanel
 		if not is_instance_valid(lp) or not lp.aim_slider.is_visible_in_tree():return false
@@ -245,11 +271,13 @@ func normal_power(value:float)->bool:
 	# process_frame signal. Do not send an actual user control value into
 	# the previous tire's range during this one-frame UI ownership handoff.
 	for i in 12:
-		if slider.is_visible_in_tree() and slider.editable and absf(slider.min_value-bracket.x)<.001 and absf(slider.max_value-bracket.y)<.001:break
+		if (slider.is_visible_in_tree() or game.career_launch_review_active()) and slider.editable and absf(slider.min_value-bracket.x)<.001 and absf(slider.max_value-bracket.y)<.001:break
 		await process_frame
 	print("SKATE_POWER_READY expected=",bracket," visible=",slider.is_visible_in_tree()," editable=",slider.editable," range=",Vector2(slider.min_value,slider.max_value)," before=",actual_power()," requested=",value)
-	if not slider.is_visible_in_tree() or not slider.editable or absf(slider.min_value-bracket.x)>=.001 or absf(slider.max_value-bracket.y)>=.001:return false
-	slider.value=value
+	if not (slider.is_visible_in_tree() or game.career_launch_review_active()) or not slider.editable or absf(slider.min_value-bracket.x)>=.001 or absf(slider.max_value-bracket.y)>=.001:return false
+	if game.career_launch_review_active():
+		if not await current_power_pointer(slider,value):return false
+	else:slider.value=value
 	await process_frame
 	await process_frame
 	print("SKATE_POWER_SELECTED slider=",slider.value," authoritative=",actual_power()," expected=",value)
@@ -389,6 +417,9 @@ func run()->void:
 	var ready:=actual_sample(0)
 	check(ready.get("active",false) and ready.get("physical_cylinder_framed",false) and ready.get("sphere_envelope_framed",false) and ready.get("sphere_clear",false) and ready.get("los_clear",false) and float(ready.get("near_min_clearance_m",0))>=.05 and int(ready.get("ground_ray_hits",0))>=1,"actual settled low safe full-size READY camera")
 	check(ready.get("director",{}).get("skate",{}).has("minimum_clear_fit_m")==minimum_fit,"actual fit policy only when explicitly selected")
+	if failures>0:quit(2);return
+	var launch:=game.launch_button as Button
+	check(launch.is_visible_in_tree() and not launch.disabled and root.get_visible_rect().encloses(launch.get_global_rect()),"actual current visible launch button")
 	if failures>0:quit(2);return
 	send_key(game,KEY_SPACE)
 	check(game.state=="RUNNING" and not game.tire.freeze and absf(game.tire.linear_velocity.length()-power)<.12 and shot_count()==1,"actual legal SPACE release, no velocity injection")
