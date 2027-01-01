@@ -69,7 +69,8 @@ static func mesh(profile:RegionalTerrainScale,geometry:Dictionary)->ArrayMesh:
 	var normal_cache:Dictionary={}
 	for i in vertices.size():
 		var v:=vertices[i];var q:=Vector2(v.x,v.z)
-		if not normal_cache.has(q):normal_cache[q]=profile.normal_at(v.x,v.z)
+		if not normal_cache.has(q):
+			normal_cache[q]=(profile as IrishDingleCoherentTerrain).visual_normal_at(q) if profile is IrishDingleCoherentTerrain and (profile as IrishDingleCoherentTerrain).visual_normal_active else profile.normal_at(v.x,v.z)
 		var n:Vector3=normal_cache[q];normals[i]=n;uvs[i]=q/3.2
 		var t:=(Vector3.RIGHT-n*n.x).normalized()
 		if t.length_squared()<.5:t=Vector3.FORWARD

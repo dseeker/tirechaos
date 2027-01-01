@@ -1,0 +1,215 @@
+{
+  "raw_sha": "6f7f09b5fa3feb6ebbcee0549d410dea15f1ef6f7729d6610de15442c13ea66e",
+  "packed_sha": "ac28a7a43fe23d8f14997d8df2b68f23279f6e549627c09ba24ed5067d78b241",
+  "packed_bytes": 648920,
+  "posts": 263169,
+  "source_elevation_minmax": [
+    -0.6970381736755371,
+    830.6029663085938
+  ],
+  "source_exact_zeros": 83994,
+  "inner_exact_apron_posts": 1494,
+  "inner_shared_exact_max": 0.0,
+  "outer_far_source_offset_only": true,
+  "outer_boundary_delta": {
+    "n": 1494,
+    "p50": 0.4625003884778751,
+    "p95": 3.60669741139275,
+    "max": 8.915391917084285
+  },
+  "raw_dem_datum": "EGM2008 DSM",
+  "world_to_ITM": "E=443600-x,N=602500-z",
+  "local_alignment_m": 0.23397779956,
+  "transition_length_m": 480,
+  "source_spacing_m": 32,
+  "raster_projection": "ITM 32m resampled native geographic source; not native 32m DEM",
+  "same_pose_skyline": [
+    {
+      "name": "00-actual-c-ready",
+      "gain_deg": {
+        "n": 181,
+        "p50": 1.6026676428591915,
+        "p95": 4.3238334562517835,
+        "max": 4.8161529041535145
+      },
+      "bearings_gain_over1deg": 126,
+      "bearings_gain_over2deg": 62
+    },
+    {
+      "name": "01-near-improved-grass",
+      "gain_deg": {
+        "n": 181,
+        "p50": 1.7279386730610213,
+        "p95": 4.3093408061557605,
+        "max": 4.764424343449735
+      },
+      "bearings_gain_over1deg": 144,
+      "bearings_gain_over2deg": 70
+    },
+    {
+      "name": "02-midfield-valley",
+      "gain_deg": {
+        "n": 181,
+        "p50": 2.01207083724835,
+        "p95": 4.65523281430721,
+        "max": 5.222344599690309
+      },
+      "bearings_gain_over1deg": 170,
+      "bearings_gain_over2deg": 92
+    },
+    {
+      "name": "03-mapped-wet-grassland",
+      "gain_deg": {
+        "n": 181,
+        "p50": 2.069162979196812,
+        "p95": 4.554608986882234,
+        "max": 5.111704683417502
+      },
+      "bearings_gain_over1deg": 137,
+      "bearings_gain_over2deg": 94
+    },
+    {
+      "name": "04-far-flank-crest",
+      "gain_deg": {
+        "n": 181,
+        "p50": 1.2487394727637326,
+        "p95": 2.41902314211619,
+        "max": 2.5915816446025866
+      },
+      "bearings_gain_over1deg": 96,
+      "bearings_gain_over2deg": 34
+    }
+  ],
+  "scope": "actual source-only GLO30 geometry, official WBM ocean/lake categories; exact old apron physical terrain and mesh remain unchanged. No native raster or water gameplay claim.",
+  "source_water_body_mask": {
+    "source_tiff_sha": "a8d4910dd8cdf6e096d947ba402a82782e7626fc7f2a82ff1da681067b90fdf7",
+    "bytes": 77400,
+    "native_shape": [
+      2400,
+      3600
+    ],
+    "affine": [
+      -11.000208333333333,
+      0.00041666666666666664,
+      0.0,
+      53.00013888888889,
+      0.0,
+      -0.0002777777777777778
+    ],
+    "categorical_resampling": "containing source pixel nearest centre, no interpolation",
+    "classes": {
+      "0": "land/not classified as water",
+      "1": "ocean",
+      "2": "lake",
+      "3": "river"
+    },
+    "posts": {
+      "0": 177429,
+      "1": 84972,
+      "2": 768,
+      "3": 0
+    },
+    "source_url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N52_00_W011_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N52_00_W011_00_WBM.tif"
+  },
+  "source_dem_sha256": "7437dfedda4c3d1cfa39f628316daba2449bff69781fe2fe3cdf122ee209e3ec",
+  "source_dem_url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N52_00_W011_00_DEM/Copernicus_DSM_COG_10_N52_00_W011_00_DEM.tif",
+  "attribution": "produced using Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+  "files": {
+    "height": {
+      "raw_bytes": 1052676,
+      "raw_sha256": "6f7f09b5fa3feb6ebbcee0549d410dea15f1ef6f7729d6610de15442c13ea66e",
+      "compressed_bytes": 648920,
+      "compressed_sha256": "ac28a7a43fe23d8f14997d8df2b68f23279f6e549627c09ba24ed5067d78b241",
+      "chunks": [
+        {
+          "file": "height.00.bin",
+          "bytes": 98304,
+          "sha256": "35191acff4f99771015aec9f48984db5a90ce3bc14d7fd559ec99b63f30ed578"
+        },
+        {
+          "file": "height.01.bin",
+          "bytes": 98304,
+          "sha256": "29facad052d4d484d61aae8573157d19b98ae3d11e8b9bb84739014fd7d193ca"
+        },
+        {
+          "file": "height.02.bin",
+          "bytes": 98304,
+          "sha256": "fb6486ff5adbf9c0db05ca5923b46bc2852205b3d15645833727e9916b3eaf00"
+        },
+        {
+          "file": "height.03.bin",
+          "bytes": 98304,
+          "sha256": "9e9100d24c3a7cdbc789e6af04ec5629ec5e27aeaa9767ccefe3e650217e0787"
+        },
+        {
+          "file": "height.04.bin",
+          "bytes": 98304,
+          "sha256": "caf7eeca00d84f34a8cba02063e0190bab227daac8605b5d60b2d9005513d45b"
+        },
+        {
+          "file": "height.05.bin",
+          "bytes": 98304,
+          "sha256": "2d6bbc183e1f8242fcf9bedd1f47beef13548082f6a9d6d4f10e5b68e215ba10"
+        },
+        {
+          "file": "height.06.bin",
+          "bytes": 59096,
+          "sha256": "99af418016258ce43b368bbe4a2c11e3704a111a77376f4185b2da31802090f9"
+        }
+      ]
+    },
+    "water-class": {
+      "raw_bytes": 263169,
+      "raw_sha256": "57727d9fd531132b850c1da45e1b33b0742635aa71f0ba3e15be30625fe96780",
+      "compressed_bytes": 2532,
+      "compressed_sha256": "114bc304759bcb46de42cdef2766cbb6082c6db5b0744f068982951706ebc65a",
+      "chunks": [
+        {
+          "file": "water-class.00.bin",
+          "bytes": 2532,
+          "sha256": "114bc304759bcb46de42cdef2766cbb6082c6db5b0744f068982951706ebc65a"
+        }
+      ]
+    }
+  },
+  "zero_connected_source_diagnostic_not_used": 83938,
+  "naive_ring_triangle_budget_not_used": 977108,
+  "naive_ring_vertex_budget_not_used": 491728,
+  "actual_mesh_witness": {
+    "active": true,
+    "bad_faces": 0,
+    "bad_inner": 0,
+    "checks": 11,
+    "edge_errors": 0,
+    "edge_normal_errors": 0,
+    "errors": [],
+    "exact_old_edges": 1494,
+    "expected_area": 259507328.0,
+    "expected_edges": 1494,
+    "far_vertex_error": 0.0,
+    "inner_edges": 1494,
+    "mesh_metrics": {
+      "colliders": 0,
+      "mesh_tiles": 96,
+      "source_height_sha": "6f7f09b5fa3feb6ebbcee0549d410dea15f1ef6f7729d6610de15442c13ea66e",
+      "source_water_sha": "57727d9fd531132b850c1da45e1b33b0742635aa71f0ba3e15be30625fe96780",
+      "triangles": 509784,
+      "vertices": 269126
+    },
+    "nonmanifold_edges": 0,
+    "outer_edges": 2052,
+    "physical_digest": "4238dfc6b551e4aa225d58878540a0e4d67cd62d2be637a98168f06a35ab80a5",
+    "projected_area": 259507328.0,
+    "source_apron_sha": "0a14d05c3910d296d16da4abe84d734612c1b95b54a0ffd47aa107cfcdfb7f4d",
+    "source_height_sha": "5cad70471c6d1da4d924805bfae7027d83ce077fecb9d624241742b257f77440",
+    "source_only_far_vertices": 257316,
+    "unmatched_internal_edges": 0,
+    "water_classes": [
+      177429,
+      84972,
+      768,
+      0
+    ],
+    "water_texture_errors": 0
+  }
+}

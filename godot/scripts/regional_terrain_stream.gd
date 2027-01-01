@@ -196,6 +196,10 @@ func _build_far_landscape()->void:
 			horizon.install(self,axes_x.full,far_mat,macro)
 			geographic_horizon_metrics=horizon.metrics.duplicate()
 
+	if IrishDingleWideVista.allowed(profile):
+		var actual_dingle_vista:=IrishDingleWideVista.new()
+		if actual_dingle_vista.configure(profile):actual_dingle_vista.install(self)
+
 func _origin(k:Vector2i)->Vector3:
 	var q:=profile.minimum+Vector2(k)*TILE
 	return Vector3(q.x,0,q.y)
@@ -251,6 +255,7 @@ func _mesh(k:Vector2i,spacing:int,skirt:bool=false)->ArrayMesh:
 					var north:=heights[ix*(cells+1)+iz-1] if iz>0 else profile.height(wx,wz-spacing)
 					var south:=heights[ix*(cells+1)+iz+1] if iz<cells else profile.height(wx,wz+spacing)
 					normal=Vector3(west-east,spacing*2.0,north-south).normalized()
+				elif profile is IrishDingleCoherentTerrain and (profile as IrishDingleCoherentTerrain).visual_normal_active:normal=(profile as IrishDingleCoherentTerrain).visual_normal_at(Vector2(wx,wz))
 				else:normal=profile.normal_at(wx,wz)
 			s.set_normal(normal)
 			s.set_uv(Vector2(wx,wz)/3.2)

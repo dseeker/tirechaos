@@ -1,0 +1,67 @@
+{
+  "source_mosaic_raw_f32_sha256": "49f3f5f0efd447faf97791d43aa2cd0534b50acf3e9f02a715fb42416da39378",
+  "source_mosaic_sha256": "413e4fbf1e80e0123ec2b96665e31936f3627653bee1dafec8b0e84256501c35",
+  "source_actual_height_sha256": "5cad70471c6d1da4d924805bfae7027d83ce077fecb9d624241742b257f77440",
+  "source_actual_apron_sha256": "0a14d05c3910d296d16da4abe84d734612c1b95b54a0ffd47aa107cfcdfb7f4d",
+  "source_world_to_ITM": "E=443600-x,N=602500-z",
+  "source_vertical_datum": "OSGM02",
+  "source_atlas_shape": [
+    374,
+    375,
+    2
+  ],
+  "source_atlas_origin_xz": [
+    -1376,
+    -1552
+  ],
+  "source_atlas_spacing_m": 8,
+  "source_atlas_recipe": "actual native2m coherent source centered gradient (west-minus-east,north-minus-south) at each actual current 8m visual apron vertex; only outer z=1440 uses measured one-sided 2m native difference scaled for common 4m derivative (source ends there), no extrapolation; no elevation, geometry, material or physics change",
+  "source_boundary_ring_layout": "top x\u2212162..1282,z\u2212482; bottom same x,z482; left x\u2212162,z\u2212480..480; right x1282,same z; native 2m posts, 2408 Float32 values",
+  "raw_bytes": 1131632,
+  "raw_sha256": "1ef5ebe5f406399605a46da895be31eece8b0fa49652daa9e99d443a4c3643a7",
+  "packed_bytes": 690243,
+  "packed_sha256": "266688021614fd9555e55d3ede94ec766f0ba0a7faf6434dbbcab78cdc7209e7",
+  "chunks": [
+    {
+      "file": "visual-normal.00.bin",
+      "bytes": 98304,
+      "sha256": "43ca95b610e6e74770e84f010b47c1480e4c052c7a6e1afdf1f5835e22a0d3ea"
+    },
+    {
+      "file": "visual-normal.01.bin",
+      "bytes": 98304,
+      "sha256": "647a5f407690e9693000ad3e0e51220d7b01e4eaaf72dc0bf46f9fdcf4b49b70"
+    },
+    {
+      "file": "visual-normal.02.bin",
+      "bytes": 98304,
+      "sha256": "65e4d967b78a4aa160f11d0ce80a7d3b39aa024158e63810e266f8f1e8b06ef5"
+    },
+    {
+      "file": "visual-normal.03.bin",
+      "bytes": 98304,
+      "sha256": "5900ebc733d613ae14dc3cc4a801263c64bf94883782847a5494705f0792d172"
+    },
+    {
+      "file": "visual-normal.04.bin",
+      "bytes": 98304,
+      "sha256": "d8275edb8ee25e02d066d1f251ed99f20f31431bb4b2c56a1ef0d38accea02cd"
+    },
+    {
+      "file": "visual-normal.05.bin",
+      "bytes": 98304,
+      "sha256": "0184a37a0584de622a8ab6181764a3b5802f89de85e9b3f421766c57a1dbfa7b"
+    },
+    {
+      "file": "visual-normal.06.bin",
+      "bytes": 98304,
+      "sha256": "d8b4572e3d35562d23102fbe7ec04ed38b31424f63d6779fd6566b7f37377a78"
+    },
+    {
+      "file": "visual-normal.07.bin",
+      "bytes": 2115,
+      "sha256": "8d2e11fa102ae5e8e7ca5f47d944dbbcc053af6fe2b6cf6f0545869ed43ca6f5"
+    }
+  ],
+  "attribution": "Contains Irish Public Sector Data (Office of Public Works) licensed CC BY 4.0, National Aerial Survey Contract NASC2011/2012. Same actual C source mosaic, no new acquisition."
+}

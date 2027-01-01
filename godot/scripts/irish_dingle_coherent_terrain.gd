@@ -15,6 +15,8 @@ const APRON_MAX:=Vector2(1608,1440)
 var actual_dingle_c_active:=false
 var loaded:=false
 var authored_pond_active:=false
+var visual_normal_active:=false
+var visual_normal_source:IrishDingleCVisualNormals
 var source_height_sha:=""
 var source_class_sha:=""
 var source_apron_sha:=""
@@ -61,6 +63,10 @@ func configure(index:int)->void:
 	source_height_sha=HEIGHT_SHA;source_class_sha=CLASS_SHA;source_apron_sha=APRON_SHA
 	actual_dingle_c_active=true;loaded=true
 	if ExperimentalFeatures.runtime_requested(POND_FLAG):_load_ponds()
+	if ExperimentalFeatures.runtime_requested(IrishDingleCVisualNormals.FLAG):
+		var actual_visual:=IrishDingleCVisualNormals.new()
+		if actual_visual.configure(source_height_sha,source_apron_sha,heights):
+			visual_normal_source=actual_visual;visual_normal_active=true
 func enable_dense_geometry()->void:
 	# Source native 2m triangulation must never acquire invented relief.
 	pass
@@ -108,7 +114,10 @@ func surveyed_apron_height(p:Vector2)->float:
 	var a:=apron[k];var b:=apron[k+375];var c:=apron[k+1];var d:=apron[k+376]
 	if u+v<=1.0:return a+(b-a)*u+(c-a)*v
 	return d+(c-d)*(1.0-u)+(b-d)*(1.0-v)
+func visual_normal_at(p:Vector2)->Vector3:
+	return visual_normal_source.visual_normal_at(p) if visual_normal_active else normal_at(p.x,p.y)
 func surveyed_apron_normal(p:Vector2)->Vector3:
+	if visual_normal_active:return visual_normal_source.visual_normal_at(p)
 	return Vector3(surveyed_apron_height(p-Vector2(2,0))-surveyed_apron_height(p+Vector2(2,0)),4,surveyed_apron_height(p-Vector2(0,2))-surveyed_apron_height(p+Vector2(0,2))).normalized()
 func _load_ponds()->void:
 	for row:Dictionary in metadata.get("authored_seasonal_pond_options",[]):
