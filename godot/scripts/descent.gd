@@ -166,6 +166,8 @@ var timing_meter:ProgressBar
 var mission_status:Label
 var career_objectives:Label
 var objective_column:VBoxContainer
+var compact_hud_layout_active:=false
+var compact_hud_secondary_hidden:=false
 var powerup_status:Label
 var power_signature:=""
 var garage_button: Button
@@ -2806,7 +2808,8 @@ func _objective_label(px:int,tint:Color)->Label:
 
 func _layout_objectives(viewport_size:Vector2)->void:
 	if not is_instance_valid(objective_column) or viewport_size.x<=0.0 or viewport_size.y<=0.0:return
-	var span:=DescentHUDArt.objective_span(viewport_size)
+	compact_hud_layout_active=CareerCompactHUD.active_for(self,viewport_size)
+	var span:=DescentHUDArt.objective_span(viewport_size,compact_hud_layout_active)
 	objective_column.position=Vector2(span.x,20.0)
 	objective_column.size.x=maxf(120.0,span.y-span.x)
 
@@ -3026,6 +3029,15 @@ PATH  %dm   /   TOP  %d km/h"%[heading_text,roundi(tire.angular_velocity.length(
 		elif career.selected_choice==0:
 			powerup_status.text="CLEAN PHYSICS" if career.mode==CareerRuntimeProfile.Progress.Mode.CAREER else "NO EQUIP SELECTED"
 	if is_instance_valid(powerup_status):powerup_status.visible=not exploration_mode and not powerup_status.text.is_empty()
+
+	# This optional visual hierarchy hides secondary objective hints only
+	# during a genuine impact cinematic. Stock and touch owners retain the
+	# old visible labels and restore them after the actual contact cue.
+	if is_instance_valid(objective_column):
+		var view:=get_viewport().get_visible_rect().size
+		var compact:=CareerCompactHUD.active_for(self,view)
+		if compact!=compact_hud_layout_active:_layout_objectives(view)
+		_sync_compact_hud_labels(compact)
 	if state!="READY" and is_instance_valid(garage_panel): garage_panel.hide()
 	power_slider.editable=state=="READY"
 	aim_slider.editable=state=="READY"
@@ -3035,6 +3047,19 @@ PATH  %dm   /   TOP  %d km/h"%[heading_text,roundi(tire.angular_velocity.length(
 	if next_gen_career and auto_return_remaining>=0.0 and state=="RESULTS":next_button.text+="  •  %ds"%ceili(auto_return_remaining)
 	replay_button.visible=state=="RESULTS" and not replaying
 	_sync_career_ready_control_owners()
+
+# Existing objective/readout owner still supplies all values. This only
+# changes the visibility and primary wording during an actual contact cue.
+func _sync_compact_hud_labels(compact:bool)->void:
+	if compact and CareerCompactHUD.contact_cinematic(self):
+		mission_status.text=CareerMissionReadout.stage_line(biome,stage_score,career_hits.hits.size())
+		career_objectives.hide()
+		# A live mastery ability remains key gameplay information.
+		if is_instance_valid(powerup_status) and campaign_powerups.active==CampaignPowerups.Power.NONE and special_effect_type()<0:powerup_status.hide()
+		compact_hud_secondary_hidden=true
+	elif compact_hud_secondary_hidden:
+		career_objectives.visible=next_gen_career
+		compact_hud_secondary_hidden=false
 
 # The optional presentations must never own the same real Range/Launch
 # nodes at once. Startup requests stay distinct; actual instrument wins.

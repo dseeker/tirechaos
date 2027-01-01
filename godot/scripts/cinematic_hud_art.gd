@@ -100,6 +100,9 @@ func _draw()->void:
 	var ready:bool=game.state=="READY";var running:bool=game.state=="RUNNING"
 	var launch_instrument:bool=ready and game.career_launch_review_active()
 	var profile:Dictionary=MountainWorld.BIOMES[game.biome]
+	if CareerCompactHUD.active_for(game,size):
+		_draw_compact_hierarchy(fit,w,h,ready,running,launch_instrument,profile)
+		return
 	var orange:=HUDMotionReview.ACCENT
 	# Narrow edge-weighted ribbons allow a much wider central objective span.
 	glass(Rect2(24,22,ID_RIGHT-24.,121),orange,false,.92)

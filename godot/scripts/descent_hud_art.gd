@@ -12,7 +12,8 @@ const DARK=Color("#121d26")
 const TOP_IDENTITY_RIGHT:=534.0
 const TOP_SCORE_WIDTH:=330.0
 # Actual vector HUD ribbon bounds, shared with the separate objective stack.
-static func objective_span(viewport_size:Vector2)->Vector2:
+static func objective_span(viewport_size:Vector2,compact:bool=false)->Vector2:
+	if compact:return CareerCompactHUD.objective_span(viewport_size)
 	var fit:=minf(viewport_size.x/1280.0,viewport_size.y/720.0)
 	if HUDMotionReview.active():return Vector2(428.0*fit+12.0,viewport_size.x-274.0*fit-12.0)
 	return Vector2(TOP_IDENTITY_RIGHT*fit+12.0,viewport_size.x-TOP_SCORE_WIDTH*fit-12.0)
@@ -104,6 +105,110 @@ func star(p:Vector2,r:float,col:Color) -> void:
 		pts.append(p+Vector2(cos(a),sin(a))*r*(1.0 if i%2==0 else 0.43))
 	draw_colored_polygon(pts,col)
 
+# Compact native desktop presentation shared by both existing vector HUDs.
+# Uses measured real font widths and the same authoritative gameplay fields.
+func _compact_text(at:Vector2,text:String,px:int,color:Color,heading:bool=false,align:int=0,max_width:float=300.,ellipsis:bool=true)->void:
+	var f:=font_heading if heading else font_normal
+	var m:=CareerCompactHUD.fitted_text(f,text,px,maxf(1.,max_width-6.),ellipsis)
+	var label:String=m.text
+	var used:int=m.font_px
+	var width:float=m.measured_width
+	if not bool(m.fits):return
+	if align!=0:at.x-=width*(.5 if align==1 else 1.)
+	draw_string_outline(f,at,label,HORIZONTAL_ALIGNMENT_LEFT,-1,used,3,Color(.018,.035,.05,.92))
+	draw_string(f,at,label,HORIZONTAL_ALIGNMENT_LEFT,-1,used,color)
+
+func _compact_glass(rect:Rect2,edge:Color,reverse:bool=false)->void:
+	var a:=rect.position;var z:=rect.end
+	var pts:=PackedVector2Array([a,Vector2(z.x-9.,a.y),Vector2(z.x,a.y+9.),z,Vector2(a.x+9.,z.y),Vector2(a.x,z.y-9.)])
+	var dark:=Color(.025,.045,.065,.69);var soft:=Color(.025,.045,.065,.36);var clear:=Color(.025,.045,.065,.06)
+	var colors:=PackedColorArray([soft,dark,dark,soft,clear,clear]) if reverse else PackedColorArray([dark,soft,clear,clear,soft,dark])
+	draw_polygon(pts,colors)
+	var x:=z.x-49. if reverse else a.x
+	draw_line(Vector2(x,a.y),Vector2(x+49.,a.y),edge,2.1,true)
+
+func _compact_gauge(center:Vector2,radius:float,fraction:float,accent:Color,caption:String,reading:String,unit:String)->void:
+	var lo:=deg_to_rad(138.);var extent:=deg_to_rad(264.)
+	draw_arc(center,radius+2.,lo,lo+extent,72,Color(.018,.035,.048,.73),12.,true)
+	for i in 24:
+		var a:=lo+extent*float(i)/24.;var b:=lo+extent*float(i+.78)/24.
+		draw_arc(center,radius,a,b,4,accent if float(i+1)/24.<=clampf(fraction,0.,1.) else Color(.45,.56,.61,.23),6.,true)
+	var angle:=lo+extent*clampf(fraction,0.,1.)
+	var dir:=Vector2(cos(angle),sin(angle))
+	draw_line(center+dir*(radius-14.),center+dir*(radius+5.),accent,2.1,true)
+	_compact_text(center+Vector2(0.,-23.),caption,14,muted,false,1,radius*1.6,false)
+	_compact_text(center+Vector2(0.,15.),reading,40,WHITE,true,1,radius*1.7,false)
+	_compact_text(center+Vector2(0.,33.),unit,14,accent,false,1,radius*1.55,false)
+
+func _draw_compact_hierarchy(fit:float,w:float,h:float,ready:bool,running:bool,launch_instrument:bool,profile:Dictionary)->void:
+	var secondary:=not running
+	var accent:=HUDMotionReview.ACCENT if HUDMotionReview.active() else ORANGE
+	var cinematic:=CareerCompactHUD.contact_cinematic(game)
+	var top:=CareerCompactHUD.top_rects(Vector2(w,h),secondary)
+	var left:Rect2=top.identity;var right:Rect2=top.score
+	_compact_glass(left,accent)
+	_compact_text(Vector2(left.position.x+9.,left.position.y+20.),"TIRE CHAOS",22,accent,true,0,left.size.x-18.)
+	var stage_name:String="KILAUEA / 2018" if is_instance_valid(game.world) and game.world.regional_profile is KilaueaSurveyRegion else str(profile.name)
+	_compact_text(Vector2(left.position.x+9.,left.position.y+46.),"%02d / 06   %s"%[game.biome+1,stage_name],27,WHITE,true,0,left.size.x-18.,false)
+	_compact_text(Vector2(left.position.x+9.,left.position.y+64.),game.camera_badge.text,14,BLUE,false,0,left.size.x-18.)
+	var sp:Dictionary=game.effective_spec()
+	_compact_text(Vector2(left.position.x+9.,left.position.y+83.),"%s  •  Ø %.2f M  •  %.2f KG"%[sp.name.to_upper(),float(sp.radius)*2.,game.tire.mass],14,WHITE,false,0,left.size.x-18.)
+	if secondary:_compact_text(Vector2(left.position.x+9.,left.position.y+102.),game.unlock_label.text,14,muted,false,0,left.size.x-18.)
+	_compact_glass(right,BLUE,true)
+	_compact_text(Vector2(right.end.x-9.,right.position.y+18.),"STAGE SCORE",14,BLUE,false,2,right.size.x-96.,false)
+	for i in 5:tire_icon(Vector2(right.position.x+12.+i*15.,right.position.y+15.),4.8,WHITE if i<game.shots else Color(.43,.51,.56,.47))
+	_compact_text(Vector2(right.end.x-9.,right.position.y+61.),"%06d"%game.stage_score,43,WHITE,true,2,right.size.x-18.,false)
+	meter(Vector2(right.position.x+9.,right.position.y+69.),right.size.x-18.,clampf(float(game.stage_score)/float(profile.target),0.,1.),accent,16)
+	var stars:int=game.run_stars if game.state=="RESULTS" else game.stage_stars[game.biome]
+	for i in 3:star(Vector2(right.position.x+12.+i*14.,right.position.y+91.),5.5,accent if i<stars else Color(.43,.51,.56,.47))
+	var goal:="GOAL %d"%profile.target
+	if secondary:goal+="  ·  BEST %d"%game.best_score
+	_compact_text(Vector2(right.end.x-9.,right.position.y+96.),goal,14,WHITE,false,2,right.size.x-56.)
+	# Existing actual bottom dock owns all controls. Position the HUD
+	# relative to its live rectangle, not a duplicated layout constant.
+	var panel_top:=h-15.
+	if is_instance_valid(game.launch_controls) and game.launch_controls.is_visible_in_tree():
+		panel_top=minf(panel_top,game.launch_controls.get_global_rect().position.y/fit)
+	var gy:=minf(h-83.,panel_top-78.)
+	if not launch_instrument:
+		var center:=Vector2(87.,gy)
+		if ready:
+			_compact_gauge(center,56.,game.speed/maxf(.001,game.power_slider.max_value),accent,"POWER","%02d"%roundi(game.speed),"M/S")
+			var cp:=Vector2(174.,gy+5.)
+			draw_arc(cp,23.,0.,TAU,32,Color(.04,.08,.12,.8),7.,true)
+			var direction:=Vector2(sin(game.aim),-cos(game.aim))
+			draw_line(cp-direction*10.,cp+direction*22.,BLUE,3.,true)
+			draw_colored_polygon(PackedVector2Array([cp+direction*25.,cp+direction*10.+direction.orthogonal()*6.,cp+direction*10.-direction.orthogonal()*6.]),BLUE)
+			_compact_text(cp+Vector2(0.,42.),game.aim_readout.text.get_slice("/",1).strip_edges(),14,WHITE,true,1,118.)
+		else:
+			var kmh:float=game.tire.linear_velocity.length()*3.6
+			gauge(center,56.,kmh/160.,BLUE,"VELOCITY","%03d"%roundi(kmh),"KM/H")
+			_compact_text(Vector2(155.,gy-9.),"%03d"%roundi(game.top_speed*3.6),28,WHITE,true,0,124.,false)
+			_compact_text(Vector2(156.,gy+10.),"TOP KM/H",14,muted,false,0,124.)
+			_compact_text(Vector2(155.,gy+30.),"%dm  ·  %d RPM"%[roundi(game.total_path),roundi(game.tire.angular_velocity.length()*60./TAU)],14,muted,false,0,174.)
+		var combo_box:=Rect2(w-222.,gy-64.,204.,116.)
+		_compact_glass(combo_box,accent,true)
+		var active:int=game.combo if game.time-game.last_hit<=2. else 0
+		_compact_text(combo_box.position+Vector2(10.,19.),"COMBO  %02d"%active,14,accent,false,0,188.,false)
+		_compact_text(Vector2(combo_box.end.x-9.,combo_box.position.y+43.),"×%.1f"%game.MULTIPLIERS[clampi(active-1,0,4)],36,WHITE,true,2,188.,false)
+		meter(combo_box.position+Vector2(9.,49.),combo_box.size.x-18.,float(active)/5.,accent,10)
+		var energy:float=.5*game.tire.mass*pow(game.last_impact_speed/3.6,2.)/1000.
+		_compact_text(combo_box.position+Vector2(10.,75.),ImpactReadout.energy(energy,game.last_impulse>0.),14,WHITE,false,0,184.,false)
+		_compact_text(combo_box.position+Vector2(10.,93.),ImpactReadout.load(game.last_force_kn,game.last_impulse>0.),14,WHITE,false,0,184.,false)
+		_compact_text(combo_box.position+Vector2(10.,110.),game.last_impact_kind,14,muted,false,0,184.)
+	# Preserve the genuine hit/result text. Its center is placed AFTER the
+	# live objective labels, so wrapping never overwrites the hit message.
+	var objective_bottom:=0.
+	if is_instance_valid(game.objective_column):objective_bottom=game.objective_column.get_global_rect().end.y/fit
+	var event_y:=maxf(146.,objective_bottom+18.)
+	if cinematic or game.slow_time>0.:
+		_compact_text(Vector2(w*.5,event_y),"IMPACT CAM  /  %.1f×"%game.cinematic_factor,20,accent,true,1,520.,false)
+		event_y+=23.
+	if running or game.state=="RESULTS":
+		_compact_text(Vector2(w*.5,event_y),game.event_label.text,22,WHITE,true,1,576.)
+	if running and not game.paused and not cinematic:
+		_compact_text(Vector2(w*.5,h-12.),"C  CAMERA      P  PAUSE      M  AUDIO",14,muted,false,1,550.)
+
 func _draw() -> void:
 	if game==null or not is_instance_valid(game.tire) or font_heading==null: return
 	var fit:=minf(size.x/1280.0,size.y/720.0)
@@ -115,6 +220,9 @@ func _draw() -> void:
 	var ready: bool=game.state=="READY"
 	var launch_instrument:bool=ready and game.career_launch_review_active()
 	var profile: Dictionary=MountainWorld.BIOMES[game.biome]
+	if CareerCompactHUD.active_for(game,size):
+		_draw_compact_hierarchy(fit,w,h,ready,running,launch_instrument,profile)
+		return
 	# Brand and location.
 	ribbon(Rect2(24,22,TOP_IDENTITY_RIGHT-24.0,116),ORANGE)
 	tire_icon(Vector2(43,41),12,ORANGE)
