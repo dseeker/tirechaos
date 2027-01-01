@@ -1,0 +1,35 @@
+{
+  "source_sha256": "f20782cb9ad62b17aa2238290c4e28622d3cb1a03d3f48884443ca34b4477943",
+  "source_md5": "bc6b0a21091df49efba0003a43dc3a25",
+  "source_dimensions": [
+    2048,
+    1024
+  ],
+  "derived_sha256": "1643f9210f82c5910dcab0de7f3f4a066995736f21c54c4657e216e87fad79e1",
+  "derived_bytes": 2355439,
+  "source_exact_rays": 824464,
+  "source_exact_upper_fraction": 0.7862701416015625,
+  "source_nonphoto_continuation_rays": 1272688,
+  "visible_horizon_min_max_elev": [
+    2.197265625,
+    27.861328125
+  ],
+  "source_low_sky_horizon_linear_rgb": [
+    1.4375,
+    1.953125,
+    2.953125
+  ],
+  "source_lower_ground_linear_rgb": [
+    0.048828125,
+    0.0380859375,
+    0.032470703125
+  ],
+  "source_high_aerial_linear_rgb": [
+    0.671875,
+    0.9296875,
+    1.7734375
+  ],
+  "mask_edge_sha": "dbbece6af9dc20027562e8734ebbd487acf02e33f6e38afb4d0e474f25712519",
+  "exact_ray_sha": "53750d52c089e49dce470bf14aae13eed7b5f1784c4b807451226bc766d44738",
+  "source_exact_difference_count": 0
+}
