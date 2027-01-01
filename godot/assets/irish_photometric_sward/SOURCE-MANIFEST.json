@@ -1,0 +1,144 @@
+{
+  "source_provenance": "ambientCG Foliage008",
+  "source_map_sha256": {
+    "Color": "548f315bedb74b9a14746b6a8ea0c0bb2feb6e9e62ee1e2120d9bf181f51a1f7",
+    "Opacity": "c98c555d09174c554a33223cc0e05162108f14a1dab6a5c9ed4832b1750d5221",
+    "NormalGL": "60229807146dfd0db9b7733408b9fde52f073688bbcee7bcfb802453f657e2a7",
+    "Roughness": "42e28003c3c0b98f09dbb059ce636daa0e639fd84c0cdd38bc97b7e1247c5abc",
+    "Scattering": "bc2aa7c148ffbadff1e073f281de87659e0bb864cc82e947100aef69dda817c8",
+    "Displacement": "6e056e3b18dcbc5b610ff02f3cc2ade7fcd881aac95616dcd86bbc098e97d93d"
+  },
+  "source_zip_sha256": "19ec8ed8e1c383e91a3ff3750fd709b53d77721c0234346ec8c32b1a3186d859",
+  "source_area_m2": 1,
+  "resolution_px": 2048,
+  "placements": 16000,
+  "placement_seed": 914028,
+  "actual_placement_counts": {
+    "0": 2299,
+    "1": 2316,
+    "2": 2212,
+    "3": 2235,
+    "4": 2222,
+    "5": 2355,
+    "6": 2361
+  },
+  "placements_sha256": "ab5d538ef0669b43321f6773407fb8edb04612894d26b1cac578578b3dc1a930",
+  "actual_alpha_mean": 0.5961941480636597,
+  "actual_alpha_gt_50": 0.6128034591674805,
+  "actual_alpha_gt_90": 0.41393399238586426,
+  "projected_leaf_area_before_overlap": 0.9069225207895215,
+  "base_metric_m": 1.4,
+  "base_albedo_sha256": "51e41cd121eeec6f974b5989358fbd1bf1559a9283856a2c67a34c5012592600",
+  "overlay_alpha_seams": {
+    "vertical_border_mean": 0.12447874248027802,
+    "vertical_interior_mean": 0.1451905220746994,
+    "horizontal_border_mean": 0.13502314686775208,
+    "horizontal_interior_mean": 0.14463500678539276
+  },
+  "combined_linear_rgb_seams_overlay_only": {
+    "vertical_border_mean": 0.01913640648126602,
+    "vertical_interior_mean": 0.02103685773909092,
+    "horizontal_border_mean": 0.020196130499243736,
+    "horizontal_interior_mean": 0.0208885557949543
+  },
+  "overlay_normal_vector_unit_max_abs": 1.1920928955078125e-7,
+  "mip_alpha": [
+    {
+      "level": 0,
+      "side": 2048,
+      "mean": 0.5961941480636597,
+      "gt50": 0.6128034591674805
+    },
+    {
+      "level": 1,
+      "side": 1024,
+      "mean": 0.5961941480636597,
+      "gt50": 0.6255254745483398
+    },
+    {
+      "level": 2,
+      "side": 512,
+      "mean": 0.5961941480636597,
+      "gt50": 0.6451568603515625
+    },
+    {
+      "level": 3,
+      "side": 256,
+      "mean": 0.5961941480636597,
+      "gt50": 0.6822662353515625
+    },
+    {
+      "level": 4,
+      "side": 128,
+      "mean": 0.5961941480636597,
+      "gt50": 0.73260498046875
+    },
+    {
+      "level": 5,
+      "side": 64,
+      "mean": 0.5961941480636597,
+      "gt50": 0.80517578125
+    },
+    {
+      "level": 6,
+      "side": 32,
+      "mean": 0.5961941480636597,
+      "gt50": 0.90234375
+    },
+    {
+      "level": 7,
+      "side": 16,
+      "mean": 0.5961941480636597,
+      "gt50": 0.9921875
+    },
+    {
+      "level": 8,
+      "side": 8,
+      "mean": 0.5961941480636597,
+      "gt50": 1
+    }
+  ],
+  "base_linear_luma_p10_50_90": [
+    0.05218696524370462,
+    0.09290260694194585,
+    0.13067740422412752
+  ],
+  "preview_composite_linear_luma_p10_50_90": [
+    0.07323147920580582,
+    0.1031527419017628,
+    0.16281617398016157
+  ],
+  "asset_outputs": {
+    "sward_color_premul_linear.webp": {
+      "sha256": "cc899341b1a202ed9995f69483c15169abb79fabf108f756037a880802ec399f",
+      "bytes": 8105492,
+      "git": "eaa30f245e7ecc8bbbb010da12c620f588061de5",
+      "linear_rgb_decode_multiplier": 0.6,
+      "alpha": "continuous source coverage"
+    },
+    "sward_normal_rough_premul.webp": {
+      "sha256": "868c92684e025e5fd76d1b91b5f1d443417c8b2753f2737bf81e16a52498f07c",
+      "bytes": 9264118,
+      "git": "ef7df8b789c609b9171e7dc316c8b7688bd39858",
+      "rgb": "coverage-weighted signed normal, neutral byte 128",
+      "alpha": "coverage-weighted original roughness"
+    }
+  },
+  "actual_raster": false,
+  "actual_physical_gpu_qualified": false,
+  "source_only": true,
+  "existing_runtime_assets_changed": false,
+  "provider_asset_url": "https://ambientcg.com/view?id=Foliage008",
+  "provider_zip_url": "https://ambientcg.com/get?file=Foliage008_1K-PNG.zip",
+  "license": "CC0 https://docs.ambientcg.com/license/",
+  "actual_godot_import": {
+    "checks": 104,
+    "source_exact_base_rgba_bytes": true,
+    "mips": 11,
+    "total_chain_bytes_per_texture": 22369620,
+    "max_mip_mean_delta_bound": 0.009,
+    "source_alpha_base": 0.596212172040752,
+    "source_alpha_1px": 0.6
+  },
+  "actual_native_compiled": false
+}

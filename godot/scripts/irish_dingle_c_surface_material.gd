@@ -4,6 +4,11 @@ extends RefCounted
 ## authority; no Wicklow atlas, no procedural Irish earth, no geometry writes.
 const ID:=&"irish_actual_dingle_c_material_review"
 const SHADER:="res://shaders/irish_dingle_c_surface_material.gdshader"
+const REVIEW_SHADER:="res://shaders/irish_dingle_c_sward_palette.gdshader"
+const PALETTE_ID:=&"irish_actual_dingle_c_surface_palette_review"
+const SWARD_ID:=&"irish_actual_dingle_c_sward_review"
+const SWARD_COLOR:="res://assets/irish_photometric_sward/sward_color_premul_linear.webp"
+const SWARD_DATA:="res://assets/irish_photometric_sward/sward_normal_rough_premul.webp"
 const WIDTH:=721
 const POST_Y:=0
 const CELL_Y:=481
@@ -135,6 +140,20 @@ func configure(p:IrishDingleCoherentTerrain,h:IrishDingleCSurfaceHabitat)->bool:
 func material()->ShaderMaterial:
 	if not source_ok or atlas==null or not ResourceLoader.exists(SHADER):return null
 	var m:=ShaderMaterial.new();m.shader=load(SHADER) as Shader
+	var palette:=ExperimentalFeatures.runtime_requested(PALETTE_ID) and ExperimentalFeatures.unavailable_reason(PALETTE_ID).is_empty()
+	var sward:=ExperimentalFeatures.runtime_requested(SWARD_ID) and ExperimentalFeatures.unavailable_reason(SWARD_ID).is_empty()
+	var sward_color:Texture2D;var sward_data:Texture2D
+	if sward:
+		sward_color=load(SWARD_COLOR) as Texture2D;sward_data=load(SWARD_DATA) as Texture2D
+		sward=sward_color!=null and sward_data!=null and sward_color.get_size()==Vector2(2048,2048) and sward_data.get_size()==Vector2(2048,2048)
+	if (palette or sward) and ResourceLoader.exists(REVIEW_SHADER):
+		var variant:=load(REVIEW_SHADER) as Shader
+		if variant!=null:
+			m.shader=variant;m.set_shader_parameter("c_palette_review",palette);m.set_shader_parameter("c_sward_review",sward)
+			if sward:
+				m.set_shader_parameter("c_sward_color",sward_color);m.set_shader_parameter("c_sward_data",sward_data)
+			receipt["source_palette_active"]=palette;receipt["photometric_sward_active"]=sward
+			if sward:receipt["photometric_sward_source"]= "ambientCG Foliage008 CC0 source-derived optical underlay";receipt["photometric_sward_paths"]=[SWARD_COLOR,SWARD_DATA]
 	m.set_shader_parameter("c_source_atlas",ImageTexture.create_from_image(atlas))
 	m.set_shader_parameter("c_pond_levels",pond_levels)
 	var t:="res://assets/terrain/";var i:="res://assets/irish_surface/"
