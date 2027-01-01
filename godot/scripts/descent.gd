@@ -192,15 +192,15 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg=="--next-gen-career" and not get_tree().has_meta("legacy_return"): next_gen_career=true
 		if arg=="--low-quality": quality=false
-		if arg=="--no-lens-effects": lens_effects_enabled=false;lens_cli_override=true
-		elif arg=="--lens-effects": lens_effects_enabled=true;lens_cli_override=true
 		if arg=="--capture-mode": capture_mode=true
 		if arg.begins_with("--capture-stage="): capture_stage=arg.trim_prefix("--capture-stage=").to_int()
-	if WebProfile.compatibility():
-		quality=false
-		# Browser/GL fallback is explicit (L or launch flag), avoiding a
-		# new full-screen copy for the existing mobile/browser baseline.
-		if not lens_cli_override:lens_effects_enabled=false
+	# Use the same explicit-negative-wins startup policy as other modes.
+	# Native defaults on; Compatibility defaults off; settings intensity
+	# and comfort still suppress the actual pass independently.
+	var lens_args:=OS.get_cmdline_user_args()
+	lens_cli_override="--no-lens-effects" in lens_args or "--lens-effects" in lens_args
+	lens_effects_enabled=CinematicLensFX.default_enabled(WebProfile.compatibility(),lens_args)
+	if WebProfile.compatibility():quality=false
 	if DisplayServer.get_name()!="headless" and not WebProfile.compatibility():
 		RenderingServer.camera_attributes_set_dof_blur_bokeh_shape(RenderingServer.DOF_BOKEH_HEXAGON)
 		RenderingServer.camera_attributes_set_dof_blur_quality(RenderingServer.DOF_BLUR_QUALITY_HIGH if quality else RenderingServer.DOF_BLUR_QUALITY_MEDIUM,false)
@@ -1725,8 +1725,13 @@ func _scenery_impacts(after:Vector3)->void:
 # unscaled envelope, never a render-frame or wall-clock callback.
 # Clean career has no active enhanced power-up clock. Other modes keep
 # their existing behavior until separately qualified.
+func _fixed_space_irish_profile_eligible()->bool:
+	if not is_instance_valid(world):return false
+	if world.regional_profile is IrishRegionalTerrain and not world.regional_profile is IrishMappedTerrain:return true
+	return ExperimentalFeatures.runtime_requested(&"irish_dingle_c_fixed_camera_review") and world.has_actual_dingle_c()
+
 func _fixed_space_cinematic_gate_enabled()->bool:
-	return ExperimentalFeatures.runtime_requested(&"impact_fixed_space_gate_review") and next_gen_career and career!=null and int(career.mode)==CareerProgress.Mode.CAREER and not exploration_mode and not practice_mode and biome==0 and is_instance_valid(world) and world.regional_profile is IrishRegionalTerrain and not world.regional_profile is IrishMappedTerrain and not OS.has_feature("web") and ProjectSettings.get_setting("physics/3d/physics_engine","")=="Jolt Physics" and not bool(ProjectSettings.get_setting("physics/3d/run_on_separate_thread",false))
+	return ExperimentalFeatures.runtime_requested(&"impact_fixed_space_gate_review") and next_gen_career and career!=null and int(career.mode)==CareerProgress.Mode.CAREER and not exploration_mode and not practice_mode and biome==0 and _fixed_space_irish_profile_eligible() and not OS.has_feature("web") and ProjectSettings.get_setting("physics/3d/physics_engine","")=="Jolt Physics" and not bool(ProjectSettings.get_setting("physics/3d/run_on_separate_thread",false))
 
 func _physics_cinematic_clock_enabled()->bool:
 	return _fixed_space_cinematic_gate_enabled() or (ExperimentalFeatures.runtime_requested(&"impact_physics_clock_review") and next_gen_career and career!=null and int(career.mode)==CareerProgress.Mode.CAREER and not exploration_mode and not practice_mode)

@@ -113,6 +113,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_clear_distance_fog_review","Ireland • clear distant field visibility","Optional native Forward+ lighter distance haze in ordinary regional Irish meadow daylight only. Retains physical terrain, light, exposure, fog colour and all gameplay. Requires meadow daylight; restart to change.",false,Support.FORWARD_PLUS,["--irish-clear-distance-fog-review"],["--no-irish-clear-distance-fog-review"]),
 			Definition.new(&"irish_meadow_afternoon_review","Ireland • clear afternoon sunlight","Optional real low-sun clear sky, matched direct source and reflections, stronger ridge contrast. Native-only review; original cloud-rich sky remains default. Restart to change.",false,Support.DESKTOP,["--irish-meadow-afternoon-review"],["--no-irish-meadow-afternoon-review"],[],["res://assets/skies/rustig_koppie_puresky.hdr"]),
 			Definition.new(&"irish_actual_dingle_c_review","Ireland • coherent actual west Dingle bare-earth terrain","Optional actual official OPW 2m native bare-earth geometry and mapped classes at unchanged source elevations. Old unrelated scenery is not transplanted; restart to change.",false,Support.DESKTOP,["--irish-actual-dingle-c-review"],["--no-irish-actual-dingle-c-review"],["res://assets/elevation/irish_dingle_c/manifest.json"]),
+			Definition.new(&"irish_dingle_c_fixed_camera_review","Ireland • coherent Dingle fixed camera","Optional fixed-step physical cinematic playback and independently interpolated camera for active, verified Dingle C terrain only. Existing staged Ireland and all other modes unchanged. Restart to change.",false,Support.DESKTOP,["--irish-dingle-c-fixed-camera-review"],["--no-irish-dingle-c-fixed-camera-review"]),
 			Definition.new(&"irish_actual_dingle_c_authored_ponds","Ireland • authored seasonal Dingle depression pools","Optional authored water levels in two actual closed source depressions; not mapped or measured ponds. Requires coherent source terrain; restart to change.",false,Support.DESKTOP,["--irish-actual-dingle-c-authored-ponds"],["--no-irish-actual-dingle-c-authored-ponds"]),
 			Definition.new(&"irish_starter_terrain_review","Ireland • rolling starter terrain","Optional desktop physical opening relief: gentle branching grass swales, asymmetric banks and natural knolls. Existing tire physics and score rules retained; restart to change.",false,Support.DESKTOP,["--irish-starter-terrain-review"],["--no-irish-starter-terrain-review"]),
 			Definition.new(&"irish_yielding_props_review","Irish Meadows • yielding starter props","Use distinct low finite wood, pail, fruit and stone recipes in approved starter sites. Existing tire physics and score rules retained; restart to change.",false,Support.DESKTOP,["--irish-yielding-props-review"],["--no-irish-yielding-props-review"],[],["res://assets/models/photogrammetry_detail/rock_09.glb"]),
@@ -229,6 +230,7 @@ static func _dependency(id:StringName)->StringName:
 	return &""
 
 static func _dependencies(id:StringName)->Array[StringName]:
+	if id==&"irish_dingle_c_fixed_camera_review":return [&"irish_actual_dingle_c_review",&"impact_fixed_space_gate_review",&"irish_fixed_camera_presentation_review"]
 	if id==&"irish_actual_dingle_targets_review":return [&"irish_actual_dingle_c_review",&"irish_yielding_props_review",&"irish_starter_source_props",&"irish_starter_flat_cartons",&"irish_starter_playfield"]
 	if id==&"irish_turf_relief_review":return [&"irish_field_material_review",&"irish_meadow_wetbed_review"]
 	if id==&"irish_neutral_film_lighting_review":return [&"irish_natural_film_lighting_review"]
@@ -255,6 +257,7 @@ static func _dependencies(id:StringName)->Array[StringName]:
 static func _dependency_reason(id:StringName)->String:
 	if id==&"irish_actual_dingle_tire_damping_review":return "Enable coherent Dingle C source first • authored damping choice retained"
 	if id==&"irish_actual_dingle_c_launch_crest":return "Enable coherent Dingle source gameplay first • source crest choice retained"
+	if id==&"irish_dingle_c_fixed_camera_review":return "Enable genuine Dingle C source, fixed-step Jolt playback and fixed rig first • saved camera choice retained"
 	if id==&"irish_actual_dingle_targets_review":return "Enable coherent Dingle C source and qualified yielding/low carton recipes first • source gameplay choice retained"
 	if id==&"career_desktop_compact_dock_review":return "Enable the actual interactive launch instrument first • compact desktop choice retained"
 	if id==&"irish_carton_solver_queue_review":return "Enable fixed-space impact physics first • saved carton evidence choice retained"
@@ -377,6 +380,7 @@ static func unavailable_reason(id:StringName)->String:
 	var spec:=find(id)
 	if spec==null:return "Unknown feature"
 	var web:=OS.has_feature("web")
+	if id==&"irish_dingle_c_fixed_camera_review" and OS.has_feature("mobile"):return "Desktop only • mobile keeps existing Irish camera"
 	if id in [&"irish_actual_dingle_targets_review",&"irish_actual_dingle_c_launch_crest",&"irish_actual_dingle_tire_damping_review"] and OS.has_feature("mobile"):return "Desktop only • mobile keeps existing Irish gameplay"
 	if id==&"career_desktop_navigation_clarity_review" and OS.has_feature("mobile"):return "Desktop only • mobile keeps existing navigation"
 	if id in [&"irish_starter_terrain_review",&"irish_yielding_props_review",&"irish_starter_source_props",&"irish_starter_hard_clearance",&"irish_wildlife_pockets"] and OS.has_feature("mobile"):return "Desktop-only terrain review • mobile keeps the existing world"

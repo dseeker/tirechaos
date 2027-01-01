@@ -10,6 +10,11 @@ func run()->void:
 	check(not CinematicLensFX.default_enabled(true,PackedStringArray()),"web/compatibility default off")
 	check(CinematicLensFX.default_enabled(true,PackedStringArray(["--lens-effects"])),"explicit compatibility opt-in")
 	check(not CinematicLensFX.default_enabled(false,PackedStringArray(["--lens-effects","--no-lens-effects"])),"explicit negative wins")
+	for compatibility:bool in [false,true]:
+		check(not CinematicLensFX.default_enabled(compatibility,PackedStringArray(["--no-lens-effects","--lens-effects"])),"negative wins reverse argument order "+str(compatibility))
+		check(not CinematicLensFX.default_enabled(compatibility,PackedStringArray(["--lens-effects","--no-lens-effects"])),"negative wins forward argument order "+str(compatibility))
+		check(not CinematicLensFX.default_enabled(compatibility,PackedStringArray(["--no-lens-effects"])),"explicit OFF unchanged "+str(compatibility))
+		check(CinematicLensFX.default_enabled(compatibility,PackedStringArray(["--lens-effects"])),"explicit ON unchanged "+str(compatibility))
 	var owner:=Node3D.new();root.add_child(owner)
 	var env:=WorldEnvironment.new();owner.add_child(env)
 	check(CinematicLensFX.aligned_standalone_light(owner)==null,"no invented solar source for unaligned/indoor lighting")
