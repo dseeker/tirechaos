@@ -188,6 +188,10 @@ func run()->void:
 	check(ExperimentalFeatures.effective_requested(&"irish_dingle_layered_macro_review",layered_macro_args,false),"actual aligned Dingle exterior source exact dependencies")
 	for blocked in ["--no-irish-dingle-layered-macro-review","--no-irish-dingle-layered-uplands","--no-irish-dingle-skyline","--no-irish-rolling-meadows","--no-irish-meadow-habitat-art"]:
 		check(not ExperimentalFeatures.effective_requested(&"irish_dingle_layered_macro_review",layered_macro_args+PackedStringArray([blocked]),false),"actual aligned Dingle explicit OFF "+blocked)
+	var exterior_habitat_args:=layered_macro_args+PackedStringArray(["--irish-dingle-exterior-habitat-review"])
+	check(not ExperimentalFeatures.requested(&"irish_dingle_exterior_habitat_review",PackedStringArray([]),false) and ExperimentalFeatures.effective_requested(&"irish_dingle_exterior_habitat_review",exterior_habitat_args,false),"actual mapped Dingle exterior source default OFF and exact dependencies")
+	for blocked in ["--no-irish-dingle-exterior-habitat-review","--no-irish-dingle-layered-macro-review","--no-irish-dingle-layered-uplands","--no-irish-dingle-skyline","--no-irish-opening-habitat-review","--no-irish-rolling-meadows"]:
+		check(not ExperimentalFeatures.effective_requested(&"irish_dingle_exterior_habitat_review",exterior_habitat_args+PackedStringArray([blocked]),false),"explicit OFF mapped Dingle exterior source "+blocked)
 	var opening_fauna_args:=PackedStringArray(["--irish-opening-fauna-habitat-review","--irish-meadow-living-fauna-review","--irish-living-meadow"])
 	check(ExperimentalFeatures.effective_requested(&"irish_opening_fauna_habitat_review",opening_fauna_args,false),"opening fixed fauna source exact prerequisites")
 	for blocked in ["--no-irish-opening-fauna-habitat-review","--no-irish-meadow-living-fauna-review","--no-irish-living-meadow"]:
