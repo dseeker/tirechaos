@@ -99,7 +99,7 @@ func receipt()->Dictionary:
 ## current original shader does not match, refuse and retain exact old mat.
 ## Current independently held photo-palette variant is not required.
 func visual_material(original:ShaderMaterial,official_water_classes:Texture2D=null)->ShaderMaterial:
-	if not source_ok or original==null or original.shader==null or original.shader.resource_path!="res://shaders/irish_dingle_c_surface_material.gdshader":return null
+	if not source_ok or original==null or original.shader==null or not IrishDingleCSurfaceMaterial.source_abi_shader(original.shader.resource_path):return null
 	var next:=ShaderMaterial.new()
 	next.shader=load("res://shaders/irish_dingle_c_apron_art.gdshader") as Shader
 	if next.shader==null:return null

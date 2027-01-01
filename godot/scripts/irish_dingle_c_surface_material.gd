@@ -4,6 +4,8 @@ extends RefCounted
 ## authority; no Wicklow atlas, no procedural Irish earth, no geometry writes.
 const ID:=&"irish_actual_dingle_c_material_review"
 const SHADER:="res://shaders/irish_dingle_c_surface_material.gdshader"
+const DIRT_ID:=&"irish_actual_dingle_c_dirt_pbr_review"
+const DIRT_SHADER:="res://shaders/irish_dingle_c_dirt_pbr.gdshader"
 const WIDTH:=721
 const POST_Y:=0
 const CELL_Y:=481
@@ -132,9 +134,16 @@ func configure(p:IrishDingleCoherentTerrain,h:IrishDingleCSurfaceHabitat)->bool:
 	receipt={"source_name":"actual_dingle_c","height_sha":p.source_height_sha,"class_sha":p.source_class_sha,"macro_sha":IrishDingleCSurfaceHabitat.MACRO_RAW,"polygon_sha":IrishDingleCSurfaceHabitat.IDS_RAW,"native_posts":721*481,"post_classes":post_counts,"source_cells":720*480,"source_support_cells":supported,"physical_grass_support_cells":grass_support,"source_oid_max":max_oid,"field_posts":FIELD_SIZE.x*FIELD_SIZE.y,"field_valid":field_valid,"macro_valid":macro_valid,"water_recipe_triangles":water_recipes.size(),"actual_stream_recipe_triangles":stream_recipe_count,"atlas_size":[SIZE.x,SIZE.y],"atlas_bytes":atlas.get_data().size(),"atlas_sha":IrishDingleCSurfaceHabitat.digest(atlas.get_data()),"actual_new_colliders":0,"physics_or_score_writes":0,"build_usec":Time.get_ticks_usec()-started}
 	return true
 
+static func source_abi_shader(path:String)->bool:
+	return path==SHADER or (path==DIRT_SHADER and ExperimentalFeatures.runtime_requested(DIRT_ID) and ExperimentalFeatures.unavailable_reason(DIRT_ID).is_empty())
+
 func material()->ShaderMaterial:
 	if not source_ok or atlas==null or not ResourceLoader.exists(SHADER):return null
-	var m:=ShaderMaterial.new();m.shader=load(SHADER) as Shader
+	var chosen:=SHADER
+	if ExperimentalFeatures.runtime_requested(DIRT_ID) and ExperimentalFeatures.unavailable_reason(DIRT_ID).is_empty() and ResourceLoader.exists(DIRT_SHADER):chosen=DIRT_SHADER
+	var m:=ShaderMaterial.new();m.shader=load(chosen) as Shader
+	if m.shader==null:return null
+	if chosen==DIRT_SHADER:receipt["dirt_pbr_active"]=true
 	m.set_shader_parameter("c_source_atlas",ImageTexture.create_from_image(atlas))
 	m.set_shader_parameter("c_pond_levels",pond_levels)
 	var t:="res://assets/terrain/";var i:="res://assets/irish_surface/"

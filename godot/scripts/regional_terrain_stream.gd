@@ -156,7 +156,7 @@ func _build_far_landscape()->void:
 	if profile is IrishDingleCoherentTerrain and IrishDingleWideVista.allowed(profile) and ExperimentalFeatures.runtime_requested(IrishDingleCApronArt.ID) and ExperimentalFeatures.unavailable_reason(IrishDingleCApronArt.ID).is_empty():
 		var shared_habitat:=world.get("dingle_c_surface_habitat") as IrishDingleCSurfaceHabitat
 		var art:=IrishDingleCApronArt.new()
-		var original_c_material:=material!=null and material.shader!=null and material.shader.resource_path=="res://shaders/irish_dingle_c_surface_material.gdshader"
+		var original_c_material:=material!=null and material.shader!=null and IrishDingleCSurfaceMaterial.source_abi_shader(material.shader.resource_path)
 		if art.configure(profile as IrishDingleCoherentTerrain,shared_habitat,original_c_material,true):
 			var vista:=IrishDingleWideVista.new()
 			if vista.configure(profile):
