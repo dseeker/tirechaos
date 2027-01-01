@@ -3,6 +3,7 @@ extends Control
 # All elements are vector-drawn and resolution-independent, not debug boxes.
 # The action field remains open; contrast comes from localized gradients and
 # lettering shadows instead of four opaque containers.
+const ImpactReadout=preload("res://scripts/career_impact_readout.gd")
 const ORANGE=Color("#ff793e")
 const BLUE=Color("#50e6f4")
 const WHITE=Color("#fbfcff")
@@ -180,9 +181,9 @@ func _draw() -> void:
 		txt(Vector2(w-34,ry+55),"×%.1f"%game.MULTIPLIERS[clampi(active-1,0,4)],49,WHITE,true,2)
 		meter(Vector2(rx,ry+62),253,float(active)/5.0,accent,10)
 		var energy:float=0.5*game.tire.mass*pow(game.last_impact_speed/3.6,2.0)/1000.0
-		txt(Vector2(rx,ry+92),"HIT ENERGY EST.   %.1f kJ"%energy,14,muted)
+		txt(Vector2(rx,ry+92),ImpactReadout.energy(energy,game.last_impulse>0.0) if ImpactReadout.active() else "HIT ENERGY EST.   %.1f kJ"%energy,14,muted)
 		meter(Vector2(rx,ry+100),253,clampf(energy/10.0,0,1),BLUE,16)
-		txt(Vector2(rx,ry+133),"%s   ·   %.1f kN EST."%[game.last_impact_kind,game.last_force_kn],14,WHITE)
+		txt(Vector2(rx,ry+133),"%s   ·   %s"%[game.last_impact_kind,ImpactReadout.load(game.last_force_kn,game.last_impulse>0.0)] if ImpactReadout.active() else "%s   ·   %.1f kN EST."%[game.last_impact_kind,game.last_force_kn],14,WHITE)
 	if game.slow_time>0.0:
 		txt(Vector2(w*0.5,160),"IMPACT CAM   /   0.3×",29,ORANGE,true,1)
 	if running or game.state=="RESULTS": txt(Vector2(w*0.5,194),game.event_label.text,27,WHITE,true,1)

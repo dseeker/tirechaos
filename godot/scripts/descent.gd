@@ -10,6 +10,7 @@ const CareerRuntimeProfile=preload("res://scripts/career_runtime.gd")
 const CareerLaunch=preload("res://scripts/career_launch_profile.gd")
 const NavigationClarity=preload("res://scripts/career_navigation_clarity.gd")
 const CareerImpact=preload("res://scripts/career_impact_profile.gd")
+const ImpactReadout=preload("res://scripts/career_impact_readout.gd")
 var terrain_fx:TireTerrainFX
 var last_career_prop_impact:Dictionary={}
 var career:CareerRuntimeProfile
@@ -2967,7 +2968,7 @@ func _update_hud() -> void:
 PATH  %dm   /   TOP  %d km/h"%[heading_text,roundi(tire.angular_velocity.length()*60.0/TAU),roundi(total_path),roundi(top_speed*3.6)]
 	var active_combo:=combo if time-last_hit<=2.0 else 0
 	combo_label.text="×%.1f   COMBO %02d"%[MULTIPLIERS[clampi(active_combo-1,0,4)],active_combo]
-	force_label.text="%.1f kN   EST. LOAD"%last_force_kn if last_impulse>0.0 else "— kN   EST. LOAD"
+	force_label.text=ImpactReadout.load(last_force_kn,last_impulse>0.0) if ImpactReadout.active() else ("%.1f kN   EST. LOAD"%last_force_kn if last_impulse>0.0 else "— kN   EST. LOAD")
 	impact_detail.text=("LAST: "+last_impact_kind+"
 %0.0f km/h  ·  %0.0f N·s"%[last_impact_speed,last_impulse]) if last_impact_kind!="—" else "Awaiting first impact"
 	impact_title.text=("CINEMATIC IMPACT  /  %.1f×"%cinematic_factor) if slow_time>0 else ("CONTACT  /  LIVE" if impact_clock>0 else "IMPACT ANALYTICS")

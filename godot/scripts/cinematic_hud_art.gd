@@ -153,8 +153,8 @@ func _draw()->void:
 		var remaining:=clampf(1.-(game.time-game.last_hit)/2.,0.,1.) if combo>0 else 0.
 		line_meter(Vector2(rx,ry+56),225.,remaining,glow,4.)
 		var energy:float=.5*game.tire.mass*pow(game.last_impact_speed/3.6,2.)/1000.
-		paint_text(Vector2(rx,ry+76),"HIT  %.1f kJ EST."%energy,12,SECONDARY)
-		paint_text(Vector2(w-35,ry+76),"%.1f kN EST."%game.last_force_kn,12,CREAM,false,2)
+		paint_text(Vector2(rx,ry+76),ImpactReadout.energy(energy,game.last_impulse>0.0) if ImpactReadout.active() else "HIT  %.1f kJ EST."%energy,12,SECONDARY)
+		paint_text(Vector2(w-35,ry+76),ImpactReadout.load(game.last_force_kn,game.last_impulse>0.0) if ImpactReadout.active() else "%.1f kN EST."%game.last_force_kn,12,CREAM,false,2)
 		line_meter(Vector2(rx,ry+83),225.,energy/10.,TURQUOISE,3.)
 		paint_text(Vector2(rx,ry+104),game.last_impact_kind,14,CREAM,false,0,225.)
 	if game.slow_time>0.:
