@@ -1,0 +1,94 @@
+extends SceneTree
+# Diagnostic camera-only refeed of actual recorded physical source rows.
+# The frozen diagnostic body is explicitly posed from the original native
+# trace; not a new game run, physical trajectory or score claim.
+const Lane=preload("res://scripts/trial_lane_visibility.gd")
+const Operator=preload("res://scripts/trial_lane_skate.gd")
+var arena:Node3D
+var lane:CollisionShape3D
+var lips:Array[MeshInstance3D]=[]
+var good:=0
+var bad:=0
+func ck(ok:bool,label:String)->void:
+	if ok:good+=1
+	else:bad+=1;printerr("FAIL ",label)
+func _initialize()->void:call_deferred("run")
+func vv(a:Array)->Vector3:return Vector3(float(a[0]),float(a[1]),float(a[2]))
+func pose(a:Array)->Transform3D:return Transform3D(Basis(vv(a[1]),vv(a[2]),vv(a[3])),vv(a[0]))
+func source_box(size:Vector3,pos:Vector3)->CollisionShape3D:
+	var b:=StaticBody3D.new();arena.add_child(b);b.position=pos
+	var shape:=CollisionShape3D.new();var box:=BoxShape3D.new();box.size=size;shape.shape=box;b.add_child(shape)
+	return shape
+func ground(x:float,z:float)->float:return 0. if absf(z)<=3. and x>=-17. and x<=19. else -.37
+func cylinder_framed(cam:Camera3D,body:RigidBody3D)->bool:
+	var size:=cam.get_viewport().get_visible_rect().size
+	for p in Lane.cylinder_points(body):
+		if cam.is_position_behind(p) or not Rect2(.02,.02,.96,.96).has_point(cam.unproject_position(p)/size):return false
+	return true
+func stats()->Dictionary:return {"blocked_frames":0,"max_blocked_samples":0,"unframed":0,"unsafe_sphere":0,"emergency_cuts":0,"max_step_m":0.,"oversize_step":0,"supported_frames":0,"final_eye":0.}
+func run()->void:
+	var data:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/actual_trial_lane_early_trajectory.json"))
+	root.size=Vector2i(1600,900)
+	arena=Node3D.new();root.add_child(arena)
+	lane=source_box(Vector3(36,.35,6),Vector3(1,-.175,0))
+	source_box(Vector3(44,.3,16),Vector3(0,-.52,0))
+	for side:float in [-1.,1.]:
+		var part:=MeshInstance3D.new();var box:=BoxMesh.new();box.size=Vector3(38,.1,.085);part.mesh=box;arena.add_child(part);part.position=Vector3(1,.04,side*3.02);lips.append(part)
+	for mode in ["bowling","curling"]:
+		var source:Dictionary=data.modes[mode]
+		var b:=RigidBody3D.new();b.freeze=true;arena.add_child(b)
+		var shape:=CollisionShape3D.new();var cyl:=CylinderShape3D.new();cyl.radius=.4;cyl.height=.25;shape.shape=cyl;b.add_child(shape)
+		if mode=="bowling":shape.rotation.x=PI/2.
+		var old:=Camera3D.new();arena.add_child(old);old.global_transform=pose(source.ready_pose);old.fov=65.
+		var next:=Camera3D.new();arena.add_child(next);next.global_transform=pose(source.ready_pose);next.fov=65.
+		var stock:=SkateCameraRig.new();stock.resume(old)
+		var candidate_active:=Operator.enabled()
+		var review:SkateCameraRig=Operator.new() if candidate_active else SkateCameraRig.new()
+		if candidate_active:
+			review.bind_lane(lane,lips);review.subject=b
+		review.resume(next)
+		var exact_equal_rows:=0
+		var results:Array[Dictionary]=[stats(),stats()]
+		for row in source.rows:
+			var w:Array=row.body.basis
+			b.global_transform=Transform3D(Basis(vv(w[0]),vv(w[1]),vv(w[2])),vv(row.body.pos))
+			# Wait for the real Jolt shape transform to reach the space.
+			await physics_frame
+			var heading:=vv(row.body.vel)
+			for i in 2:
+				var cam:Camera3D=old if i==0 else next
+				var rig:SkateCameraRig=stock if i==0 else review
+				var before:=cam.global_position
+				cam.fov=SkateCameraRig.VERTICAL_FOV
+				rig.step(cam,b.global_position,heading,1./120.,null,ground,bool(row.comfort),.4)
+				var m:=Lane.measure(cam,cam.global_position,b,lips)
+				var d:=before.distance_to(cam.global_position)
+				var s:=results[i]
+				s.blocked_frames+=int(not m.clear)
+				s.max_blocked_samples=maxi(s.max_blocked_samples,m.lip_blocked+m.physical_blocked)
+				s.unframed+=int(not cylinder_framed(cam,b))
+				s.unsafe_sphere+=int(not bool(rig.last.get("camera_sphere_clear",false)))
+				s.emergency_cuts=int(rig.last.get("emergency_cuts",0))
+				s.max_step_m=maxf(s.max_step_m,d)
+				s.oversize_step+=int(d>maxf(.14,(heading.length()+9.)/120.)+.16)
+				if d>maxf(.14,(heading.length()+9.)/120.)+.16:
+					print("ACTUAL_INHERITED_OVERSIZE ",mode," ",JSON.stringify({"tick":row.tick,"camera_index":i,"actual_tire":row.body,"actual_speed_mps":heading.length(),"actual_camera_before":[before.x,before.y,before.z],"actual_camera_after":[cam.global_position.x,cam.global_position.y,cam.global_position.z],"actual_ground_before":ground(before.x,before.z),"actual_ground_after":ground(cam.global_position.x,cam.global_position.z),"actual_step_m":d,"existing_bound_m":maxf(.14,(heading.length()+9.)/120.)+.16,"actual_rig_receipt":rig.last,"actual_motion":[rig.motion.x,rig.motion.y,rig.motion.z]}))
+				s.supported_frames+=int(Lane.inside_lane(lane,cam.global_position,.22))
+				s.final_eye=cam.global_position.y-ground(cam.global_position.x,cam.global_position.z)
+			if old.global_transform==next.global_transform and old.fov==next.fov and stock.last==review.last:exact_equal_rows+=1
+		print("ACTUAL_RECORDED_FOLLOW ",mode," ",JSON.stringify({"handheld":SkateCameraRig.handheld_enabled(),"lane_candidate_active":candidate_active,"exact_stock_pose_rows":exact_equal_rows,"stock":results[0],"lane":results[1]}))
+		ck(source.rows.size()==155,"actual recorded early source row count "+mode)
+		if candidate_active:
+			ck(not SkateCameraRig.handheld_enabled(),"actual candidate legacy-only")
+			ck(results[1].unsafe_sphere==0 and results[1].emergency_cuts==0 and results[1].oversize_step==0,"actual replayed candidate camera collision/continuity "+mode)
+			ck(results[1].unframed==0,"actual replayed full tire projected "+mode)
+			ck(results[1].blocked_frames==0,"actual replayed external physical/lip sample visibility "+mode)
+			ck(results[1].supported_frames>100,"actual grounded lane support majority "+mode)
+		else:
+			# This is an exact unchanged-source parity control, not a new
+			# stock or handheld safety qualification. Original inherited
+			# handheld step RED remains in the source report.
+			ck(exact_equal_rows==155 and results[0]==results[1],"actual unmodified stock/negative/handheld exact camera replay parity "+mode)
+		old.free();next.free();b.free();await physics_frame
+	arena.free();print("TRIAL_LANE_RECORDED_FOLLOW ",good,"/",good+bad)
+	quit(1 if bad>0 else 0)

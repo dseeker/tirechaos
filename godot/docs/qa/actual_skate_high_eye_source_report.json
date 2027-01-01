@@ -1,0 +1,115 @@
+{
+  "source": "fd6bf5a57f6ba726364e54700f13fed7c7cae2b1",
+  "tree": "8c3aef912f29cd415785acc99aea87b57893e998",
+  "parent": "7f6267a506375cb0913381378b28907b734aacef",
+  "scope": "Held independent ordinary Bowling/Curling initial handheld release only. Actual source-camera-only recorded physical trajectory refeed, no new ordinary game/native raster, no activation.",
+  "actual_prior_source": {
+    "official_run": 53203800512,
+    "stock_bowling_artifact": 18427876034,
+    "stock_curling_artifact": 18427591545,
+    "actual_replay_rows_per_mode": 155,
+    "original_handheld_broad_lane_red": "9/10 strict RED preserved, stock and unchanged candidate same inherited Bowling tick20 camera step .3643001914m over existing .3322908258m bound. Actual camera crossed source physical outer floor-.37 to raised lane0m while camera already y2.3484485m above new lane. Existing feed +.3446324885m, vertical rise+.3026833534 despite real camera descending velocity−5.045076847m/s, no sphere/LOS/clip faults."
+  },
+  "feature": {
+    "flag": "--skate-high-eye-feed-review",
+    "negative": "--no-skate-high-eye-feed-review",
+    "default": false,
+    "dependency": "skate_handheld_review",
+    "scope": "Actual legal ordinary initial Bowling/Curling default rolling Skate release; no manual C/giant/comfort/READY/C career or other modes. Actual current eye high >.65m excess, only positive terrain rise feed attenuated when already physically above actual new support. Full existing near-ground follow, negative ground feed, physical floor envelope/sweeps, springs, original FOV, eye target and physics retained. No arbitrary step clamp or safety threshold change."
+  },
+  "actual_tests": {
+    "engine": "4.8.stable.official.6b1d9928d",
+    "direct_parsers": 6,
+    "positive": "21/21",
+    "stock": "16/16",
+    "negative": "16/16",
+    "reverse_negative": "16/16",
+    "registry": "486/486",
+    "python_syntax": 2,
+    "unchanged_controls_exact_pose_and_full_rig_rows_each": 310,
+    "actual_positive_t20_step_m": 0.206951335073,
+    "actual_existing_bound_m": 0.332290825844,
+    "actual_positive_t20_feed_m": 0,
+    "actual_positive_vertical_delta_m": -0.0416104794,
+    "actual_positive_bowling_max_step_m": 0.2075165212,
+    "actual_positive_curling_max_step_m": 0.1535040885,
+    "actual_positive_final_ground_eye_m": [
+      0.6888248324,
+      0.6884562969
+    ],
+    "all310_candidate_zero": [
+      "unsafe sphere",
+      "unframed full physical cylinder",
+      "external lip/physical LOS blockers",
+      "emergency cuts",
+      "oversize step"
+    ],
+    "raw_candidate_sha256": "c449dfce5492231b40fce0081b67b13a2cb62c59997f76401c9fcd8a7fc9fef6",
+    "raw_inherited_step_source_diagnostic_sha256": "9100290459f95f1ffbb15472929e8c693d234a99c51dce3bb6091316dcda1bd1",
+    "raw_original_strict_handheld_red_sha256": "4494c2ecd4641dec011f2b1ee17d6f086d9a28f3611784cf4f3715c74a6bf681"
+  },
+  "diagnostic_source": "Earlier legacy lane candidate replay diagnostic script (read-only extra log) pinned as report attachment, not part of game/runtime.",
+  "limitations": "Actual camera-only source refeed using measured real body poses in tiny physical lane/lip scene. Actual legal full ordinary native route, full solver/score/HUD/source camera and actual rendered screenshot proof independently pending. No new game/native hardware/photoreal claim.",
+  "files": [
+    {
+      "path": "godot/scripts/experimental_features.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "73b22b2a74734a2d14f7820fddbbf1fa14a89e85"
+    },
+    {
+      "path": "godot/scripts/skate_camera_rig.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "da9f770bc5ad21d5d08ff09a6b8752f3b8f72ad1"
+    },
+    {
+      "path": "godot/scripts/tire_trials.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0000012ec2e818a9ef1c600d821de94ca1daa8ef"
+    },
+    {
+      "path": "godot/tests/experimental_features_native_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b3a08eb98175671c45d101a637c52a4910ee861"
+    },
+    {
+      "path": "godot/tests/fixtures/actual_trial_lane_early_trajectory.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "33ab8b59cd013caafdddc08f6380644cb4547961"
+    },
+    {
+      "path": "godot/tests/skate_high_eye_recorded_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "32096e8aec2ec6391841f8fffdabd47176d34524"
+    },
+    {
+      "path": "godot/tests/trial_lane_visibility_fixture.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb08f75e58dd301f372398895a5ec10e03a6e059"
+    },
+    {
+      "path": "godot/tests/v5_registry_pure_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aa2e0acc480d36e317f995e0c5ca24435ee29c98"
+    },
+    {
+      "path": "godot/tools/test_experimental_earned_career_web.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9c0ad5e71dd80c124ce2c2e5d05f80490c72f797"
+    },
+    {
+      "path": "godot/tools/test_experimental_features_web.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "39d1cc926848595faa24bd9626f258dfa55877a6"
+    }
+  ]
+}
