@@ -624,7 +624,7 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 		if (sequence.close_pair_review_active or all_auto_return) and manual==0:
 			# Actual same crouched operator mount and ground-biased lookahead,
 			# with bounded real-speed anticipation. No per-size eye scaling.
-			var range_m:=SkateCameraRig.HANDHELD_STANDOFF_DISTANCE_M if ExperimentalFeatures.runtime_requested(SkateCameraRig.HANDHELD_STANDOFF_FLAG) else SkateCameraRig.HANDHELD_CLOSE_DISTANCE_M
+			var range_m:=SkateCameraRig.ordinary_range()
 			if subject_radius>SkateCameraRig.HANDHELD_OVERSIZE_RADIUS_M:range_m=maxf(SkateCameraRig.HANDHELD_DISTANCE_M,subject_radius*SkateCameraRig.HANDHELD_OVERSIZE_FIT)
 			var mount:=skate.handheld_mount(self,world,Callable(),p,forward,0.,0.,range_m)
 			chase=mount+forward*minf(horizontal.length()*.23,3.8)
