@@ -131,7 +131,12 @@ vec3 dingle_exterior_macro_grade(vec3 base,vec3 original,vec3 p,bool web){
  vec2 meadow_max=irish_meadow_min+irish_meadow_span;
  vec2 outside=max(max(irish_meadow_min-p.xz,p.xz-meadow_max),vec2(0.));
  float d=length(outside);
- float fade=smoothstep(.70*irish_dingle_macro_transition,irish_dingle_macro_transition,d);
+ // The actual scenic geometry uses smoothstep(0,transition,d). Begin
+ // only when the real Dingle elevation contributes at least half, rather
+ // than requiring a late distance threshold that hides almost every
+ // eligible source pixel in the genuine game camera views. No gain change.
+ float actual_geometry_weight=smoothstep(0.,irish_dingle_macro_transition,d);
+ float fade=smoothstep(.50,.95,actual_geometry_weight);
  if(fade<=0.)return original;
  vec2 q=p.xz-irish_dingle_macro_world_center;
  vec2 source=irish_dingle_macro_source_center-vec2(q.y/irish_dingle_macro_native_spacing.y,q.x/irish_dingle_macro_native_spacing.x);
