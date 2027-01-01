@@ -14,6 +14,8 @@ const HANDHELD_CLOSE_DISTANCE_M:=2.25
 # Optional common physical operator clearance, not tire/terrain scaling.
 const HANDHELD_STANDOFF_DISTANCE_M:=2.35
 const HANDHELD_STANDOFF_FLAG:=&"skate_standoff_review"
+const INTIMATE_DISTANCE_M:=1.85
+const INTIMATE_FLAG:=&"skate_intimate_mount_review"
 const HANDHELD_OVERSIZE_RADIUS_M:=.80 # Conservative large carcass clearance class; ordinary catalog radius <= .7025m.
 const HANDHELD_OVERSIZE_FIT:=2.25
 const HANDHELD_OVERSIZE_HEADING_SPEED:=1.6
@@ -55,6 +57,10 @@ var retained_return_turn_deg:=0.
 
 static func handheld_enabled()->bool:
 	return ExperimentalFeatures.runtime_requested(HANDHELD_FLAG)
+
+static func ordinary_range()->float:
+	if ExperimentalFeatures.runtime_requested(INTIMATE_FLAG):return INTIMATE_DISTANCE_M
+	return HANDHELD_STANDOFF_DISTANCE_M if ExperimentalFeatures.runtime_requested(HANDHELD_STANDOFF_FLAG) else HANDHELD_CLOSE_DISTANCE_M
 
 static func ready_enabled()->bool:
 	return handheld_enabled() and ExperimentalFeatures.runtime_requested(READY_FLAG)
@@ -442,7 +448,7 @@ func step_ready_handheld(cam:Camera3D,p:Vector3,aim:Vector3,dt:float,terrain:Nod
 	var old_eye:=cam.global_position
 	if not handheld_initialized:
 		forward=heading
-		handheld_ordinary_range_m=HANDHELD_STANDOFF_DISTANCE_M if ExperimentalFeatures.runtime_requested(HANDHELD_STANDOFF_FLAG) else HANDHELD_CLOSE_DISTANCE_M
+		handheld_ordinary_range_m=ordinary_range()
 		if initial_scene:
 			var range_m:=handheld_ordinary_range_m
 			if subject_radius>HANDHELD_OVERSIZE_RADIUS_M:
@@ -490,7 +496,7 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 		handheld_yaw=atan2(looked.z,looked.x)
 		handheld_pitch=atan2(looked.y,Vector2(looked.x,looked.z).length())
 		handheld_focus=p
-		handheld_ordinary_range_m=HANDHELD_STANDOFF_DISTANCE_M if ExperimentalFeatures.runtime_requested(HANDHELD_STANDOFF_FLAG) else HANDHELD_CLOSE_DISTANCE_M
+		handheld_ordinary_range_m=ordinary_range()
 		handheld_range_m=maxf(HANDHELD_DISTANCE_M,subject_radius*HANDHELD_OVERSIZE_FIT) if subject_radius>HANDHELD_OVERSIZE_RADIUS_M else handheld_ordinary_range_m
 		if retained_return_pending and not oversized and not ready_mode:
 			var old_offset:=Vector3(position.x-p.x,0.,position.z-p.z)
