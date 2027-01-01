@@ -41,7 +41,14 @@ static func receipt(game:Node3D,_arm:String)->Dictionary:
 	checks["ordinary_regional_source"]=game.world.regional_profile is IrishRegionalTerrain and not game.world.regional_profile is IrishMappedTerrain
 	var a:=actual_source_receipt(game.world)
 	checks["actual_early_and_broad"]=a.early_district and a.broad_saddles and a.broad_source and a.broad_posts==9312 and not a.near_source
-	checks["actual_layered_skyline"]=not a.early_energy and a.layered_skyline and a.layered_posts==52891 and a.layered_sha=="0b50a4df4ccda1042d3acd63b95399e51d8480a77437775efd96687bdeb10a64" and a.skyline_mesh_vertices.size()==4 and a.skyline_mesh_vertices.min()>0 and not a.macro and not a.exterior_habitat
+	# RegionalTerrainStream intentionally never builds the nonphysical
+	# ScenicApron meshes on headless; the actual CPU source/grid is still
+	# fully loaded. Native retains the stricter four actual mesh witness.
+	checks["actual_layered_skyline_source"]=not a.early_energy and a.layered_skyline and a.layered_posts==52891 and a.layered_sha=="0b50a4df4ccda1042d3acd63b95399e51d8480a77437775efd96687bdeb10a64" and not a.macro and not a.exterior_habitat
+	var headless:=DisplayServer.get_name()=="headless"
+	checks["actual_layered_skyline_render_contract"]=a.skyline_mesh_vertices.is_empty() if headless else a.skyline_mesh_vertices.size()==4 and a.skyline_mesh_vertices.min()>0
+	a["skyline_scene_display"]=DisplayServer.get_name()
+	a["skyline_native_render_mesh_witness"]=not headless and a.skyline_mesh_vertices.size()==4 and a.skyline_mesh_vertices.min()>0
 	checks["actual_neutral_and_turf"]=a.neutral_film and a.natural_film and absf(a.agx_white-15.)<.01 and absf(a.agx_contrast-1.32)<.01 and a.turf_shader and not a.relief
 	checks["actual_bank_and_height_cache"]=a.bank_bound and not a.bank_stats.is_empty() and a.height_probe_stats.size()==2 and a.height_probe_stats.values().all(func(v):return v.fallback_queries==0)
 	var centers:Dictionary={}
