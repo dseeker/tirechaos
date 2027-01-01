@@ -26,7 +26,9 @@ static func recipe_allowed(id:String)->bool:
 static func target_allowed(target:Node3D,id:String)->bool:
 	if not enabled() or not recipe_allowed(id) or not is_instance_valid(target):return false
 	var world:=target.get_parent().get_parent()
-	if not is_instance_valid(world) or not ("biome" in world) or int(world.get("biome"))!=0 or not world.get("regional_profile") is IrishRegionalTerrain:return false
+	if not is_instance_valid(world) or not ("biome" in world) or int(world.get("biome"))!=0:return false
+	if not world.get("regional_profile") is IrishRegionalTerrain:
+		if not world.has_method("has_actual_dingle_c") or not bool(world.call("has_actual_dingle_c")) or not ExperimentalFeatures.runtime_requested(&"irish_actual_dingle_targets_review") or not bool(target.get_meta("dingle_actual_placement",false)) or str(target.get_meta("dingle_actual_recipe",""))!=id or not str(target.get("target_id")).begins_with("B0-DINGLE-PROP-"):return false
 	var game:=world.get_parent()
 	return is_instance_valid(game) and "next_gen_career" in game and bool(game.next_gen_career)
 func label()->String:return str(RECIPES.get(recipe_id,SourceProps.RECIPES.get(recipe_id,{})).get("label","IRISH PROP"))

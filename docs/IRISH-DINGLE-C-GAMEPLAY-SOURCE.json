@@ -1,0 +1,3365 @@
+{
+  "source_npz_sha256": "cb56695b830193a698d452b367cf8b3022bc62870bbffa5eceb77422b832c846",
+  "source_polygon_id_raster_raw_sha256": "daf0255ddb088284dedb18688f401cb177918297bdcc2983649dd0cbd26aa11a",
+  "coordinate_system": "World x[-160,1280],z[-480,480] ; ITM E443600-x,N602500-z ; native 2m x-major",
+  "actual_source_only_not_runtime": true,
+  "no_observed_trajectory_or_score": true,
+  "start": {
+    "site": [
+      -12.0,
+      0.0
+    ],
+    "actual_source_polygon_id": 790541,
+    "source_class": 12,
+    "source_height_m": 46.37810134887695,
+    "source_normal_y_min": 0.9917383790016174,
+    "source_water_margin_m": 102.2154587134451,
+    "source_support_samples": 49,
+    "source_native_nearest_posts": 1,
+    "source_four_corner_posts": 9,
+    "source_grade_xy": [
+      -0.07710742950439453,
+      -0.061232566833496094
+    ]
+  },
+  "ground_ring_sites": [
+    [
+      78.0,
+      30.0
+    ],
+    [
+      84.79,
+      28.299
+    ],
+    [
+      91.58,
+      26.598
+    ]
+  ],
+  "props": [
+    {
+      "group": "first_open_field",
+      "group_index": 0,
+      "member": 0,
+      "recipe": "carton",
+      "seed": [
+        -2.0,
+        -0.2
+      ],
+      "site": [
+        -3.528,
+        1.09
+      ],
+      "source_id": "B0-DINGLE-PROP-00-00",
+      "radius_m": 0.43,
+      "yaw_deg": 0.0,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 45.75217056274414,
+      "source_normal_y_min": 0.9942641854286194,
+      "source_water_margin_m": 106.50821564555478,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.05734539031982422,
+        -0.06933116912841797
+      ]
+    },
+    {
+      "group": "first_open_field",
+      "group_index": 0,
+      "member": 1,
+      "recipe": "pail",
+      "seed": [
+        2.1,
+        -3.3
+      ],
+      "site": [
+        2.1,
+        -3.3
+      ],
+      "source_id": "B0-DINGLE-PROP-00-01",
+      "radius_m": 0.2,
+      "yaw_deg": 37.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 45.75735092163086,
+      "source_normal_y_min": 0.992962658405304,
+      "source_water_margin_m": 113.22543883774529,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.06997966766357422,
+        -0.06771183013916016
+      ]
+    },
+    {
+      "group": "first_open_field",
+      "group_index": 0,
+      "member": 2,
+      "recipe": "watering_can",
+      "seed": [
+        3.3,
+        1.9
+      ],
+      "site": [
+        3.3,
+        1.9
+      ],
+      "source_id": "B0-DINGLE-PROP-00-02",
+      "radius_m": 0.44,
+      "yaw_deg": 74.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 45.08736038208008,
+      "source_normal_y_min": 0.989388108253479,
+      "source_water_margin_m": 109.63576058932597,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.07678413391113281,
+        -0.087799072265625
+      ]
+    },
+    {
+      "group": "first_open_field",
+      "group_index": 0,
+      "member": 3,
+      "recipe": "carton",
+      "seed": [
+        -4.7,
+        -2.7
+      ],
+      "site": [
+        -3.41,
+        -1.172
+      ],
+      "source_id": "B0-DINGLE-PROP-00-03",
+      "radius_m": 0.43,
+      "yaw_deg": 111.0,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 45.99320983886719,
+      "source_normal_y_min": 0.9960886240005493,
+      "source_water_margin_m": 108.16653826391968,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.038229942321777344,
+        -0.06058502197265625
+      ]
+    },
+    {
+      "group": "first_open_field",
+      "group_index": 0,
+      "member": 4,
+      "recipe": "enamel_cup",
+      "seed": [
+        -3.2,
+        3.5
+      ],
+      "site": [
+        -3.2,
+        3.5
+      ],
+      "source_id": "B0-DINGLE-PROP-00-04",
+      "radius_m": 0.12,
+      "yaw_deg": 148.0,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 45.61350631713867,
+      "source_normal_y_min": 0.9928096532821655,
+      "source_water_margin_m": 106.01886624558857,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 4,
+      "source_grade_xy": [
+        -0.06997966766357422,
+        -0.08391189575195312
+      ]
+    },
+    {
+      "group": "first_open_field",
+      "group_index": 0,
+      "member": 5,
+      "recipe": "carton",
+      "seed": [
+        6.7,
+        0.19999999999999996
+      ],
+      "site": [
+        6.7,
+        0.2
+      ],
+      "source_id": "B0-DINGLE-PROP-00-05",
+      "radius_m": 0.43,
+      "yaw_deg": 185.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 45.166412353515625,
+      "source_normal_y_min": 0.9916409254074097,
+      "source_water_margin_m": 112.44554237496477,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 8,
+      "source_grade_xy": [
+        -0.056372642517089844,
+        -0.09946250915527344
+      ]
+    },
+    {
+      "group": "upper_south_edge",
+      "group_index": 1,
+      "member": 0,
+      "recipe": "pail",
+      "seed": [
+        -0.40080099733880137,
+        -13.114619041239871
+      ],
+      "site": [
+        -0.401,
+        -13.115
+      ],
+      "source_id": "B0-DINGLE-PROP-01-00",
+      "radius_m": 0.2,
+      "yaw_deg": 35.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 47.11288833618164,
+      "source_normal_y_min": 0.9875969290733337,
+      "source_water_margin_m": 115.94826432508596,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.0933065414428711,
+        -0.08067131042480469
+      ]
+    },
+    {
+      "group": "upper_south_edge",
+      "group_index": 1,
+      "member": 1,
+      "recipe": "carton",
+      "seed": [
+        4.735809336934308,
+        -13.302326989496457
+      ],
+      "site": [
+        4.736,
+        -13.302
+      ],
+      "source_id": "B0-DINGLE-PROP-01-01",
+      "radius_m": 0.43,
+      "yaw_deg": 72.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 46.607479095458984,
+      "source_normal_y_min": 0.9869173765182495,
+      "source_water_margin_m": 115.7410903698423,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 8,
+      "source_grade_xy": [
+        -0.13769149780273438,
+        -0.058640480041503906
+      ]
+    },
+    {
+      "group": "upper_south_edge",
+      "group_index": 1,
+      "member": 2,
+      "recipe": "watering_can",
+      "seed": [
+        2.736194321055658,
+        -8.354444635572445
+      ],
+      "site": [
+        2.736,
+        -8.354
+      ],
+      "source_id": "B0-DINGLE-PROP-01-02",
+      "radius_m": 0.44,
+      "yaw_deg": 109.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 46.17593765258789,
+      "source_normal_y_min": 0.9882314801216125,
+      "source_water_margin_m": 117.64352935882194,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 8,
+      "source_grade_xy": [
+        -0.06123161315917969,
+        -0.1227884292602539
+      ]
+    },
+    {
+      "group": "upper_south_edge",
+      "group_index": 1,
+      "member": 3,
+      "recipe": "carton",
+      "seed": [
+        -1.1785704260414644,
+        -16.711155530110176
+      ],
+      "site": [
+        -1.179,
+        -16.711
+      ],
+      "source_id": "B0-DINGLE-PROP-01-03",
+      "radius_m": 0.43,
+      "yaw_deg": 146.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 47.32542037963867,
+      "source_normal_y_min": 0.9924787282943726,
+      "source_water_margin_m": 112.08925015361643,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.04859733581542969,
+        -0.019438743591308594
+      ]
+    },
+    {
+      "group": "upper_north_edge",
+      "group_index": 2,
+      "member": 0,
+      "recipe": "carton",
+      "seed": [
+        1.1514718625761429,
+        14.772792206135785
+      ],
+      "site": [
+        0.798,
+        12.804
+      ],
+      "source_id": "B0-DINGLE-PROP-02-00",
+      "radius_m": 0.43,
+      "yaw_deg": 315.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 44.72709274291992,
+      "source_normal_y_min": 0.9960673451423645,
+      "source_water_margin_m": 100.65783625729296,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 4,
+      "source_grade_xy": [
+        -0.01911449432373047,
+        -0.06414794921875
+      ]
+    },
+    {
+      "group": "upper_north_edge",
+      "group_index": 2,
+      "member": 1,
+      "recipe": "pail",
+      "seed": [
+        1.858578643762691,
+        9.681623381592644
+      ],
+      "site": [
+        1.859,
+        9.682
+      ],
+      "source_id": "B0-DINGLE-PROP-02-01",
+      "radius_m": 0.2,
+      "yaw_deg": 352.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 44.725799560546875,
+      "source_normal_y_min": 0.9949787259101868,
+      "source_water_margin_m": 102.17631819555841,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 1,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.05410480499267578,
+        -0.027861595153808594
+      ]
+    },
+    {
+      "group": "upper_north_edge",
+      "group_index": 2,
+      "member": 2,
+      "recipe": "watering_can",
+      "seed": [
+        6.384062043356595,
+        12.510050506338834
+      ],
+      "site": [
+        6.384,
+        12.51
+      ],
+      "source_id": "B0-DINGLE-PROP-02-02",
+      "radius_m": 0.44,
+      "yaw_deg": 29.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 44.4342155456543,
+      "source_normal_y_min": 0.9960404634475708,
+      "source_water_margin_m": 103.32473082471591,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 3,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.06641578674316406,
+        -0.033370018005371094
+      ]
+    },
+    {
+      "group": "upper_north_edge",
+      "group_index": 2,
+      "member": 3,
+      "recipe": "enamel_cup",
+      "seed": [
+        -2.525483399593904,
+        14.914213562373094
+      ],
+      "site": [
+        -2.525,
+        14.914
+      ],
+      "source_id": "B0-DINGLE-PROP-02-03",
+      "radius_m": 0.12,
+      "yaw_deg": 66.0,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 44.616939544677734,
+      "source_normal_y_min": 0.9965930581092834,
+      "source_water_margin_m": 96.54014708917737,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 4,
+      "source_grade_xy": [
+        -0.023326873779296875,
+        -0.06090831756591797
+      ]
+    },
+    {
+      "group": "west_sunlit_field",
+      "group_index": 3,
+      "member": 0,
+      "recipe": "carton",
+      "seed": [
+        18.094180271277956,
+        -24.232676202032764
+      ],
+      "site": [
+        18.094,
+        -24.233
+      ],
+      "source_id": "B0-DINGLE-PROP-03-00",
+      "radius_m": 0.43,
+      "yaw_deg": 65.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 45.93748474121094,
+      "source_normal_y_min": 0.996886670589447,
+      "source_water_margin_m": 110.92339699089638,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.06188011169433594,
+        -0.0460052490234375
+      ]
+    },
+    {
+      "group": "west_sunlit_field",
+      "group_index": 3,
+      "member": 1,
+      "recipe": "watering_can",
+      "seed": [
+        22.63646928422844,
+        -21.82693088657867
+      ],
+      "site": [
+        22.636,
+        -21.827
+      ],
+      "source_id": "B0-DINGLE-PROP-03-01",
+      "radius_m": 0.44,
+      "yaw_deg": 102.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 45.59406661987305,
+      "source_normal_y_min": 0.9967942833900452,
+      "source_water_margin_m": 114.49017425089369,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.06090831756591797,
+        -0.04827308654785156
+      ]
+    },
+    {
+      "group": "west_sunlit_field",
+      "group_index": 3,
+      "member": 2,
+      "recipe": "pail",
+      "seed": [
+        18.4308107057267,
+        -18.541746581083054
+      ],
+      "site": [
+        18.431,
+        -18.542
+      ],
+      "source_id": "B0-DINGLE-PROP-03-02",
+      "radius_m": 0.2,
+      "yaw_deg": 139.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 45.638126373291016,
+      "source_normal_y_min": 0.9959275126457214,
+      "source_water_margin_m": 116.36150566231085,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 3,
+      "source_four_corner_posts": 8,
+      "source_grade_xy": [
+        -0.06447219848632812,
+        -0.05669689178466797
+      ]
+    },
+    {
+      "group": "west_sunlit_field",
+      "group_index": 3,
+      "member": 3,
+      "recipe": "carton",
+      "seed": [
+        19.21888043216969,
+        -27.736252881383468
+      ],
+      "site": [
+        19.219,
+        -27.736
+      ],
+      "source_id": "B0-DINGLE-PROP-03-03",
+      "radius_m": 0.43,
+      "yaw_deg": 176.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 46.006168365478516,
+      "source_normal_y_min": 0.9971428513526917,
+      "source_water_margin_m": 108.24047302187847,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 3,
+      "source_four_corner_posts": 8,
+      "source_grade_xy": [
+        -0.05766868591308594,
+        -0.04341411590576172
+      ]
+    },
+    {
+      "group": "north_open_field",
+      "group_index": 4,
+      "member": 0,
+      "recipe": "pail",
+      "seed": [
+        13.850961894323342,
+        23.50980762113533
+      ],
+      "site": [
+        15.141,
+        25.038
+      ],
+      "source_id": "B0-DINGLE-PROP-04-00",
+      "radius_m": 0.2,
+      "yaw_deg": 330.0,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 42.7158203125,
+      "source_normal_y_min": 0.9918738007545471,
+      "source_water_margin_m": 102.17631819555841,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 4,
+      "source_grade_xy": [
+        -0.10691356658935547,
+        -0.05248546600341797
+      ]
+    },
+    {
+      "group": "north_open_field",
+      "group_index": 4,
+      "member": 1,
+      "recipe": "carton",
+      "seed": [
+        15.85166604983954,
+        18.775128869403574
+      ],
+      "site": [
+        15.852,
+        18.775
+      ],
+      "source_id": "B0-DINGLE-PROP-04-01",
+      "radius_m": 0.43,
+      "yaw_deg": 7.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 43.516700744628906,
+      "source_normal_y_min": 0.9923776388168335,
+      "source_water_margin_m": 106.15083607772479,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.08617877960205078,
+        -0.036285400390625
+      ]
+    },
+    {
+      "group": "north_open_field",
+      "group_index": 4,
+      "member": 2,
+      "recipe": "enamel_cup",
+      "seed": [
+        19.490896534380866,
+        22.678460969082654
+      ],
+      "site": [
+        21.372,
+        23.357
+      ],
+      "source_id": "B0-DINGLE-PROP-04-02",
+      "radius_m": 0.12,
+      "yaw_deg": 44.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 42.52920913696289,
+      "source_normal_y_min": 0.9894495606422424,
+      "source_water_margin_m": 108.07404868885037,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 3,
+      "source_four_corner_posts": 4,
+      "source_grade_xy": [
+        -0.03855419158935547,
+        -0.14125537872314453
+      ]
+    },
+    {
+      "group": "north_open_field",
+      "group_index": 4,
+      "member": 3,
+      "recipe": "watering_can",
+      "seed": [
+        10.262693304105358,
+        22.694744111674233
+      ],
+      "site": [
+        12.144,
+        23.373
+      ],
+      "source_id": "B0-DINGLE-PROP-04-03",
+      "radius_m": 0.44,
+      "yaw_deg": 81.0,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 43.178466796875,
+      "source_normal_y_min": 0.9896454811096191,
+      "source_water_margin_m": 99.15644204992432,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.09557437896728516,
+        -0.05831623077392578
+      ]
+    },
+    {
+      "group": "central_supply_spill",
+      "group_index": 5,
+      "member": 0,
+      "recipe": "carton",
+      "seed": [
+        22.128756974097154,
+        1.1780063155405016
+      ],
+      "site": [
+        22.129,
+        1.178
+      ],
+      "source_id": "B0-DINGLE-PROP-05-00",
+      "radius_m": 0.43,
+      "yaw_deg": 345.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 44.0260009765625,
+      "source_normal_y_min": 0.9946488738059998,
+      "source_water_margin_m": 123.0447073221762,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.06933212280273438,
+        -0.0751638412475586
+      ]
+    },
+    {
+      "group": "central_supply_spill",
+      "group_index": 5,
+      "member": 1,
+      "recipe": "pail",
+      "seed": [
+        25.28671382206452,
+        -2.877521830875945
+      ],
+      "site": [
+        25.287,
+        -2.878
+      ],
+      "source_id": "B0-DINGLE-PROP-05-01",
+      "radius_m": 0.2,
+      "yaw_deg": 22.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 44.0661735534668,
+      "source_normal_y_min": 0.9949034452438354,
+      "source_water_margin_m": 128.70120434556935,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 4,
+      "source_grade_xy": [
+        -0.05799293518066406,
+        -0.07548713684082031
+      ]
+    },
+    {
+      "group": "central_supply_spill",
+      "group_index": 5,
+      "member": 2,
+      "recipe": "watering_can",
+      "seed": [
+        27.79168384814451,
+        1.8347096117041852
+      ],
+      "site": [
+        27.792,
+        1.835
+      ],
+      "source_id": "B0-DINGLE-PROP-05-02",
+      "radius_m": 0.44,
+      "yaw_deg": 59.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 43.682579040527344,
+      "source_normal_y_min": 0.9955976605415344,
+      "source_water_margin_m": 125.8729518204765,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.056372642517089844,
+        -0.0654439926147461
+      ]
+    },
+    {
+      "group": "central_supply_spill",
+      "group_index": 5,
+      "member": 3,
+      "recipe": "carton",
+      "seed": [
+        18.873709630360366,
+        -0.5379968284053636
+      ],
+      "site": [
+        18.874,
+        -0.538
+      ],
+      "source_id": "B0-DINGLE-PROP-05-03",
+      "radius_m": 0.43,
+      "yaw_deg": 96.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 44.46661376953125,
+      "source_normal_y_min": 0.9946488738059998,
+      "source_water_margin_m": 121.6552506059644,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.068359375,
+        -0.07062816619873047
+      ]
+    },
+    {
+      "group": "central_supply_spill",
+      "group_index": 5,
+      "member": 4,
+      "recipe": "enamel_cup",
+      "seed": [
+        21.9272764494296,
+        5.062514726933079
+      ],
+      "site": [
+        21.927,
+        5.063
+      ],
+      "source_id": "B0-DINGLE-PROP-05-04",
+      "radius_m": 0.12,
+      "yaw_deg": 133.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 43.766815185546875,
+      "source_normal_y_min": 0.9955750703811646,
+      "source_water_margin_m": 120.21647141718975,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.0628519058227539,
+        -0.05734443664550781
+      ]
+    },
+    {
+      "group": "lower_south_hollow",
+      "group_index": 6,
+      "member": 0,
+      "recipe": "watering_can",
+      "seed": [
+        36.62150222798345,
+        -13.163131881713884
+      ],
+      "site": [
+        36.622,
+        -13.163
+      ],
+      "source_id": "B0-DINGLE-PROP-06-00",
+      "radius_m": 0.44,
+      "yaw_deg": 37.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 44.29814147949219,
+      "source_normal_y_min": 0.9960450530052185,
+      "source_water_margin_m": 130.0,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.05345726013183594,
+        -0.07030391693115234
+      ]
+    },
+    {
+      "group": "lower_south_hollow",
+      "group_index": 6,
+      "member": 1,
+      "recipe": "carton",
+      "seed": [
+        41.7615343909487,
+        -13.171460367937094
+      ],
+      "site": [
+        41.762,
+        -13.171
+      ],
+      "source_id": "B0-DINGLE-PROP-06-01",
+      "radius_m": 0.43,
+      "yaw_deg": 74.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 44.01174545288086,
+      "source_normal_y_min": 0.9961373209953308,
+      "source_water_margin_m": 133.1465358167459,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 3,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.04859733581542969,
+        -0.07354354858398438
+      ]
+    },
+    {
+      "group": "lower_south_hollow",
+      "group_index": 6,
+      "member": 2,
+      "recipe": "pail",
+      "seed": [
+        39.5904588826148,
+        -8.296377687908713
+      ],
+      "site": [
+        39.59,
+        -8.296
+      ],
+      "source_id": "B0-DINGLE-PROP-06-02",
+      "radius_m": 0.2,
+      "yaw_deg": 111.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 43.812171936035156,
+      "source_normal_y_min": 0.9933894872665405,
+      "source_water_margin_m": 135.4843164355196,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 1,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.05928802490234375,
+        -0.06997966766357422
+      ]
+    },
+    {
+      "group": "lower_south_hollow",
+      "group_index": 6,
+      "member": 3,
+      "recipe": "carton",
+      "seed": [
+        35.96972390873587,
+        -16.784621219342647
+      ],
+      "site": [
+        35.97,
+        -16.785
+      ],
+      "source_id": "B0-DINGLE-PROP-06-03",
+      "radius_m": 0.43,
+      "yaw_deg": 148.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 44.45624542236328,
+      "source_normal_y_min": 0.9953498840332031,
+      "source_water_margin_m": 126.57013865837392,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.05345630645751953,
+        -0.08067131042480469
+      ]
+    },
+    {
+      "group": "lower_north_hollow",
+      "group_index": 7,
+      "member": 0,
+      "recipe": "carton",
+      "seed": [
+        43.38538095876013,
+        14.400800997338802
+      ],
+      "site": [
+        43.385,
+        14.401
+      ],
+      "source_id": "B0-DINGLE-PROP-07-00",
+      "radius_m": 0.43,
+      "yaw_deg": 305.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 42.141727447509766,
+      "source_normal_y_min": 0.9940158128738403,
+      "source_water_margin_m": 130.43005788544295,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.059612274169921875,
+        -0.08326244354248047
+      ]
+    },
+    {
+      "group": "lower_north_hollow",
+      "group_index": 7,
+      "member": 1,
+      "recipe": "pail",
+      "seed": [
+        43.19767301050354,
+        9.264190663065692
+      ],
+      "site": [
+        43.198,
+        9.264
+      ],
+      "source_id": "B0-DINGLE-PROP-07-01",
+      "radius_m": 0.2,
+      "yaw_deg": 342.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 42.450157165527344,
+      "source_normal_y_min": 0.9963470101356506,
+      "source_water_margin_m": 134.01492454200763,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 4,
+      "source_grade_xy": [
+        -0.05896472930908203,
+        -0.06220436096191406
+      ]
+    },
+    {
+      "group": "lower_north_hollow",
+      "group_index": 7,
+      "member": 2,
+      "recipe": "watering_can",
+      "seed": [
+        48.14555536442756,
+        11.263805678944342
+      ],
+      "site": [
+        48.146,
+        11.264
+      ],
+      "source_id": "B0-DINGLE-PROP-07-02",
+      "radius_m": 0.44,
+      "yaw_deg": 19.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 42.1145133972168,
+      "source_normal_y_min": 0.9955118298530579,
+      "source_water_margin_m": 134.84806264830058,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.046652793884277344,
+        -0.07581233978271484
+      ]
+    },
+    {
+      "group": "lower_north_hollow",
+      "group_index": 7,
+      "member": 3,
+      "recipe": "enamel_cup",
+      "seed": [
+        39.788844469889824,
+        15.178570426041464
+      ],
+      "site": [
+        39.789,
+        15.179
+      ],
+      "source_id": "B0-DINGLE-PROP-07-03",
+      "radius_m": 0.12,
+      "yaw_deg": 56.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 42.200042724609375,
+      "source_normal_y_min": 0.992591142654419,
+      "source_water_margin_m": 127.20062892926276,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.0599365234375,
+        -0.10108184814453125
+      ]
+    },
+    {
+      "group": "lower_meadow_transition",
+      "group_index": 8,
+      "member": 0,
+      "recipe": "pail",
+      "seed": [
+        61.480710127244784,
+        -2.178208536673875
+      ],
+      "site": [
+        61.481,
+        -2.178
+      ],
+      "source_id": "B0-DINGLE-PROP-08-00",
+      "radius_m": 0.2,
+      "yaw_deg": 18.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 42.297237396240234,
+      "source_normal_y_min": 0.995022177696228,
+      "source_water_margin_m": 146.12323566086263,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 8,
+      "source_grade_xy": [
+        -0.04438495635986328,
+        -0.07775497436523438
+      ]
+    },
+    {
+      "group": "lower_meadow_transition",
+      "group_index": 8,
+      "member": 1,
+      "recipe": "carton",
+      "seed": [
+        66.33799452661725,
+        -3.8595140602515663
+      ],
+      "site": [
+        66.338,
+        -3.86
+      ],
+      "source_id": "B0-DINGLE-PROP-08-01",
+      "radius_m": 0.43,
+      "yaw_deg": 55.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 42.26872634887695,
+      "source_normal_y_min": 0.9951102137565613,
+      "source_water_margin_m": 144.34680460612904,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.045357704162597656,
+        -0.08747482299804688
+      ]
+    },
+    {
+      "group": "lower_meadow_transition",
+      "group_index": 8,
+      "member": 2,
+      "recipe": "watering_can",
+      "seed": [
+        65.87237397542171,
+        1.4568002177331683
+      ],
+      "site": [
+        65.872,
+        1.457
+      ],
+      "source_id": "B0-DINGLE-PROP-08-02",
+      "radius_m": 0.44,
+      "yaw_deg": 92.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 41.8281135559082,
+      "source_normal_y_min": 0.9937601685523987,
+      "source_water_margin_m": 150.33296378372907,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.056049346923828125,
+        -0.08034706115722656
+      ]
+    },
+    {
+      "group": "lower_meadow_transition",
+      "group_index": 8,
+      "member": 3,
+      "recipe": "carton",
+      "seed": [
+        59.68540001918524,
+        -5.390195712224116
+      ],
+      "site": [
+        59.685,
+        -5.39
+      ],
+      "source_id": "B0-DINGLE-PROP-08-03",
+      "radius_m": 0.43,
+      "yaw_deg": 129.0,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 42.74303436279297,
+      "source_normal_y_min": 0.994612455368042,
+      "source_water_margin_m": 142.0563268566381,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 3,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.05183696746826172,
+        -0.06479644775390625
+      ]
+    },
+    {
+      "group": "field_02_south",
+      "group_index": 9,
+      "member": 0,
+      "recipe": "carton",
+      "seed": [
+        130.54262755321702,
+        -42.464828518227684
+      ],
+      "site": [
+        130.543,
+        -42.465
+      ],
+      "source_id": "B0-DINGLE-PROP-09-00",
+      "radius_m": 0.43,
+      "yaw_deg": 29.0,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 40.66566848754883,
+      "source_normal_y_min": 0.9967345595359802,
+      "source_water_margin_m": 120.74767078498864,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 8,
+      "source_grade_xy": [
+        -0.061232566833496094,
+        -0.04827308654785156
+      ]
+    },
+    {
+      "group": "field_02_south",
+      "group_index": 9,
+      "member": 1,
+      "recipe": "pail",
+      "seed": [
+        135.63147817525217,
+        -43.18843016734983
+      ],
+      "site": [
+        135.631,
+        -43.188
+      ],
+      "source_id": "B0-DINGLE-PROP-09-01",
+      "radius_m": 0.2,
+      "yaw_deg": 66.0,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 40.30281066894531,
+      "source_normal_y_min": 0.995553195476532,
+      "source_water_margin_m": 123.54756169184401,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.08488273620605469,
+        0.0016202926635742188
+      ]
+    },
+    {
+      "group": "field_02_south",
+      "group_index": 9,
+      "member": 2,
+      "recipe": "watering_can",
+      "seed": [
+        134.1600117985385,
+        -38.05863614592937
+      ],
+      "site": [
+        134.838,
+        -39.94
+      ],
+      "source_id": "B0-DINGLE-PROP-09-02",
+      "radius_m": 0.44,
+      "yaw_deg": 103.0,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 40.387046813964844,
+      "source_normal_y_min": 0.9948664903640747,
+      "source_water_margin_m": 125.29964086141668,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.058640480041503906,
+        -0.043089866638183594
+      ]
+    },
+    {
+      "group": "field_03_north",
+      "group_index": 10,
+      "member": 0,
+      "recipe": "watering_can",
+      "seed": [
+        178.66612032386976,
+        70.74884244645096
+      ],
+      "site": [
+        178.666,
+        70.749
+      ],
+      "source_id": "B0-DINGLE-PROP-10-00",
+      "radius_m": 0.44,
+      "yaw_deg": 342.0,
+      "actual_source_polygon_id": 637362,
+      "source_class": 12,
+      "source_height_m": 32.77220153808594,
+      "source_normal_y_min": 0.9978300929069519,
+      "source_water_margin_m": 142.43595051811886,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 8,
+      "source_grade_xy": [
+        -0.05378150939941406,
+        -0.038229942321777344
+      ]
+    },
+    {
+      "group": "field_03_north",
+      "group_index": 10,
+      "member": 1,
+      "recipe": "enamel_cup",
+      "seed": [
+        181.60749935811754,
+        66.5335975689987
+      ],
+      "site": [
+        181.961,
+        68.502
+      ],
+      "source_id": "B0-DINGLE-PROP-10-01",
+      "radius_m": 0.12,
+      "yaw_deg": 19.0,
+      "actual_source_polygon_id": 637362,
+      "source_class": 12,
+      "source_height_m": 32.61669158935547,
+      "source_normal_y_min": 0.9978405237197876,
+      "source_water_margin_m": 140.5844941663198,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 1,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.05831623077392578,
+        -0.025918960571289062
+      ]
+    },
+    {
+      "group": "field_03_north",
+      "group_index": 10,
+      "member": 2,
+      "recipe": "carton",
+      "seed": [
+        184.35565554842145,
+        71.10827106048357
+      ],
+      "site": [
+        184.356,
+        71.108
+      ],
+      "source_id": "B0-DINGLE-PROP-10-02",
+      "radius_m": 0.43,
+      "yaw_deg": 56.0,
+      "actual_source_polygon_id": 637362,
+      "source_class": 12,
+      "source_height_m": 32.39508819580078,
+      "source_normal_y_min": 0.9981689453125,
+      "source_water_margin_m": 137.7679207943562,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.047301292419433594,
+        -0.035637855529785156
+      ]
+    },
+    {
+      "group": "field_04_south",
+      "group_index": 11,
+      "member": 0,
+      "recipe": "pail",
+      "seed": [
+        285.74221050420994,
+        -100.87061218937028
+      ],
+      "site": [
+        281.35,
+        -93.015
+      ],
+      "source_id": "B0-DINGLE-PROP-11-00",
+      "radius_m": 0.2,
+      "yaw_deg": 46.0,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 30.25940704345703,
+      "source_normal_y_min": 0.998412013053894,
+      "source_water_margin_m": 54.589376255824725,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 4,
+      "source_grade_xy": [
+        -0.03920125961303711,
+        -0.0016198158264160156
+      ]
+    },
+    {
+      "group": "field_04_south",
+      "group_index": 11,
+      "member": 1,
+      "recipe": "carton",
+      "seed": [
+        290.8202632041416,
+        -100.0747599564047
+      ],
+      "site": [
+        275.924,
+        -94.235
+      ],
+      "source_id": "B0-DINGLE-PROP-11-01",
+      "radius_m": 0.43,
+      "yaw_deg": 83.0,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 30.588571548461914,
+      "source_normal_y_min": 0.9980559349060059,
+      "source_water_margin_m": 52.03844732503075,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.053780555725097656,
+        -0.0019435882568359375
+      ]
+    },
+    {
+      "group": "field_04_south",
+      "group_index": 11,
+      "member": 2,
+      "recipe": "watering_can",
+      "seed": [
+        287.91328628693145,
+        -95.59932866961154
+      ],
+      "site": [
+        280.182,
+        -90.992
+      ],
+      "source_id": "B0-DINGLE-PROP-11-02",
+      "radius_m": 0.44,
+      "yaw_deg": 120.0,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 30.36956024169922,
+      "source_normal_y_min": 0.9984458088874817,
+      "source_water_margin_m": 56.32051136131489,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.049569129943847656,
+        0.006479740142822266
+      ]
+    },
+    {
+      "group": "field_05_north",
+      "group_index": 12,
+      "member": 0,
+      "recipe": "carton",
+      "seed": [
+        372.9825912418747,
+        95.14231318774226
+      ],
+      "site": [
+        363.983,
+        95.266
+      ],
+      "source_id": "B0-DINGLE-PROP-12-00",
+      "radius_m": 0.43,
+      "yaw_deg": 323.0,
+      "actual_source_polygon_id": 637362,
+      "source_class": 12,
+      "source_height_m": 26.61138343811035,
+      "source_normal_y_min": 0.998814582824707,
+      "source_water_margin_m": 74.96665925596525,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.029482364654541016,
+        -0.014578819274902344
+      ]
+    },
+    {
+      "group": "field_05_north",
+      "group_index": 12,
+      "member": 1,
+      "recipe": "pail",
+      "seed": [
+        374.39137026129725,
+        90.19910151167225
+      ],
+      "site": [
+        362.393,
+        90.42
+      ],
+      "source_id": "B0-DINGLE-PROP-12-01",
+      "radius_m": 0.2,
+      "yaw_deg": 0.0,
+      "actual_source_polygon_id": 637362,
+      "source_class": 12,
+      "source_height_m": 26.759119033813477,
+      "source_normal_y_min": 0.9993778467178345,
+      "source_water_margin_m": 80.62257748298549,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 1,
+      "source_four_corner_posts": 8,
+      "source_grade_xy": [
+        -0.018466949462890625,
+        0.005183696746826172
+      ]
+    },
+    {
+      "group": "field_05_north",
+      "group_index": 12,
+      "member": 2,
+      "recipe": "enamel_cup",
+      "seed": [
+        378.4791709937446,
+        93.62982813613571
+      ],
+      "site": [
+        386.211,
+        89.023
+      ],
+      "source_id": "B0-DINGLE-PROP-12-02",
+      "radius_m": 0.12,
+      "yaw_deg": 37.0,
+      "actual_source_polygon_id": 637361,
+      "source_class": 12,
+      "source_height_m": 25.977676391601562,
+      "source_normal_y_min": 0.9994637370109558,
+      "source_water_margin_m": 86.34813257969161,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.027862071990966797,
+        -0.011663436889648438
+      ]
+    },
+    {
+      "group": "field_06_south",
+      "group_index": 13,
+      "member": 0,
+      "recipe": "watering_can",
+      "seed": [
+        484.4719798419061,
+        -95.0717941255167
+      ],
+      "site": [
+        484.472,
+        -95.072
+      ],
+      "source_id": "B0-DINGLE-PROP-13-00",
+      "radius_m": 0.44,
+      "yaw_deg": 14.0,
+      "actual_source_polygon_id": 7988830,
+      "source_class": 8,
+      "source_height_m": 24.0804443359375,
+      "source_normal_y_min": 0.9989703893661499,
+      "source_water_margin_m": 44.94441010848846,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.045357704162597656,
+        -0.0022678375244140625
+      ]
+    },
+    {
+      "group": "field_06_south",
+      "group_index": 13,
+      "member": 1,
+      "recipe": "carton",
+      "seed": [
+        489.2001501959967,
+        -97.08783110501365
+      ],
+      "site": [
+        489.2,
+        -97.088
+      ],
+      "source_id": "B0-DINGLE-PROP-13-01",
+      "radius_m": 0.43,
+      "yaw_deg": 51.0,
+      "actual_source_polygon_id": 7988830,
+      "source_class": 8,
+      "source_height_m": 23.915863037109375,
+      "source_normal_y_min": 0.9995274543762207,
+      "source_water_margin_m": 46.861498055439924,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 4,
+      "source_grade_xy": [
+        -0.010691165924072266,
+        -0.02883434295654297
+      ]
+    },
+    {
+      "group": "field_06_south",
+      "group_index": 13,
+      "member": 2,
+      "recipe": "pail",
+      "seed": [
+        489.10651121040956,
+        -91.75198705365887
+      ],
+      "site": [
+        489.107,
+        -91.752
+      ],
+      "source_id": "B0-DINGLE-PROP-13-02",
+      "radius_m": 0.2,
+      "yaw_deg": 88.0,
+      "actual_source_polygon_id": 7988830,
+      "source_class": 8,
+      "source_height_m": 23.948261260986328,
+      "source_normal_y_min": 0.9926115870475769,
+      "source_water_margin_m": 48.041648597857254,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        0.061232566833496094,
+        0.06220388412475586
+      ]
+    },
+    {
+      "group": "field_07_north",
+      "group_index": 14,
+      "member": 0,
+      "recipe": "pail",
+      "seed": [
+        628.9901923788647,
+        120.85096189432335
+      ],
+      "site": [
+        628.99,
+        120.851
+      ],
+      "source_id": "B0-DINGLE-PROP-14-00",
+      "radius_m": 0.2,
+      "yaw_deg": 60.0,
+      "actual_source_polygon_id": 657513,
+      "source_class": 12,
+      "source_height_m": 18.267309188842773,
+      "source_normal_y_min": 0.9992889165878296,
+      "source_water_margin_m": 131.52946437965906,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 4,
+      "source_grade_xy": [
+        -0.03281879425048828,
+        -0.004672527313232422
+      ]
+    },
+    {
+      "group": "field_07_north",
+      "group_index": 14,
+      "member": 1,
+      "recipe": "carton",
+      "seed": [
+        633.7248711305964,
+        122.85166604983954
+      ],
+      "site": [
+        633.725,
+        122.852
+      ],
+      "source_id": "B0-DINGLE-PROP-14-01",
+      "radius_m": 0.43,
+      "yaw_deg": 97.0,
+      "actual_source_polygon_id": 657513,
+      "source_class": 12,
+      "source_height_m": 18.069284439086914,
+      "source_normal_y_min": 0.9994271993637085,
+      "source_water_margin_m": 128.70120434556935,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 3,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.031149864196777344,
+        -0.005673885345458984
+      ]
+    },
+    {
+      "group": "field_07_north",
+      "group_index": 14,
+      "member": 2,
+      "recipe": "watering_can",
+      "seed": [
+        629.8215390309174,
+        126.49089653438087
+      ],
+      "site": [
+        629.822,
+        126.491
+      ],
+      "source_id": "B0-DINGLE-PROP-14-02",
+      "radius_m": 0.44,
+      "yaw_deg": 134.0,
+      "actual_source_polygon_id": 657513,
+      "source_class": 12,
+      "source_height_m": 18.176973342895508,
+      "source_normal_y_min": 0.9992371797561646,
+      "source_water_margin_m": 127.90621564255585,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.038158416748046875,
+        -0.003559589385986328
+      ]
+    },
+    {
+      "group": "field_08_south",
+      "group_index": 15,
+      "member": 0,
+      "recipe": "carton",
+      "seed": [
+        746.7071397451178,
+        -122.18237394773288
+      ],
+      "site": [
+        746.707,
+        -122.182
+      ],
+      "source_id": "B0-DINGLE-PROP-15-00",
+      "radius_m": 0.43,
+      "yaw_deg": 339.0,
+      "actual_source_polygon_id": 637373,
+      "source_class": 12,
+      "source_height_m": 19.95208168029785,
+      "source_normal_y_min": 0.9947428703308105,
+      "source_water_margin_m": 42.7551166528639,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 8,
+      "source_grade_xy": [
+        0.08655261993408203,
+        -0.04183006286621094
+      ]
+    },
+    {
+      "group": "field_08_south",
+      "group_index": 15,
+      "member": 1,
+      "recipe": "watering_can",
+      "seed": [
+        749.4238788501659,
+        -126.54578186300995
+      ],
+      "site": [
+        749.424,
+        -126.546
+      ],
+      "source_id": "B0-DINGLE-PROP-15-01",
+      "radius_m": 0.44,
+      "yaw_deg": 16.0,
+      "actual_source_polygon_id": 637373,
+      "source_class": 12,
+      "source_height_m": 20.410877227783203,
+      "source_normal_y_min": 0.9965149164199829,
+      "source_water_margin_m": 47.07440918375928,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 8,
+      "source_grade_xy": [
+        0.06452512741088867,
+        -0.0305938720703125
+      ]
+    },
+    {
+      "group": "field_08_south",
+      "group_index": 15,
+      "member": 2,
+      "recipe": "enamel_cup",
+      "seed": [
+        752.4076886995981,
+        -122.12120518467886
+      ],
+      "site": [
+        752.408,
+        -122.121
+      ],
+      "source_id": "B0-DINGLE-PROP-15-02",
+      "radius_m": 0.12,
+      "yaw_deg": 53.0,
+      "actual_source_polygon_id": 637373,
+      "source_class": 12,
+      "source_height_m": 20.38551139831543,
+      "source_normal_y_min": 0.9970690608024597,
+      "source_water_margin_m": 48.373546489791295,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 1,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        0.05874013900756836,
+        -0.032151222229003906
+      ]
+    },
+    {
+      "group": "field_09_north",
+      "group_index": 16,
+      "member": 0,
+      "recipe": "pail",
+      "seed": [
+        897.5786024375774,
+        84.43464261786109
+      ],
+      "site": [
+        907.859,
+        78.245
+      ],
+      "source_id": "B0-DINGLE-PROP-16-00",
+      "radius_m": 0.2,
+      "yaw_deg": 33.0,
+      "actual_source_polygon_id": 394956,
+      "source_class": 12,
+      "source_height_m": 17.520597457885742,
+      "source_normal_y_min": 0.9979933500289917,
+      "source_water_margin_m": 4.0,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 1,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.023695945739746094,
+        -0.04227495193481445
+      ]
+    },
+    {
+      "group": "field_09_north",
+      "group_index": 16,
+      "member": 1,
+      "recipe": "carton",
+      "seed": [
+        902.7055327747001,
+        84.06778390079188
+      ],
+      "site": [
+        907.874,
+        81.02
+      ],
+      "source_id": "B0-DINGLE-PROP-16-01",
+      "radius_m": 0.43,
+      "yaw_deg": 70.0,
+      "actual_source_polygon_id": 394956,
+      "source_class": 12,
+      "source_height_m": 17.29142189025879,
+      "source_normal_y_min": 0.995640754699707,
+      "source_water_margin_m": 4.0,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.006007194519042969,
+        -0.05640411376953125
+      ]
+    },
+    {
+      "group": "field_09_north",
+      "group_index": 16,
+      "member": 2,
+      "recipe": "watering_can",
+      "seed": [
+        900.8798144741565,
+        89.08243769612612
+      ],
+      "site": [
+        909.879,
+        88.958
+      ],
+      "source_id": "B0-DINGLE-PROP-16-02",
+      "radius_m": 0.44,
+      "yaw_deg": 107.0,
+      "actual_source_polygon_id": 394956,
+      "source_class": 12,
+      "source_height_m": 17.071147918701172,
+      "source_normal_y_min": 0.9983154535293579,
+      "source_water_margin_m": 4.0,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.03904867172241211,
+        -0.039605140686035156
+      ]
+    },
+    {
+      "group": "field_10_south",
+      "group_index": 17,
+      "member": 0,
+      "recipe": "carton",
+      "seed": [
+        1039.459535532497,
+        -78.56895207649539
+      ],
+      "site": [
+        1039.46,
+        -78.569
+      ],
+      "source_id": "B0-DINGLE-PROP-17-00",
+      "radius_m": 0.43,
+      "yaw_deg": 302.0,
+      "actual_source_polygon_id": 895614,
+      "source_class": 12,
+      "source_height_m": 22.76804542541504,
+      "source_normal_y_min": 0.9987838864326477,
+      "source_water_margin_m": 88.09086218218096,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 8,
+      "source_grade_xy": [
+        -0.027812480926513672,
+        -0.026811599731445312
+      ]
+    },
+    {
+      "group": "field_10_south",
+      "group_index": 17,
+      "member": 1,
+      "recipe": "watering_can",
+      "seed": [
+        1039.0032554177683,
+        -83.68869898985969
+      ],
+      "site": [
+        1039.003,
+        -83.689
+      ],
+      "source_id": "B0-DINGLE-PROP-17-01",
+      "radius_m": 0.44,
+      "yaw_deg": 339.0,
+      "actual_source_polygon_id": 895614,
+      "source_class": 12,
+      "source_height_m": 22.996776580810547,
+      "source_normal_y_min": 0.9988633394241333,
+      "source_water_margin_m": 92.80086206496145,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.02213907241821289,
+        -0.03548860549926758
+      ]
+    },
+    {
+      "group": "field_10_south",
+      "group_index": 17,
+      "member": 2,
+      "recipe": "pail",
+      "seed": [
+        1044.0490086348616,
+        -81.95077653123472
+      ],
+      "site": [
+        1044.049,
+        -81.951
+      ],
+      "source_id": "B0-DINGLE-PROP-17-02",
+      "radius_m": 0.2,
+      "yaw_deg": 16.0,
+      "actual_source_polygon_id": 895614,
+      "source_class": 12,
+      "source_height_m": 22.831235885620117,
+      "source_normal_y_min": 0.9987627267837524,
+      "source_water_margin_m": 87.65842800324451,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 1,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.01713275909423828,
+        -0.0409398078918457
+      ]
+    },
+    {
+      "group": "field_11_north",
+      "group_index": 18,
+      "member": 0,
+      "recipe": "pail",
+      "seed": [
+        1148.496842240125,
+        125.71624526624616
+      ],
+      "site": [
+        1148.85,
+        127.685
+      ],
+      "source_id": "B0-DINGLE-PROP-18-00",
+      "radius_m": 0.2,
+      "yaw_deg": 22.0,
+      "actual_source_polygon_id": 895614,
+      "source_class": 12,
+      "source_height_m": 14.43674373626709,
+      "source_normal_y_min": 0.9970430731773376,
+      "source_water_margin_m": 42.04759208325728,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 2,
+      "source_four_corner_posts": 6,
+      "source_grade_xy": [
+        -0.037157535552978516,
+        -0.0035600662231445312
+      ]
+    },
+    {
+      "group": "field_11_north",
+      "group_index": 18,
+      "member": 1,
+      "recipe": "carton",
+      "seed": [
+        1153.4595764834382,
+        124.37786235009436
+      ],
+      "site": [
+        1154.988,
+        123.088
+      ],
+      "source_id": "B0-DINGLE-PROP-18-01",
+      "radius_m": 0.43,
+      "yaw_deg": 59.0,
+      "actual_source_polygon_id": 895614,
+      "source_class": 12,
+      "source_height_m": 13.81685733795166,
+      "source_normal_y_min": 0.9933956265449524,
+      "source_water_margin_m": 44.94441010848846,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 4,
+      "source_grade_xy": [
+        -0.10924768447875977,
+        0.0374913215637207
+      ]
+    },
+    {
+      "group": "field_11_north",
+      "group_index": 18,
+      "member": 2,
+      "recipe": "enamel_cup",
+      "seed": [
+        1152.6242428231556,
+        129.64874630594076
+      ],
+      "site": [
+        1151.096,
+        130.939
+      ],
+      "source_id": "B0-DINGLE-PROP-18-02",
+      "radius_m": 0.12,
+      "yaw_deg": 96.0,
+      "actual_source_polygon_id": 895614,
+      "source_class": 12,
+      "source_height_m": 14.324603080749512,
+      "source_normal_y_min": 0.9972930550575256,
+      "source_water_margin_m": 39.395431207184416,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 4,
+      "source_grade_xy": [
+        -0.06930875778198242,
+        0.025142431259155273
+      ]
+    }
+  ],
+  "animals": [
+    {
+      "group": "upper_west_cattle",
+      "group_index": 0,
+      "member": 0,
+      "kind": 3,
+      "seed": [
+        54.15,
+        -43.0
+      ],
+      "site": [
+        57.198,
+        -37.832
+      ],
+      "source_id": "B0-DINGLE-FAUNA-00-00",
+      "radius_m": 3.734619716876329,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 44.58842849731445,
+      "source_normal_y_min": 0.9975638389587402,
+      "source_water_margin_m": 108.0,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 17,
+      "source_four_corner_posts": 27,
+      "source_grade_xy": [
+        -0.041469573974609375,
+        -0.047301292419433594
+      ]
+    },
+    {
+      "group": "upper_west_cattle",
+      "group_index": 0,
+      "member": 1,
+      "kind": 3,
+      "seed": [
+        43.425000000000004,
+        -37.54403995615804
+      ],
+      "site": [
+        43.425,
+        -37.544
+      ],
+      "source_id": "B0-DINGLE-FAUNA-00-01",
+      "radius_m": 3.734619716876329,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 45.113277435302734,
+      "source_normal_y_min": 0.9967384934425354,
+      "source_water_margin_m": 108.0,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 19,
+      "source_four_corner_posts": 30,
+      "source_grade_xy": [
+        -0.030454635620117188,
+        -0.04892158508300781
+      ]
+    },
+    {
+      "group": "upper_west_cattle",
+      "group_index": 0,
+      "member": 2,
+      "kind": 3,
+      "seed": [
+        43.425,
+        -48.45596004384196
+      ],
+      "site": [
+        43.072,
+        -50.425
+      ],
+      "source_id": "B0-DINGLE-FAUNA-00-02",
+      "radius_m": 3.734619716876329,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 45.70940399169922,
+      "source_normal_y_min": 0.9969366788864136,
+      "source_water_margin_m": 94.0,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 17,
+      "source_four_corner_posts": 30,
+      "source_grade_xy": [
+        -0.042118072509765625,
+        -0.03239727020263672
+      ]
+    },
+    {
+      "group": "upper_north_sheep",
+      "group_index": 1,
+      "member": 0,
+      "kind": 6,
+      "seed": [
+        59.72584227106385,
+        48.44757580386066
+      ],
+      "site": [
+        59.726,
+        48.448
+      ],
+      "source_id": "B0-DINGLE-FAUNA-01-00",
+      "radius_m": 2.344618209340376,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 39.23885726928711,
+      "source_normal_y_min": 0.9969075322151184,
+      "source_water_margin_m": 127.13772060250254,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 9,
+      "source_four_corner_posts": 17,
+      "source_grade_xy": [
+        -0.03855419158935547,
+        -0.06803607940673828
+      ]
+    },
+    {
+      "group": "upper_north_sheep",
+      "group_index": 1,
+      "member": 1,
+      "kind": 6,
+      "seed": [
+        48.92082120438738,
+        47.2348456714728
+      ],
+      "site": [
+        48.921,
+        47.235
+      ],
+      "source_id": "B0-DINGLE-FAUNA-01-01",
+      "radius_m": 2.344618209340376,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 39.720943450927734,
+      "source_normal_y_min": 0.9965702295303345,
+      "source_water_margin_m": 117.74548823628021,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 12,
+      "source_four_corner_posts": 16,
+      "source_grade_xy": [
+        -0.037258148193359375,
+        -0.055400848388671875
+      ]
+    },
+    {
+      "group": "upper_north_sheep",
+      "group_index": 1,
+      "member": 2,
+      "kind": 6,
+      "seed": [
+        50.27415772893615,
+        37.55242419613934
+      ],
+      "site": [
+        50.627,
+        39.521
+      ],
+      "source_id": "B0-DINGLE-FAUNA-01-02",
+      "radius_m": 2.344618209340376,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 40.0682487487793,
+      "source_normal_y_min": 0.9962781071662903,
+      "source_water_margin_m": 122.65398485169571,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 8,
+      "source_four_corner_posts": 15,
+      "source_grade_xy": [
+        -0.045680999755859375,
+        -0.0641489028930664
+      ]
+    },
+    {
+      "group": "upper_north_sheep",
+      "group_index": 1,
+      "member": 3,
+      "kind": 6,
+      "seed": [
+        61.07917879561262,
+        38.7651543285272
+      ],
+      "site": [
+        60.409,
+        42.709
+      ],
+      "source_id": "B0-DINGLE-FAUNA-01-03",
+      "radius_m": 2.344618209340376,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 39.60560607910156,
+      "source_normal_y_min": 0.9972744584083557,
+      "source_water_margin_m": 130.38404810405297,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 9,
+      "source_four_corner_posts": 16,
+      "source_grade_xy": [
+        -0.035637855529785156,
+        -0.04924583435058594
+      ]
+    },
+    {
+      "group": "upper_hedge_hare",
+      "group_index": 2,
+      "member": 0,
+      "kind": 4,
+      "seed": [
+        88.3722267542057,
+        -47.4760779653814
+      ],
+      "site": [
+        89.662,
+        -45.948
+      ],
+      "source_id": "B0-DINGLE-FAUNA-02-00",
+      "radius_m": 1.3962214450449026,
+      "actual_source_polygon_id": 7939918,
+      "source_class": 8,
+      "source_height_m": 43.29509735107422,
+      "source_normal_y_min": 0.9967566132545471,
+      "source_water_margin_m": 104.93807697875924,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 7,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.058640480041503906,
+        -0.039849281311035156
+      ]
+    },
+    {
+      "group": "upper_hedge_hare",
+      "group_index": 2,
+      "member": 1,
+      "kind": 4,
+      "seed": [
+        91.6277732457943,
+        -58.5239220346186
+      ],
+      "site": [
+        91.628,
+        -58.524
+      ],
+      "source_id": "B0-DINGLE-FAUNA-02-01",
+      "radius_m": 1.3962214450449026,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 43.499855041503906,
+      "source_normal_y_min": 0.9941473007202148,
+      "source_water_margin_m": 93.38094023943002,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 5,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.0877981185913086,
+        -0.030777931213378906
+      ]
+    },
+    {
+      "group": "lower_north_pigs",
+      "group_index": 3,
+      "member": 0,
+      "kind": 5,
+      "seed": [
+        121.4471335845563,
+        67.52043770883225
+      ],
+      "site": [
+        121.447,
+        67.52
+      ],
+      "source_id": "B0-DINGLE-FAUNA-03-00",
+      "radius_m": 2.724839558427006,
+      "actual_source_polygon_id": 637362,
+      "source_class": 12,
+      "source_height_m": 35.675071716308594,
+      "source_normal_y_min": 0.9964218139648438,
+      "source_water_margin_m": 183.3248482884958,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 13,
+      "source_four_corner_posts": 21,
+      "source_grade_xy": [
+        -0.05378150939941406,
+        -0.05280876159667969
+      ]
+    },
+    {
+      "group": "lower_north_pigs",
+      "group_index": 3,
+      "member": 1,
+      "kind": 5,
+      "seed": [
+        128.79917034197413,
+        58.73947662316503
+      ],
+      "site": [
+        129.153,
+        60.708
+      ],
+      "source_id": "B0-DINGLE-FAUNA-03-01",
+      "radius_m": 2.724839558427006,
+      "actual_source_polygon_id": 637362,
+      "source_class": 12,
+      "source_height_m": 35.79948043823242,
+      "source_normal_y_min": 0.9977121353149414,
+      "source_water_margin_m": 186.59046063504962,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 12,
+      "source_four_corner_posts": 16,
+      "source_grade_xy": [
+        -0.04017353057861328,
+        -0.04341411590576172
+      ]
+    },
+    {
+      "group": "lower_north_pigs",
+      "group_index": 3,
+      "member": 2,
+      "kind": 5,
+      "seed": [
+        133.75369607346957,
+        68.74008566800272
+      ],
+      "site": [
+        133.754,
+        68.74
+      ],
+      "source_id": "B0-DINGLE-FAUNA-03-02",
+      "radius_m": 2.724839558427006,
+      "actual_source_polygon_id": 637362,
+      "source_class": 12,
+      "source_height_m": 35.202056884765625,
+      "source_normal_y_min": 0.9961613416671753,
+      "source_water_margin_m": 178.3704011320264,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 11,
+      "source_four_corner_posts": 19,
+      "source_grade_xy": [
+        -0.05766868591308594,
+        -0.06317615509033203
+      ]
+    },
+    {
+      "group": "lower_south_sheep",
+      "group_index": 4,
+      "member": 0,
+      "kind": 6,
+      "seed": [
+        168.23674344333668,
+        -77.29838799833387
+      ],
+      "site": [
+        168.237,
+        -77.298
+      ],
+      "source_id": "B0-DINGLE-FAUNA-04-00",
+      "radius_m": 2.344618209340376,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 38.056976318359375,
+      "source_normal_y_min": 0.9971440434455872,
+      "source_water_margin_m": 116.51609330903607,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 10,
+      "source_four_corner_posts": 18,
+      "source_grade_xy": [
+        -0.042118072509765625,
+        -0.015550613403320312
+      ]
+    },
+    {
+      "group": "lower_south_sheep",
+      "group_index": 4,
+      "member": 1,
+      "kind": 6,
+      "seed": [
+        178.68080979524214,
+        -80.06058055077622
+      ],
+      "site": [
+        178.681,
+        -80.061
+      ],
+      "source_id": "B0-DINGLE-FAUNA-04-01",
+      "radius_m": 2.344618209340376,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 37.32996368408203,
+      "source_normal_y_min": 0.9873980283737183,
+      "source_water_margin_m": 109.63576058932597,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 9,
+      "source_four_corner_posts": 17,
+      "source_grade_xy": [
+        -0.14190387725830078,
+        -0.05280876159667969
+      ]
+    },
+    {
+      "group": "lower_south_sheep",
+      "group_index": 4,
+      "member": 2,
+      "kind": 6,
+      "seed": [
+        181.76325655666332,
+        -70.70161200166613
+      ],
+      "site": [
+        181.763,
+        -70.702
+      ],
+      "source_id": "B0-DINGLE-FAUNA-04-02",
+      "radius_m": 2.344618209340376,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 36.768829345703125,
+      "source_normal_y_min": 0.9918465614318848,
+      "source_water_margin_m": 113.17243480636087,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 10,
+      "source_four_corner_posts": 18,
+      "source_grade_xy": [
+        -0.06576824188232422,
+        -0.007775306701660156
+      ]
+    },
+    {
+      "group": "lower_south_sheep",
+      "group_index": 4,
+      "member": 3,
+      "kind": 6,
+      "seed": [
+        171.31919020475786,
+        -67.93941944922378
+      ],
+      "site": [
+        171.319,
+        -67.939
+      ],
+      "source_id": "B0-DINGLE-FAUNA-04-03",
+      "radius_m": 2.344618209340376,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 37.7018928527832,
+      "source_normal_y_min": 0.9945456981658936,
+      "source_water_margin_m": 123.43419299367578,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 9,
+      "source_four_corner_posts": 17,
+      "source_grade_xy": [
+        -0.09913825988769531,
+        -0.0074520111083984375
+      ]
+    },
+    {
+      "group": "east_field_deer",
+      "group_index": 5,
+      "member": 0,
+      "kind": 7,
+      "seed": [
+        252.84401505307113,
+        94.78288369142962
+      ],
+      "site": [
+        252.844,
+        94.783
+      ],
+      "source_id": "B0-DINGLE-FAUNA-05-00",
+      "radius_m": 2.4878503157145606,
+      "actual_source_polygon_id": 637362,
+      "source_class": 12,
+      "source_height_m": 28.820932388305664,
+      "source_normal_y_min": 0.99854576587677,
+      "source_water_margin_m": 71.02112361825881,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 12,
+      "source_four_corner_posts": 16,
+      "source_grade_xy": [
+        -0.03498983383178711,
+        -0.027862548828125
+      ]
+    },
+    {
+      "group": "east_field_deer",
+      "group_index": 5,
+      "member": 1,
+      "kind": 7,
+      "seed": [
+        260.6886102083465,
+        103.22645917781993
+      ],
+      "site": [
+        260.689,
+        103.226
+      ],
+      "source_id": "B0-DINGLE-FAUNA-05-01",
+      "radius_m": 2.4878503157145606,
+      "actual_source_polygon_id": 637362,
+      "source_class": 12,
+      "source_height_m": 28.23258399963379,
+      "source_normal_y_min": 0.9988316893577576,
+      "source_water_margin_m": 60.03332407921454,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 12,
+      "source_four_corner_posts": 16,
+      "source_grade_xy": [
+        -0.019762516021728516,
+        -0.028510093688964844
+      ]
+    },
+    {
+      "group": "east_field_deer",
+      "group_index": 5,
+      "member": 2,
+      "kind": 7,
+      "seed": [
+        248.46737473858235,
+        104.99065713075046
+      ],
+      "site": [
+        248.467,
+        104.991
+      ],
+      "source_id": "B0-DINGLE-FAUNA-05-02",
+      "radius_m": 2.4878503157145606,
+      "actual_source_polygon_id": 637362,
+      "source_class": 12,
+      "source_height_m": 28.625247955322266,
+      "source_normal_y_min": 0.9985010623931885,
+      "source_water_margin_m": 65.29931086925804,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 10,
+      "source_four_corner_posts": 16,
+      "source_grade_xy": [
+        -0.035314083099365234,
+        -0.024946212768554688
+      ]
+    },
+    {
+      "group": "west_field_fox",
+      "group_index": 6,
+      "member": 0,
+      "kind": 8,
+      "seed": [
+        295.48726625290584,
+        -106.17989664567524
+      ],
+      "site": [
+        281.698,
+        -79.537
+      ],
+      "source_id": "B0-DINGLE-FAUNA-06-00",
+      "radius_m": 2.903217859436949,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 30.334569931030273,
+      "source_normal_y_min": 0.9980069994926453,
+      "source_water_margin_m": 64.4980619863884,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 11,
+      "source_four_corner_posts": 23,
+      "source_grade_xy": [
+        -0.05118894577026367,
+        -0.006155490875244141
+      ]
+    },
+    {
+      "group": "west_field_fox",
+      "group_index": 6,
+      "member": 1,
+      "kind": 8,
+      "seed": [
+        286.51273374709416,
+        -97.82010335432476
+      ],
+      "site": [
+        271.616,
+        -91.981
+      ],
+      "source_id": "B0-DINGLE-FAUNA-06-01",
+      "radius_m": 2.903217859436949,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 30.836091995239258,
+      "source_normal_y_min": 0.997669517993927,
+      "source_water_margin_m": 52.0,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 10,
+      "source_four_corner_posts": 22,
+      "source_grade_xy": [
+        -0.06382417678833008,
+        0.009395599365234375
+      ]
+    },
+    {
+      "group": "mid_cattle",
+      "group_index": 7,
+      "member": 0,
+      "kind": 3,
+      "seed": [
+        367.12307289094423,
+        95.546245804223
+      ],
+      "site": [
+        362.731,
+        103.402
+      ],
+      "source_id": "B0-DINGLE-FAUNA-07-00",
+      "radius_m": 3.734619716876329,
+      "actual_source_polygon_id": 637362,
+      "source_class": 12,
+      "source_height_m": 26.388484954833984,
+      "source_normal_y_min": 0.9959064722061157,
+      "source_water_margin_m": 64.77653896280658,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 17,
+      "source_four_corner_posts": 29,
+      "source_grade_xy": [
+        -0.02591848373413086,
+        -0.027862071990966797
+      ]
+    },
+    {
+      "group": "mid_cattle",
+      "group_index": 7,
+      "member": 1,
+      "kind": 3,
+      "seed": [
+        355.90157488569463,
+        100.16228983668088
+      ],
+      "site": [
+        354.373,
+        101.453
+      ],
+      "source_id": "B0-DINGLE-FAUNA-07-01",
+      "radius_m": 3.734619716876329,
+      "actual_source_polygon_id": 637362,
+      "source_class": 12,
+      "source_height_m": 26.444210052490234,
+      "source_normal_y_min": 0.9990537762641907,
+      "source_water_margin_m": 66.03029607687671,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 19,
+      "source_four_corner_posts": 30,
+      "source_grade_xy": [
+        0.0022678375244140625,
+        -0.03434181213378906
+      ]
+    },
+    {
+      "group": "mid_cattle",
+      "group_index": 7,
+      "member": 2,
+      "kind": 3,
+      "seed": [
+        356.97535222336114,
+        89.29146435909611
+      ],
+      "site": [
+        356.975,
+        89.291
+      ],
+      "source_id": "B0-DINGLE-FAUNA-07-02",
+      "radius_m": 3.734619716876329,
+      "actual_source_polygon_id": 637362,
+      "source_class": 12,
+      "source_height_m": 26.843353271484375,
+      "source_normal_y_min": 0.9988504648208618,
+      "source_water_margin_m": 78.10249675906654,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 16,
+      "source_four_corner_posts": 30,
+      "source_grade_xy": [
+        0.009395122528076172,
+        -0.02203083038330078
+      ]
+    },
+    {
+      "group": "mid_sheep",
+      "group_index": 8,
+      "member": 0,
+      "kind": 6,
+      "seed": [
+        446.1809452600648,
+        -108.20575473866204
+      ],
+      "site": [
+        456.461,
+        -114.396
+      ],
+      "source_id": "B0-DINGLE-FAUNA-08-00",
+      "radius_m": 2.344618209340376,
+      "actual_source_polygon_id": 7988830,
+      "source_class": 8,
+      "source_height_m": 25.226041793823242,
+      "source_normal_y_min": 0.9988473653793335,
+      "source_water_margin_m": 14.0,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 8,
+      "source_four_corner_posts": 15,
+      "source_grade_xy": [
+        -0.014255523681640625,
+        0.004535675048828125
+      ]
+    },
+    {
+      "group": "mid_sheep",
+      "group_index": 8,
+      "member": 1,
+      "kind": 6,
+      "seed": [
+        435.53395818662284,
+        -110.2534386630588
+      ],
+      "site": [
+        457.316,
+        -107.166
+      ],
+      "source_id": "B0-DINGLE-FAUNA-08-01",
+      "radius_m": 2.344618209340376,
+      "actual_source_polygon_id": 7988830,
+      "source_class": 8,
+      "source_height_m": 25.275285720825195,
+      "source_normal_y_min": 0.9966048002243042,
+      "source_water_margin_m": 22.0,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 10,
+      "source_four_corner_posts": 16,
+      "source_grade_xy": [
+        -0.05345726013183594,
+        0.019438743591308594
+      ]
+    },
+    {
+      "group": "mid_sheep",
+      "group_index": 8,
+      "member": 2,
+      "kind": 6,
+      "seed": [
+        437.8190547399352,
+        -119.79424526133796
+      ],
+      "site": [
+        467.787,
+        -121.173
+      ],
+      "source_id": "B0-DINGLE-FAUNA-08-02",
+      "radius_m": 2.344618209340376,
+      "actual_source_polygon_id": 7988830,
+      "source_class": 8,
+      "source_height_m": 24.768579483032227,
+      "source_normal_y_min": 0.9980491399765015,
+      "source_water_margin_m": 11.661903789690601,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 10,
+      "source_four_corner_posts": 18,
+      "source_grade_xy": [
+        -0.047625064849853516,
+        -0.01976299285888672
+      ]
+    },
+    {
+      "group": "mid_sheep",
+      "group_index": 8,
+      "member": 3,
+      "kind": 6,
+      "seed": [
+        448.46604181337716,
+        -117.7465613369412
+      ],
+      "site": [
+        460.464,
+        -117.967
+      ],
+      "source_id": "B0-DINGLE-FAUNA-08-03",
+      "radius_m": 2.344618209340376,
+      "actual_source_polygon_id": 7988830,
+      "source_class": 8,
+      "source_height_m": 25.089969635009766,
+      "source_normal_y_min": 0.9981697797775269,
+      "source_water_margin_m": 11.661903789690601,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 9,
+      "source_four_corner_posts": 17,
+      "source_grade_xy": [
+        -0.021382808685302734,
+        0.005183696746826172
+      ]
+    },
+    {
+      "group": "mid_hare",
+      "group_index": 9,
+      "member": 0,
+      "kind": 4,
+      "seed": [
+        527.8237770196206,
+        135.38122757198084
+      ],
+      "site": [
+        527.824,
+        135.381
+      ],
+      "source_id": "B0-DINGLE-FAUNA-09-00",
+      "radius_m": 1.3962214450449026,
+      "actual_source_polygon_id": 637361,
+      "source_class": 12,
+      "source_height_m": 21.12444496154785,
+      "source_normal_y_min": 0.9994351267814636,
+      "source_water_margin_m": 145.13442045221387,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 5,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.02624225616455078,
+        -0.010691165924072266
+      ]
+    },
+    {
+      "group": "mid_hare",
+      "group_index": 9,
+      "member": 1,
+      "kind": 4,
+      "seed": [
+        532.1762229803794,
+        124.61877242801914
+      ],
+      "site": [
+        532.176,
+        124.619
+      ],
+      "source_id": "B0-DINGLE-FAUNA-09-01",
+      "radius_m": 1.3962214450449026,
+      "actual_source_polygon_id": 637361,
+      "source_class": 12,
+      "source_height_m": 21.239782333374023,
+      "source_normal_y_min": 0.9991214871406555,
+      "source_water_margin_m": 132.5745073534124,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 5,
+      "source_four_corner_posts": 9,
+      "source_grade_xy": [
+        -0.033370018005371094,
+        -0.022678375244140625
+      ]
+    },
+    {
+      "group": "mid_pigs",
+      "group_index": 10,
+      "member": 0,
+      "kind": 5,
+      "seed": [
+        603.2237905447626,
+        -123.98968031719909
+      ],
+      "site": [
+        610.955,
+        -128.597
+      ],
+      "source_id": "B0-DINGLE-FAUNA-10-00",
+      "radius_m": 2.724839558427006,
+      "actual_source_polygon_id": 671712,
+      "source_class": 12,
+      "source_height_m": 15.878546714782715,
+      "source_normal_y_min": 0.9981852173805237,
+      "source_water_margin_m": 11.661903789690601,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 12,
+      "source_four_corner_posts": 18,
+      "source_grade_xy": [
+        0.0012958049774169922,
+        0.006155729293823242
+      ]
+    },
+    {
+      "group": "mid_pigs",
+      "group_index": 10,
+      "member": 1,
+      "kind": 5,
+      "seed": [
+        611.4122216176997,
+        -132.1758910353137
+      ],
+      "site": [
+        610.021,
+        -135.926
+      ],
+      "source_id": "B0-DINGLE-FAUNA-10-01",
+      "radius_m": 2.724839558427006,
+      "actual_source_polygon_id": 671712,
+      "source_class": 12,
+      "source_height_m": 15.855220794677734,
+      "source_normal_y_min": 0.9910299777984619,
+      "source_water_margin_m": 11.661903789690601,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 9,
+      "source_four_corner_posts": 21,
+      "source_grade_xy": [
+        -0.005831718444824219,
+        0.002591848373413086
+      ]
+    },
+    {
+      "group": "mid_pigs",
+      "group_index": 10,
+      "member": 2,
+      "kind": 5,
+      "seed": [
+        615.3639878375377,
+        -121.83442864748721
+      ],
+      "site": [
+        615.364,
+        -121.834
+      ],
+      "source_id": "B0-DINGLE-FAUNA-10-02",
+      "radius_m": 2.724839558427006,
+      "actual_source_polygon_id": 671712,
+      "source_class": 12,
+      "source_height_m": 15.80856704711914,
+      "source_normal_y_min": 0.9989995360374451,
+      "source_water_margin_m": 14.0,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 10,
+      "source_four_corner_posts": 23,
+      "source_grade_xy": [
+        -0.011965036392211914,
+        -0.010043621063232422
+      ]
+    },
+    {
+      "group": "lower_deer",
+      "group_index": 11,
+      "member": 0,
+      "kind": 7,
+      "seed": [
+        710.0398353938153,
+        146.51997774130774
+      ],
+      "site": [
+        710.095,
+        152.52
+      ],
+      "source_id": "B0-DINGLE-FAUNA-11-00",
+      "radius_m": 2.4878503157145606,
+      "actual_source_polygon_id": 657513,
+      "source_class": 12,
+      "source_height_m": 14.580033302307129,
+      "source_normal_y_min": 0.9962136149406433,
+      "source_water_margin_m": 64.0,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 9,
+      "source_four_corner_posts": 17,
+      "source_grade_xy": [
+        -0.0749826431274414,
+        0.013016223907470703
+      ]
+    },
+    {
+      "group": "lower_deer",
+      "group_index": 11,
+      "member": 1,
+      "kind": 7,
+      "seed": [
+        722.4004921323946,
+        147.19198036765874
+      ],
+      "site": [
+        723.792,
+        150.942
+      ],
+      "source_id": "B0-DINGLE-FAUNA-11-01",
+      "radius_m": 2.4878503157145606,
+      "actual_source_polygon_id": 657513,
+      "source_class": 12,
+      "source_height_m": 13.580561637878418,
+      "source_normal_y_min": 0.9978038668632507,
+      "source_water_margin_m": 50.0,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 11,
+      "source_four_corner_posts": 18,
+      "source_grade_xy": [
+        -0.05217623710632324,
+        0.030704975128173828
+      ]
+    },
+    {
+      "group": "lower_deer",
+      "group_index": 11,
+      "member": 2,
+      "kind": 7,
+      "seed": [
+        715.5596724737901,
+        156.28804189103352
+      ],
+      "site": [
+        715.56,
+        156.288
+      ],
+      "source_id": "B0-DINGLE-FAUNA-11-02",
+      "radius_m": 2.4878503157145606,
+      "actual_source_polygon_id": 657513,
+      "source_class": 12,
+      "source_height_m": 14.217357635498047,
+      "source_normal_y_min": 0.9962725639343262,
+      "source_water_margin_m": 58.0,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 9,
+      "source_four_corner_posts": 20,
+      "source_grade_xy": [
+        -0.0787651538848877,
+        0.002336263656616211
+      ]
+    },
+    {
+      "group": "lower_sheep",
+      "group_index": 12,
+      "member": 0,
+      "kind": 6,
+      "seed": [
+        819.418631766226,
+        -139.88030479508416
+      ],
+      "site": [
+        819.419,
+        -139.88
+      ],
+      "source_id": "B0-DINGLE-FAUNA-12-00",
+      "radius_m": 2.344618209340376,
+      "actual_source_polygon_id": 637373,
+      "source_class": 12,
+      "source_height_m": 23.5761661529541,
+      "source_normal_y_min": 0.9993749260902405,
+      "source_water_margin_m": 116.27553482998907,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 9,
+      "source_four_corner_posts": 17,
+      "source_grade_xy": [
+        0.017466068267822266,
+        -0.02658843994140625
+      ]
+    },
+    {
+      "group": "lower_sheep",
+      "group_index": 12,
+      "member": 1,
+      "kind": 6,
+      "seed": [
+        827.678021293065,
+        -133.52096633935594
+      ],
+      "site": [
+        827.678,
+        -133.521
+      ],
+      "source_id": "B0-DINGLE-FAUNA-12-01",
+      "radius_m": 2.344618209340376,
+      "actual_source_polygon_id": 637373,
+      "source_class": 12,
+      "source_height_m": 23.580615997314453,
+      "source_normal_y_min": 0.9988787770271301,
+      "source_water_margin_m": 123.32072007574396,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 9,
+      "source_four_corner_posts": 15,
+      "source_grade_xy": [
+        0.011013984680175781,
+        -0.010012626647949219
+      ]
+    },
+    {
+      "group": "lower_sheep",
+      "group_index": 12,
+      "member": 2,
+      "kind": 6,
+      "seed": [
+        820.581368233774,
+        -126.11969520491584
+      ],
+      "site": [
+        820.581,
+        -126.12
+      ],
+      "source_id": "B0-DINGLE-FAUNA-12-02",
+      "radius_m": 2.344618209340376,
+      "actual_source_polygon_id": 637373,
+      "source_class": 12,
+      "source_height_m": 23.37591552734375,
+      "source_normal_y_min": 0.9990597367286682,
+      "source_water_margin_m": 116.43023662262307,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 9,
+      "source_four_corner_posts": 17,
+      "source_grade_xy": [
+        0.019802570343017578,
+        -0.024586200714111328
+      ]
+    },
+    {
+      "group": "lower_sheep",
+      "group_index": 12,
+      "member": 3,
+      "kind": 6,
+      "seed": [
+        812.321978706935,
+        -132.47903366064406
+      ],
+      "site": [
+        812.322,
+        -132.479
+      ],
+      "source_id": "B0-DINGLE-FAUNA-12-03",
+      "radius_m": 2.344618209340376,
+      "actual_source_polygon_id": 637373,
+      "source_class": 12,
+      "source_height_m": 23.224170684814453,
+      "source_normal_y_min": 0.9992474317550659,
+      "source_water_margin_m": 109.17875251164945,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 9,
+      "source_four_corner_posts": 15,
+      "source_grade_xy": [
+        0.028924942016601562,
+        -0.015018463134765625
+      ]
+    },
+    {
+      "group": "lower_cattle",
+      "group_index": 13,
+      "member": 0,
+      "kind": 3,
+      "seed": [
+        929.2975132246467,
+        91.76889927725068
+      ],
+      "site": [
+        929.298,
+        91.769
+      ],
+      "source_id": "B0-DINGLE-FAUNA-13-00",
+      "radius_m": 3.734619716876329,
+      "actual_source_polygon_id": 394956,
+      "source_class": 12,
+      "source_height_m": 17.292757034301758,
+      "source_normal_y_min": 0.9975718855857849,
+      "source_water_margin_m": 18.439088914585774,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 17,
+      "source_four_corner_posts": 27,
+      "source_grade_xy": [
+        0.027589797973632812,
+        -0.04383277893066406
+      ]
+    },
+    {
+      "group": "lower_cattle",
+      "group_index": 13,
+      "member": 1,
+      "kind": 3,
+      "seed": [
+        925.509865782896,
+        102.15793084884274
+      ],
+      "site": [
+        920.903,
+        94.427
+      ],
+      "source_id": "B0-DINGLE-FAUNA-13-01",
+      "radius_m": 3.734619716876329,
+      "actual_source_polygon_id": 394956,
+      "source_class": 12,
+      "source_height_m": 17.015966415405273,
+      "source_normal_y_min": 0.9888096451759338,
+      "source_water_margin_m": 10.0,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 17,
+      "source_four_corner_posts": 29,
+      "source_grade_xy": [
+        0.023919105529785156,
+        -0.021026611328125
+      ]
+    },
+    {
+      "group": "lower_cattle",
+      "group_index": 13,
+      "member": 2,
+      "kind": 3,
+      "seed": [
+        917.1926209924573,
+        94.07316987390658
+      ],
+      "site": [
+        917.068,
+        85.074
+      ],
+      "source_id": "B0-DINGLE-FAUNA-13-02",
+      "radius_m": 3.734619716876329,
+      "actual_source_polygon_id": 394956,
+      "source_class": 12,
+      "source_height_m": 17.132556915283203,
+      "source_normal_y_min": 0.9976263642311096,
+      "source_water_margin_m": 8.0,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 16,
+      "source_four_corner_posts": 32,
+      "source_grade_xy": [
+        0.0305938720703125,
+        -0.03315258026123047
+      ]
+    },
+    {
+      "group": "far_hare",
+      "group_index": 14,
+      "member": 0,
+      "kind": 4,
+      "seed": [
+        1036.500764043388,
+        -119.01527772338054
+      ],
+      "site": [
+        1036.501,
+        -119.015
+      ],
+      "source_id": "B0-DINGLE-FAUNA-14-00",
+      "radius_m": 1.3962214450449026,
+      "actual_source_polygon_id": 895614,
+      "source_class": 12,
+      "source_height_m": 24.162233352661133,
+      "source_normal_y_min": 0.9981598258018494,
+      "source_water_margin_m": 119.09659944767525,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 12,
+      "source_grade_xy": [
+        -0.022361278533935547,
+        -0.04616880416870117
+      ]
+    },
+    {
+      "group": "far_hare",
+      "group_index": 14,
+      "member": 1,
+      "kind": 4,
+      "seed": [
+        1023.4992359566121,
+        -120.98472227661946
+      ],
+      "site": [
+        1023.499,
+        -120.985
+      ],
+      "source_id": "B0-DINGLE-FAUNA-14-01",
+      "radius_m": 1.3962214450449026,
+      "actual_source_polygon_id": 895614,
+      "source_class": 12,
+      "source_height_m": 24.229427337646484,
+      "source_normal_y_min": 0.9996285438537598,
+      "source_water_margin_m": 128.70120434556935,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 4,
+      "source_four_corner_posts": 12,
+      "source_grade_xy": [
+        0.0031147003173828125,
+        -0.02447509765625
+      ]
+    },
+    {
+      "group": "far_fox",
+      "group_index": 15,
+      "member": 0,
+      "kind": 8,
+      "seed": [
+        1133.0896203927518,
+        141.03687697255842
+      ],
+      "site": [
+        1133.09,
+        141.037
+      ],
+      "source_id": "B0-DINGLE-FAUNA-15-00",
+      "radius_m": 2.903217859436949,
+      "actual_source_polygon_id": 895614,
+      "source_class": 12,
+      "source_height_m": 14.51995849609375,
+      "source_normal_y_min": 0.9991925358772278,
+      "source_water_margin_m": 31.622776601683793,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 12,
+      "source_four_corner_posts": 16,
+      "source_grade_xy": [
+        -0.01802229881286621,
+        -0.02569890022277832
+      ]
+    },
+    {
+      "group": "far_fox",
+      "group_index": 15,
+      "member": 1,
+      "kind": 8,
+      "seed": [
+        1126.9103796072482,
+        130.96312302744158
+      ],
+      "site": [
+        1126.91,
+        130.963
+      ],
+      "source_id": "B0-DINGLE-FAUNA-15-01",
+      "radius_m": 2.903217859436949,
+      "actual_source_polygon_id": 895614,
+      "source_class": 12,
+      "source_height_m": 14.94404411315918,
+      "source_normal_y_min": 0.9992958307266235,
+      "source_water_margin_m": 43.08131845707603,
+      "source_support_samples": 49,
+      "source_native_nearest_posts": 12,
+      "source_four_corner_posts": 16,
+      "source_grade_xy": [
+        -0.020136356353759766,
+        -0.027701377868652344
+      ]
+    }
+  ],
+  "rejected": [],
+  "near_props": 39,
+  "far_props": 30,
+  "minimum_source_normal": 0.9869173765182495,
+  "minimum_source_water_margin": 4.0
+}

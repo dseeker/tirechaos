@@ -339,7 +339,8 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	world.enable_regional_caldera=next_gen_career and (not capture_mode or "--regional-caldera" in OS.get_cmdline_user_args() or "--regional-scale" in OS.get_cmdline_user_args())
 	add_child(world)
 	world.build(biome,quality)
-	if world.regional_profile is IrishMappedTerrain:world.defer_meadow_art=false
+	var actual_dingle_selected:=IrishDingleTargetLayout.source_world(world)
+	if world.regional_profile is IrishMappedTerrain or actual_dingle_selected:world.defer_meadow_art=false
 	if not world.voxel_outcrops.is_empty():
 		var voxel_faces:=0
 		for body in world.voxel_outcrops:
@@ -371,14 +372,16 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	terrain_fx=TireTerrainFX.new()
 	world.add_child(terrain_fx)
 	terrain_fx.initialize(WebProfile.compatibility() or not quality)
-	if next_gen_career:
+	# Exact C owns its own source-bound placement after ground-ring layout.
+	# Do not create legacy CareerTargets/CareerWildlifeSites first.
+	if next_gen_career and not actual_dingle_selected:
 		var light_count:=world.regional_cartons.size() if world.regional_profile is IrishMappedTerrain else CareerTargets.build(world)
 		event("career_light_targets",{"stage":biome,"count":light_count,"mass_kg":.18})
 		if world.regional_profile is IrishMappedTerrain:
 			event("career_wildlife_sites",{"count":world.wildlife.size(),"mapped_grass_seats":true,"authored_gameplay":true})
 		else:event("career_wildlife_sites",CareerWildlifeSites.build(world))
 		for animal in world.wildlife:animal.set_career_physical_scale()
-	if world.regional_profile and biome in [0,1] and not world.regional_profile.has_method("highland_survey_snapshot") and not "--no-upland-ecology" in OS.get_cmdline_user_args():
+	if world.regional_profile and biome in [0,1] and not actual_dingle_selected and not world.regional_profile.has_method("highland_survey_snapshot") and not "--no-upland-ecology" in OS.get_cmdline_user_args():
 		var landscape:RegionalUplandLandscape=IrishMappedHabitat.new() if world.regional_profile is IrishMappedTerrain else RegionalUplandLandscape.new()
 		world.add_child(landscape)
 		if landscape.configure(world,quality):
@@ -437,6 +440,10 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	foley.reset_wildlife_calls()
 	campaign_powerups.start_stage(self)
 	challenges.build(self)
+	if IrishDingleTargetLayout.active(world):
+		var dingle_rings:Array[Vector3]=[]
+		dingle_rings.append_array(challenges.ground_centers)
+		event("irish_actual_dingle_targets",IrishDingleTargetLayout.build(world,dingle_rings))
 	if next_gen_career and biome==0 and not exploration_mode and career.mode==CareerRuntimeProfile.Progress.Mode.CAREER and world.regional_profile is IrishRegionalTerrain and not world.regional_profile is IrishMappedTerrain and ExperimentalFeatures.runtime_requested(&"irish_starter_playfield") and ExperimentalFeatures.unavailable_reason(&"irish_starter_playfield").is_empty():
 		var protected_rings:Array[Vector3]=[]
 		protected_rings.append_array(challenges.ground_centers);protected_rings.append_array(challenges.air_centers)
@@ -641,6 +648,7 @@ func prepare() -> void:
 		for target in world.regional_cartons:
 			if is_instance_valid(target) and not target.broken and target.has_meta("irish_starter_group"):
 				event_label.text="CHOOSE YOUR LINE  •  HIT TARGETS";break
+	if IrishDingleTargetLayout.active(world) and world.regional_cartons.size()>0:event_label.text="CHOOSE YOUR LINE  •  HIT TARGETS"
 	_draw_aim()
 	_update_hud()
 
@@ -2230,7 +2238,7 @@ func _record_sample() -> void:
 	var sample: Dictionary={"tire":tire.transform,"camera":camera.transform,"fov":camera.fov,"lens":camera.lens_snapshot(),"shot":camera.shot,"targets":{},"light_cartons":{},"fragments":{},"birds":{},"animals":{},"payload_count":powers.scraps.size(),"deformation":tire.deformation.snapshot(),"surface_transfer":tire_finish.snapshot()}
 	sample["route_rings"]=challenges.snapshot()
 	if is_instance_valid(world.scenery):sample["scenery"]=world.scenery.snapshot()
-	if biome==4 or world.has_irish_meadow_water(): sample["lake"]=world.lake_snapshot()
+	if biome==4 or world.has_irish_meadow_water() or (world.has_method("has_actual_dingle_pond_water") and bool(world.call("has_actual_dingle_pond_water"))): sample["lake"]=world.lake_snapshot()
 	if is_instance_valid(world.caldera_vfx):sample["thermal"]=[world.caldera_vfx.char_damage,world.caldera_vfx.heat_level]
 	if is_instance_valid(world.farm_props): sample["farm_sections"]=world.farm_props.snapshot()
 	for target in world.targets.get_children():

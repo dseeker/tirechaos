@@ -41,11 +41,13 @@ static func starter_pack_allowed(owner_target:Node3D)->bool:
 	var world:=owner_target.get_parent().get_parent()
 	if not is_instance_valid(world) or not "regional_profile" in world or int(world.get("biome"))!=0:return false
 	var profile:Variant=world.get("regional_profile")
-	if not profile is IrishRegionalTerrain or profile is IrishMappedTerrain:return false
+	var actual_dingle:bool=world.has_method("has_actual_dingle_c") and bool(world.call("has_actual_dingle_c")) and ExperimentalFeatures.runtime_requested(&"irish_actual_dingle_targets_review") and bool(owner_target.get_meta("dingle_actual_placement",false)) and str(owner_target.get_meta("dingle_actual_recipe",""))=="carton" and str(owner_target.get("target_id")).begins_with("B0-DINGLE-PROP-")
+	if (not profile is IrishRegionalTerrain or profile is IrishMappedTerrain) and not actual_dingle:return false
 	var owner_game:=world.get_parent()
 	if not is_instance_valid(owner_game) or not "next_gen_career" in owner_game or not "exploration_mode" in owner_game or not "career" in owner_game:return false
 	var career:Variant=owner_game.get("career")
 	if not bool(owner_game.get("next_gen_career")) or bool(owner_game.get("exploration_mode")) or career==null or int(career.mode)!=CareerProgress.Mode.CAREER:return false
+	if actual_dingle:return true
 	var id:=str(owner_target.get("target_id"))
 	var p:=owner_target.position
 	return (id.begins_with("B0-STARTER-") or id.begins_with("B0-SITE-")) and p.x>=-12. and p.x<=45. and absf(p.z)<=50.
@@ -58,11 +60,13 @@ static func starter_carton_art_allowed(owner_target:Node3D)->bool:
 	var world:=owner_target.get_parent().get_parent()
 	if not is_instance_valid(world) or not "regional_profile" in world or int(world.get("biome"))!=0:return false
 	var profile:Variant=world.get("regional_profile")
-	if not profile is IrishRegionalTerrain or profile is IrishMappedTerrain:return false
+	var actual_dingle:bool=world.has_method("has_actual_dingle_c") and bool(world.call("has_actual_dingle_c")) and ExperimentalFeatures.runtime_requested(&"irish_actual_dingle_targets_review") and bool(owner_target.get_meta("dingle_actual_placement",false)) and str(owner_target.get_meta("dingle_actual_recipe",""))=="carton" and str(owner_target.get("target_id")).begins_with("B0-DINGLE-PROP-")
+	if (not profile is IrishRegionalTerrain or profile is IrishMappedTerrain) and not actual_dingle:return false
 	var owner_game:=world.get_parent()
 	if not is_instance_valid(owner_game) or not "next_gen_career" in owner_game or not "exploration_mode" in owner_game or not "career" in owner_game:return false
 	var career:Variant=owner_game.get("career")
 	if not bool(owner_game.get("next_gen_career")) or bool(owner_game.get("exploration_mode")) or career==null or int(career.mode)!=CareerProgress.Mode.CAREER:return false
+	if actual_dingle:return true
 	var id:=str(owner_target.get("target_id"))
 	return id.begins_with("B0-STARTER-") or id.begins_with("B0-SITE-")
 

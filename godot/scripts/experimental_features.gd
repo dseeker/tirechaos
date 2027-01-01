@@ -147,6 +147,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_starter_flat_cartons","Ireland • low folded starter packs","Optional lower and lighter physical cardboard packs in the early Irish field. Real solver contacts and fragment mass remain authoritative; later cartons are unchanged.",false,Support.ANY,["--irish-starter-flat-cartons"],["--no-irish-starter-flat-cartons"]),
 			Definition.new(&"irish_starter_ramp_shoulders","Ireland • seated skill-ramp shoulders","Optional genuine terrain-seated physical and visible front/side approaches for the first Irish ramp. Keeps central ramp and ring geometry unchanged.",false,Support.ANY,["--irish-starter-ramp-shoulders"],["--no-irish-starter-ramp-shoulders"]),
 			Definition.new(&"irish_ramp_earth_skin_review","Ireland • natural earthen skill jump","Cosmetic only: existing Irish jump and shoulder faces share surrounding world PBR, with source exposed soil banks, no decorative painted metal bars. Every physical collider and scoring ring remains identical. Restart to change.",false,Support.DESKTOP,["--irish-ramp-earth-skin-review"],["--no-irish-ramp-earth-skin-review"],[],["res://assets/terrain/grass_path_2_albedo.jpg","res://assets/terrain/grass_path_2_normal.jpg","res://assets/terrain/grass_path_2_roughness.jpg"]),
+			Definition.new(&"irish_actual_dingle_targets_review","Ireland • coherent Dingle field gameplay","Optional real low yielding target and licensed animal pockets on exact Dingle C source, independent of tire trajectory. Source-only ground skill rings; no inherited old layout, ramp, scoring or physics changes.",false,Support.DESKTOP,["--irish-actual-dingle-targets-review"],["--no-irish-actual-dingle-targets-review"]),
 			Definition.new(&"irish_starter_playfield","Irish Meadows • approachable starter field","Adds separate authored reachable light-prop pockets near the first ordinary career descent. Existing route, tire physics, terrain and scoring stay authoritative.",false,Support.ANY,["--irish-starter-playfield"],["--no-irish-starter-playfield"])
 		]
 	return _items
@@ -224,6 +225,7 @@ static func _dependency(id:StringName)->StringName:
 	return &""
 
 static func _dependencies(id:StringName)->Array[StringName]:
+	if id==&"irish_actual_dingle_targets_review":return [&"irish_actual_dingle_c_review",&"irish_yielding_props_review",&"irish_starter_source_props",&"irish_starter_flat_cartons",&"irish_starter_playfield"]
 	if id==&"irish_turf_relief_review":return [&"irish_field_material_review",&"irish_meadow_wetbed_review"]
 	if id==&"irish_neutral_film_lighting_review":return [&"irish_natural_film_lighting_review"]
 	if id==&"irish_natural_turf_color_review":return [&"irish_field_material_review",&"irish_meadow_wetbed_review"]
@@ -247,6 +249,7 @@ static func _dependencies(id:StringName)->Array[StringName]:
 	return [dep]
 
 static func _dependency_reason(id:StringName)->String:
+	if id==&"irish_actual_dingle_targets_review":return "Enable coherent Dingle C source and qualified yielding/low carton recipes first • source gameplay choice retained"
 	if id==&"career_desktop_compact_dock_review":return "Enable the actual interactive launch instrument first • compact desktop choice retained"
 	if id==&"irish_carton_solver_queue_review":return "Enable fixed-space impact physics first • saved carton evidence choice retained"
 	if id==&"irish_turf_relief_review":return "Enable actual field material and wet substrate protection first • saved close relief choice retained"
@@ -368,6 +371,7 @@ static func unavailable_reason(id:StringName)->String:
 	var spec:=find(id)
 	if spec==null:return "Unknown feature"
 	var web:=OS.has_feature("web")
+	if id==&"irish_actual_dingle_targets_review" and OS.has_feature("mobile"):return "Desktop only • mobile keeps existing Irish gameplay"
 	if id==&"career_desktop_navigation_clarity_review" and OS.has_feature("mobile"):return "Desktop only • mobile keeps existing navigation"
 	if id in [&"irish_starter_terrain_review",&"irish_yielding_props_review",&"irish_starter_source_props",&"irish_starter_hard_clearance",&"irish_wildlife_pockets"] and OS.has_feature("mobile"):return "Desktop-only terrain review • mobile keeps the existing world"
 	var renderer:=RenderingServer.get_current_rendering_method()

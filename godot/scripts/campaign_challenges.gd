@@ -46,6 +46,18 @@ func build(game:Node3D) -> void:
 	lava_seen=false
 	mission_complete=false
 	course_heading=0.0
+	# Exact new Dingle C source never inherits the old artificial ramp or
+	# hard-coded legacy route. Its optional geographic ground sequence is
+	# authored only after actual dry source/physical clearance validation.
+	if IrishDingleTargetLayout.source_world(game.world):
+		var source_plan:=IrishDingleTargetLayout.ground_ring_plan(game.world)
+		ground_centers.assign(source_plan.centers)
+		course_heading=float(source_plan.heading)
+		_make_ground_route(game,0,ground_centers.size())
+		var actual_centers:Array=[]
+		for gate in rings:actual_centers.append({"id":gate.id,"position":LabTrace.vec(gate.center),"plane_normal":LabTrace.vec(gate.normal)})
+		game.event("route_ring_layout",{"ground":ground_centers.size(),"air":0,"heading_rad":course_heading,"ramp":false,"actual_dingle_c":true,"source_sha256":source_plan.source_sha256,"actual_centers":actual_centers,"rejected":source_plan.rejected})
+		return
 	if game.world.regional_profile is IrishMappedTerrain:
 		course_heading=IrishMappedTerrain.LAUNCH_AIM
 	elif game.world.regional_profile!=null and game.world.regional_profile.radial_launch:
