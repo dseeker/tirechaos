@@ -432,6 +432,18 @@ func configure(p:RegionalTerrainScale)->void:
 	for z in size.y:
 		for x in size.x:
 			var loc:=lower+span*Vector2(float(x)/(size.x-1),float(z)/(size.y-1))
+			# Widening only the visual Dingle apron changes normalized float32
+			# arithmetic, even at shared integer 32m posts. Reproduce the exact
+			# old coordinate expression for every playable source post. This
+			# protects the original atlas bytes, not a resampled approximation.
+			if ScenicTerrainApron.dingle_layered_active(p):
+				var canonical:=lower+Vector2(x,z)*GRID_M
+				if canonical==canonical.clamp(p.minimum,p.maximum):
+					var old_lower:=p.minimum-Vector2.ONE*ScenicTerrainApron.EXTRA_M
+					var old_span:=p.dimensions()+Vector2.ONE*ScenicTerrainApron.EXTRA_M*2.0
+					var old_size:=Vector2i(ceili(old_span.x/GRID_M)+1,ceili(old_span.y/GRID_M)+1)
+					var old_index:=Vector2i(((canonical-old_lower)/GRID_M).round())
+					loc=old_lower+old_span*Vector2(float(old_index.x)/(old_size.x-1),float(old_index.y)/(old_size.y-1))
 			var q:=loc.clamp(p.minimum,p.maximum)
 			var inside:=loc.is_equal_approx(q)
 			var h:=p.height(loc.x,loc.y) if inside else ScenicTerrainApron.height(loc,p)
