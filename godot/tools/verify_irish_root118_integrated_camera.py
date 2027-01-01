@@ -7,7 +7,9 @@ from verify_fragment_contact_sidecar import verify_rows,decode,ident
 from verify_irish_v6_sidestep_combined import geometry_safe,render_rows,read_one,PHYSICAL
 SOURCE='aebaea65e87a1c44eff20f2c6733472167ae8e4e'
 root=Path(sys.argv[1]); results={}; errors=[]; comparisons=[]
-hosted=len(sys.argv)>2 and sys.argv[2]=='--hosted'
+hosted=len(sys.argv)>2 and sys.argv[2] in ('--hosted','--hosted-career')
+career_only=hosted and sys.argv[2]=='--hosted-career'
+expected_ref='refs/heads/godot/future-irish-root118-career-corrected-20270101' if career_only else 'refs/heads/godot/future-irish-root118-integrated-camera-20270101'
 if hosted:
  assert len(sys.argv)==6
  qa_source,qa_tree,run_id=sys.argv[3:]
@@ -38,7 +40,7 @@ def raw_audit(path,session='trace'):
 def route(path,kind,arm):
  if hosted:
   identity=dict(line.split('=',1) for line in (path/'identity.txt').read_text().splitlines())
-  check(identity['held']=='true' and identity['source']==SOURCE and identity['tree']=='9dd05f956621e8841528ee640af3b7f0414542be' and identity['qa']==qa_source and identity['qa_tree']==qa_tree and identity['run']==run_id and identity['case']+'-'+identity['arm']==path.name and identity['arm']==arm and identity['ref']=='refs/heads/godot/future-irish-root118-integrated-camera-20270101','exact held route identity')
+  check(identity['held']=='true' and identity['source']==SOURCE and identity['tree']=='9dd05f956621e8841528ee640af3b7f0414542be' and identity['qa']==qa_source and identity['qa_tree']==qa_tree and identity['run']==run_id and identity['case']+'-'+identity['arm']==path.name and identity['arm']==arm and identity['ref']==expected_ref,'exact held route identity')
   extra={'stock':[],'negative':['--no-skate-minimum-oversize-fit-review','--no-skate-short-hero-return-review'],'positive':['--skate-minimum-oversize-fit-review','--skate-short-hero-return-review']}[arm]
   check((path/'flags.txt').read_text().splitlines()==profile['flags'] and (path/'actual-flags.txt').read_text().splitlines()==profile['flags']+extra,'exact common profile and independent camera flags')
   check((path/'import.exit').read_text().strip()=='0' and (path/'parser.exit').read_text().strip()=='0' and all((path/f).stat().st_size==0 for f in ('final-tracked.patch','final-staged.patch')),'actual source import/parser and unchanged tracked source')
@@ -64,6 +66,7 @@ def route(path,kind,arm):
  return (phys,camera,final,arr,semantic,summary)
 
 cases={'career-h0':'career','career-h25':'career','route-monster_truck':'medium','route-quarry_loader':'medium','catalog':'catalog'}
+if career_only:cases={k:v for k,v in cases.items() if v=='career'}
 for case,kind in cases.items():
  for arm in ['stock','negative','positive']:
   p=root/(case+'-'+arm)
@@ -77,5 +80,6 @@ for case,kind in cases.items():
   b=results[(case,arm)];physical=a[0]==b[0] and a[2]==b[2];camera=a[1]==b[1];raw=a[3]==b[3];semantic=a[4]==b[4]
   comparisons.append({'case':case,'arm':arm,'physical_and_final_exact':physical,'camera_exact':camera,'raw_callback_arrival_exact':raw,'raw_callback_semantics_exact':semantic})
   if not physical or not raw or not semantic or (arm=='negative' and not camera):errors.append(f'{case}/{arm}: strict physical/final/raw/negative-camera comparison RED')
-result={'source':SOURCE,'complete':len(results)==15,'strict_green':len(results)==15 and not errors,'routes':{f'{k[0]}/{k[1]}':v[-1] for k,v in results.items()},'comparisons':comparisons,'errors':errors,'public_release':False}
+expected_count=len(cases)*3
+result={'source':SOURCE,'scope':'career-only' if career_only else 'all15','complete':len(results)==expected_count,'strict_green':len(results)==expected_count and not errors,'routes':{f'{k[0]}/{k[1]}':v[-1] for k,v in results.items()},'comparisons':comparisons,'errors':errors,'public_release':False}
 print(json.dumps(result,indent=2,allow_nan=False));sys.exit(not result['strict_green'])
