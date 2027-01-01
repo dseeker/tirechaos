@@ -17,6 +17,8 @@ const ART_CALIBRATION:=&"irish_opengrass_art_calibration"
 const PHOTOLEAF:=&"irish_opengrass_photoleaf_review"
 const RICH_NEAR:=&"irish_opengrass_rich_near_canopy_review"
 const SHORT_SPECIES:=&"irish_opengrass_short_pasture_species_review"
+const BASE_SOURCE_TURF:=&"irish_opengrass_original_base_turf_review"
+const BASE_SOURCE_SCENE:="res://assets/irish_surface/understorey_leaf_pairs/actual_understorey_leaf_pairs.glb"
 const SHORT_SCENE:="res://assets/irish_surface/short_pasture_species/actual_short_pasture_species.glb"
 const SHORT_COLOR:="res://assets/irish_surface/grass_medium_02_color.png"
 const SHORT_NORMAL:="res://assets/irish_surface/grass_medium_02_normal.jpg"
@@ -59,6 +61,7 @@ var photoleaf_review:=false
 var rich_near_canopy:=false
 var actual_source_leaf_review:=false
 var short_pasture_species_review:=false
+var base_source_turf_review:=false
 var last_stamp:=Vector2.INF
 var last_stamp_clock:=-10.0
 
@@ -70,6 +73,7 @@ func configure(land:Node3D,owner:Node3D)->bool:
 	rich_near_canopy=ExperimentalFeatures.runtime_requested(RICH_NEAR) and ExperimentalFeatures.unavailable_reason(RICH_NEAR).is_empty()
 	actual_source_leaf_review=ExperimentalFeatures.runtime_requested(ACTUAL_LEAF) and ExperimentalFeatures.unavailable_reason(ACTUAL_LEAF).is_empty()
 	short_pasture_species_review=ExperimentalFeatures.runtime_requested(SHORT_SPECIES) and ExperimentalFeatures.unavailable_reason(SHORT_SPECIES).is_empty()
+	base_source_turf_review=ExperimentalFeatures.runtime_requested(BASE_SOURCE_TURF) and ExperimentalFeatures.unavailable_reason(BASE_SOURCE_TURF).is_empty()
 	if land==null or int(land.get("biome"))!=0:return false
 	var profile:RefCounted=land.get("regional_profile") as RefCounted
 	if profile==null or profile.get_script().resource_path!="res://scripts/irish_regional_terrain.gd":return false
@@ -148,6 +152,20 @@ func configure(land:Node3D,owner:Node3D)->bool:
 			grass.actual_source_leaf_meshes=leaves;grass.photo_understorey_meshes=tufts;grass.short_pasture_species_review=true;grass.short_species_color=color2;grass.short_species_normal=normal2;grass.short_species_orm=orm2
 		else:short_pasture_species_review=false
 	else:short_pasture_species_review=false
+	if base_source_turf_review and actual_source_leaf_review:
+		var leaf_sources:Array[Mesh]=[]
+		if short_pasture_species_review:leaf_sources.assign(grass.actual_source_leaf_meshes)
+		else:
+			# Source geometry is independent of the dark crosscard short
+			# pasture understorey feature: load its intact first eight meshes
+			# as validation source only; do not activate any extra layer.
+			var actual_sources:=_short_source_meshes()
+			if actual_sources.size()==13:leaf_sources.assign(actual_sources.slice(0,8))
+		var pairs:=_base_source_turf_meshes(leaf_sources)
+		if pairs.size()==5:
+			grass.base_source_turf_review=true;grass.base_source_turf_meshes=pairs
+		else:base_source_turf_review=false
+	else:base_source_turf_review=false
 	grass.horizon_culling=false;grass.blade_horizon_culling=false
 	grass.exact_triangle_surface=true;grass.strict_mask_bounds=true
 	grass.external_contact_only=true
@@ -192,6 +210,27 @@ func _short_source_meshes()->Array[Mesh]:
 		if positions.is_empty() or positions.size()!=uv.size() or positions.size()!=uv2.size() or tangents.size()!=positions.size()*4 or absf(child.mesh.get_aabb().size.y-1.0)>.00001:root.free();return []
 		for vertex in positions.size():
 			if absf(positions[vertex].y-uv2[vertex].y)>.00001:root.free();return []
+		result.append(child.mesh)
+	root.free();return result
+
+func _base_source_turf_meshes(leaves:Array[Mesh])->Array[Mesh]:
+	var result:Array[Mesh]=[];var scene:=load(BASE_SOURCE_SCENE) as PackedScene
+	if scene==null or leaves.size()!=8:return result
+	var root:=scene.instantiate();var pairs:=[[3,0],[3,1],[3,2],[1,3],[2,3]];var expected_faces:=[32,34,32,34,32]
+	for i in pairs.size():
+		var child:=root.find_child("ActualUnderstoreyPair_"+str(i),true,false) as MeshInstance3D
+		if child==null or child.mesh==null or child.mesh.get_surface_count()!=1 or child.mesh.get_faces().size()/3!=expected_faces[i]:root.free();return []
+		var arrays:=child.mesh.surface_get_arrays(0);var positions:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX];var uv:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV];var uv2:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV2];var tangents:PackedFloat32Array=arrays[Mesh.ARRAY_TANGENT]
+		if positions.is_empty() or positions.size()!=uv.size() or positions.size()!=uv2.size() or tangents.size()!=positions.size()*4 or absf(child.mesh.get_aabb().size.y-1.0)>.00001:root.free();return []
+		var actual_uv:=PackedStringArray();var actual_source_uv:=PackedStringArray()
+		for vertex in positions.size():
+			if absf(positions[vertex].y-uv2[vertex].y)>.00001:root.free();return []
+			actual_uv.append(str(uv[vertex]))
+		for source_id:int in pairs[i]:
+			var source_arrays:=leaves[source_id].surface_get_arrays(0);var source_uv:PackedVector2Array=source_arrays[Mesh.ARRAY_TEX_UV]
+			for p in source_uv:actual_source_uv.append(str(p))
+		actual_uv.sort();actual_source_uv.sort()
+		if actual_uv!=actual_source_uv:root.free();return []
 		result.append(child.mesh)
 	root.free();return result
 
@@ -286,11 +325,14 @@ func step(dt:float,tire_position:Vector3,motion:float)->void:
 
 func snapshot()->Dictionary:
 	var blades:=0;var triangles:=0;var tiles:=0;var pressure:=0.0
+	var actual_base_source_roots:=0;var actual_base_source_triangles:=0;var actual_base_source_tiles:=0
 	var base_blades:=0;var base_triangles:=0;var extra_blades:=0;var extra_triangles:=0;var extra_tiles:=0;var under_blades:=0;var under_triangles:=0;var under_tiles:=0
 	if is_instance_valid(grass):
 		for tile in grass._tiles:
 			if tile.visible and tile.multimesh!=null:
 				tiles+=1;base_blades+=tile.multimesh.instance_count;base_triangles+=tile.multimesh.instance_count*floori(float(tile.multimesh.mesh.get_faces().size())/3.0)
+				if base_source_turf_review and grass.base_source_turf_meshes.has(tile.multimesh.mesh):
+					actual_base_source_tiles+=1;actual_base_source_roots+=tile.multimesh.instance_count;actual_base_source_triangles+=tile.multimesh.instance_count*floori(float(tile.multimesh.mesh.get_faces().size())/3.0)
 		for tile in grass._extra_tiles:
 			if tile.visible and tile.multimesh!=null:
 				extra_tiles+=1;extra_blades+=tile.multimesh.instance_count;extra_triangles+=tile.multimesh.instance_count*floori(float(tile.multimesh.mesh.get_faces().size())/3.0)
@@ -299,7 +341,7 @@ func snapshot()->Dictionary:
 				under_tiles+=1;under_blades+=tile.multimesh.instance_count;under_triangles+=tile.multimesh.instance_count*floori(float(tile.multimesh.mesh.get_faces().size())/3.0)
 		blades=base_blades+extra_blades+under_blades;triangles=base_triangles+extra_triangles+under_triangles
 		if current_point.is_finite():pressure=grass.flattened_at(current_point)
-	return {"source_ok":source_ok,"grid_size":[grid_size.x,grid_size.y],"actual_collision_spacing_m":grid_spacing,"actual_height_sample_error_m":height_validation_error,"mask_nonzero":mask_nonzero,"mask_excluded_wet":mask_excluded_wet,"mask_exposed_zero":mask_exposed_zero,"submitted_blades":blades,"submitted_triangles":triangles,"source_tiles":tiles,"base_submitted_blades":base_blades,"base_submitted_triangles":base_triangles,"extra_submitted_blades":extra_blades,"extra_submitted_triangles":extra_triangles,"extra_source_tiles":extra_tiles,"extra_source_density_near":400.0 if rich_near_canopy else 0.0,"extra_source_fade_end_m":8.5 if rich_near_canopy else 0.0,"fixed_density_near":DENSITY*DENSITY_SCALE,"fixed_radius_m":RADIUS,"trail_resolution_m":TRAIL_SIZE/512.0,"actual_solver_support_frames":real_support_frames,"unsupported_frames":unsupported_frames,"actual_stamp_groups":real_stamp_groups,"actual_stamp_discs":real_stamp_discs,"calibrated_art":calibrated_art,"photoleaf_review":photoleaf_review,"rich_near_canopy":rich_near_canopy,"actual_source_leaf_review":actual_source_leaf_review,"short_pasture_species_review":short_pasture_species_review,"photo_understorey_source":SHORT_SCENE if short_pasture_species_review else "","photo_understorey_density_near":256.0 if short_pasture_species_review else 0.0,"photo_understorey_fade_end_m":5.0 if short_pasture_species_review else 0.0,"photo_understorey_submitted_roots":under_blades,"photo_understorey_submitted_triangles":under_triangles,"photo_understorey_source_tiles":under_tiles,"actual_leaf_source_meshes":grass.actual_source_leaf_meshes.size() if actual_source_leaf_review and is_instance_valid(grass) else 0,"actual_leaf_scene":SHORT_SCENE if short_pasture_species_review else (LEAF_SCENE if actual_source_leaf_review else ""),"photoleaf_source":LEAF_ATLAS if photoleaf_review else "","actual_source_blade_height_m":float(grass.blade_height) if is_instance_valid(grass) else 0.0,"actual_source_blade_width_m":float(grass.blade_width) if is_instance_valid(grass) else 0.0,"actual_source_seed_heads":float(grass.seed_heads) if is_instance_valid(grass) else 0.0,"calibrated_contact":calibrated_contact,"current_load_ratio":current_load_ratio,"current_stamp_strength":current_stamp_strength,"current_nominal_pressure_pa":current_nominal_pressure_pa,"current_solver_support":current_support,"contact_point":[current_point.x,current_point.y,current_point.z] if current_point.is_finite() else [],"contact_width_m":current_width,"contact_impulse_ns":current_impulse,"current_source_trail_pressure":pressure,"physics_or_score_writes":0}
+	return {"source_ok":source_ok,"grid_size":[grid_size.x,grid_size.y],"actual_collision_spacing_m":grid_spacing,"actual_height_sample_error_m":height_validation_error,"mask_nonzero":mask_nonzero,"mask_excluded_wet":mask_excluded_wet,"mask_exposed_zero":mask_exposed_zero,"submitted_blades":blades,"submitted_triangles":triangles,"source_tiles":tiles,"base_submitted_blades":base_blades,"base_submitted_triangles":base_triangles,"base_original_source_review":base_source_turf_review,"actual_base_original_source":BASE_SOURCE_SCENE if base_source_turf_review else "","actual_base_original_source_roots":actual_base_source_roots,"actual_base_original_source_triangles":actual_base_source_triangles,"actual_base_original_source_tiles":actual_base_source_tiles,"extra_submitted_blades":extra_blades,"extra_submitted_triangles":extra_triangles,"extra_source_tiles":extra_tiles,"extra_source_density_near":400.0 if rich_near_canopy else 0.0,"extra_source_fade_end_m":8.5 if rich_near_canopy else 0.0,"fixed_density_near":DENSITY*DENSITY_SCALE,"fixed_radius_m":RADIUS,"trail_resolution_m":TRAIL_SIZE/512.0,"actual_solver_support_frames":real_support_frames,"unsupported_frames":unsupported_frames,"actual_stamp_groups":real_stamp_groups,"actual_stamp_discs":real_stamp_discs,"calibrated_art":calibrated_art,"photoleaf_review":photoleaf_review,"rich_near_canopy":rich_near_canopy,"actual_source_leaf_review":actual_source_leaf_review,"short_pasture_species_review":short_pasture_species_review,"photo_understorey_source":SHORT_SCENE if short_pasture_species_review else "","photo_understorey_density_near":256.0 if short_pasture_species_review else 0.0,"photo_understorey_fade_end_m":5.0 if short_pasture_species_review else 0.0,"photo_understorey_submitted_roots":under_blades,"photo_understorey_submitted_triangles":under_triangles,"photo_understorey_source_tiles":under_tiles,"actual_leaf_source_meshes":grass.actual_source_leaf_meshes.size() if actual_source_leaf_review and is_instance_valid(grass) else 0,"actual_leaf_scene":SHORT_SCENE if short_pasture_species_review else (LEAF_SCENE if actual_source_leaf_review else ""),"photoleaf_source":LEAF_ATLAS if photoleaf_review else "","actual_source_blade_height_m":float(grass.blade_height) if is_instance_valid(grass) else 0.0,"actual_source_blade_width_m":float(grass.blade_width) if is_instance_valid(grass) else 0.0,"actual_source_seed_heads":float(grass.seed_heads) if is_instance_valid(grass) else 0.0,"calibrated_contact":calibrated_contact,"current_load_ratio":current_load_ratio,"current_stamp_strength":current_stamp_strength,"current_nominal_pressure_pa":current_nominal_pressure_pa,"current_solver_support":current_support,"contact_point":[current_point.x,current_point.y,current_point.z] if current_point.is_finite() else [],"contact_width_m":current_width,"contact_impulse_ns":current_impulse,"current_source_trail_pressure":pressure,"physics_or_score_writes":0}
 
 func covers(p:Vector2)->bool:
 	if not source_ok or density_image==null:return false

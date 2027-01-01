@@ -103,6 +103,10 @@ var short_species_color:Texture2D
 var short_species_normal:Texture2D
 var short_species_orm:Texture2D
 var photo_understorey_meshes:Array[Mesh]=[]
+# Optional original paired grass geometry for the exact existing base roots.
+var base_source_turf_review:=false
+var base_source_turf_meshes:Array[Mesh]=[]
+var _base_source_meshes:Array=[]
 ## Does not draw the tiles hidden behind hills and ridges of the heightmap. Gains nothing on flat ground.
 @export var horizon_culling := true: set = _set_horizon_culling
 ## Experimental, off: also collapses single blades behind hills in the shader. It saves no vertex work, and measured slower (see docs/HORIZON.md).
@@ -329,7 +333,7 @@ func _rebuild() -> void:
 		t.queue_free()
 	_tiles.clear()
 	_cells.clear()
-	_meshes.clear()
+	_meshes.clear();_base_source_meshes.clear()
 	for t in _extra_tiles:t.queue_free()
 	_extra_tiles.clear();_extra_cells.clear();_extra_meshes.clear();_actual_extra_meshes.clear();_extra_variant_ids.clear()
 	for t in _under_tiles:t.queue_free()
@@ -359,6 +363,18 @@ func _rebuild() -> void:
 			mm.set_instance_transform(i, Transform3D(Basis(), Vector3(points[i].x, 0, points[i].y)))
 			mm.set_instance_custom_data(i, Color((i + 0.5) / full, 0, 0, 0))
 		_meshes.append(mm)
+		if base_source_turf_review and base_source_turf_meshes.size()==5 and l<=1:
+			var variants:Array[MultiMesh]=[]
+			for source in base_source_turf_meshes:
+				var botanical:=MultiMesh.new();botanical.transform_format=MultiMesh.TRANSFORM_3D;botanical.use_custom_data=true;botanical.mesh=source
+				botanical.instance_count=mm.instance_count
+				# Exactly the same original base random point prefix, rank and
+				# count. b is a separate source-shape tag; g retains atlas id.
+				for i in botanical.instance_count:
+					botanical.set_instance_transform(i,Transform3D(Basis(),Vector3(points[i].x,0,points[i].y)))
+					botanical.set_instance_custom_data(i,Color((i+0.5)/full,.75,1,0))
+				variants.append(botanical)
+			_base_source_meshes.append(variants)
 	if rich_near_canopy:
 		# Independent stratified source roots. The original source RNG and
 		# all baseline positions/ranks above remain exact. A stable random
@@ -459,7 +475,7 @@ func _push_look() -> void:
 			[&"heightmap", heightmap], [&"use_heightmap", heightmap != null],
 			[&"terrain_rect", Vector4(terrain_rect.position.x, terrain_rect.position.y, terrain_rect.size.x, terrain_rect.size.y)],
 			[&"height_scale", height_scale], [&"base_height", global_position.y],
-			[&"exact_triangle_surface", exact_triangle_surface], [&"strict_mask_bounds", strict_mask_bounds], [&"calibrated_short_turf", calibrated_short_turf], [&"photoleaf_review", photoleaf_review], [&"photoleaf_atlas", photoleaf_atlas], [&"rich_near_canopy",rich_near_canopy], [&"actual_source_leaf_review",actual_source_leaf_review], [&"actual_leaf_normal",actual_leaf_normal], [&"actual_leaf_orm",actual_leaf_orm], [&"short_pasture_species_review",short_pasture_species_review], [&"short_species_color",short_species_color], [&"short_species_normal",short_species_normal], [&"short_species_orm",short_species_orm],
+			[&"exact_triangle_surface", exact_triangle_surface], [&"strict_mask_bounds", strict_mask_bounds], [&"calibrated_short_turf", calibrated_short_turf], [&"photoleaf_review", photoleaf_review], [&"photoleaf_atlas", photoleaf_atlas], [&"rich_near_canopy",rich_near_canopy], [&"actual_source_leaf_review",actual_source_leaf_review], [&"base_source_turf_review",base_source_turf_review], [&"actual_leaf_normal",actual_leaf_normal], [&"actual_leaf_orm",actual_leaf_orm], [&"short_pasture_species_review",short_pasture_species_review], [&"short_species_color",short_species_color], [&"short_species_normal",short_species_normal], [&"short_species_orm",short_species_orm],
 			[&"density_mask", mask], [&"use_mask", mask != null],
 			[&"mask_rect", Vector4(mask_rect.position.x, mask_rect.position.y, mask_rect.size.x, mask_rect.size.y)],
 			[&"trail_map", _trails.texture], [&"trail_any", _trails.texture], [&"use_trails", trails], [&"trail_size", trail_size]]:
@@ -483,7 +499,14 @@ func _place(center: Vector2i) -> void:
 		var lod := 0
 		while lod + 1 < LOD_FRACTIONS.size() and LOD_FRACTIONS[lod + 1] >= need:
 			lod += 1
-		t.multimesh = _meshes[lod]
+		if base_source_turf_review and lod<_base_source_meshes.size():
+			# One actual resource per existing tile (never overlay or submit
+			# generated base roots twice). World coordinate chooses stable
+			# genuine species shape even after camera tile recycling.
+			var variants:Array=_base_source_meshes[lod]
+			var variant:=posmod(c.x*73856093+c.y*19349663,variants.size())
+			t.multimesh=variants[variant]
+		else:t.multimesh = _meshes[lod]
 		t.custom_aabb = AABB(Vector3(-2, low, -2), Vector3(tile_size + 4, high - low, tile_size + 4))
 	for i in _extra_tiles.size():
 		var t:=_extra_tiles[i];var c:=center+_extra_cells[i]

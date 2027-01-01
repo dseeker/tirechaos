@@ -37,6 +37,7 @@ uniform bool photoleaf_review = false;
 uniform bool rich_near_canopy = false;
 // Genuine CC0 original blade island mesh and exact source alpha/PBR maps.
 uniform bool actual_source_leaf_review = false;
+uniform bool base_source_turf_review = false;
 uniform bool short_pasture_species_review = false;
 uniform sampler2D short_species_color:source_color,filter_linear_mipmap_anisotropic;
 uniform sampler2D short_species_normal:hint_normal,filter_linear_mipmap_anisotropic;
@@ -72,6 +73,8 @@ varying float head;
 varying float shade;
 varying float hue;
 varying float actual_source_leaf_v;
+varying float base_source_turf_v;
+varying float base_source_mix_v;
 varying float short_source_species_v;
 varying float photo_understorey_v;
 
@@ -122,7 +125,10 @@ float terrain_height_exact(vec2 at) {
 }
 
 void vertex() {
+	bool base_source = base_source_turf_review && INSTANCE_CUSTOM.b > 0.5;
 	bool source_leaf = actual_source_leaf_review && INSTANCE_CUSTOM.g > 0.5 && INSTANCE_CUSTOM.g < 0.9;
+	base_source_turf_v = base_source ? 1.0 : 0.0;
+	base_source_mix_v = base_source ? 1.0 : 0.0;
 	actual_source_leaf_v = source_leaf ? 1.0 : 0.0;
 	bool photo_under = short_pasture_species_review && source_leaf && INSTANCE_CUSTOM.g < 0.60;
 	bool narrow_species02 = short_pasture_species_review && source_leaf && INSTANCE_CUSTOM.g >= 0.60 && INSTANCE_CUSTOM.g < 0.70;
@@ -140,7 +146,7 @@ void vertex() {
 	// The test is on the safe side: the root moves less than 1.5 m below, so it can only be farther than this.
 	float nearest_d = max(distance(root.xz, focus.xz) - 1.5, 0.0);
 	float keep_most = nearest_d <= near_distance ? 1.0 : pow(near_distance / nearest_d, 1.5);
-	bool extra_leaf = rich_near_canopy && INSTANCE_CUSTOM.g > 0.5;
+	bool extra_leaf = rich_near_canopy && INSTANCE_CUSTOM.g > 0.5 && !base_source;
 	if (extra_leaf) keep_most = photo_under ? 1.0-smoothstep(1.9,5.0,nearest_d) : 1.0 - smoothstep(3.2, 8.5, nearest_d);
 	if (INSTANCE_CUSTOM.x >= keep_most || (edge_radius <= 0.0 && nearest_d >= radius)) {
 		VERTEX = root; // all its corners in one point: nothing to draw
@@ -160,6 +166,10 @@ void vertex() {
 		}
 
 		float d = distance(root, focus);
+		// Near source keeps every actual original leaf. At the existing
+		// base LOD1->2 boundary thin/morph to the stock ribbon silhouette
+		// over real world distance; no duplicated active root geometry.
+		if (base_source) base_source_mix_v = 1.0 - smoothstep(7.5, 11.0, d);
 		float keep = d <= near_distance ? 1.0 : pow(near_distance / d, 1.5);
 		if (extra_leaf) keep = photo_under ? 1.0-smoothstep(1.9,5.0,d) : 1.0 - smoothstep(3.2, 8.5, d);
 		float alive = smoothstep(0.0, 0.2, 1.0 - INSTANCE_CUSTOM.x / (extra_leaf?max(keep,0.00001):keep)); // thin out without popping
@@ -227,7 +237,7 @@ void vertex() {
 		float curve = t * t;
 
 		// some blades are seed stalks: taller, stiffer, ending in a plume
-		head = extra_leaf ? 0.0 : step(hash(root.xz + 51.0), seed_heads);
+		head = (extra_leaf || base_source) ? 0.0 : step(hash(root.xz + 51.0), seed_heads);
 		h *= 1.0 + (head_shape == 3 ? 0.1 : 0.4) * head;
 		if (use_horizon && h > 0.0) {
 			// a blade whose highest possible tip is under the horizon of the ground nearer than it is behind a hill: collapse it
@@ -262,6 +272,7 @@ void vertex() {
 		// long blades arch over: the tip comes back down
 		float leaf_arch = extra_leaf ? 0.74 : mix(arch,0.66,botanical*(1.0-head));
 		v.y += h * (rise * (1.0 - 0.35 * b * t) - leaf_arch * (1.0 - 0.7 * head) * b * t * t * t) * (1.0 - 0.78 * flat_);
+		vec3 base_ribbon_v = v;
 		if (source_leaf) {
 			// Actual original curved leaf island, uniform metre scale. The
 			// same live wind and real solver trail deform this existing shape.
@@ -298,11 +309,16 @@ void vertex() {
 		float wide = max(hw, 0.4 * px * step(0.001, alive));
 		cover = hw / max(wide, 0.0001);
 		if (!source_leaf) v += side * (UV.x * 2.0 - 1.0) * wide;
+		else if (base_source) {
+			vec3 thin = base_ribbon_v + side * clamp(original_local.x / 0.085, -1.0, 1.0) * wide;
+			v = mix(thin, v, base_source_mix_v);
+		}
 		VERTEX = v;
 		NORMAL = normalize(vec3(0.0, 1.0, 0.0) + side * (UV.x - 0.5) * 0.8 + front * 0.35);
 		if (source_leaf) {
 			vec3 up = vec3(0.0,1.0,0.0);
-			NORMAL = normalize(side*original_normal.x+up*original_normal.y+front*original_normal.z);
+			vec3 original_world_normal = normalize(side*original_normal.x+up*original_normal.y+front*original_normal.z);
+			NORMAL = base_source ? normalize(mix(NORMAL,original_world_normal,base_source_mix_v)) : original_world_normal;
 			TANGENT = normalize(side*original_tangent.x+up*original_tangent.y+front*original_tangent.z);
 			BINORMAL = normalize(side*original_binormal.x+up*original_binormal.y+front*original_binormal.z);
 		}
@@ -365,6 +381,9 @@ void fragment() {
 		ROUGHNESS = 0.82;
 	}
 	if (actual_source_leaf_v > 0.5) {
+		vec3 base_fallback_albedo = ALBEDO;
+		float base_fallback_ao=AO;
+		float base_fallback_roughness=ROUGHNESS;
 		// Original full atlas UV0 and exact existing source texture policy.
 		// Cutout rather than transparent rectangle; retain actual leaf edge.
 		vec4 tex = short_source_species_v>0.5 ? texture(short_species_color, UV) : texture(photoleaf_atlas, UV);
@@ -384,6 +403,12 @@ void fragment() {
 			AO = mix(1.0,orm.r,photo_understorey_v>0.5 ? .24 : .40);
 			AO_LIGHT_AFFECT = photo_understorey_v>0.5 ? .32 : .45;
 			NORMAL_MAP_DEPTH = photo_understorey_v>0.5 ? .52 : .63;
+		}
+		if (base_source_turf_v>0.5) {
+			ALBEDO=mix(base_fallback_albedo,ALBEDO,base_source_mix_v);
+			AO=mix(base_fallback_ao,AO,base_source_mix_v);
+			ROUGHNESS=mix(base_fallback_roughness,ROUGHNESS,base_source_mix_v);
+			NORMAL_MAP_DEPTH*=base_source_mix_v;
 		}
 	}
 }

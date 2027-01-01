@@ -1,0 +1,186 @@
+{
+  "source": "Exact held derived Poly Haven grass_medium_01 source islands from actual_short_pasture_species.glb; original CC0 source UV0 and faces preserved",
+  "license": "CC0",
+  "upstream": "https://polyhaven.com/a/grass_medium_01",
+  "exact_input_sha256": "9a36f2ff8a1f67e3940f0bce6fe97a2bae7721b0e3c04f3163ea75fb5e4060ed",
+  "output_sha256": "a615a61ff797a63b0a11a4c46de4e4df175cac15ecdcc5bf9b5a46f4d62b18e0",
+  "output_bytes": 17556,
+  "variants": [
+    {
+      "variant": "ActualUnderstoreyPair_0",
+      "actual_source_triangles": 32,
+      "source_islands": [
+        {
+          "source_variant": "ActualNarrowLeaf_3",
+          "triangles": 22,
+          "vertex_count": 24,
+          "source_uv0_sha256": "0e1385677c61f6756387f8bfd71567724f5dcca29c16e430b5d34871f3075240",
+          "source_local_faces_sha256": "930f137ed091170e75197fa6f4650c1a20f41ee01cad0735696426fe5b528e0c",
+          "yaw_radians": 0.23,
+          "uniform_scale": 1,
+          "root_offset_template_units": [
+            -0.05,
+            0,
+            0.025
+          ]
+        },
+        {
+          "source_variant": "ActualNarrowLeaf_0",
+          "triangles": 10,
+          "vertex_count": 12,
+          "source_uv0_sha256": "2c58597dec321be47306cd6d4f3a0c189a754264ab54b9e6ef0d616ab7592923",
+          "source_local_faces_sha256": "c64eb095b0f2fc7b179dfe6dfadc04d6ef911fb201a69dee4870ff8299903efb",
+          "yaw_radians": 2.18,
+          "uniform_scale": 0.86,
+          "root_offset_template_units": [
+            0.06,
+            0,
+            -0.035
+          ]
+        }
+      ],
+      "generated_cross_cards": 0
+    },
+    {
+      "variant": "ActualUnderstoreyPair_1",
+      "actual_source_triangles": 34,
+      "source_islands": [
+        {
+          "source_variant": "ActualNarrowLeaf_3",
+          "triangles": 22,
+          "vertex_count": 24,
+          "source_uv0_sha256": "0e1385677c61f6756387f8bfd71567724f5dcca29c16e430b5d34871f3075240",
+          "source_local_faces_sha256": "930f137ed091170e75197fa6f4650c1a20f41ee01cad0735696426fe5b528e0c",
+          "yaw_radians": 0.44,
+          "uniform_scale": 1,
+          "root_offset_template_units": [
+            -0.05,
+            0,
+            0.025
+          ]
+        },
+        {
+          "source_variant": "ActualNarrowLeaf_1",
+          "triangles": 12,
+          "vertex_count": 14,
+          "source_uv0_sha256": "aa20865f14e06c5c6f222fc9eb0711332061f80eab400a3dfcc3781d9d9bf2eb",
+          "source_local_faces_sha256": "39334999962ca68a55b574d330c85f1f0ff05ffa13f99d8b0d8b81eaefccdedd",
+          "yaw_radians": 2.5500000000000003,
+          "uniform_scale": 0.885,
+          "root_offset_template_units": [
+            0.06,
+            0,
+            -0.035
+          ]
+        }
+      ],
+      "generated_cross_cards": 0
+    },
+    {
+      "variant": "ActualUnderstoreyPair_2",
+      "actual_source_triangles": 32,
+      "source_islands": [
+        {
+          "source_variant": "ActualNarrowLeaf_3",
+          "triangles": 22,
+          "vertex_count": 24,
+          "source_uv0_sha256": "0e1385677c61f6756387f8bfd71567724f5dcca29c16e430b5d34871f3075240",
+          "source_local_faces_sha256": "930f137ed091170e75197fa6f4650c1a20f41ee01cad0735696426fe5b528e0c",
+          "yaw_radians": 0.65,
+          "uniform_scale": 1,
+          "root_offset_template_units": [
+            -0.05,
+            0,
+            0.025
+          ]
+        },
+        {
+          "source_variant": "ActualNarrowLeaf_2",
+          "triangles": 10,
+          "vertex_count": 12,
+          "source_uv0_sha256": "2c58597dec321be47306cd6d4f3a0c189a754264ab54b9e6ef0d616ab7592923",
+          "source_local_faces_sha256": "c64eb095b0f2fc7b179dfe6dfadc04d6ef911fb201a69dee4870ff8299903efb",
+          "yaw_radians": 2.92,
+          "uniform_scale": 0.91,
+          "root_offset_template_units": [
+            0.06,
+            0,
+            -0.035
+          ]
+        }
+      ],
+      "generated_cross_cards": 0
+    },
+    {
+      "variant": "ActualUnderstoreyPair_3",
+      "actual_source_triangles": 34,
+      "source_islands": [
+        {
+          "source_variant": "ActualNarrowLeaf_1",
+          "triangles": 12,
+          "vertex_count": 14,
+          "source_uv0_sha256": "aa20865f14e06c5c6f222fc9eb0711332061f80eab400a3dfcc3781d9d9bf2eb",
+          "source_local_faces_sha256": "39334999962ca68a55b574d330c85f1f0ff05ffa13f99d8b0d8b81eaefccdedd",
+          "yaw_radians": 0.86,
+          "uniform_scale": 1,
+          "root_offset_template_units": [
+            -0.05,
+            0,
+            0.025
+          ]
+        },
+        {
+          "source_variant": "ActualNarrowLeaf_3",
+          "triangles": 22,
+          "vertex_count": 24,
+          "source_uv0_sha256": "0e1385677c61f6756387f8bfd71567724f5dcca29c16e430b5d34871f3075240",
+          "source_local_faces_sha256": "930f137ed091170e75197fa6f4650c1a20f41ee01cad0735696426fe5b528e0c",
+          "yaw_radians": 3.29,
+          "uniform_scale": 0.935,
+          "root_offset_template_units": [
+            0.06,
+            0,
+            -0.035
+          ]
+        }
+      ],
+      "generated_cross_cards": 0
+    },
+    {
+      "variant": "ActualUnderstoreyPair_4",
+      "actual_source_triangles": 32,
+      "source_islands": [
+        {
+          "source_variant": "ActualNarrowLeaf_2",
+          "triangles": 10,
+          "vertex_count": 12,
+          "source_uv0_sha256": "2c58597dec321be47306cd6d4f3a0c189a754264ab54b9e6ef0d616ab7592923",
+          "source_local_faces_sha256": "c64eb095b0f2fc7b179dfe6dfadc04d6ef911fb201a69dee4870ff8299903efb",
+          "yaw_radians": 1.07,
+          "uniform_scale": 1,
+          "root_offset_template_units": [
+            -0.05,
+            0,
+            0.025
+          ]
+        },
+        {
+          "source_variant": "ActualNarrowLeaf_3",
+          "triangles": 22,
+          "vertex_count": 24,
+          "source_uv0_sha256": "0e1385677c61f6756387f8bfd71567724f5dcca29c16e430b5d34871f3075240",
+          "source_local_faces_sha256": "930f137ed091170e75197fa6f4650c1a20f41ee01cad0735696426fe5b528e0c",
+          "yaw_radians": 3.66,
+          "uniform_scale": 0.96,
+          "root_offset_template_units": [
+            0.06,
+            0,
+            -0.035
+          ]
+        }
+      ],
+      "generated_cross_cards": 0
+    }
+  ],
+  "note": "Two intact original normalized source leaf islands per actual root; relative yaw, uniform scale, tiny root offsets and corresponding height UV2. No generated cross cards. Runtime actual root ranks, density, pressure and source masks unchanged."
+}

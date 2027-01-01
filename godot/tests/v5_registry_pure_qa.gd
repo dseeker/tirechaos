@@ -5,7 +5,7 @@ func _initialize()->void:call_deferred("run")
 func check(ok:bool,label:String)->void:
 	tests+=1;failed+=int(not ok);print(("PASS " if ok else "FAIL ")+label)
 func run()->void:
-	check(ExperimentalFeatures.definitions().size()==113,"exact 113 draft registry definitions")
+	check(ExperimentalFeatures.definitions().size()==114,"exact 114 draft registry definitions")
 	check(not ExperimentalFeatures.effective_requested(&"irish_carton_solver_queue_review",PackedStringArray(["--irish-carton-solver-queue-review"]),false),"actual carton source cannot bypass fixed-space owner")
 	check(ExperimentalFeatures.effective_requested(&"irish_carton_solver_queue_review",PackedStringArray(["--irish-carton-solver-queue-review","--impact-fixed-space-gate-review","--irish-starter-playfield","--first-career-impact-feedback"]),false),"actual carton source requires real fixed-space owner")
 	check(not ExperimentalFeatures.effective_requested(&"irish_carton_solver_queue_review",PackedStringArray(["--irish-carton-solver-queue-review","--impact-fixed-space-gate-review","--no-impact-fixed-space-gate-review"]),false),"explicit negative fixed-space blocks carton source")
@@ -119,6 +119,10 @@ func run()->void:
 	check(ExperimentalFeatures.effective_requested(&"irish_opening_fauna_habitat_review",opening_fauna_args,false),"opening fixed fauna source exact prerequisites")
 	for blocked in ["--no-irish-opening-fauna-habitat-review","--no-irish-meadow-living-fauna-review","--no-irish-living-meadow"]:
 		check(not ExperimentalFeatures.effective_requested(&"irish_opening_fauna_habitat_review",opening_fauna_args+PackedStringArray([blocked]),false),"opening fixed fauna explicit OFF "+blocked)
+	var original_base_turf_args:=actual_leaf_args+PackedStringArray(["--irish-opengrass-original-base-turf-review","--no-irish-opengrass-short-pasture-species-review"])
+	check(not ExperimentalFeatures.requested(&"irish_opengrass_original_base_turf_review",PackedStringArray([]),false) and ExperimentalFeatures.effective_requested(&"irish_opengrass_original_base_turf_review",original_base_turf_args,false),"original base source turf default OFF and no mixed short layer dependency")
+	for blocked in ["--no-irish-opengrass-original-base-turf-review","--no-irish-opengrass-actual-leaf-geometry-review","--no-irish-opengrass-rich-near-canopy-review","--no-irish-opengrass-photoleaf-review","--no-irish-opengrass-renderer"]:
+		check(not ExperimentalFeatures.effective_requested(&"irish_opengrass_original_base_turf_review",original_base_turf_args+PackedStringArray([blocked]),false),"original base turf explicit OFF "+blocked)
 	var short_species_args:=actual_leaf_args+PackedStringArray(["--irish-opengrass-short-pasture-species-review"])
 	check(ExperimentalFeatures.effective_requested(&"irish_opengrass_short_pasture_species_review",short_species_args,false),"actual mixed short pasture source exact dependencies")
 	for blocked in ["--no-irish-opengrass-short-pasture-species-review","--no-irish-opengrass-actual-leaf-geometry-review","--no-irish-opengrass-rich-near-canopy-review","--no-irish-opengrass-photoleaf-review","--no-irish-opengrass-art-calibration","--no-irish-opengrass-renderer","--no-irish-living-meadow"]:
