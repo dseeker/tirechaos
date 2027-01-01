@@ -1,0 +1,53 @@
+{
+  "source_sha256": "f20782cb9ad62b17aa2238290c4e28622d3cb1a03d3f48884443ca34b4477943",
+  "source_md5": "bc6b0a21091df49efba0003a43dc3a25",
+  "source_dimensions": [
+    2048,
+    1024
+  ],
+  "derived_sha256": "d1d7e1ce437b353835e00718d9e3321076cfd3a05ea0a217b644715d2c9978df",
+  "derived_bytes": 2334670,
+  "source_exact_rays": 787493,
+  "source_exact_upper_fraction": 0.751011848449707,
+  "source_nonphoto_continuation_rays": 1309659,
+  "visible_horizon_min_max_elev": [
+    2.197265625,
+    27.861328125
+  ],
+  "source_low_sky_horizon_linear_rgb": [
+    1.4375,
+    1.953125,
+    2.953125
+  ],
+  "source_lower_ground_linear_rgb": [
+    0.048828125,
+    0.0380859375,
+    0.032470703125
+  ],
+  "source_high_aerial_linear_rgb": [
+    0.671875,
+    0.9296875,
+    1.7734375
+  ],
+  "mask_edge_sha": "dbbece6af9dc20027562e8734ebbd487acf02e33f6e38afb4d0e474f25712519",
+  "exact_ray_sha": "4629d3275cacf5c77153c01dac6387196293420266de3da820c1104230cbb5a5",
+  "source_exact_difference_count": 0,
+  "conservative_invalid_positive_count": 0,
+  "old_exact_rays": 824464,
+  "old_exact_retained_count": 787493,
+  "blend_step_v3_max_p99": [
+    0.9131944444444445,
+    0.04085219478737995
+  ],
+  "blend_step_v4_max_p99": [
+    0.02971335173245554,
+    0.021982968068305797
+  ],
+  "diffuse_horizontal_integral_relative_v4_vs_v3": [
+    0.9908996333681062,
+    0.9946532149076688,
+    0.9986306932127219
+  ],
+  "two_dimensional_feather_texels": 48,
+  "angular_sampling_horizontal_cos18": 0.9510565162951535
+}

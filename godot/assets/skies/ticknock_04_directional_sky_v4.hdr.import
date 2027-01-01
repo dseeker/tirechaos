@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dc7a17n6vgk2w"
-path="res://.godot/imported/ticknock_04_directional_sky_v3.hdr-0f1103ee5881a88c0d3ced58ba4ca779.ctex"
+path="res://.godot/imported/ticknock_04_directional_sky_v4.hdr-789d7af33bc287b4bdbe9c396230d6db.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/skies/ticknock_04_directional_sky_v3.hdr"
-dest_files=["res://.godot/imported/ticknock_04_directional_sky_v3.hdr-0f1103ee5881a88c0d3ced58ba4ca779.ctex"]
+source_file="res://assets/skies/ticknock_04_directional_sky_v4.hdr"
+dest_files=["res://.godot/imported/ticknock_04_directional_sky_v4.hdr-789d7af33bc287b4bdbe9c396230d6db.ctex"]
 
 [params]
 

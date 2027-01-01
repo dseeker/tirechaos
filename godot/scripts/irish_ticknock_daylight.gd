@@ -4,9 +4,9 @@ extends RefCounted
 ## sky rays preserved where known clear; source terrain excluded.
 ## Relative HDR measurement is not absolute camera lux calibration.
 const ID=&"irish_ticknock_daylight_review"
-const PANORAMA="res://assets/skies/ticknock_04_directional_sky_v3.hdr"
+const PANORAMA="res://assets/skies/ticknock_04_directional_sky_v4.hdr"
 const SOURCE_SHA="f20782cb9ad62b17aa2238290c4e28622d3cb1a03d3f48884443ca34b4477943"
-const DERIVED_SHA="1643f9210f82c5910dcab0de7f3f4a066995736f21c54c4657e216e87fad79e1"
+const DERIVED_SHA="d1d7e1ce437b353835e00718d9e3321076cfd3a05ea0a217b644715d2c9978df"
 const AZIMUTH_DEG:=232.61561260992204
 const ELEVATION_DEG:=39.49671699736002
 const DIRECT_LUX:=5500.
