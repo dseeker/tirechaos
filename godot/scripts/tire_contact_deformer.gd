@@ -30,6 +30,9 @@ var last_trace_contacts:=false
 var last_trace_time:=-99.0
 var update_count:=0
 var registration:=Vector3.ZERO
+# Optional canonical visual input order only. Original Jolt/raw telemetry is
+# never sorted or modified; no simulation or scoring state is written here.
+var deterministic_manifold_order:=false
 
 class Patch:
 	var local_normal:=Vector3.DOWN # outward from center, points to contact plane
@@ -68,6 +71,29 @@ static func impulse_squash(dv:float) -> float:
 	if dv<10.0: return lerpf(0.145,0.285,smoothstep(5.0,10.0,dv))
 	return lerpf(0.285,MAX_SQUASH,smoothstep(10.0,16.0,dv))
 
+static func _visual_contact_before(a:Dictionary,b:Dictionary)->bool:
+	# Full finite actual semantic key, no object IDs, quantization or
+	# synthetic contacts. Equal full keys yield identical arithmetic.
+	var aj:float=a.impulse;var bj:float=b.impulse
+	if aj!=bj:return aj>bj
+	var an:Vector3=a.normal;var bn:Vector3=b.normal
+	if an.x!=bn.x:return an.x<bn.x
+	if an.y!=bn.y:return an.y<bn.y
+	if an.z!=bn.z:return an.z<bn.z
+	var ap:Vector3=a.point;var bp:Vector3=b.point
+	if ap.x!=bp.x:return ap.x<bp.x
+	if ap.y!=bp.y:return ap.y<bp.y
+	return ap.z<bp.z
+static func visual_contact_order(contacts:Array[Dictionary])->Array[Dictionary]:
+	var finite:Array[Dictionary]=[]
+	# Exact inherited visual seam filter; leave invalid records untouched in
+	# the original array and keep the original contact_count receipt.
+	for item in contacts:
+		var j:float=item.impulse;var n:Vector3=item.normal;var p:Vector3=item.point
+		if is_finite(j) and n.is_finite() and p.is_finite() and j>0.00001 and n.length_squared()>=.5:finite.append(item)
+	finite.sort_custom(_visual_contact_before)
+	return finite
+
 func advance(transform:Transform3D, contacts:Array[Dictionary], mass:float, gravity:float, dt:float) -> void:
 	update_count+=1
 	contact_count=contacts.size()
@@ -75,7 +101,8 @@ func advance(transform:Transform3D, contacts:Array[Dictionary], mass:float, grav
 	max_delta_v=0.0
 	var groups: Array[Dictionary]=[]
 	var inv:=transform.basis.inverse()
-	for item in contacts:
+	var visual_contacts:Array[Dictionary]=visual_contact_order(contacts) if deterministic_manifold_order else contacts
+	for item in visual_contacts:
 		var j:float=item.impulse
 		var normal:Vector3=item.normal
 		var point:Vector3=item.point
