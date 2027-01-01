@@ -18,6 +18,8 @@ var broad_landforms_active:=false
 var broad_landforms_field:=BROAD_LANDFORMS.new()
 const NEAR_LANDFORMS=preload("res://scripts/irish_near_meadow_landforms.gd")
 var near_landforms_active:=false
+const EARLY_DISTRICT=preload("res://scripts/irish_early_meadow_district.gd")
+var early_district_active:=false
 const TRIBUTARY=preload("res://scripts/irish_meadow_tributary.gd")
 const BANK_LANDFORMS=preload("res://scripts/irish_meadow_bank_landforms.gd")
 var bank_landforms_active:=false
@@ -46,6 +48,7 @@ func configure(_index:int=0)->void:
 	lower_brook_active=pool_riffle_active and opw_field_relief_active and MEADOWS.lower_brook_allowed()
 	glacial_meadow_active=opw_field_relief_active and GLACIAL.allowed()
 	near_landforms_active=starter_relief_active and opw_field_relief_active and NEAR_LANDFORMS.allowed()
+	early_district_active=starter_relief_active and opw_field_relief_active and EARLY_DISTRICT.allowed()
 	tributary_active=lower_brook_active and TRIBUTARY.allowed()
 	bank_landforms_active=lower_brook_active and BANK_LANDFORMS.allowed()
 	broad_landforms_field=BROAD_LANDFORMS.new()
@@ -122,6 +125,7 @@ func _dry_height(x:float,z:float)->float:
 		if opw_field_relief_active:original+=opw_field_relief.correction(x,z,authored_rolling,lower_brook_active)
 		if glacial_meadow_active:original+=GLACIAL.correction(x,z,opw_field_relief,lower_brook_active)
 		if near_landforms_active:original+=NEAR_LANDFORMS.correction(x,z,opw_field_relief,lower_brook_active)
+		if early_district_active:original+=EARLY_DISTRICT.correction(x,z,opw_field_relief,lower_brook_active,authored_rolling)
 		if broad_landforms_active:original+=broad_landforms_field.correction(x,z,lower_brook_active,tributary_active)
 	return original
 func height(x:float,z:float)->float:
