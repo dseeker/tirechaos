@@ -15,6 +15,7 @@ var dingle_layered_apron_field:=DINGLE_LAYERED.new()
 const GLACIAL=preload("res://scripts/irish_glacial_meadow_relief.gd")
 const BROAD_LANDFORMS=preload("res://scripts/irish_broad_meadow_landforms.gd")
 var broad_landforms_active:=false
+var broad_saddles_active:=false
 var broad_landforms_field:=BROAD_LANDFORMS.new()
 const NEAR_LANDFORMS=preload("res://scripts/irish_near_meadow_landforms.gd")
 var near_landforms_active:=false
@@ -53,7 +54,9 @@ func configure(_index:int=0)->void:
 	tributary_active=lower_brook_active and TRIBUTARY.allowed()
 	bank_landforms_active=lower_brook_active and BANK_LANDFORMS.allowed()
 	broad_landforms_field=BROAD_LANDFORMS.new()
-	broad_landforms_active=starter_relief_active and opw_field_relief_active and BROAD_LANDFORMS.allowed() and broad_landforms_field.prepare()
+	var saddles_requested:=BROAD_LANDFORMS.saddles_allowed()
+	broad_landforms_active=starter_relief_active and opw_field_relief_active and BROAD_LANDFORMS.allowed() and broad_landforms_field.prepare(saddles_requested)
+	broad_saddles_active=broad_landforms_active and saddles_requested
 	meadow_pond_sites.clear()
 	minimum=Vector2(-160,-480)
 	maximum=Vector2(1280,480)
@@ -119,15 +122,23 @@ func _dry_height(x:float,z:float)->float:
 	if rolling_meadows_active:
 		var authored_rolling:=MEADOWS.rolling(x,z,lower_brook_active)
 		var rolling:=authored_rolling
+		var periodic_weight:=1.
 		if far_geomorph_active:
 			var blend:=FAR_GEOM.weight(x,z)
-			if blend>0.:rolling=lerpf(rolling,far_geomorph_field.sample(x,z),blend)
+			if blend>0.:
+				rolling=lerpf(rolling,far_geomorph_field.sample(x,z),blend)
+				periodic_weight=1.-blend
 		original+=rolling
 		if opw_field_relief_active:original+=opw_field_relief.correction(x,z,authored_rolling,lower_brook_active)
 		if glacial_meadow_active:original+=GLACIAL.correction(x,z,opw_field_relief,lower_brook_active)
 		if near_landforms_active:original+=NEAR_LANDFORMS.correction(x,z,opw_field_relief,lower_brook_active)
 		if early_district_active:original+=EARLY_DISTRICT.correction(x,z,opw_field_relief,lower_brook_active,authored_rolling)
-		if broad_landforms_active:original+=broad_landforms_field.correction(x,z,lower_brook_active,tributary_active)
+		if broad_landforms_active:
+			if broad_saddles_active and x>160. and x<420.:
+				var native_weight:=opw_field_relief.replacement_weight(x,z,lower_brook_active) if opw_field_relief_active else 0.
+				var remaining_periodic:=authored_rolling*maxf(0.,periodic_weight-native_weight)
+				original+=broad_landforms_field.correction_saddles(x,z,lower_brook_active,tributary_active,remaining_periodic)
+			else:original+=broad_landforms_field.correction(x,z,lower_brook_active,tributary_active)
 	return original
 func height(x:float,z:float)->float:
 	var result:=_dry_height(x,z)
