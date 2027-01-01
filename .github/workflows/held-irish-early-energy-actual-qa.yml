@@ -1,0 +1,199 @@
+name: Held Irish actual early pasture energy route proof
+on:
+  push:
+    branches:
+      - godot/future-irish-early-energy-actual-20270101
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: held-irish-early-energy-actual
+  cancel-in-progress: false
+env:
+  SOURCE: e780e3010e1608c7e4b5dd40c4409f895e09d617
+  SOURCE_TREE: 396e191c922c3f368dc711ebac69e34f64fc09bd
+  QA_SOURCE: 9d74164034a1bac7e23dbfb645d319b7de912e96
+  QA_TREE: 5f540be23d31340cb772d636e6aa22c477857559
+  QA_WORKFLOW: .github/workflows/held-irish-early-energy-actual-qa.yml
+jobs:
+  actual:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-early-energy-actual-20270101'
+    name: ${{ matrix.job }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {job: first-0, kind: first, heading: 0}
+          - {job: extended-0, kind: extended, heading: 0}
+          - {job: extended-m25, kind: extended, heading: -25}
+          - {job: extended-p25, kind: extended, heading: 25}
+    env:
+      JOB: ${{ matrix.job }}
+      KIND: ${{ matrix.kind }}
+      HEADING: ${{ matrix.heading }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 42
+    steps:
+      - name: Initialize held raw identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-early-energy-actual-$GITHUB_RUN_ID-$JOB";META="$RAW/meta/$JOB";mkdir -p "$META"
+          echo "RAW=$RAW" >> "$GITHUB_ENV";echo "META=$META" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\narm=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$JOB" > "$META/identity.txt"
+          printf 'Held early source energy V3 versus prior V2; V2 actual default turn6.592 RED, original extended trace phase join RED. No publication deployment or gate relaxation. Native visual proof separate.\n' > "$META/known-hold.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Immutable exact source and QA-only additions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-early-energy-actual-20270101
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$META/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_early_energy_extended_ticks_qa.gd godot/tools/verify_irish_early_energy_actual.py godot/docs/IRISH-EARLY-ENERGY-ACTUAL-FLAGS.txt | sort) <(sort "$META/overlay.txt")
+          test "$(git hash-object godot/tests/irish_early_energy_extended_ticks_qa.gd)" = 8beacbc0f6f2c4bf89d067ffc3c04b71ad735a58
+          test "$(git hash-object godot/tools/verify_irish_early_energy_actual.py)" = 0195384481c3ac878fb1ad433b62307aaa798a9e
+          test "$(git hash-object godot/docs/IRISH-EARLY-ENERGY-ACTUAL-FLAGS.txt)" = 2c89c5604f04d8938d660e16e43cac548f7e16c2
+          test "$(git hash-object godot/scripts/irish_early_meadow_district.gd)" = 8fbb8335f6773af946256eb6a189a57e055b3aa5
+          test "$(git hash-object godot/scripts/irish_regional_terrain.gd)" = e87a0980562f9051774894f1d6a2fb5e2dba9875
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = fa0e7c8321c653f1147f50c638f2a212dcbaddb1
+          test "$(git hash-object godot/tests/irish_early_meadow_energy_profile_qa.gd)" = f925feb39ebbd707f0a4e8b7edcdfc820547ba52
+          test "$(git hash-object godot/tests/irish_first_run_route_qa.gd)" = 6889d73730a1d5ce7a5554ee03532fa5c3e263bc
+          test "$(git hash-object godot/tools/verify_irish_first_run.py)" = fec31d725c75d210b8b44130f77400fcc44b61d1
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          printf '%s  %s\n' 4f75a51c649892d0af3bc2babab4c868cb7ecebb1938981a119e38ac7589eff2 godot/docs/IRISH-EARLY-ENERGY-ACTUAL-FLAGS.txt | sha256sum -c -
+          test "$(wc -l < godot/docs/IRISH-EARLY-ENERGY-ACTUAL-FLAGS.txt)" = 76
+          grep -Fx -- --irish-broad-meadow-landforms godot/docs/IRISH-EARLY-ENERGY-ACTUAL-FLAGS.txt
+          grep -Fx -- --no-irish-near-meadow-landforms godot/docs/IRISH-EARLY-ENERGY-ACTUAL-FLAGS.txt
+          grep -Fx -- --irish-early-meadow-district godot/docs/IRISH-EARLY-ENERGY-ACTUAL-FLAGS.txt
+          ! grep -Fx -- --irish-early-meadow-energy-review godot/docs/IRISH-EARLY-ENERGY-ACTUAL-FLAGS.txt
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned engine installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$META/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$META/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$META/godot-version.txt"
+      - name: Exact full Godot source import and QA parsers
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 480 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$META/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$META/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$META/import.log"
+          for script in irish_early_energy_extended_ticks_qa irish_early_meadow_energy_profile_qa irish_first_run_route_qa;do
+            if timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://tests/$script.gd" > "$META/$script-parser.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$META/$script-parser.exit";test "$rc" = 0
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$META/$script-parser.log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_early_energy_actual.py godot/tools/verify_irish_first_run.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual original default career and three exact-tick extended source routes
+        if: matrix.kind == 'first' || matrix.kind == 'extended'
+        timeout-minutes: 28
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t common < godot/docs/IRISH-EARLY-ENERGY-ACTUAL-FLAGS.txt
+          bad=0
+          for arm in positive negative;do
+            flags=("${common[@]}" --irish-early-meadow-energy-review)
+            if [[ "$arm" == negative ]];then flags+=(--no-irish-early-meadow-energy-review);fi
+            P="$RUNNER_TEMP/held-early-$JOB-$arm";O="$RAW/$KIND/$arm/h$HEADING";mkdir -p "$O" "$P/data" "$P/config" "$P/cache"
+            printf '%s\n' "${flags[@]}" > "$O/flags.txt"
+            script=irish_first_run_route_qa; extra=()
+            if [[ "$KIND" == extended ]];then script=irish_early_energy_extended_ticks_qa;extra=(--broad-arm="$arm" --source-sha="$SOURCE" --early-output="$O");fi
+            if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 720 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script "res://tests/$script.gd" -- "${flags[@]}" --first-run-heading="$HEADING" --trace="$O/trace.jsonl" --trace-stride=12 "${extra[@]}" > "$O/run.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$O/exit";if [[ "$rc" != 0 ]];then bad=1;fi
+            if grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$O/run.log";then bad=1;fi
+          done
+          test -z "$(git diff --name-only HEAD)"
+          exit "$bad"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-early-energy-actual-${{ matrix.job }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  aggregate:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-early-energy-actual-20270101'
+    needs: actual
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact source and verifier only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tools/verify_irish_early_energy_actual.py)" = 0195384481c3ac878fb1ad433b62307aaa798a9e
+          test "$(git hash-object godot/tools/verify_irish_first_run.py)" = fec31d725c75d210b8b44130f77400fcc44b61d1
+          mkdir -p "$RUNNER_TEMP/early-aggregate/raw" "$RUNNER_TEMP/early-aggregate/report"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: held-early-energy-actual-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/early-aggregate/raw
+      - name: Independent actual physical absolute-tick and terminal source evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/early-aggregate/raw";REPORT="$RUNNER_TEMP/early-aggregate/report";bad=0
+          count="$(find "$RAW/meta" -name identity.txt | wc -l)"
+          printf 'actual_jobs=%s\nsource=%s\ntree=%s\nhead=%s\nrun=%s\n' "$count" "$SOURCE" "$SOURCE_TREE" "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$REPORT/identity.txt"
+          if [[ "$count" != 4 ]];then bad=1;fi
+          while IFS= read -r -d '' f;do grep -Fx "source=$SOURCE" "$f" && grep -Fx "tree=$SOURCE_TREE" "$f" && grep -Fx "head=$GITHUB_SHA" "$f" && grep -Fx "run=$GITHUB_RUN_ID" "$f" || bad=1;done < <(find "$RAW/meta" -name identity.txt -print0)
+          if python3 - "$RAW" "$REPORT" <<'PY'
+          import json, pathlib, sys
+          sys.path.insert(0,"godot/tools")
+          from verify_irish_first_run import read_arm
+          p=pathlib.Path(sys.argv[1]);report=pathlib.Path(sys.argv[2]);out={}
+          for arm in ("positive","negative"):
+              r=read_arm(p/"first"/arm,0)
+              gates={"default_first_contact_by_2_5s":bool(r["physical_hit_times_s"]) and r["physical_hit_times_s"][0]<=2.5,"default_two_hits":len(r["physical_hit_ids"])>=2,"default_heading_ge_8":r["max_heading_change_deg"]>=8,"default_real_motion":r["duration_solver_s"]==10 and r["speed_span_mps"]>=2 and r["max_sample_speed_change_mps"]>=.75,"default_real_cinematic":bool(r["first_cinematic"]) and r["first_cinematic"]["actual_cue"] and r["first_cinematic"]["actual_same_tick_material_fx"] and r["first_cinematic"]["paired_samples"]>=3 and r["first_cinematic"]["camera_span_m"]>=.5 and r["first_cinematic"]["completed_return"]}
+              out[arm]={"actual":r,"gates":gates,"pass":all(gates.values())}
+          (report/"default-proof.json").write_text(json.dumps(out,indent=2)+"\n")
+          # V2 negative is intentionally known RED for heading. Preserve and report.
+          sys.exit(0 if out["positive"]["pass"] else 1)
+          PY
+          then rc=0;else rc=$?;fi
+          echo "$rc" > "$REPORT/default-strict.exit";if [[ "$rc" != 0 ]];then bad=1;fi
+          if python3 godot/tools/verify_irish_early_energy_actual.py "$RAW" --source-sha="$SOURCE" --output="$REPORT/early-strict.json" > "$REPORT/strict.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$REPORT/strict.exit";if [[ "$rc" != 0 ]];then bad=1;fi
+          (cd "$RAW";find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$REPORT/raw.sha256"
+          printf 'editorial_pass=false\nnative_not_run=true\nno_main_or_deploy=true\nindependent_other_release_gates_unwaived=true\n' > "$REPORT/release-hold.txt"
+          exit "$bad"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-early-energy-actual-aggregate-report
+          path: ${{ runner.temp }}/early-aggregate/report
+          if-no-files-found: error
+          retention-days: 10
