@@ -44,6 +44,7 @@ var source_ok:=false
 var pasture:RefCounted
 var mosaic:Node3D
 var grass_renderer:IrishOpenGrassAdapter
+var opening_fauna:IrishOpeningFaunaHabitat
 
 static func allowed(land:Node3D)->bool:
 	return ExperimentalFeatures.runtime_requested(ID) and ExperimentalFeatures.unavailable_reason(ID).is_empty() and land.biome==0 and land.regional_profile is IrishRegionalTerrain and not land.regional_profile is IrishMappedTerrain
@@ -80,6 +81,10 @@ func configure(owner:Node3D,land:Node3D,low_budget:bool)->bool:
 		else:remove_child(candidate);candidate.free()
 	source_ok=true
 	_sync(Vector2(-12.0,0.0),true)
+	if ExperimentalFeatures.runtime_requested(&"irish_opening_fauna_habitat_review"):
+		var windows:=IrishOpeningFaunaHabitat.new();windows.name="IrishOpeningFaunaHabitat";add_child(windows)
+		if windows.configure(self,world):opening_fauna=windows
+		else:remove_child(windows);windows.free()
 	return true
 
 func _catalog(path:String,id:String,wanted:Array,role:int)->bool:
@@ -415,6 +420,7 @@ func _sync_scenic_birds(center:Vector2)->void:
 func step(dt:float,tire:Vector3,motion:float)->void:
 	if not source_ok:return
 	clock+=dt;sync_clock+=dt
+	if is_instance_valid(opening_fauna):opening_fauna.step(clock,dt)
 	if is_instance_valid(grass_renderer):grass_renderer.step(dt,tire,motion)
 	if is_instance_valid(pasture):pasture.step(dt,tire,motion)
 	if is_instance_valid(mosaic):mosaic.step(dt,tire,motion)
@@ -441,5 +447,5 @@ func snapshot()->Dictionary:
 			var k:String=KINDS[int(models[row.id].role)]
 			kinds[k]=int(kinds.get(k,0))+1
 			if row.bank:wet+=1
-	return {"source_ok":source_ok,"open_grass":grass_renderer.snapshot() if is_instance_valid(grass_renderer) else {},"lush_pasture":is_instance_valid(pasture),"solver_tread":pasture.solver_tread_snapshot() if is_instance_valid(pasture) else {},"pasture_detail":pasture.detail_snapshot() if is_instance_valid(pasture) else {},"mosaic":mosaic.snapshot() if is_instance_valid(mosaic) else {},"live_cells":live.size(),"plants":live_count,"triangles":live_triangles,"kinds":kinds,"shore_plants":wet,"peak_plants":peak_count,"peak_triangles":peak_triangles,"roots_built":roots_built,"butterflies":live_butterflies,"wing_span_m":[.054,.04698],"peak_butterflies":peak_butterflies,"scenic_birds":birds.size(),"living_fauna_review":richer_fauna,"scenic_fixed_flock_count":scenic_flocks.size(),"physical_birds":world.birds.size(),"world_wildlife":world.wildlife.size(),"physics_or_score_writes":0}
+	return {"source_ok":source_ok,"open_grass":grass_renderer.snapshot() if is_instance_valid(grass_renderer) else {},"lush_pasture":is_instance_valid(pasture),"solver_tread":pasture.solver_tread_snapshot() if is_instance_valid(pasture) else {},"pasture_detail":pasture.detail_snapshot() if is_instance_valid(pasture) else {},"mosaic":mosaic.snapshot() if is_instance_valid(mosaic) else {},"live_cells":live.size(),"plants":live_count,"triangles":live_triangles,"kinds":kinds,"shore_plants":wet,"peak_plants":peak_count,"peak_triangles":peak_triangles,"roots_built":roots_built,"butterflies":live_butterflies,"wing_span_m":[.054,.04698],"peak_butterflies":peak_butterflies,"scenic_birds":birds.size(),"living_fauna_review":richer_fauna,"opening_fauna":opening_fauna.snapshot() if is_instance_valid(opening_fauna) else {},"scenic_fixed_flock_count":scenic_flocks.size(),"physical_birds":world.birds.size(),"world_wildlife":world.wildlife.size(),"physics_or_score_writes":0}
 
