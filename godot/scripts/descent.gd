@@ -8,6 +8,7 @@ var exploration_seat:=Vector3.ZERO
 var exploration_run_origin:=Vector2.ZERO
 const CareerRuntimeProfile=preload("res://scripts/career_runtime.gd")
 const CareerLaunch=preload("res://scripts/career_launch_profile.gd")
+const NavigationClarity=preload("res://scripts/career_navigation_clarity.gd")
 const CareerImpact=preload("res://scripts/career_impact_profile.gd")
 var terrain_fx:TireTerrainFX
 var last_career_prop_impact:Dictionary={}
@@ -2230,9 +2231,9 @@ func _play_replay(delta: float) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if exploration_mode and is_instance_valid(exploration_panel):
 		if exploration_panel.visible:
-			if e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ESCAPE,KEY_F7]:exploration_panel.close()
+			if e is InputEventKey and e.pressed and not e.echo and (e.keycode==KEY_ESCAPE or (e.keycode==KEY_G if NavigationClarity.enabled_for(self) else e.keycode==KEY_F7)):exploration_panel.close()
 			get_viewport().set_input_as_handled();return
-		if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_F7:
+		if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_F7 and not NavigationClarity.enabled_for(self):
 			exploration_panel.open();get_viewport().set_input_as_handled();return
 	if next_gen_career and is_instance_valid(career_panel) and career_panel.visible:
 		if e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_G,KEY_F8,KEY_ESCAPE]: career_panel.hide()
@@ -2563,6 +2564,10 @@ func _hud() -> void:
 	modes_button.text="MODES"
 	modes_button.custom_minimum_size=Vector2(72,42)
 	modes_button.pressed.connect(_toggle_modes)
+	if NavigationClarity.enabled_for(self):
+		modes_button.name="CareerModesButton"
+		modes_button.tooltip_text="Open Main Menu / choose game mode (F8)"
+		garage_button.tooltip_text="Open Exploration Map (G)" if exploration_mode else "Open Career Garage (G)"
 	line.add_child(modes_button)
 	power_slider=_slider(line,"LAUNCH POWER",2,14,speed)
 	power_readout=power_slider.get_parent().get_child(0)
@@ -2616,6 +2621,12 @@ func _hud() -> void:
 	controls=_label("DRAG / RELEASE   ·   SPACE Launch / Continue   ·   C Camera   ·   P Pause / Hold Result   ·   R RESET STAGE/SCORE   ·   F8 Garage   ·   V Replay   ·   M Sound   ·   F12 Settings" if next_gen_career else "DRAG / RELEASE   ·   SPACE Launch / Continue   ·   C Camera   ·   P Pause   ·   R Restart   ·   F1–F6 Practice   ·   F8 Modes   ·   F9 Campaign   ·   V Replay   ·   G Garage   ·   M Sound   ·   F10 Tutorial   ·   F12 Settings",13,Color("#cddbe7"))
 	if exploration_mode:controls.text="DRAG / RELEASE  ·  SPACE Release / Continue  ·  F7 Explore Map  ·  C Camera  ·  P Pause  ·  V Replay  ·  F12 Settings  ·  NO CAREER RECORDS"
 	if HUDMotionReview.active():controls.add_theme_constant_override("outline_size",2)
+	if NavigationClarity.enabled_for(self):
+		controls.text=NavigationClarity.short_help(exploration_mode)
+		controls.tooltip_text=NavigationClarity.full_help(exploration_mode)
+		controls.add_theme_font_size_override("font_size",15)
+		controls.add_theme_constant_override("outline_size",2)
+		launch_button.tooltip_text=NavigationClarity.full_help(exploration_mode)
 	col.add_child(controls)
 	if is_instance_valid(career_launch_instrument):
 		career_launch_original_help=controls.text
@@ -2726,6 +2737,10 @@ func _toggle_garage()->void:
 	else: garage_panel.toggle()
 
 func _toggle_modes()->void:
+	if NavigationClarity.enabled_for(self):
+		var nav:=get_node_or_null("/root/ModeNavigation")
+		if is_instance_valid(nav):nav.open_modes();return
+		mode_hub.toggle();return
 	if next_gen_career:
 		if state=="READY" or state=="RESULTS":
 			_cancel_auto_return("garage")
@@ -2884,7 +2899,7 @@ PATH  %dm   /   TOP  %d km/h"%[heading_text,roundi(tire.angular_velocity.length(
 	launch_button.disabled=state!="READY"
 	tire_menu.disabled=state!="READY" or (next_gen_career and career.stage_choice>=0)
 	garage_button.disabled=state!="READY"
-	if exploration_mode:garage_button.text="MAP [F7]"
+	if exploration_mode:garage_button.text="MAP [G]" if NavigationClarity.enabled_for(self) else "MAP [F7]"
 	if is_instance_valid(powerup_menu):
 		var sign_key:=str(campaign_powerups.stock)+":"+str(campaign_powerups.selected)+":"+state
 		if sign_key!=power_signature:
@@ -2965,8 +2980,8 @@ func _sync_career_launch_instrument()->void:
 			launch_button.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 			launch_controls.grow_vertical=Control.GROW_DIRECTION_BEGIN
 			launch_controls.offset_top=-254.
-			controls.text=career_launch_original_help if exploration_mode else "DRAG / RELEASE  ·  SPACE Launch  ·  T Timing  ·  C Camera  ·  P Pause  ·  R Reset stage/score  ·  F8 Garage  ·  V Replay  ·  M Audio  ·  F12 Settings"
-			controls.tooltip_text=career_launch_original_help
+			controls.text=NavigationClarity.short_help(exploration_mode,true) if NavigationClarity.enabled_for(self) else (career_launch_original_help if exploration_mode else "DRAG / RELEASE  ·  SPACE Launch  ·  T Timing  ·  C Camera  ·  P Pause  ·  R Reset stage/score  ·  F8 Garage  ·  V Replay  ·  M Audio  ·  F12 Settings")
+			controls.tooltip_text=NavigationClarity.full_help(exploration_mode) if NavigationClarity.enabled_for(self) else career_launch_original_help
 			controls.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 			career_launch_instrument.show()
 		else:

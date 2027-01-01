@@ -229,9 +229,10 @@ func _compact_short(on:bool)->void:
 	if on:
 		layout_column.add_theme_constant_override("separation",2)
 		layout_help.add_theme_font_size_override("font_size",12)
-		layout_help.text="SPACE Release · F7 Map · C Cam · P Pause · V Replay · F12 Settings · NO RECORDS" if wide_help_text.contains("NO CAREER RECORDS") else "SPACE Launch · T Timing · C Cam · P Pause · R Reset · F8 Garage · V Replay · M Audio · F12 Settings"
-		layout_help.tooltip_text=wide_help_text
-		power.tooltip_text=wide_power_tooltip+"\n"+wide_help_text
+		var exploring:=wide_help_text.contains("NO CAREER RECORDS")
+		layout_help.text=CareerNavigationClarity.compact_help(exploring) if CareerNavigationClarity.enabled() else ("SPACE Release · F7 Map · C Cam · P Pause · V Replay · F12 Settings · NO RECORDS" if exploring else "SPACE Launch · T Timing · C Cam · P Pause · R Reset · F8 Garage · V Replay · M Audio · F12 Settings")
+		layout_help.tooltip_text=CareerNavigationClarity.full_help(exploring) if CareerNavigationClarity.enabled() else wide_help_text
+		power.tooltip_text=wide_power_tooltip+"\n"+layout_help.tooltip_text
 	else:
 		_restore_column_spacing()
 		_restore_help_font()

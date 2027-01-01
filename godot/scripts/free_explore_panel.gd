@@ -39,7 +39,8 @@ const MINT=Color("#a6dac2")
 static func attach(owner:Node3D)->FreeExplorePanel:
 	var layer:=CanvasLayer.new();layer.layer=88;owner.add_child(layer)
 	var panel:=FreeExplorePanel.new();panel.game=owner;layer.add_child(panel);panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	panel.toolbar=panel.button("EXPLORE MAP  [F7]",true);layer.add_child(panel.toolbar)
+	panel.toolbar=panel.button("EXPLORE MAP  [G]" if CareerNavigationClarity.enabled_for(owner) else "EXPLORE MAP  [F7]",true);layer.add_child(panel.toolbar)
+	if CareerNavigationClarity.enabled_for(owner):panel.toolbar.tooltip_text="Open Exploration Map (G); F7 saves a local GPU capture."
 	panel.toolbar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	panel.toolbar.offset_left=-105;panel.toolbar.offset_right=105;panel.toolbar.offset_top=166;panel.toolbar.offset_bottom=208
 	panel.toolbar.pressed.connect(panel.open)
