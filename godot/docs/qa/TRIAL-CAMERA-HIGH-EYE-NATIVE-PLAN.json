@@ -1,0 +1,71 @@
+{
+  "runtime_source": "fd6bf5a57f6ba726364e54700f13fed7c7cae2b1",
+  "report_parent": "1e235d7d80d9b108803234c09b5ccd281727985e",
+  "scope": "Dormant QA-only actual six-arm ordinary full native Bowling/Curling with separate source-only candidate; no host or actual execution.",
+  "camera_kind": "high-eye",
+  "source_profiles": {
+    "stock": [
+      "--skate-handheld-review",
+      "--skate-standoff-review",
+      "--skate-intimate-mount-review"
+    ],
+    "negative": [
+      "--skate-handheld-review",
+      "--skate-standoff-review",
+      "--skate-intimate-mount-review",
+      "--skate-high-eye-feed-review",
+      "--no-skate-high-eye-feed-review"
+    ],
+    "positive": [
+      "--skate-handheld-review",
+      "--skate-standoff-review",
+      "--skate-intimate-mount-review",
+      "--skate-high-eye-feed-review"
+    ]
+  },
+  "native_args": {
+    "modes": [
+      "tire_bowling",
+      "tire_curling"
+    ],
+    "fixed_fps": 120,
+    "actual_resolution": [
+      1280,
+      720
+    ],
+    "required": [
+      "--trial-camera-kind=high-eye",
+      "--trial-camera-arm=<stock|negative|positive>",
+      "--capture-source-sha=fd6bf5a57f6ba726364e54700f13fed7c7cae2b1",
+      "--capture-dir=<fresh output>",
+      "--trace=<fresh output/trace.jsonl>",
+      "--trace-stride=1"
+    ],
+    "fresh_isolated_data": true
+  },
+  "actual_controls": "Ordinary actual native TireTrials keyboard W from visible launch power min to legal Bowling12m/s or Curling6.5m/s, actual SPACE release, complete genuine natural RESULT (not duration forced), comfort at108/132, true manual camera C formation/chase/Skate and L OFF/ON before t228, R reset. Source original prior calibrated native routes 660/761 actual rows; no artificial wait. Native original READY, initial t20, rolling48/96, comfort120, restored144, natural RESULT/reset full raster, source exact SHA and actual original manifest.",
+  "gates": "Actual full game physical bodies/transform/velocity/spin/sleep, score/ledger, full source raw trace and fragment arrival order exact stock/negative and positive (camera pose/rig/source geometry separate), FOV/clip/projection/HUD exact, first155 actual default rolling camera frames full projected physical cylinder, external actual physical/cosmetic lip sample LOS, independent camera sphere and original step bound, no emergency cuts, actual support footprint. Full actual rolling no worse sphere/clip/cut counts than stock; report all physical/lip occlusion counts. Legacy lane positive requires actual stock/negative occlusion reproduction, no early candidate lip/physical blocker. High-eye positive requires real source feed attenuation and strict no early oversized step; Bowling inherited stock/negative actual excess step reproduced, not waived. Original old red remains.",
+  "limitations": "External LOS uses physical cylinder samples and real authored render-only lip BoxMeshes, not GPU occlusion buffer/whole texel visibility. Distinct from focus, no camera lens or bokeh claim. Native source driver original real images only; editorial review separate. No activation until root review.",
+  "actual_parser": "Godot4.8 direct check-only on both exact runtime source overlays GREEN; independent Python syntax GREEN; no actual native route run.",
+  "parser_log_sha256": "31896d22ccbb457799f1dfd2e1fcc3dc664e51ff577900ed96bc4b0e9033d226",
+  "files": [
+    {
+      "path": "godot/tests/trial_camera_actual_native_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "60e88e016bc656342b2237a7f6cce926af1e6275"
+    },
+    {
+      "path": "godot/tests/trial_camera_visibility_fixture.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb08f75e58dd301f372398895a5ec10e03a6e059"
+    },
+    {
+      "path": "godot/tools/verify_trial_camera_actual_native.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "75ef2b81c87db7f5079e18b4adfd3241b4c1c8f4"
+    }
+  ]
+}
