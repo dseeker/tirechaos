@@ -1,0 +1,3283 @@
+{
+  "stock": {
+    "source": "41c7f66e4aca4546de9341e58f39f26b72eb493b",
+    "tree": "58d41e3259d1cb0ef6a4940e120033b2130acaf5",
+    "registry_count": 137,
+    "arm": "stock",
+    "flags": [
+      "--v04-world-preview",
+      "--irish-actual-dingle-c-review",
+      "--irish-actual-dingle-targets-review",
+      "--no-irish-actual-dingle-c-authored-ponds",
+      "--irish-yielding-props-review",
+      "--irish-starter-source-props",
+      "--irish-starter-flat-cartons",
+      "--irish-starter-playfield",
+      "--first-career-impact-feedback",
+      "--impact-fixed-space-gate-review",
+      "--irish-fixed-camera-presentation-review",
+      "--irish-carton-solver-queue-review",
+      "--irish-deterministic-tire-deformation-review",
+      "--skate-handheld-review",
+      "--skate-ready-operator-review",
+      "--no-impact-physics-clock-review",
+      "--irish-actual-dingle-c-launch-crest",
+      "--irish-actual-dingle-tire-damping-review",
+      "--irish-dingle-c-fixed-camera-review",
+      "--skate-standoff-review",
+      "--skate-intimate-mount-review",
+      "--career-launch-instrument",
+      "--skate-all-impact-return-review",
+      "--skate-airborne-frame-review",
+      "--skate-reachable-return-review",
+      "--skate-swept-sidestep-review",
+      "--first-career-close-pair-review",
+      "--skate-short-hero-return-review",
+      "--irish-actual-dingle-c-habitat-review",
+      "--irish-actual-dingle-c-low-flora-review",
+      "--irish-actual-dingle-c-living-fauna-review",
+      "--irish-actual-dingle-c-material-review",
+      "--irish-actual-dingle-c-visual-normals",
+      "--irish-actual-dingle-c-wide-vista",
+      "--irish-actual-dingle-c-daylight-review",
+      "--irish-actual-dingle-c-apron-art-review",
+      "--no-irish-actual-dingle-c-photo-sward-review",
+      "--no-irish-dingle-c-impact-dust-gust-review",
+      "--no-irish-actual-dingle-c-dirt-pbr-review"
+    ],
+    "bindings": {
+      "irish_actual_dingle_c_review": true,
+      "irish_actual_dingle_targets_review": true,
+      "irish_actual_dingle_c_authored_ponds": false,
+      "irish_yielding_props_review": true,
+      "irish_starter_source_props": true,
+      "irish_starter_flat_cartons": true,
+      "irish_starter_playfield": true,
+      "first_career_impact_feedback": true,
+      "impact_fixed_space_gate_review": true,
+      "irish_fixed_camera_presentation_review": true,
+      "irish_carton_solver_queue_review": true,
+      "irish_deterministic_tire_deformation_review": true,
+      "skate_handheld_review": true,
+      "skate_ready_operator_review": true,
+      "impact_physics_clock_review": false,
+      "irish_actual_dingle_c_launch_crest": true,
+      "irish_actual_dingle_tire_damping_review": true,
+      "irish_dingle_c_fixed_camera_review": true,
+      "skate_standoff_review": true,
+      "skate_intimate_mount_review": true,
+      "career_launch_instrument": true,
+      "skate_all_impact_return_review": true,
+      "skate_airborne_frame_review": true,
+      "skate_reachable_return_review": true,
+      "skate_swept_sidestep_review": true,
+      "first_career_close_pair_review": true,
+      "skate_short_hero_return_review": true,
+      "irish_actual_dingle_c_habitat_review": true,
+      "irish_actual_dingle_c_low_flora_review": true,
+      "irish_actual_dingle_c_living_fauna_review": true,
+      "irish_actual_dingle_c_material_review": true,
+      "irish_actual_dingle_c_visual_normals": true,
+      "irish_actual_dingle_c_wide_vista": true,
+      "irish_actual_dingle_c_apron_art_review": true,
+      "irish_actual_dingle_c_daylight_review": true,
+      "irish_actual_dingle_c_photo_sward_review": false,
+      "irish_dingle_c_impact_dust_gust_review": false,
+      "irish_actual_dingle_c_dirt_pbr_review": false,
+      "irish_actual_dingle_c_grass_relief_review": false
+    },
+    "unlocked_keys": [
+      "irish_actual_dingle_c_grass_relief_review"
+    ],
+    "landscape_inspection_only": true,
+    "gameplay_cue_claim": false,
+    "public_release": false,
+    "prior_fog_native_run": 53198983951,
+    "prior_fog_native_positive_raw_sha256": "9ec99a5aba35f6bd1eac318fea809503a2b07d165e1816887fe4dee01d63fb46",
+    "prior_fog_native_view_receipts": [
+      {
+        "name": "00-actual-c-ready",
+        "view_eye": [
+          -10.7816371917725,
+          51.2328033447266,
+          -208.322555541992
+        ],
+        "view_basis": [
+          [
+            0.895556926727295,
+            0.000233518599998206,
+            0.444946974515915
+          ],
+          [
+            0.122036181390285,
+            0.961523354053497,
+            -0.246130168437958
+          ],
+          [
+            -0.427884370088577,
+            0.274723201990128,
+            0.861070334911346
+          ]
+        ],
+        "view_focus": [
+          -10.3537530899048,
+          50.958080291748,
+          -209.183624267578
+        ],
+        "fov": 67.3801345825195,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "7abf5777dc6b455d29aaaebcd66b7fad99509ada490621a1f208c9d5c4ae830f",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "8eeccde19bb3f1a615e9575244ed5fe5da2773fe876c5be4d08aba09a04729c5",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "ad8a94a61fe626ce259acd424ae14e057bd0914f2eac42e3a95f6c022ae65d3b",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "bd6ded238b4ce6667bd5ba0021d53ced090a6095ef43961dc785b7cc76d16c91",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "16b696609cd3f8a63cf7da848c6941196694fb86bad799326db3e3211737d445",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "f80a4cfbda94f7353a011a951e511fa3d255db348d1fc0ac59843d79b1e14f74",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              -480
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            0.138883173465729,
+            0.987734258174896,
+            -0.0713613405823708
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 8,
+          "actual_source_class_name": "Dry Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            -10,
+            -210
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 1,
+            "found": true,
+            "height_error_m": 0.00005340576171875,
+            "point": [
+              -10,
+              50.3657073974609,
+              -210
+            ]
+          },
+          "source_collision_height_m": 50.3656539916992,
+          "source_height_m": 50.3656539916992,
+          "world_height_m": 50.3656539916992
+        }
+      },
+      {
+        "name": "01-near-improved-grass",
+        "view_eye": [
+          32,
+          40.7039947509766,
+          56
+        ],
+        "view_basis": [
+          [
+            -0.141421303153038,
+            0,
+            0.989949524402618
+          ],
+          [
+            0.0557388812303543,
+            0.998413622379303,
+            0.00796269346028566
+          ],
+          [
+            -0.988379061222076,
+            0.0563047714531422,
+            -0.141196951270103
+          ]
+        ],
+        "view_focus": [
+          46,
+          39.9064598083496,
+          58
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "7abf5777dc6b455d29aaaebcd66b7fad99509ada490621a1f208c9d5c4ae830f",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "090d7488ec459c853e58b0535e955dc29b63341fe5040608f6bb9be35162eda4",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "933a939a0d238699637014de330f6e914b86137be957f2518214c30b99e82c53",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "bd6ded238b4ce6667bd5ba0021d53ced090a6095ef43961dc785b7cc76d16c91",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "c338b514950165756cf1ad0bd2eeb9a5f9aea84b7571b17ba982743e8076282f",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "ed344e7210053d8f7183264419ed5309ada1f63cb02964b1c1f99c995d4e076c",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "b7b8d44ab1ef8f758fccc314449e08d6b29e05b54e7fb1945a00696e89eb8df6",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "9a026a66220a43e81617d59a8e8087c7c5c54ab0523c878d1781e84b465aa5bd",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "a8ca92042e95c1c4b51ef1ef2dd88ef2778284402f6178ba2c8947a8bc7a7fb4",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              160
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            0.0613275468349457,
+            0.996290922164917,
+            0.0603603050112724
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            32,
+            56
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.0000152587890625,
+            "point": [
+              32,
+              40.0540084838867,
+              56
+            ]
+          },
+          "source_collision_height_m": 40.0539932250977,
+          "source_height_m": 40.0539932250977,
+          "world_height_m": 40.0539932250977
+        }
+      },
+      {
+        "name": "02-midfield-valley",
+        "view_eye": [
+          430,
+          28.0687828063965,
+          130
+        ],
+        "view_basis": [
+          [
+            0.298275023698807,
+            0,
+            0.954479992389679
+          ],
+          [
+            0.0445455387234688,
+            0.998910367488861,
+            -0.0139204822480679
+          ],
+          [
+            -0.953439950942993,
+            0.0466699562966824,
+            0.297949999570847
+          ]
+        ],
+        "view_focus": [
+          590,
+          20.2369384765625,
+          80
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "b7b8d44ab1ef8f758fccc314449e08d6b29e05b54e7fb1945a00696e89eb8df6",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "9a026a66220a43e81617d59a8e8087c7c5c54ab0523c878d1781e84b465aa5bd",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "a8ca92042e95c1c4b51ef1ef2dd88ef2778284402f6178ba2c8947a8bc7a7fb4",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "a70c04a1866b921f2cca2d8cadf7177bf454e0f68ac8abd5ad9bee7142d62395",
+            "face_vertices": 38400,
+            "position": [
+              320,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "55963d3bc58922262fc3391f2405efe24f9483889136fcba44105d5ae1d46810",
+            "face_vertices": 38400,
+            "position": [
+              320,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "6d8a27dbee8a97a556e5d1943e844aa9f809bec4a4dca216f51a2c05c38b47a4",
+            "face_vertices": 38400,
+            "position": [
+              320,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "9cc513eab55b7774f02292dcfddd8418e6be6d3ab771b11b803484ae45577dd9",
+            "face_vertices": 38400,
+            "position": [
+              480,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "89ab38dfc960ee186d68573645c4344a296b94b0c11d95f1fa00a521c3e435dc",
+            "face_vertices": 38400,
+            "position": [
+              480,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "f07e410df6bfcb91b52e80aba9eba77c0739a63df817e20cf634d19868ec9dbd",
+            "face_vertices": 38400,
+            "position": [
+              480,
+              0,
+              160
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            0.028809018433094,
+            0.999121725559235,
+            0.030427411198616
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            430,
+            130
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.000019073486328125,
+            "point": [
+              430,
+              24.0688018798828,
+              130
+            ]
+          },
+          "source_collision_height_m": 24.0687828063965,
+          "source_height_m": 24.0687828063965,
+          "world_height_m": 24.0687828063965
+        }
+      },
+      {
+        "name": "03-mapped-wet-grassland",
+        "view_eye": [
+          792,
+          11.7115869522095,
+          336
+        ],
+        "view_basis": [
+          [
+            0.920967280864716,
+            0,
+            0.389639973640442
+          ],
+          [
+            0.000838448235299438,
+            0.999997675418854,
+            -0.00198178691789508
+          ],
+          [
+            -0.389639049768448,
+            0.00215185363776982,
+            0.920965135097504
+          ]
+        ],
+        "view_focus": [
+          814,
+          11.590087890625,
+          284
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "f07e410df6bfcb91b52e80aba9eba77c0739a63df817e20cf634d19868ec9dbd",
+            "face_vertices": 38400,
+            "position": [
+              480,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "823da92dec59d9fc3f3e8beba925717f8e063a9eb0ca8bf683eff1764794daa1",
+            "face_vertices": 38400,
+            "position": [
+              480,
+              0,
+              320
+            ]
+          },
+          {
+            "face_sha": "3d52f27b36362b2dd0b513c69fec1a9cb720cd441af49953da152f31702a2346",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "4ca5da76d147b1d8d8686969b5238488353e33be8af70a1b94b09ee0955332c2",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              320
+            ]
+          },
+          {
+            "face_sha": "a7701484e49adc8b0b483e7092642ac7cd9262040a0087c7125e855c4aa80d47",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "39afba15416644d38a4b0dd6d66a9e694427344bd958a1414ff00e7e0240b97f",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              320
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            0.0152374934405088,
+            0.999744713306427,
+            -0.0166833717375994
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 22,
+          "actual_source_class_name": "Wet Grassland",
+          "actual_source_wet_grass": true,
+          "actual_water_site": -1,
+          "p": [
+            792,
+            336
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.0000123977661132812,
+            "point": [
+              792,
+              10.3115997314453,
+              336
+            ]
+          },
+          "source_collision_height_m": 10.3115873336792,
+          "source_height_m": 10.3115873336792,
+          "world_height_m": 10.3115873336792
+        }
+      },
+      {
+        "name": "04-far-flank-crest",
+        "view_eye": [
+          950,
+          36.4210586547852,
+          -200
+        ],
+        "view_basis": [
+          [
+            -0.958536386489868,
+            0,
+            -0.284970253705978
+          ],
+          [
+            -0.0177676994353533,
+            0.998054385185242,
+            0.0597640834748745
+          ],
+          [
+            0.284415781497955,
+            0.0623493120074272,
+            -0.956671416759491
+          ]
+        ],
+        "view_focus": [
+          840,
+          12.3069839477539,
+          170
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "bfb84cc5bac8762cd3544af116a3d35158a6a3849dcf744fd7a33591db53d8f6",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "61e7fe91e077cd11cbe8ac0f527f0462e61913ca0d145ac5114d7fa03bf39b6a",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "6a373eeebf862c066dc7c29a24ff62d71ba79532dadb779406623b89baf1d764",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "f34e4827b94f36741254c2a931b92936325f3fd814ca235e3349f495dee600f4",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "82a33aad2ebe5fca659e2464ff4fc2a3ae6c27fa95dd106997669f8df1327257",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "e4c483df6878ef6be2e122bccd0429fa666b7de020d513681c0e80e89a8bcc26",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "a3cd54f94e51fb28216dd650ac4ed9327a102bcfc6e5790c771f91966eac6c53",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "c37b0e45045118cd190ad474bee4bfe76c9d223f29a9d9404a8ac9718a04e0ac",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "4a6cb30f202f90fdea5402c6dcf2998aa9472a8fbdefcced610a1a5af90057cb",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -480
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            -0.00545017002150416,
+            0.999810636043549,
+            0.0186865702271461
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            950,
+            -200
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.0000553131103515625,
+            "point": [
+              950,
+              26.4211120605469,
+              -200
+            ]
+          },
+          "source_collision_height_m": 26.4210567474365,
+          "source_height_m": 26.4210567474365,
+          "world_height_m": 26.4210567474365
+        }
+      },
+      {
+        "name": "05-geographic-local-apron-lookout",
+        "view_eye": [
+          950,
+          266.421051025391,
+          -200
+        ],
+        "view_basis": [
+          [
+            -0.923450767993927,
+            0,
+            0.383717000484467
+          ],
+          [
+            0.0785616114735603,
+            0.978816747665405,
+            0.189065843820572
+          ],
+          [
+            -0.375588625669479,
+            0.204738423228264,
+            -0.903889060020447
+          ]
+        ],
+        "view_focus": [
+          1405,
+          18.3944091796875,
+          895
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "bfb84cc5bac8762cd3544af116a3d35158a6a3849dcf744fd7a33591db53d8f6",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "61e7fe91e077cd11cbe8ac0f527f0462e61913ca0d145ac5114d7fa03bf39b6a",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "6a373eeebf862c066dc7c29a24ff62d71ba79532dadb779406623b89baf1d764",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "f34e4827b94f36741254c2a931b92936325f3fd814ca235e3349f495dee600f4",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "82a33aad2ebe5fca659e2464ff4fc2a3ae6c27fa95dd106997669f8df1327257",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "e4c483df6878ef6be2e122bccd0429fa666b7de020d513681c0e80e89a8bcc26",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "a3cd54f94e51fb28216dd650ac4ed9327a102bcfc6e5790c771f91966eac6c53",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "c37b0e45045118cd190ad474bee4bfe76c9d223f29a9d9404a8ac9718a04e0ac",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "4a6cb30f202f90fdea5402c6dcf2998aa9472a8fbdefcced610a1a5af90057cb",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -480
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            -0.00545017002150416,
+            0.999810636043549,
+            0.0186865702271461
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            950,
+            -200
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.0000553131103515625,
+            "point": [
+              950,
+              26.4211120605469,
+              -200
+            ]
+          },
+          "source_collision_height_m": 26.4210567474365,
+          "source_height_m": 26.4210567474365,
+          "world_height_m": 26.4210567474365
+        }
+      },
+      {
+        "name": "06-geographic-coast-lookout",
+        "view_eye": [
+          950,
+          446.421051025391,
+          -200
+        ],
+        "view_basis": [
+          [
+            -0.91018682718277,
+            0,
+            -0.414197981357574
+          ],
+          [
+            -0.0939793437719345,
+            0.973919332027435,
+            0.206516593694687
+          ],
+          [
+            0.403395384550095,
+            0.226894721388817,
+            -0.886448502540588
+          ]
+        ],
+        "view_focus": [
+          160,
+          2.0758056640625,
+          1536
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "bfb84cc5bac8762cd3544af116a3d35158a6a3849dcf744fd7a33591db53d8f6",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "61e7fe91e077cd11cbe8ac0f527f0462e61913ca0d145ac5114d7fa03bf39b6a",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "6a373eeebf862c066dc7c29a24ff62d71ba79532dadb779406623b89baf1d764",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "f34e4827b94f36741254c2a931b92936325f3fd814ca235e3349f495dee600f4",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "82a33aad2ebe5fca659e2464ff4fc2a3ae6c27fa95dd106997669f8df1327257",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "e4c483df6878ef6be2e122bccd0429fa666b7de020d513681c0e80e89a8bcc26",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "a3cd54f94e51fb28216dd650ac4ed9327a102bcfc6e5790c771f91966eac6c53",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "c37b0e45045118cd190ad474bee4bfe76c9d223f29a9d9404a8ac9718a04e0ac",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "4a6cb30f202f90fdea5402c6dcf2998aa9472a8fbdefcced610a1a5af90057cb",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -480
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            -0.00545017002150416,
+            0.999810636043549,
+            0.0186865702271461
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            950,
+            -200
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.0000553131103515625,
+            "point": [
+              950,
+              26.4211120605469,
+              -200
+            ]
+          },
+          "source_collision_height_m": 26.4210567474365,
+          "source_height_m": 26.4210567474365,
+          "world_height_m": 26.4210567474365
+        }
+      }
+    ]
+  },
+  "positive": {
+    "source": "41c7f66e4aca4546de9341e58f39f26b72eb493b",
+    "tree": "58d41e3259d1cb0ef6a4940e120033b2130acaf5",
+    "registry_count": 137,
+    "arm": "positive",
+    "flags": [
+      "--v04-world-preview",
+      "--irish-actual-dingle-c-review",
+      "--irish-actual-dingle-targets-review",
+      "--no-irish-actual-dingle-c-authored-ponds",
+      "--irish-yielding-props-review",
+      "--irish-starter-source-props",
+      "--irish-starter-flat-cartons",
+      "--irish-starter-playfield",
+      "--first-career-impact-feedback",
+      "--impact-fixed-space-gate-review",
+      "--irish-fixed-camera-presentation-review",
+      "--irish-carton-solver-queue-review",
+      "--irish-deterministic-tire-deformation-review",
+      "--skate-handheld-review",
+      "--skate-ready-operator-review",
+      "--no-impact-physics-clock-review",
+      "--irish-actual-dingle-c-launch-crest",
+      "--irish-actual-dingle-tire-damping-review",
+      "--irish-dingle-c-fixed-camera-review",
+      "--skate-standoff-review",
+      "--skate-intimate-mount-review",
+      "--career-launch-instrument",
+      "--skate-all-impact-return-review",
+      "--skate-airborne-frame-review",
+      "--skate-reachable-return-review",
+      "--skate-swept-sidestep-review",
+      "--first-career-close-pair-review",
+      "--skate-short-hero-return-review",
+      "--irish-actual-dingle-c-habitat-review",
+      "--irish-actual-dingle-c-low-flora-review",
+      "--irish-actual-dingle-c-living-fauna-review",
+      "--irish-actual-dingle-c-material-review",
+      "--irish-actual-dingle-c-visual-normals",
+      "--irish-actual-dingle-c-wide-vista",
+      "--irish-actual-dingle-c-daylight-review",
+      "--irish-actual-dingle-c-apron-art-review",
+      "--no-irish-actual-dingle-c-photo-sward-review",
+      "--no-irish-dingle-c-impact-dust-gust-review",
+      "--no-irish-actual-dingle-c-dirt-pbr-review",
+      "--irish-actual-dingle-c-grass-relief-review"
+    ],
+    "bindings": {
+      "irish_actual_dingle_c_review": true,
+      "irish_actual_dingle_targets_review": true,
+      "irish_actual_dingle_c_authored_ponds": false,
+      "irish_yielding_props_review": true,
+      "irish_starter_source_props": true,
+      "irish_starter_flat_cartons": true,
+      "irish_starter_playfield": true,
+      "first_career_impact_feedback": true,
+      "impact_fixed_space_gate_review": true,
+      "irish_fixed_camera_presentation_review": true,
+      "irish_carton_solver_queue_review": true,
+      "irish_deterministic_tire_deformation_review": true,
+      "skate_handheld_review": true,
+      "skate_ready_operator_review": true,
+      "impact_physics_clock_review": false,
+      "irish_actual_dingle_c_launch_crest": true,
+      "irish_actual_dingle_tire_damping_review": true,
+      "irish_dingle_c_fixed_camera_review": true,
+      "skate_standoff_review": true,
+      "skate_intimate_mount_review": true,
+      "career_launch_instrument": true,
+      "skate_all_impact_return_review": true,
+      "skate_airborne_frame_review": true,
+      "skate_reachable_return_review": true,
+      "skate_swept_sidestep_review": true,
+      "first_career_close_pair_review": true,
+      "skate_short_hero_return_review": true,
+      "irish_actual_dingle_c_habitat_review": true,
+      "irish_actual_dingle_c_low_flora_review": true,
+      "irish_actual_dingle_c_living_fauna_review": true,
+      "irish_actual_dingle_c_material_review": true,
+      "irish_actual_dingle_c_visual_normals": true,
+      "irish_actual_dingle_c_wide_vista": true,
+      "irish_actual_dingle_c_apron_art_review": true,
+      "irish_actual_dingle_c_daylight_review": true,
+      "irish_actual_dingle_c_photo_sward_review": false,
+      "irish_dingle_c_impact_dust_gust_review": false,
+      "irish_actual_dingle_c_dirt_pbr_review": false,
+      "irish_actual_dingle_c_grass_relief_review": true
+    },
+    "unlocked_keys": [],
+    "landscape_inspection_only": true,
+    "gameplay_cue_claim": false,
+    "public_release": false,
+    "prior_fog_native_run": 53198983951,
+    "prior_fog_native_positive_raw_sha256": "9ec99a5aba35f6bd1eac318fea809503a2b07d165e1816887fe4dee01d63fb46",
+    "prior_fog_native_view_receipts": [
+      {
+        "name": "00-actual-c-ready",
+        "view_eye": [
+          -10.7816371917725,
+          51.2328033447266,
+          -208.322555541992
+        ],
+        "view_basis": [
+          [
+            0.895556926727295,
+            0.000233518599998206,
+            0.444946974515915
+          ],
+          [
+            0.122036181390285,
+            0.961523354053497,
+            -0.246130168437958
+          ],
+          [
+            -0.427884370088577,
+            0.274723201990128,
+            0.861070334911346
+          ]
+        ],
+        "view_focus": [
+          -10.3537530899048,
+          50.958080291748,
+          -209.183624267578
+        ],
+        "fov": 67.3801345825195,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "7abf5777dc6b455d29aaaebcd66b7fad99509ada490621a1f208c9d5c4ae830f",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "8eeccde19bb3f1a615e9575244ed5fe5da2773fe876c5be4d08aba09a04729c5",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "ad8a94a61fe626ce259acd424ae14e057bd0914f2eac42e3a95f6c022ae65d3b",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "bd6ded238b4ce6667bd5ba0021d53ced090a6095ef43961dc785b7cc76d16c91",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "16b696609cd3f8a63cf7da848c6941196694fb86bad799326db3e3211737d445",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "f80a4cfbda94f7353a011a951e511fa3d255db348d1fc0ac59843d79b1e14f74",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              -480
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            0.138883173465729,
+            0.987734258174896,
+            -0.0713613405823708
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 8,
+          "actual_source_class_name": "Dry Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            -10,
+            -210
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 1,
+            "found": true,
+            "height_error_m": 0.00005340576171875,
+            "point": [
+              -10,
+              50.3657073974609,
+              -210
+            ]
+          },
+          "source_collision_height_m": 50.3656539916992,
+          "source_height_m": 50.3656539916992,
+          "world_height_m": 50.3656539916992
+        }
+      },
+      {
+        "name": "01-near-improved-grass",
+        "view_eye": [
+          32,
+          40.7039947509766,
+          56
+        ],
+        "view_basis": [
+          [
+            -0.141421303153038,
+            0,
+            0.989949524402618
+          ],
+          [
+            0.0557388812303543,
+            0.998413622379303,
+            0.00796269346028566
+          ],
+          [
+            -0.988379061222076,
+            0.0563047714531422,
+            -0.141196951270103
+          ]
+        ],
+        "view_focus": [
+          46,
+          39.9064598083496,
+          58
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "7abf5777dc6b455d29aaaebcd66b7fad99509ada490621a1f208c9d5c4ae830f",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "090d7488ec459c853e58b0535e955dc29b63341fe5040608f6bb9be35162eda4",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "933a939a0d238699637014de330f6e914b86137be957f2518214c30b99e82c53",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "bd6ded238b4ce6667bd5ba0021d53ced090a6095ef43961dc785b7cc76d16c91",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "c338b514950165756cf1ad0bd2eeb9a5f9aea84b7571b17ba982743e8076282f",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "ed344e7210053d8f7183264419ed5309ada1f63cb02964b1c1f99c995d4e076c",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "b7b8d44ab1ef8f758fccc314449e08d6b29e05b54e7fb1945a00696e89eb8df6",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "9a026a66220a43e81617d59a8e8087c7c5c54ab0523c878d1781e84b465aa5bd",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "a8ca92042e95c1c4b51ef1ef2dd88ef2778284402f6178ba2c8947a8bc7a7fb4",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              160
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            0.0613275468349457,
+            0.996290922164917,
+            0.0603603050112724
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            32,
+            56
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.0000152587890625,
+            "point": [
+              32,
+              40.0540084838867,
+              56
+            ]
+          },
+          "source_collision_height_m": 40.0539932250977,
+          "source_height_m": 40.0539932250977,
+          "world_height_m": 40.0539932250977
+        }
+      },
+      {
+        "name": "02-midfield-valley",
+        "view_eye": [
+          430,
+          28.0687828063965,
+          130
+        ],
+        "view_basis": [
+          [
+            0.298275023698807,
+            0,
+            0.954479992389679
+          ],
+          [
+            0.0445455387234688,
+            0.998910367488861,
+            -0.0139204822480679
+          ],
+          [
+            -0.953439950942993,
+            0.0466699562966824,
+            0.297949999570847
+          ]
+        ],
+        "view_focus": [
+          590,
+          20.2369384765625,
+          80
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "b7b8d44ab1ef8f758fccc314449e08d6b29e05b54e7fb1945a00696e89eb8df6",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "9a026a66220a43e81617d59a8e8087c7c5c54ab0523c878d1781e84b465aa5bd",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "a8ca92042e95c1c4b51ef1ef2dd88ef2778284402f6178ba2c8947a8bc7a7fb4",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "a70c04a1866b921f2cca2d8cadf7177bf454e0f68ac8abd5ad9bee7142d62395",
+            "face_vertices": 38400,
+            "position": [
+              320,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "55963d3bc58922262fc3391f2405efe24f9483889136fcba44105d5ae1d46810",
+            "face_vertices": 38400,
+            "position": [
+              320,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "6d8a27dbee8a97a556e5d1943e844aa9f809bec4a4dca216f51a2c05c38b47a4",
+            "face_vertices": 38400,
+            "position": [
+              320,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "9cc513eab55b7774f02292dcfddd8418e6be6d3ab771b11b803484ae45577dd9",
+            "face_vertices": 38400,
+            "position": [
+              480,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "89ab38dfc960ee186d68573645c4344a296b94b0c11d95f1fa00a521c3e435dc",
+            "face_vertices": 38400,
+            "position": [
+              480,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "f07e410df6bfcb91b52e80aba9eba77c0739a63df817e20cf634d19868ec9dbd",
+            "face_vertices": 38400,
+            "position": [
+              480,
+              0,
+              160
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            0.028809018433094,
+            0.999121725559235,
+            0.030427411198616
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            430,
+            130
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.000019073486328125,
+            "point": [
+              430,
+              24.0688018798828,
+              130
+            ]
+          },
+          "source_collision_height_m": 24.0687828063965,
+          "source_height_m": 24.0687828063965,
+          "world_height_m": 24.0687828063965
+        }
+      },
+      {
+        "name": "03-mapped-wet-grassland",
+        "view_eye": [
+          792,
+          11.7115869522095,
+          336
+        ],
+        "view_basis": [
+          [
+            0.920967280864716,
+            0,
+            0.389639973640442
+          ],
+          [
+            0.000838448235299438,
+            0.999997675418854,
+            -0.00198178691789508
+          ],
+          [
+            -0.389639049768448,
+            0.00215185363776982,
+            0.920965135097504
+          ]
+        ],
+        "view_focus": [
+          814,
+          11.590087890625,
+          284
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "f07e410df6bfcb91b52e80aba9eba77c0739a63df817e20cf634d19868ec9dbd",
+            "face_vertices": 38400,
+            "position": [
+              480,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "823da92dec59d9fc3f3e8beba925717f8e063a9eb0ca8bf683eff1764794daa1",
+            "face_vertices": 38400,
+            "position": [
+              480,
+              0,
+              320
+            ]
+          },
+          {
+            "face_sha": "3d52f27b36362b2dd0b513c69fec1a9cb720cd441af49953da152f31702a2346",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "4ca5da76d147b1d8d8686969b5238488353e33be8af70a1b94b09ee0955332c2",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              320
+            ]
+          },
+          {
+            "face_sha": "a7701484e49adc8b0b483e7092642ac7cd9262040a0087c7125e855c4aa80d47",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "39afba15416644d38a4b0dd6d66a9e694427344bd958a1414ff00e7e0240b97f",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              320
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            0.0152374934405088,
+            0.999744713306427,
+            -0.0166833717375994
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 22,
+          "actual_source_class_name": "Wet Grassland",
+          "actual_source_wet_grass": true,
+          "actual_water_site": -1,
+          "p": [
+            792,
+            336
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.0000123977661132812,
+            "point": [
+              792,
+              10.3115997314453,
+              336
+            ]
+          },
+          "source_collision_height_m": 10.3115873336792,
+          "source_height_m": 10.3115873336792,
+          "world_height_m": 10.3115873336792
+        }
+      },
+      {
+        "name": "04-far-flank-crest",
+        "view_eye": [
+          950,
+          36.4210586547852,
+          -200
+        ],
+        "view_basis": [
+          [
+            -0.958536386489868,
+            0,
+            -0.284970253705978
+          ],
+          [
+            -0.0177676994353533,
+            0.998054385185242,
+            0.0597640834748745
+          ],
+          [
+            0.284415781497955,
+            0.0623493120074272,
+            -0.956671416759491
+          ]
+        ],
+        "view_focus": [
+          840,
+          12.3069839477539,
+          170
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "bfb84cc5bac8762cd3544af116a3d35158a6a3849dcf744fd7a33591db53d8f6",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "61e7fe91e077cd11cbe8ac0f527f0462e61913ca0d145ac5114d7fa03bf39b6a",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "6a373eeebf862c066dc7c29a24ff62d71ba79532dadb779406623b89baf1d764",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "f34e4827b94f36741254c2a931b92936325f3fd814ca235e3349f495dee600f4",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "82a33aad2ebe5fca659e2464ff4fc2a3ae6c27fa95dd106997669f8df1327257",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "e4c483df6878ef6be2e122bccd0429fa666b7de020d513681c0e80e89a8bcc26",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "a3cd54f94e51fb28216dd650ac4ed9327a102bcfc6e5790c771f91966eac6c53",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "c37b0e45045118cd190ad474bee4bfe76c9d223f29a9d9404a8ac9718a04e0ac",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "4a6cb30f202f90fdea5402c6dcf2998aa9472a8fbdefcced610a1a5af90057cb",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -480
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            -0.00545017002150416,
+            0.999810636043549,
+            0.0186865702271461
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            950,
+            -200
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.0000553131103515625,
+            "point": [
+              950,
+              26.4211120605469,
+              -200
+            ]
+          },
+          "source_collision_height_m": 26.4210567474365,
+          "source_height_m": 26.4210567474365,
+          "world_height_m": 26.4210567474365
+        }
+      },
+      {
+        "name": "05-geographic-local-apron-lookout",
+        "view_eye": [
+          950,
+          266.421051025391,
+          -200
+        ],
+        "view_basis": [
+          [
+            -0.923450767993927,
+            0,
+            0.383717000484467
+          ],
+          [
+            0.0785616114735603,
+            0.978816747665405,
+            0.189065843820572
+          ],
+          [
+            -0.375588625669479,
+            0.204738423228264,
+            -0.903889060020447
+          ]
+        ],
+        "view_focus": [
+          1405,
+          18.3944091796875,
+          895
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "bfb84cc5bac8762cd3544af116a3d35158a6a3849dcf744fd7a33591db53d8f6",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "61e7fe91e077cd11cbe8ac0f527f0462e61913ca0d145ac5114d7fa03bf39b6a",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "6a373eeebf862c066dc7c29a24ff62d71ba79532dadb779406623b89baf1d764",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "f34e4827b94f36741254c2a931b92936325f3fd814ca235e3349f495dee600f4",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "82a33aad2ebe5fca659e2464ff4fc2a3ae6c27fa95dd106997669f8df1327257",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "e4c483df6878ef6be2e122bccd0429fa666b7de020d513681c0e80e89a8bcc26",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "a3cd54f94e51fb28216dd650ac4ed9327a102bcfc6e5790c771f91966eac6c53",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "c37b0e45045118cd190ad474bee4bfe76c9d223f29a9d9404a8ac9718a04e0ac",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "4a6cb30f202f90fdea5402c6dcf2998aa9472a8fbdefcced610a1a5af90057cb",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -480
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            -0.00545017002150416,
+            0.999810636043549,
+            0.0186865702271461
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            950,
+            -200
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.0000553131103515625,
+            "point": [
+              950,
+              26.4211120605469,
+              -200
+            ]
+          },
+          "source_collision_height_m": 26.4210567474365,
+          "source_height_m": 26.4210567474365,
+          "world_height_m": 26.4210567474365
+        }
+      },
+      {
+        "name": "06-geographic-coast-lookout",
+        "view_eye": [
+          950,
+          446.421051025391,
+          -200
+        ],
+        "view_basis": [
+          [
+            -0.91018682718277,
+            0,
+            -0.414197981357574
+          ],
+          [
+            -0.0939793437719345,
+            0.973919332027435,
+            0.206516593694687
+          ],
+          [
+            0.403395384550095,
+            0.226894721388817,
+            -0.886448502540588
+          ]
+        ],
+        "view_focus": [
+          160,
+          2.0758056640625,
+          1536
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "bfb84cc5bac8762cd3544af116a3d35158a6a3849dcf744fd7a33591db53d8f6",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "61e7fe91e077cd11cbe8ac0f527f0462e61913ca0d145ac5114d7fa03bf39b6a",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "6a373eeebf862c066dc7c29a24ff62d71ba79532dadb779406623b89baf1d764",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "f34e4827b94f36741254c2a931b92936325f3fd814ca235e3349f495dee600f4",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "82a33aad2ebe5fca659e2464ff4fc2a3ae6c27fa95dd106997669f8df1327257",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "e4c483df6878ef6be2e122bccd0429fa666b7de020d513681c0e80e89a8bcc26",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "a3cd54f94e51fb28216dd650ac4ed9327a102bcfc6e5790c771f91966eac6c53",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "c37b0e45045118cd190ad474bee4bfe76c9d223f29a9d9404a8ac9718a04e0ac",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "4a6cb30f202f90fdea5402c6dcf2998aa9472a8fbdefcced610a1a5af90057cb",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -480
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            -0.00545017002150416,
+            0.999810636043549,
+            0.0186865702271461
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            950,
+            -200
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.0000553131103515625,
+            "point": [
+              950,
+              26.4211120605469,
+              -200
+            ]
+          },
+          "source_collision_height_m": 26.4210567474365,
+          "source_height_m": 26.4210567474365,
+          "world_height_m": 26.4210567474365
+        }
+      }
+    ]
+  },
+  "negative": {
+    "source": "41c7f66e4aca4546de9341e58f39f26b72eb493b",
+    "tree": "58d41e3259d1cb0ef6a4940e120033b2130acaf5",
+    "registry_count": 137,
+    "arm": "negative",
+    "flags": [
+      "--v04-world-preview",
+      "--irish-actual-dingle-c-review",
+      "--irish-actual-dingle-targets-review",
+      "--no-irish-actual-dingle-c-authored-ponds",
+      "--irish-yielding-props-review",
+      "--irish-starter-source-props",
+      "--irish-starter-flat-cartons",
+      "--irish-starter-playfield",
+      "--first-career-impact-feedback",
+      "--impact-fixed-space-gate-review",
+      "--irish-fixed-camera-presentation-review",
+      "--irish-carton-solver-queue-review",
+      "--irish-deterministic-tire-deformation-review",
+      "--skate-handheld-review",
+      "--skate-ready-operator-review",
+      "--no-impact-physics-clock-review",
+      "--irish-actual-dingle-c-launch-crest",
+      "--irish-actual-dingle-tire-damping-review",
+      "--irish-dingle-c-fixed-camera-review",
+      "--skate-standoff-review",
+      "--skate-intimate-mount-review",
+      "--career-launch-instrument",
+      "--skate-all-impact-return-review",
+      "--skate-airborne-frame-review",
+      "--skate-reachable-return-review",
+      "--skate-swept-sidestep-review",
+      "--first-career-close-pair-review",
+      "--skate-short-hero-return-review",
+      "--irish-actual-dingle-c-habitat-review",
+      "--irish-actual-dingle-c-low-flora-review",
+      "--irish-actual-dingle-c-living-fauna-review",
+      "--irish-actual-dingle-c-material-review",
+      "--irish-actual-dingle-c-visual-normals",
+      "--irish-actual-dingle-c-wide-vista",
+      "--irish-actual-dingle-c-daylight-review",
+      "--irish-actual-dingle-c-apron-art-review",
+      "--no-irish-actual-dingle-c-photo-sward-review",
+      "--no-irish-dingle-c-impact-dust-gust-review",
+      "--no-irish-actual-dingle-c-dirt-pbr-review",
+      "--irish-actual-dingle-c-grass-relief-review",
+      "--no-irish-actual-dingle-c-grass-relief-review"
+    ],
+    "bindings": {
+      "irish_actual_dingle_c_review": true,
+      "irish_actual_dingle_targets_review": true,
+      "irish_actual_dingle_c_authored_ponds": false,
+      "irish_yielding_props_review": true,
+      "irish_starter_source_props": true,
+      "irish_starter_flat_cartons": true,
+      "irish_starter_playfield": true,
+      "first_career_impact_feedback": true,
+      "impact_fixed_space_gate_review": true,
+      "irish_fixed_camera_presentation_review": true,
+      "irish_carton_solver_queue_review": true,
+      "irish_deterministic_tire_deformation_review": true,
+      "skate_handheld_review": true,
+      "skate_ready_operator_review": true,
+      "impact_physics_clock_review": false,
+      "irish_actual_dingle_c_launch_crest": true,
+      "irish_actual_dingle_tire_damping_review": true,
+      "irish_dingle_c_fixed_camera_review": true,
+      "skate_standoff_review": true,
+      "skate_intimate_mount_review": true,
+      "career_launch_instrument": true,
+      "skate_all_impact_return_review": true,
+      "skate_airborne_frame_review": true,
+      "skate_reachable_return_review": true,
+      "skate_swept_sidestep_review": true,
+      "first_career_close_pair_review": true,
+      "skate_short_hero_return_review": true,
+      "irish_actual_dingle_c_habitat_review": true,
+      "irish_actual_dingle_c_low_flora_review": true,
+      "irish_actual_dingle_c_living_fauna_review": true,
+      "irish_actual_dingle_c_material_review": true,
+      "irish_actual_dingle_c_visual_normals": true,
+      "irish_actual_dingle_c_wide_vista": true,
+      "irish_actual_dingle_c_apron_art_review": true,
+      "irish_actual_dingle_c_daylight_review": true,
+      "irish_actual_dingle_c_photo_sward_review": false,
+      "irish_dingle_c_impact_dust_gust_review": false,
+      "irish_actual_dingle_c_dirt_pbr_review": false,
+      "irish_actual_dingle_c_grass_relief_review": false
+    },
+    "unlocked_keys": [],
+    "landscape_inspection_only": true,
+    "gameplay_cue_claim": false,
+    "public_release": false,
+    "prior_fog_native_run": 53198983951,
+    "prior_fog_native_positive_raw_sha256": "9ec99a5aba35f6bd1eac318fea809503a2b07d165e1816887fe4dee01d63fb46",
+    "prior_fog_native_view_receipts": [
+      {
+        "name": "00-actual-c-ready",
+        "view_eye": [
+          -10.7816371917725,
+          51.2328033447266,
+          -208.322555541992
+        ],
+        "view_basis": [
+          [
+            0.895556926727295,
+            0.000233518599998206,
+            0.444946974515915
+          ],
+          [
+            0.122036181390285,
+            0.961523354053497,
+            -0.246130168437958
+          ],
+          [
+            -0.427884370088577,
+            0.274723201990128,
+            0.861070334911346
+          ]
+        ],
+        "view_focus": [
+          -10.3537530899048,
+          50.958080291748,
+          -209.183624267578
+        ],
+        "fov": 67.3801345825195,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "7abf5777dc6b455d29aaaebcd66b7fad99509ada490621a1f208c9d5c4ae830f",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "8eeccde19bb3f1a615e9575244ed5fe5da2773fe876c5be4d08aba09a04729c5",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "ad8a94a61fe626ce259acd424ae14e057bd0914f2eac42e3a95f6c022ae65d3b",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "bd6ded238b4ce6667bd5ba0021d53ced090a6095ef43961dc785b7cc76d16c91",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "16b696609cd3f8a63cf7da848c6941196694fb86bad799326db3e3211737d445",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "f80a4cfbda94f7353a011a951e511fa3d255db348d1fc0ac59843d79b1e14f74",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              -480
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            0.138883173465729,
+            0.987734258174896,
+            -0.0713613405823708
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 8,
+          "actual_source_class_name": "Dry Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            -10,
+            -210
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 1,
+            "found": true,
+            "height_error_m": 0.00005340576171875,
+            "point": [
+              -10,
+              50.3657073974609,
+              -210
+            ]
+          },
+          "source_collision_height_m": 50.3656539916992,
+          "source_height_m": 50.3656539916992,
+          "world_height_m": 50.3656539916992
+        }
+      },
+      {
+        "name": "01-near-improved-grass",
+        "view_eye": [
+          32,
+          40.7039947509766,
+          56
+        ],
+        "view_basis": [
+          [
+            -0.141421303153038,
+            0,
+            0.989949524402618
+          ],
+          [
+            0.0557388812303543,
+            0.998413622379303,
+            0.00796269346028566
+          ],
+          [
+            -0.988379061222076,
+            0.0563047714531422,
+            -0.141196951270103
+          ]
+        ],
+        "view_focus": [
+          46,
+          39.9064598083496,
+          58
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "7abf5777dc6b455d29aaaebcd66b7fad99509ada490621a1f208c9d5c4ae830f",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "090d7488ec459c853e58b0535e955dc29b63341fe5040608f6bb9be35162eda4",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "933a939a0d238699637014de330f6e914b86137be957f2518214c30b99e82c53",
+            "face_vertices": 38400,
+            "position": [
+              -160,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "bd6ded238b4ce6667bd5ba0021d53ced090a6095ef43961dc785b7cc76d16c91",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "c338b514950165756cf1ad0bd2eeb9a5f9aea84b7571b17ba982743e8076282f",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "ed344e7210053d8f7183264419ed5309ada1f63cb02964b1c1f99c995d4e076c",
+            "face_vertices": 38400,
+            "position": [
+              0,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "b7b8d44ab1ef8f758fccc314449e08d6b29e05b54e7fb1945a00696e89eb8df6",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "9a026a66220a43e81617d59a8e8087c7c5c54ab0523c878d1781e84b465aa5bd",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "a8ca92042e95c1c4b51ef1ef2dd88ef2778284402f6178ba2c8947a8bc7a7fb4",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              160
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            0.0613275468349457,
+            0.996290922164917,
+            0.0603603050112724
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            32,
+            56
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.0000152587890625,
+            "point": [
+              32,
+              40.0540084838867,
+              56
+            ]
+          },
+          "source_collision_height_m": 40.0539932250977,
+          "source_height_m": 40.0539932250977,
+          "world_height_m": 40.0539932250977
+        }
+      },
+      {
+        "name": "02-midfield-valley",
+        "view_eye": [
+          430,
+          28.0687828063965,
+          130
+        ],
+        "view_basis": [
+          [
+            0.298275023698807,
+            0,
+            0.954479992389679
+          ],
+          [
+            0.0445455387234688,
+            0.998910367488861,
+            -0.0139204822480679
+          ],
+          [
+            -0.953439950942993,
+            0.0466699562966824,
+            0.297949999570847
+          ]
+        ],
+        "view_focus": [
+          590,
+          20.2369384765625,
+          80
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "b7b8d44ab1ef8f758fccc314449e08d6b29e05b54e7fb1945a00696e89eb8df6",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "9a026a66220a43e81617d59a8e8087c7c5c54ab0523c878d1781e84b465aa5bd",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "a8ca92042e95c1c4b51ef1ef2dd88ef2778284402f6178ba2c8947a8bc7a7fb4",
+            "face_vertices": 38400,
+            "position": [
+              160,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "a70c04a1866b921f2cca2d8cadf7177bf454e0f68ac8abd5ad9bee7142d62395",
+            "face_vertices": 38400,
+            "position": [
+              320,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "55963d3bc58922262fc3391f2405efe24f9483889136fcba44105d5ae1d46810",
+            "face_vertices": 38400,
+            "position": [
+              320,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "6d8a27dbee8a97a556e5d1943e844aa9f809bec4a4dca216f51a2c05c38b47a4",
+            "face_vertices": 38400,
+            "position": [
+              320,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "9cc513eab55b7774f02292dcfddd8418e6be6d3ab771b11b803484ae45577dd9",
+            "face_vertices": 38400,
+            "position": [
+              480,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "89ab38dfc960ee186d68573645c4344a296b94b0c11d95f1fa00a521c3e435dc",
+            "face_vertices": 38400,
+            "position": [
+              480,
+              0,
+              0
+            ]
+          },
+          {
+            "face_sha": "f07e410df6bfcb91b52e80aba9eba77c0739a63df817e20cf634d19868ec9dbd",
+            "face_vertices": 38400,
+            "position": [
+              480,
+              0,
+              160
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            0.028809018433094,
+            0.999121725559235,
+            0.030427411198616
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            430,
+            130
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.000019073486328125,
+            "point": [
+              430,
+              24.0688018798828,
+              130
+            ]
+          },
+          "source_collision_height_m": 24.0687828063965,
+          "source_height_m": 24.0687828063965,
+          "world_height_m": 24.0687828063965
+        }
+      },
+      {
+        "name": "03-mapped-wet-grassland",
+        "view_eye": [
+          792,
+          11.7115869522095,
+          336
+        ],
+        "view_basis": [
+          [
+            0.920967280864716,
+            0,
+            0.389639973640442
+          ],
+          [
+            0.000838448235299438,
+            0.999997675418854,
+            -0.00198178691789508
+          ],
+          [
+            -0.389639049768448,
+            0.00215185363776982,
+            0.920965135097504
+          ]
+        ],
+        "view_focus": [
+          814,
+          11.590087890625,
+          284
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "f07e410df6bfcb91b52e80aba9eba77c0739a63df817e20cf634d19868ec9dbd",
+            "face_vertices": 38400,
+            "position": [
+              480,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "823da92dec59d9fc3f3e8beba925717f8e063a9eb0ca8bf683eff1764794daa1",
+            "face_vertices": 38400,
+            "position": [
+              480,
+              0,
+              320
+            ]
+          },
+          {
+            "face_sha": "3d52f27b36362b2dd0b513c69fec1a9cb720cd441af49953da152f31702a2346",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "4ca5da76d147b1d8d8686969b5238488353e33be8af70a1b94b09ee0955332c2",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              320
+            ]
+          },
+          {
+            "face_sha": "a7701484e49adc8b0b483e7092642ac7cd9262040a0087c7125e855c4aa80d47",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              160
+            ]
+          },
+          {
+            "face_sha": "39afba15416644d38a4b0dd6d66a9e694427344bd958a1414ff00e7e0240b97f",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              320
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            0.0152374934405088,
+            0.999744713306427,
+            -0.0166833717375994
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 22,
+          "actual_source_class_name": "Wet Grassland",
+          "actual_source_wet_grass": true,
+          "actual_water_site": -1,
+          "p": [
+            792,
+            336
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.0000123977661132812,
+            "point": [
+              792,
+              10.3115997314453,
+              336
+            ]
+          },
+          "source_collision_height_m": 10.3115873336792,
+          "source_height_m": 10.3115873336792,
+          "world_height_m": 10.3115873336792
+        }
+      },
+      {
+        "name": "04-far-flank-crest",
+        "view_eye": [
+          950,
+          36.4210586547852,
+          -200
+        ],
+        "view_basis": [
+          [
+            -0.958536386489868,
+            0,
+            -0.284970253705978
+          ],
+          [
+            -0.0177676994353533,
+            0.998054385185242,
+            0.0597640834748745
+          ],
+          [
+            0.284415781497955,
+            0.0623493120074272,
+            -0.956671416759491
+          ]
+        ],
+        "view_focus": [
+          840,
+          12.3069839477539,
+          170
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "bfb84cc5bac8762cd3544af116a3d35158a6a3849dcf744fd7a33591db53d8f6",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "61e7fe91e077cd11cbe8ac0f527f0462e61913ca0d145ac5114d7fa03bf39b6a",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "6a373eeebf862c066dc7c29a24ff62d71ba79532dadb779406623b89baf1d764",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "f34e4827b94f36741254c2a931b92936325f3fd814ca235e3349f495dee600f4",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "82a33aad2ebe5fca659e2464ff4fc2a3ae6c27fa95dd106997669f8df1327257",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "e4c483df6878ef6be2e122bccd0429fa666b7de020d513681c0e80e89a8bcc26",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "a3cd54f94e51fb28216dd650ac4ed9327a102bcfc6e5790c771f91966eac6c53",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "c37b0e45045118cd190ad474bee4bfe76c9d223f29a9d9404a8ac9718a04e0ac",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "4a6cb30f202f90fdea5402c6dcf2998aa9472a8fbdefcced610a1a5af90057cb",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -480
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            -0.00545017002150416,
+            0.999810636043549,
+            0.0186865702271461
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            950,
+            -200
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.0000553131103515625,
+            "point": [
+              950,
+              26.4211120605469,
+              -200
+            ]
+          },
+          "source_collision_height_m": 26.4210567474365,
+          "source_height_m": 26.4210567474365,
+          "world_height_m": 26.4210567474365
+        }
+      },
+      {
+        "name": "05-geographic-local-apron-lookout",
+        "view_eye": [
+          950,
+          266.421051025391,
+          -200
+        ],
+        "view_basis": [
+          [
+            -0.923450767993927,
+            0,
+            0.383717000484467
+          ],
+          [
+            0.0785616114735603,
+            0.978816747665405,
+            0.189065843820572
+          ],
+          [
+            -0.375588625669479,
+            0.204738423228264,
+            -0.903889060020447
+          ]
+        ],
+        "view_focus": [
+          1405,
+          18.3944091796875,
+          895
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "bfb84cc5bac8762cd3544af116a3d35158a6a3849dcf744fd7a33591db53d8f6",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "61e7fe91e077cd11cbe8ac0f527f0462e61913ca0d145ac5114d7fa03bf39b6a",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "6a373eeebf862c066dc7c29a24ff62d71ba79532dadb779406623b89baf1d764",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "f34e4827b94f36741254c2a931b92936325f3fd814ca235e3349f495dee600f4",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "82a33aad2ebe5fca659e2464ff4fc2a3ae6c27fa95dd106997669f8df1327257",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "e4c483df6878ef6be2e122bccd0429fa666b7de020d513681c0e80e89a8bcc26",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "a3cd54f94e51fb28216dd650ac4ed9327a102bcfc6e5790c771f91966eac6c53",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "c37b0e45045118cd190ad474bee4bfe76c9d223f29a9d9404a8ac9718a04e0ac",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "4a6cb30f202f90fdea5402c6dcf2998aa9472a8fbdefcced610a1a5af90057cb",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -480
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            -0.00545017002150416,
+            0.999810636043549,
+            0.0186865702271461
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            950,
+            -200
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.0000553131103515625,
+            "point": [
+              950,
+              26.4211120605469,
+              -200
+            ]
+          },
+          "source_collision_height_m": 26.4210567474365,
+          "source_height_m": 26.4210567474365,
+          "world_height_m": 26.4210567474365
+        }
+      },
+      {
+        "name": "06-geographic-coast-lookout",
+        "view_eye": [
+          950,
+          446.421051025391,
+          -200
+        ],
+        "view_basis": [
+          [
+            -0.91018682718277,
+            0,
+            -0.414197981357574
+          ],
+          [
+            -0.0939793437719345,
+            0.973919332027435,
+            0.206516593694687
+          ],
+          [
+            0.403395384550095,
+            0.226894721388817,
+            -0.886448502540588
+          ]
+        ],
+        "view_focus": [
+          160,
+          2.0758056640625,
+          1536
+        ],
+        "fov": 65,
+        "camera_far": 13022.2099609375,
+        "tire": [
+          -10,
+          50.6931533813477,
+          -210
+        ],
+        "physical_faces": [
+          {
+            "face_sha": "bfb84cc5bac8762cd3544af116a3d35158a6a3849dcf744fd7a33591db53d8f6",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "61e7fe91e077cd11cbe8ac0f527f0462e61913ca0d145ac5114d7fa03bf39b6a",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "6a373eeebf862c066dc7c29a24ff62d71ba79532dadb779406623b89baf1d764",
+            "face_vertices": 38400,
+            "position": [
+              640,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "f34e4827b94f36741254c2a931b92936325f3fd814ca235e3349f495dee600f4",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "82a33aad2ebe5fca659e2464ff4fc2a3ae6c27fa95dd106997669f8df1327257",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "e4c483df6878ef6be2e122bccd0429fa666b7de020d513681c0e80e89a8bcc26",
+            "face_vertices": 38400,
+            "position": [
+              800,
+              0,
+              -480
+            ]
+          },
+          {
+            "face_sha": "a3cd54f94e51fb28216dd650ac4ed9327a102bcfc6e5790c771f91966eac6c53",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -160
+            ]
+          },
+          {
+            "face_sha": "c37b0e45045118cd190ad474bee4bfe76c9d223f29a9d9404a8ac9718a04e0ac",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -320
+            ]
+          },
+          {
+            "face_sha": "4a6cb30f202f90fdea5402c6dcf2998aa9472a8fbdefcced610a1a5af90057cb",
+            "face_vertices": 38400,
+            "position": [
+              960,
+              0,
+              -480
+            ]
+          }
+        ],
+        "terrain": {
+          "actual_normal": [
+            -0.00545017002150416,
+            0.999810636043549,
+            0.0186865702271461
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            950,
+            -200
+          ],
+          "ray": {
+            "actual_terrain_owner": true,
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 0.0000553131103515625,
+            "point": [
+              950,
+              26.4211120605469,
+              -200
+            ]
+          },
+          "source_collision_height_m": 26.4210567474365,
+          "source_height_m": 26.4210567474365,
+          "world_height_m": 26.4210567474365
+        }
+      }
+    ]
+  }
+}
