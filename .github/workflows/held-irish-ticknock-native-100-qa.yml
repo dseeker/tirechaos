@@ -1,0 +1,232 @@
+name: Held actual Ticknock Irish daylight source and fixed-route QA
+on:
+  push:
+    branches:
+      - godot/future-irish-ticknock-native-100-qa
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: held-irish-ticknock-native-100
+  cancel-in-progress: false
+env:
+  SOURCE: 517ee42a6934233ea3e40f2c3425db7ce5103e14
+  SOURCE_TREE: 46b8de03856ded5d9772bed0b299dee067be70f3
+  QA_SOURCE: ebb28fa01fa9c7d20e855be236d45f3c228541e6
+  QA_TREE: 1d67855cab7a9396776e703bc4bfcc183899a49d
+  QA_WORKFLOW: .github/workflows/held-irish-ticknock-native-100-qa.yml
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        arm: [stock, positive, negative]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-ticknock-native-100-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - name: Initialize exact held evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-irish-ticknock-native-100-$GITHUB_RUN_ID-${{ matrix.arm }}"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact source and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -x
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-ticknock-native-100-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$SOURCE^")" = eb8d1b52eb217e128078b12968f136c16a69abab
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_ticknock_native_visual_qa.gd godot/tools/verify_irish_ticknock_native_visual.py | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/tests/irish_ticknock_native_visual_qa.gd)" = e8ba7417a4193bea51c2b1f094662580f0abe442
+          test "$(git hash-object godot/tools/verify_irish_ticknock_native_visual.py)" = ad6bee602d218a1fbfe3d5640504e4ededd6c39a
+          test "$(git hash-object godot/tests/irish_ticknock_daylight_actual_qa.gd)" = d860cc7ec887731789665d34c3be75e8e39029fa
+          test "$(git hash-object godot/scripts/irish_ticknock_daylight.gd)" = 544116e06382bdbe51d26ef962ef5b054f2fee32
+          test "$(git hash-object godot/shaders/irish_ticknock_sky.gdshader)" = 7ef10096c8f1dc1efccc26d66262e9f48c7276cb
+          test "$(git hash-object godot/scripts/mountain_world.gd)" = 704eb27c05f05047ed04c39517806c3bd8299c8f
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = 23060a1b1590e3134a7e55b096104bda75ee5448
+          test "$(git hash-object godot/assets/skies/ticknock_04_directional_sky_v3.hdr)" = c84d32a735ce078da65b77ca36e1b1ea05dc4b07
+          test "$(git hash-object godot/assets/skies/ticknock_04_directional_sky_v3.hdr.import)" = b3d7c8533eb8ba666db627e2dc644f9c16e122e0
+          test "$(git hash-object godot/export_presets.cfg)" = c8577e6e7531a5fc6c4d37851229133e4737e4a0
+          test "$(git hash-object godot/tests/irish_first_run_route_qa.gd)" = 6889d73730a1d5ce7a5554ee03532fa5c3e263bc
+          test "$(git hash-object godot/tools/verify_irish_first_run.py)" = fec31d725c75d210b8b44130f77400fcc44b61d1
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          printf '%s  %s\n' f20782cb9ad62b17aa2238290c4e28622d3cb1a03d3f48884443ca34b4477943 art-source/irish_ticknock/ticknock_04_2k.hdr | sha256sum -c -
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Native X11 and independent CPU Vulkan device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/plush-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/packages.txt"
+      - name: Clean exact full source import and QA parsers
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          for f in tests/irish_ticknock_native_visual_qa.gd scripts/irish_natural_film_lighting.gd scripts/mountain_world.gd scripts/experimental_features.gd;do
+            log="$RAW/parser-$(basename "$f").log"
+            if timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://$f" > "$log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" >> "$RAW/parser-exit.txt";test "$rc" = 0
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_ticknock_native_visual.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual native matched weather source and unchanged physical scene
+        timeout-minutes: 50
+        shell: bash
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-starter-hard-clearance --irish-rolling-meadows --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-natural-banks --irish-meadow-render-lod-review --irish-meadow-water-art --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-distance-habitat-review --irish-starter-source-props --irish-starter-flat-cartons --irish-starter-ramp-shoulders --irish-far-geomorphology --irish-broad-field-habitat --irish-pasture-render-detail --no-irish-meadow-afternoon-review --irish-meadow-pool-riffle --irish-meadow-wetbed-review --irish-wildlife-pockets --irish-opengrass-renderer --skate-standoff-review --irish-opw-field-relief --irish-dense-habitat-corridors --irish-physical-woodland-corridors --no-impact-physics-clock-review --irish-lower-brook-meander --irish-meadow-water-optics-review --irish-opengrass-art-calibration --irish-opengrass-contact-calibration --irish-ramp-earth-skin-review --irish-mapped-field-pattern-review --irish-field-material-review --irish-dingle-skyline --irish-clear-distance-fog-review --no-irish-field-patchwork-review --impact-fixed-space-gate-review --irish-fixed-camera-presentation-review --skate-ready-operator-review --irish-glacial-meadow-relief --irish-meadow-water-turbidity-review --irish-opengrass-photoleaf-review --irish-meadow-living-fauna-review --first-career-close-pair-review --irish-mapped-hedge-canopy-review --irish-field-material-distance-review --irish-satellite-field-macro-review --irish-meadow-tributary --irish-meadow-bank-landforms --irish-meadow-bank-surface-review --irish-opengrass-rich-near-canopy-review --irish-actual-riparian-margin-review --skate-swept-sidestep-review --skate-ready-hud-clearance-review --irish-near-meadow-landforms --no-irish-near-meadow-landforms --no-irish-opengrass-actual-leaf-geometry-review --no-irish-meadow-bank-eligibility-review --irish-broad-meadow-landforms --no-irish-natural-film-lighting-review --no-irish-mapped-hedge-source-detail-review --no-irish-riparian-near-pond-review --no-irish-riparian-dense-margin-review --no-irish-authentic-farm-props-art-review --no-irish-galvanized-bucket-review --no-irish-opengrass-short-pasture-species-review --no-irish-dingle-layered-uplands)
+          case "$ARM" in
+            stock) ;;
+            positive) flags+=(--irish-ticknock-daylight-review);;
+            negative) flags+=(--irish-ticknock-daylight-review --no-irish-ticknock-daylight-review);;
+            *) exit 2;;
+          esac
+          P="$RUNNER_TEMP/pasture-color-$ARM";D="$RAW/$ARM"
+          mkdir -p "$P/data" "$P/config" "$P/cache" "$D"
+          printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 2400 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --fixed-fps 120 --resolution 1280x720 --script res://tests/irish_ticknock_native_visual_qa.gd -- "${flags[@]}" --capture-dir="$D" --ticknock-arm="$ARM" --source-sha="$SOURCE" > "$D/run.log" 2>&1;then code=0;else code=$?;fi
+          echo "$code" > "$D/exit"
+          test "$code" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:|^FAIL ' "$D/run.log"
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$D/run.log"
+          grep -F 'IRISH_TICKNOCK_NATIVE_VIEWS' "$D/run.log"
+      - name: Actual source configuration and original fixed120 route
+        timeout-minutes: 18
+        shell: bash
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          mapfile -t flags < "$RAW/$ARM/flags.txt"
+          P="$RUNNER_TEMP/ticknock-source-$ARM"; O="$RAW/source/$ARM"
+          mkdir -p "$P/data" "$P/config" "$P/cache" "$O"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 300 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_ticknock_daylight_actual_qa.gd -- "${flags[@]}" > "$O/run.log" 2>&1;then code=0;else code=$?;fi
+          echo "$code" > "$O/exit";test "$code" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:|^FAIL ' "$O/run.log"
+          grep -F 'TICKNOCK_ACTUAL_SOURCE' "$O/run.log"
+          P="$RUNNER_TEMP/ticknock-route-$ARM"; O="$RAW/route/$ARM/h0"
+          mkdir -p "$P/data" "$P/config" "$P/cache" "$O"
+          printf '%s\n' "${flags[@]}" > "$O/flags.txt"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_first_run_route_qa.gd -- "${flags[@]}" --first-run-heading=0 --trace="$O/trace.jsonl" --trace-stride=12 > "$O/run.log" 2>&1;then code=0;else code=$?;fi
+          echo "$code" > "$O/exit";test "$code" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$O/run.log"
+      - name: Final exact tracked source, even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-ticknock-native-100-${{ matrix.arm }}-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+
+  aggregate:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-ticknock-native-100-qa'
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact held source and independent original verifier
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tools/verify_irish_ticknock_native_visual.py)" = ad6bee602d218a1fbfe3d5640504e4ededd6c39a
+          mkdir -p "$RUNNER_TEMP/macro-aggregate/raw" "$RUNNER_TEMP/macro-aggregate/report"
+          python3 -c 'from PIL import Image' || (sudo apt-get update -q && sudo apt-get install -y python3-pil)
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: held-irish-ticknock-native-100-*-raw
+          merge-multiple: false
+          path: ${{ runner.temp }}/macro-aggregate/raw
+      - name: Actual matched source weather and original strict fixed120 routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/macro-aggregate"; mkdir -p "$D/arms/route"
+          for arm in stock positive negative;do
+            R="$D/raw/held-irish-ticknock-native-100-$arm-raw"
+            grep -Fx "source=$SOURCE" "$R/identity.txt";grep -Fx "head=$GITHUB_SHA" "$R/identity.txt";grep -Fx "run=$GITHUB_RUN_ID" "$R/identity.txt"
+            ln -s "$R/$arm" "$D/arms/$arm"
+            ln -s "$R/route/$arm" "$D/arms/route/$arm"
+          done
+          if python3 godot/tools/verify_irish_ticknock_native_visual.py "$D/arms" > "$D/report/strict.json" 2> "$D/report/strict.log";then rc=0;else rc=$?;fi
+          echo "$rc" > "$D/report/strict.exit";exit "$rc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-ticknock-native-100-report
+          path: ${{ runner.temp }}/macro-aggregate/report
+          if-no-files-found: error
+          retention-days: 10
