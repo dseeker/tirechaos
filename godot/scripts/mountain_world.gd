@@ -90,6 +90,7 @@ var irish_meadow_afternoon_active:=false
 var irish_ticknock_daylight_active:=false
 var irish_natural_film_active:=false
 var irish_neutral_film_active:=false
+var irish_dingle_c_daylight_active:=false
 var lake_y:=-999.0 # Compatibility alias: lower pool only; gameplay queries water_surface_at.
 var lake_materials: Array[ShaderMaterial]=[]
 var lake_impacts: Array[Vector4]=[]
@@ -656,6 +657,10 @@ func _lighting(detailed: bool) -> void:
 		var neutral:=ExperimentalFeatures.runtime_requested(&"irish_neutral_film_lighting_review") and ExperimentalFeatures.unavailable_reason(&"irish_neutral_film_lighting_review").is_empty()
 		irish_natural_film_active=IrishNaturalFilmLighting.apply(env,sun,neutral)
 		irish_neutral_film_active=irish_natural_film_active and neutral
+	irish_dingle_c_daylight_active=false
+	if has_actual_dingle_c() and not WebProfile.compatibility() and not OutdoorAtmospherePilot.active(self):
+		irish_dingle_c_daylight_active=IrishDingleCDaylight.apply(regional_profile,env,sun,exposure)
+		if irish_dingle_c_daylight_active:sky_sun_direction=sun.global_basis.z
 	# All per-biome overrides are now authored. Capture their actual values
 	# before applying the live native quality budget; never change WebGL.
 	DesktopVisualQuality.install_outdoor_budget(self,world,biome)

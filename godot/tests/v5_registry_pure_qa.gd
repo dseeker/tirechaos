@@ -5,7 +5,7 @@ func _initialize()->void:call_deferred("run")
 func check(ok:bool,label:String)->void:
 	tests+=1;failed+=int(not ok);print(("PASS " if ok else "FAIL ")+label)
 func run()->void:
-	check(ExperimentalFeatures.definitions().size()==132,"exact 132 draft registry definitions")
+	check(ExperimentalFeatures.definitions().size()==133,"exact 133 draft registry definitions")
 	check(not ExperimentalFeatures.effective_requested(&"irish_carton_solver_queue_review",PackedStringArray(["--irish-carton-solver-queue-review"]),false),"actual carton source cannot bypass fixed-space owner")
 	check(ExperimentalFeatures.effective_requested(&"irish_carton_solver_queue_review",PackedStringArray(["--irish-carton-solver-queue-review","--impact-fixed-space-gate-review","--irish-starter-playfield","--first-career-impact-feedback"]),false),"actual carton source requires real fixed-space owner")
 	check(not ExperimentalFeatures.effective_requested(&"irish_carton_solver_queue_review",PackedStringArray(["--irish-carton-solver-queue-review","--impact-fixed-space-gate-review","--no-impact-fixed-space-gate-review"]),false),"explicit negative fixed-space blocks carton source")
@@ -25,6 +25,12 @@ func run()->void:
 	check(not ExperimentalFeatures.requested(&"irish_actual_dingle_c_apron_art_review",PackedStringArray(),false) and not bool(ExperimentalFeatures.validate({"irish_actual_dingle_c_apron_art_review":false})["irish_actual_dingle_c_apron_art_review"]),"actual C exterior independent default OFF saved OFF")
 	for blocked in ["--no-irish-actual-dingle-c-review","--no-irish-actual-dingle-c-habitat-review","--no-irish-actual-dingle-c-material-review","--no-irish-actual-dingle-c-wide-vista","--no-irish-actual-dingle-c-apron-art-review"]:check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_apron_art_review",apron_args+PackedStringArray([blocked]),false),"actual C geographic exterior explicit OFF "+blocked)
 	check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_apron_art_review",c_material_args+PackedStringArray(["--irish-actual-dingle-c-apron-art-review"]),false),"actual C exterior without actual wide vista stays OFF")
+	var c_day_args:=PackedStringArray(["--irish-actual-dingle-c-review","--irish-actual-dingle-c-daylight-review"])
+	check(ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_daylight_review",c_day_args,false),"actual C clear daylight source chain positive")
+	check(ExperimentalFeatures.find(&"irish_actual_dingle_c_daylight_review").support==ExperimentalFeatures.Support.FORWARD_PLUS,"actual C clear daylight Forward+ only")
+	check(not bool(ExperimentalFeatures.validate({"irish_actual_dingle_c_daylight_review":false})["irish_actual_dingle_c_daylight_review"]),"actual C clear daylight saved OFF retained")
+	for blocked in ["--no-irish-actual-dingle-c-review","--no-irish-actual-dingle-c-daylight-review"]:check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_daylight_review",c_day_args+PackedStringArray([blocked]),false),"actual C clear daylight ancestor explicit OFF "+blocked)
+	check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_daylight_review",PackedStringArray(["--irish-actual-dingle-c-daylight-review"]),false),"actual C clear daylight foreign source OFF")
 	var c_habitat_args:=PackedStringArray(["--irish-actual-dingle-c-review","--irish-actual-dingle-c-habitat-review","--irish-actual-dingle-c-low-flora-review","--irish-actual-dingle-c-living-fauna-review"])
 	for id:StringName in [&"irish_actual_dingle_c_habitat_review",&"irish_actual_dingle_c_low_flora_review",&"irish_actual_dingle_c_living_fauna_review"]:
 		check(ExperimentalFeatures.effective_requested(id,c_habitat_args,false),"actual C source habitat chain positive "+str(id))

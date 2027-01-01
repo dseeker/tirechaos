@@ -62,7 +62,7 @@ func run()->void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--experimental-test-phase="):phase=arg.trim_prefix("--experimental-test-phase=")
 	var p:=root.get_node("PlayerSettings")
-	check(p.experimental_values.size()==132 and p.values.master==.65,"existing settings format migrates all 132 real features without changing audio preference")
+	check(p.experimental_values.size()==133 and p.values.master==.65,"existing settings format migrates all 133 real features without changing audio preference")
 	var dingle_fixed_args:=PackedStringArray(["--irish-actual-dingle-c-review","--impact-fixed-space-gate-review","--irish-fixed-camera-presentation-review","--irish-dingle-c-fixed-camera-review"])
 	check(ExperimentalFeatures.effective_requested(&"irish_dingle_c_fixed_camera_review",dingle_fixed_args,false),"actual C fixed camera requires source, clock and rig")
 	for blocked in ["--no-irish-actual-dingle-c-review","--no-impact-fixed-space-gate-review","--no-irish-fixed-camera-presentation-review","--no-irish-dingle-c-fixed-camera-review"]:check(not ExperimentalFeatures.effective_requested(&"irish_dingle_c_fixed_camera_review",dingle_fixed_args+PackedStringArray([blocked]),false),"explicit OFF blocks C fixed camera "+blocked)
@@ -81,6 +81,12 @@ func run()->void:
 	check(not ExperimentalFeatures.requested(&"irish_actual_dingle_c_apron_art_review",PackedStringArray(),false) and not bool(ExperimentalFeatures.validate({"irish_actual_dingle_c_apron_art_review":false})["irish_actual_dingle_c_apron_art_review"]),"actual C exterior independent default OFF saved OFF")
 	for blocked in ["--no-irish-actual-dingle-c-review","--no-irish-actual-dingle-c-habitat-review","--no-irish-actual-dingle-c-material-review","--no-irish-actual-dingle-c-wide-vista","--no-irish-actual-dingle-c-apron-art-review"]:check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_apron_art_review",apron_args+PackedStringArray([blocked]),false),"actual C geographic exterior explicit OFF "+blocked)
 	check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_apron_art_review",c_material_args+PackedStringArray(["--irish-actual-dingle-c-apron-art-review"]),false),"actual C exterior without actual wide vista stays OFF")
+	var c_day_args:=PackedStringArray(["--irish-actual-dingle-c-review","--irish-actual-dingle-c-daylight-review"])
+	check(ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_daylight_review",c_day_args,false),"actual C clear daylight source chain positive")
+	check(ExperimentalFeatures.find(&"irish_actual_dingle_c_daylight_review").support==ExperimentalFeatures.Support.FORWARD_PLUS,"actual C clear daylight Forward+ only")
+	check(not bool(ExperimentalFeatures.validate({"irish_actual_dingle_c_daylight_review":false})["irish_actual_dingle_c_daylight_review"]),"actual C clear daylight saved OFF retained")
+	for blocked in ["--no-irish-actual-dingle-c-review","--no-irish-actual-dingle-c-daylight-review"]:check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_daylight_review",c_day_args+PackedStringArray([blocked]),false),"actual C clear daylight ancestor explicit OFF "+blocked)
+	check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_daylight_review",PackedStringArray(["--irish-actual-dingle-c-daylight-review"]),false),"actual C clear daylight foreign source OFF")
 	var c_habitat_args:=PackedStringArray(["--irish-actual-dingle-c-review","--irish-actual-dingle-c-habitat-review","--irish-actual-dingle-c-low-flora-review","--irish-actual-dingle-c-living-fauna-review"])
 	for id:StringName in [&"irish_actual_dingle_c_habitat_review",&"irish_actual_dingle_c_low_flora_review",&"irish_actual_dingle_c_living_fauna_review"]:
 		check(ExperimentalFeatures.effective_requested(id,c_habitat_args,false),"actual C source habitat chain positive "+str(id))
