@@ -7,6 +7,12 @@ from verify_fragment_contact_sidecar import verify_rows,decode,ident
 from verify_irish_v6_sidestep_combined import geometry_safe,render_rows,read_one,PHYSICAL
 SOURCE='aebaea65e87a1c44eff20f2c6733472167ae8e4e'
 root=Path(sys.argv[1]); results={}; errors=[]; comparisons=[]
+hosted=len(sys.argv)>2 and sys.argv[2]=='--hosted'
+if hosted:
+ assert len(sys.argv)==6
+ qa_source,qa_tree,run_id=sys.argv[3:]
+ profile=json.loads((Path(__file__).resolve().parents[1]/'tests/irish_root118_camera_profile.json').read_text())
+ assert profile['source']=='b912cf4b16dd5b492c15ca52ed90c32e73b65992' and len(profile['flags'])==98
 
 def check(ok,label):
  if not ok: raise ValueError(label)
@@ -30,6 +36,12 @@ def raw_audit(path,session='trace'):
  return receipt,arr,semantic
 
 def route(path,kind,arm):
+ if hosted:
+  identity=dict(line.split('=',1) for line in (path/'identity.txt').read_text().splitlines())
+  check(identity['held']=='true' and identity['source']==SOURCE and identity['tree']=='9dd05f956621e8841528ee640af3b7f0414542be' and identity['qa']==qa_source and identity['qa_tree']==qa_tree and identity['run']==run_id and identity['case']+'-'+identity['arm']==path.name and identity['arm']==arm and identity['ref']=='refs/heads/godot/future-irish-root118-integrated-camera-20270101','exact held route identity')
+  extra={'stock':[],'negative':['--no-skate-minimum-oversize-fit-review','--no-skate-short-hero-return-review'],'positive':['--skate-minimum-oversize-fit-review','--skate-short-hero-return-review']}[arm]
+  check((path/'flags.txt').read_text().splitlines()==profile['flags'] and (path/'actual-flags.txt').read_text().splitlines()==profile['flags']+extra,'exact common profile and independent camera flags')
+  check((path/'import.exit').read_text().strip()=='0' and (path/'parser.exit').read_text().strip()=='0' and all((path/f).stat().st_size==0 for f in ('final-tracked.patch','final-staged.patch')),'actual source import/parser and unchanged tracked source')
  check((path/'exit').read_text().strip()=='0','actual route exit nonzero')
  if kind=='career':
   q=read_one(path/'run.log','IRISH_COMBINED_CAMERA_ROUTE ');check(q['source_sha']==SOURCE and q['actual_integrated_new_camera_arm']==arm,'exact source/arm');check(q['failures']==0 and q['actual_full_source']['valid'],'actual driver or source policy failure')
