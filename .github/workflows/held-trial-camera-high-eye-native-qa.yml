@@ -1,0 +1,270 @@
+name: Held native Bowling Curling high-eye camera QA only
+
+on:
+  push:
+    branches:
+      - godot/future-trial-camera-high-eye-native-20270101
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: held-trial-camera-high-eye-native
+  cancel-in-progress: false
+env:
+  SOURCE: fd6bf5a57f6ba726364e54700f13fed7c7cae2b1
+  SOURCE_TREE: 8c3aef912f29cd415785acc99aea87b57893e998
+  REPORT_PARENT: 1e235d7d80d9b108803234c09b5ccd281727985e
+  REPORT_TREE: 49f4d29ad5e5d4df197462b95d2dc317afe1ae13
+  QA_SOURCE: 11a5e785a736248548488454c804f6a27dd7c1f9
+  QA_TREE: e8b3bfd5a5f3f1d8306ed1d7321da798aee15152
+  QA_WORKFLOW: .github/workflows/held-trial-camera-high-eye-native-qa.yml
+jobs:
+  native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-trial-camera-high-eye-native-20270101'
+    name: native-${{ matrix.mode }}-${{ matrix.arm }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        mode: [tire_bowling, tire_curling]
+        arm: [stock, negative, positive]
+    env:
+      MODE: ${{ matrix.mode }}
+      ARM: ${{ matrix.arm }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - name: Initialize held raw identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/trial-camera-high-eye-$GITHUB_RUN_ID-$MODE-$ARM"
+          mkdir -p "$RAW/capture"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nreport_parent=%s\nreport_tree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\nmode=%s\narm=%s\n' "$SOURCE" "$SOURCE_TREE" "$REPORT_PARENT" "$REPORT_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$MODE" "$ARM" > "$RAW/identity.txt"
+          printf '%s\n' 'Held independent high-eye camera source-only experiment. Original diagnostic RED preserved, no geometry, source, pose, raw event, ordinary natural RESULT or HUD waiver. Actual software Vulkan, no full GPU visibility or hardware GPU/marketing claim. No public activation or release.' > "$RAW/known-hold.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 6
+          persist-credentials: false
+      - name: Exact runtime and separate immutable QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-trial-camera-high-eye-native-20270101
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$REPORT_PARENT"
+          test "$(git rev-parse HEAD~3)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$REPORT_PARENT^{tree}")" = "$REPORT_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/docs/qa/actual_skate_high_eye_source_report.json godot/docs/qa/actual_trial_inherited_step_diagnostic.gd.txt godot/docs/qa/TRIAL-CAMERA-HIGH-EYE-NATIVE-PLAN.json godot/tests/trial_camera_actual_native_qa.gd godot/tests/trial_camera_visibility_fixture.gd godot/tools/verify_trial_camera_actual_native.py | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/docs/qa/actual_skate_high_eye_source_report.json)" = 886d80fa957c42eaefb4aa486045fdc46aa61584
+          test "$(git hash-object godot/docs/qa/actual_trial_inherited_step_diagnostic.gd.txt)" = 380dd876b209a40afe56c1fd89c1758fb1b85450
+          test "$(git hash-object godot/docs/qa/TRIAL-CAMERA-HIGH-EYE-NATIVE-PLAN.json)" = 6d90ebf0c3a3e82863412c220e3acb58e3d1f705
+          test "$(git hash-object godot/tests/trial_camera_actual_native_qa.gd)" = 60e88e016bc656342b2237a7f6cce926af1e6275
+          test "$(git hash-object godot/tests/trial_camera_visibility_fixture.gd)" = eb08f75e58dd301f372398895a5ec10e03a6e059
+          test "$(git hash-object godot/tools/verify_trial_camera_actual_native.py)" = 75ef2b81c87db7f5079e18b4adfd3241b4c1c8f4
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = 73b22b2a74734a2d14f7820fddbbf1fa14a89e85
+          test "$(git hash-object godot/scripts/skate_camera_rig.gd)" = da9f770bc5ad21d5d08ff09a6b8752f3b8f72ad1
+          test "$(git hash-object godot/scripts/tire_trials.gd)" = 0000012ec2e818a9ef1c600d821de94ca1daa8ef
+          test "$(git hash-object godot/tests/experimental_features_native_qa.gd)" = 8b3a08eb98175671c45d101a637c52a4910ee861
+          test "$(git hash-object godot/tests/fixtures/actual_trial_lane_early_trajectory.json)" = 33ab8b59cd013caafdddc08f6380644cb4547961
+          test "$(git hash-object godot/tests/skate_high_eye_recorded_qa.gd)" = 32096e8aec2ec6391841f8fffdabd47176d34524
+          test "$(git hash-object godot/tests/trial_lane_visibility_fixture.gd)" = eb08f75e58dd301f372398895a5ec10e03a6e059
+          test "$(git hash-object godot/tests/v5_registry_pure_qa.gd)" = aa2e0acc480d36e317f995e0c5ca24435ee29c98
+          test "$(git hash-object godot/tools/test_experimental_earned_career_web.py)" = 9c0ad5e71dd80c124ce2c2e5d05f80490c72f797
+          test "$(git hash-object godot/tools/test_experimental_features_web.py)" = 39d1cc926848595faa24bd9626f258dfa55877a6
+          test "$(git hash-object godot/project.godot)" = ea29b8f6ef9dd252b7752f0157e5d4985cf7238f
+          test "$(git hash-object godot/scenes/tire_bowling.tscn)" = f2da8ceff27b6ca875b9df71b36d7cbee4ac84b2
+          test "$(git hash-object godot/scenes/tire_curling.tscn)" = 57c696ec7b4bdbfcbdfae4d9536f5c29e20d9669
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Native X11 and independent CPU Vulkan device
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RAW/device-probes"
+          deps=(xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil python3-numpy)
+          deps_ok() {
+            local pkg
+            for pkg in "${deps[@]}"; do
+              [[ "$(dpkg-query -W -f='${db:Status-Abbrev}' "$pkg" 2>/dev/null)" == ii* ]] || return 1
+            done
+            command -v xvfb-run >/dev/null && command -v xdpyinfo >/dev/null && command -v vulkaninfo >/dev/null && /usr/bin/python3 -c 'from PIL import Image; import numpy'
+          }
+          # Fresh runner packages can already be present. Avoid unnecessary apt
+          # requests; bounded infrastructure setup retries only, no QA rerun.
+          if ! deps_ok; then
+            for attempt in 1 2; do
+              if timeout --signal=TERM --kill-after=5 150 sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 update -q > "$RAW/device-probes/apt-update-$attempt.log" 2>&1 && timeout --signal=TERM --kill-after=5 210 sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 install -y "${deps[@]}" > "$RAW/device-probes/apt-install-$attempt.log" 2>&1 && deps_ok; then break; fi
+            done
+          fi
+          deps_ok
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/trial-camera-high-eye-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil python3-numpy > "$RAW/packages.txt"
+      - name: Clean exact full source import and actual tiny source qualification
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          for file in tests/trial_camera_actual_native_qa.gd tests/trial_camera_visibility_fixture.gd scripts/experimental_features.gd scripts/skate_camera_rig.gd scripts/tire_trials.gd tests/experimental_features_native_qa.gd tests/skate_high_eye_recorded_qa.gd tests/trial_lane_visibility_fixture.gd tests/v5_registry_pure_qa.gd; do
+            log="$RAW/parser-$(basename "$file").log"
+            if timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "$file" > "$log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$log.exit";test "$rc" = 0
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$log"
+          done
+          timeout 90 "$GODOT_CI_BIN/godot" --headless --path godot --script res://tests/v5_registry_pure_qa.gd > "$RAW/registry.log" 2>&1
+          grep -F 'V6 DRAFT REGISTRY 486 checks, 0 failures' "$RAW/registry.log"
+          /usr/bin/python3 -m py_compile godot/tools/verify_trial_camera_actual_native.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual legal ordinary mode route and eight original native frame samples
+        timeout-minutes: 27
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$MODE" in tire_bowling|tire_curling);;*) exit 2;;esac
+          case "$ARM" in
+            stock) flags=(--skate-handheld-review --skate-standoff-review --skate-intimate-mount-review);;
+            negative) flags=(--skate-handheld-review --skate-standoff-review --skate-intimate-mount-review --skate-high-eye-feed-review --no-skate-high-eye-feed-review);;
+            positive) flags=(--skate-handheld-review --skate-standoff-review --skate-intimate-mount-review --skate-high-eye-feed-review);;
+            *) exit 2;;
+          esac
+          P="$RUNNER_TEMP/trial-camera-high-eye-profile-$MODE-$ARM"
+          test ! -e "$P"
+          mkdir -p "$P/data" "$P/config" "$P/cache"
+          printf '%s\n' "${flags[@]}" > "$RAW/capture/flags.txt"
+          printf '%s\n' "mode=$MODE" "arm=$ARM" "fixed_fps=120" "native_resolution=1280x720" "fresh_profile=true" > "$RAW/capture/launch-policy.txt"
+          # The exact QA driver disables render loop during normal
+          # actual 120Hz simulation, draws only eight real paused frames, and
+          # requires actual natural RESULT. No wall timeout waiver.
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 1500 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$RAW/capture/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/trial_camera_actual_native_qa.gd -- "${flags[@]}" --scene="$MODE" --trial-camera-kind=high-eye --trial-camera-arm="$ARM" --trace="$RAW/capture/trace.jsonl" --trace-stride=1 --capture-source-sha="$SOURCE" --capture-dir="$RAW/capture" > "$RAW/capture/native.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/capture/native.exit";test "$rc" = 0
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$RAW/capture/native.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:|^FAIL ' "$RAW/capture/native.log"
+          /usr/bin/python3 - "$RAW/capture/report.json" "$SOURCE" "$MODE" "$ARM" <<'PYVERIFY'
+          import json,sys
+          p=json.load(open(sys.argv[1]))
+          assert p['kind']=='high-eye' and p['source']==sys.argv[2] and p['mode']==sys.argv[3] and p['arm']==sys.argv[4] and p['renderer']=='forward_plus'
+          assert p['failed']==0 and len(p['frames'])==8 and p['raw_rows'][-1]['state']==2
+          assert len(p['raw_rows'])>=229 and all(p['control_receipts'].get(k) is True for k in ("keyboard_power","comfort_on","comfort_off","formation","chase","skate","lens_off","lens_on"))
+          PYVERIFY
+      - name: Preserve all actual complete or partial original image bytes and exact tracked source
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd "$RAW"; find capture -type f -print0 | sort -z | xargs -0 sha256sum) > "$RAW/capture-sha256.txt"
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$REPORT_PARENT"
+          test "$(git rev-parse HEAD~3)" = "$SOURCE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-trial-camera-high-eye-${{ matrix.mode }}-${{ matrix.arm }}-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+
+  aggregate:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-trial-camera-high-eye-native-20270101'
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 6
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: held-trial-camera-high-eye-*-raw
+          path: ${{ runner.temp }}/trial-camera-high-eye-raw
+      - name: Strict exact six-arm actual physical/camera/HUD comparator; actual projection/LOS and unchanged step bound
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$REPORT_PARENT"
+          test "$(git rev-parse HEAD~3)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$REPORT_PARENT^{tree}")" = "$REPORT_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tools/verify_trial_camera_actual_native.py)" = 75ef2b81c87db7f5079e18b4adfd3241b4c1c8f4
+          if ! /usr/bin/python3 -c 'from PIL import Image; import numpy'; then
+            timeout --signal=TERM --kill-after=5 120 sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 update -q
+            timeout --signal=TERM --kill-after=5 150 sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 install -y python3-pil python3-numpy
+          fi
+          base="$RUNNER_TEMP/trial-camera-high-eye-raw"
+          output="$RUNNER_TEMP/trial-camera-high-eye-aggregate"
+          mkdir -p "$output/arms"
+          trap 'rm -rf "$output/arms"' EXIT
+          for mode in tire_bowling tire_curling;do
+            for arm in stock negative positive;do
+              raw="$base/held-trial-camera-high-eye-$mode-$arm-raw"
+              test -d "$raw/capture"
+              grep -Fx "source=$SOURCE" "$raw/identity.txt"
+              grep -Fx "qa=$QA_SOURCE" "$raw/identity.txt"
+              grep -Fx "head=$GITHUB_SHA" "$raw/identity.txt"
+              grep -Fx "run=$GITHUB_RUN_ID" "$raw/identity.txt"
+              grep -Fx "mode=$mode" "$raw/identity.txt"
+              grep -Fx "arm=$arm" "$raw/identity.txt"
+              test "$(cat "$raw/capture/native.exit")" = 0
+              test ! -s "$raw/final-tracked.patch";test ! -s "$raw/final-staged.patch"
+              (cd "$raw"; sha256sum -c capture-sha256.txt) > "$output/$mode-$arm-sha256.log"
+              mkdir -p "$output/arms/$mode"
+              ln -s "$raw/capture" "$output/arms/$mode/$arm"
+            done
+          done
+          /usr/bin/python3 godot/tools/verify_trial_camera_actual_native.py --root "$output/arms" --source "$SOURCE" --kind high-eye --output "$output/independent.json" 2>&1 | tee "$output/independent.log"
+          # Artifacts contain separate raw original PNGs; aggregate has
+          # no symlink copies or generated/relabelled media.
+          rm -rf "$output/arms"
+          test "${{ needs.native.result }}" = success
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-trial-camera-high-eye-native-aggregate
+          path: ${{ runner.temp }}/trial-camera-high-eye-aggregate
+          if-no-files-found: error
+          retention-days: 10
