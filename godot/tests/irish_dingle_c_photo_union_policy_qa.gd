@@ -12,7 +12,7 @@ func _run()->void:
 	var defs:=ExperimentalFeatures.definitions();var seen:Dictionary={}
 	for d in defs:
 		seen[d.id]=true
-	check(defs.size()==133 and seen.size()==133,"actual merged133 unique features, prior132 retained")
+	check(defs.size()==135 and seen.size()==135,"actual merged135 unique features, prior133 photo union retained")
 	var d:=ExperimentalFeatures.find(ID)
 	check(d!=null and not d.default_on and d.support==ExperimentalFeatures.Support.DESKTOP,"actual photo source native independent default OFF")
 	check(not ExperimentalFeatures.requested(ID,PackedStringArray(),false) and not bool(ExperimentalFeatures.validate({str(ID):false})[str(ID)]),"actual saved photo OFF unchanged")

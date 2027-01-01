@@ -117,6 +117,8 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_actual_dingle_c_visual_normals","Ireland • coherent actual source visual normals","Optional true native2m source gradient shared by actual C physical visual mesh, LOD connectors and same geographic apron. Existing physical normal, collider and all gameplay unchanged.",false,Support.DESKTOP,["--irish-actual-dingle-c-visual-normals"],["--no-irish-actual-dingle-c-visual-normals"],["res://assets/elevation/irish_dingle_c_visual_normals/manifest.json"]),
 			Definition.new(&"irish_actual_dingle_c_wide_vista","Ireland • actual wider west Dingle skyline","Optional real geographic GLO30 exterior visual-only terrain and matching WBM categories. Existing physical source/terrain unchanged; restart to change.",false,Support.DESKTOP,["--irish-actual-dingle-c-wide-vista"],["--no-irish-actual-dingle-c-wide-vista"],["res://assets/elevation/irish_dingle_c_wide_vista/manifest.json"]),
 			Definition.new(&"irish_actual_dingle_c_apron_art_review","Ireland • actual C geographic exterior material","Optional Forward+ existing geographic NLC and relative Sentinel source on the visual-only actual C apron, shared official WBM and original farther fallback. Requires actual C source material and wide vista; terrain, water and collisions unchanged. Restart to change.",false,Support.FORWARD_PLUS,["--irish-actual-dingle-c-apron-art-review"],["--no-irish-actual-dingle-c-apron-art-review"],["res://assets/elevation/irish_dingle_c_apron_art/apron_class_oid.bin","res://assets/elevation/irish_dingle_c_apron_art/apron_macro_rgba.bin","res://assets/elevation/irish_dingle_c_apron_art/SOURCE-MANIFEST.json"],["res://shaders/irish_dingle_c_apron_art.gdshader"]),
+			Definition.new(&"irish_actual_dingle_c_daylight_review","Ireland • coherent C clear-air source daylight","Optional native clear-air fog-only visibility design for coherent actual Dingle C only. Preserves existing photographed sky, sun direction/diameter/lux, exposure and quality. Restart to change.",false,Support.FORWARD_PLUS,["--irish-actual-dingle-c-daylight-review"],["--no-irish-actual-dingle-c-daylight-review"],[],["res://assets/skies/sunflowers_puresky.hdr","res://shaders/outdoor_sky.gdshader","res://shaders/irish_regional_sky.gdshader"]),
+			Definition.new(&"irish_dingle_c_impact_dust_gust_review","Ireland • grounded impact dust gust","Replace the visible perfect white impact ring with the existing tinted, broken dust gust only on active coherent Dingle C terrain. Particle counts, chip/streak mesh, physical fragments and camera unchanged. Restart to change.",false,Support.DESKTOP,["--irish-dingle-c-impact-dust-gust-review"],["--no-irish-dingle-c-impact-dust-gust-review"]),
 			Definition.new(&"irish_actual_dingle_c_authored_ponds","Ireland • authored seasonal Dingle depression pools","Optional authored water levels in two actual closed source depressions; not mapped or measured ponds. Requires coherent source terrain; restart to change.",false,Support.DESKTOP,["--irish-actual-dingle-c-authored-ponds"],["--no-irish-actual-dingle-c-authored-ponds"]),
 			Definition.new(&"irish_actual_dingle_c_habitat_review","Ireland • actual C geographic habitat source","Optional exact actual C mapped polygon IDs and aligned grass spectral source. No foreign map or physical terrain edits. Restart to change.",false,Support.DESKTOP,["--irish-actual-dingle-c-habitat-review"],["--no-irish-actual-dingle-c-habitat-review"],["res://assets/elevation/irish_dingle_c_habitat/source_polygon_ids.bin","res://assets/elevation/irish_dingle_c_habitat/source_macro_rgba.bin","res://assets/elevation/irish_dingle_c_habitat/SOURCE-MANIFEST.json"]),
 			Definition.new(&"irish_actual_dingle_c_material_review","Ireland • coherent Dingle source surface","Optional Forward+ metric photographic PBR and aligned actual Dingle field reflectance. Requires actual source habitat; real tire and water geometry unchanged. No foreign atlas. Restart to change.",false,Support.FORWARD_PLUS,["--irish-actual-dingle-c-material-review"],["--no-irish-actual-dingle-c-material-review"],[],["res://shaders/irish_dingle_c_surface_material.gdshader","res://assets/terrain/short_grass_albedo.jpg","res://assets/terrain/short_grass_normal.jpg","res://assets/terrain/short_grass_roughness.jpg","res://assets/irish_meadow_material/grass001_albedo.jpg","res://assets/irish_meadow_material/grass001_normal.jpg","res://assets/irish_meadow_material/grass001_orm.jpg","res://assets/irish_surface/sparse_grass_albedo.jpg","res://assets/irish_surface/sparse_grass_normal.jpg","res://assets/irish_surface/sparse_grass_orm.jpg","res://assets/irish_surface/grass_path_3_albedo.jpg","res://assets/irish_surface/grass_path_3_normal.jpg","res://assets/irish_surface/grass_path_3_orm.jpg","res://assets/terrain/rock_ground_albedo.jpg","res://assets/terrain/rock_ground_normal.jpg","res://assets/terrain/rock_ground_roughness.jpg","res://assets/terrain/highland_survey/wet_mud_albedo.jpg","res://assets/terrain/highland_survey/wet_mud_normal.jpg","res://assets/terrain/highland_survey/wet_mud_orm.jpg"]),
@@ -181,6 +183,7 @@ static func validate(values:Dictionary)->Dictionary:
 	return result
 
 static func _dependency(id:StringName)->StringName:
+	if id==&"irish_actual_dingle_c_daylight_review":return &"irish_actual_dingle_c_review"
 	if id==&"irish_actual_dingle_tire_damping_review":return &"irish_actual_dingle_c_review"
 	if id==&"irish_actual_dingle_c_launch_crest":return &"irish_actual_dingle_targets_review"
 	if id==&"irish_actual_dingle_c_habitat_review":return &"irish_actual_dingle_c_review"
@@ -188,6 +191,7 @@ static func _dependency(id:StringName)->StringName:
 	if id==&"irish_actual_dingle_c_low_flora_review":return &"irish_actual_dingle_c_habitat_review"
 	if id==&"irish_actual_dingle_c_photo_sward_review":return &"irish_actual_dingle_c_low_flora_review"
 	if id==&"irish_actual_dingle_c_living_fauna_review":return &"irish_actual_dingle_c_low_flora_review"
+	if id==&"irish_dingle_c_impact_dust_gust_review":return &"irish_actual_dingle_c_review"
 	if id in [&"irish_actual_dingle_c_authored_ponds",&"irish_actual_dingle_c_visual_normals",&"irish_actual_dingle_c_wide_vista"]:return &"irish_actual_dingle_c_review"
 	if id==&"career_desktop_compact_dock_review":return &"career_launch_instrument"
 	if id==&"irish_carton_solver_queue_review":return &"impact_fixed_space_gate_review"
@@ -269,7 +273,9 @@ static func _dependencies(id:StringName)->Array[StringName]:
 	return [dep]
 
 static func _dependency_reason(id:StringName)->String:
+	if id==&"irish_actual_dingle_c_daylight_review":return "Enable coherent actual Dingle C terrain first • saved clear-air choice retained"
 	if id==&"irish_actual_dingle_c_apron_art_review":return "Enable actual C Forward+ material and geographic wide vista first • saved exterior art choice retained"
+	if id==&"irish_dingle_c_impact_dust_gust_review":return "Enable coherent Dingle C source first • saved impact gust choice retained"
 	if id==&"irish_actual_dingle_tire_damping_review":return "Enable coherent Dingle C source first • authored damping choice retained"
 	if id==&"irish_actual_dingle_c_launch_crest":return "Enable coherent Dingle source gameplay first • source crest choice retained"
 	if id==&"irish_dingle_c_fixed_camera_review":return "Enable genuine Dingle C source, fixed-step Jolt playback and fixed rig first • saved camera choice retained"
@@ -400,6 +406,7 @@ static func unavailable_reason(id:StringName)->String:
 	var spec:=find(id)
 	if spec==null:return "Unknown feature"
 	var web:=OS.has_feature("web")
+	if id==&"irish_dingle_c_impact_dust_gust_review" and OS.has_feature("mobile"):return "Desktop only • mobile keeps existing impact effects"
 	if id==&"irish_dingle_c_fixed_camera_review" and OS.has_feature("mobile"):return "Desktop only • mobile keeps existing Irish camera"
 	if id in [&"irish_actual_dingle_targets_review",&"irish_actual_dingle_c_launch_crest",&"irish_actual_dingle_tire_damping_review"] and OS.has_feature("mobile"):return "Desktop only • mobile keeps existing Irish gameplay"
 	if id==&"career_desktop_navigation_clarity_review" and OS.has_feature("mobile"):return "Desktop only • mobile keeps existing navigation"

@@ -11,6 +11,7 @@ var ring:MeshInstance3D
 var ring_material:ShaderMaterial
 var scale_peak:=1.0
 var legacy_air:=false
+var ring_legacy:=false
 var actual_chip_sprite:Dictionary={}
 
 # Decorative dust/chips are not the physical broken target fragments. Keep
@@ -82,8 +83,17 @@ func emitter(count:int,direction:Vector3,life:float,spread:float,velocity:Vector
 	add_child(fx)
 	return fx
 
+# Only the decorative ring switches; all existing emitter, streak, chip,
+# physical target and camera behavior remains independent.
+static func dingle_gust_enabled(world:Node)->bool:
+	return world is MountainWorld and (world as MountainWorld).has_actual_dingle_c() and ExperimentalFeatures.runtime_requested(&"irish_dingle_c_impact_dust_gust_review")
+
+static func ring_legacy_policy(atlas_enabled:bool,actual_c_gust:bool,legacy_override:bool)->bool:
+	return legacy_override or (not atlas_enabled and not actual_c_gust)
+
 func configure(incoming:Vector3,kind:int,s:Dictionary)->Dictionary:
 	legacy_air=not ImpactContactAtlas.enabled() or "--legacy-impact-air-ring" in OS.get_cmdline_user_args()
+	ring_legacy=ring_legacy_policy(ImpactContactAtlas.enabled(),dingle_gust_enabled(get_parent()),"--legacy-impact-air-ring" in OS.get_cmdline_user_args())
 	var dir:=Vector3(incoming.x,0,incoming.z).normalized()
 	if dir.length_squared()<.1:dir=Vector3.RIGHT
 	var strength:float=s.intensity
@@ -138,8 +148,8 @@ func configure(incoming:Vector3,kind:int,s:Dictionary)->Dictionary:
 	line.material=glint;streak.mesh=line;streak.color_ramp=fade;streak.emitting=true
 	ring=MeshInstance3D.new()
 	var plane:=QuadMesh.new();plane.size=Vector2(2,2);ring.mesh=plane
-	ring_material=ShaderMaterial.new();ring_material.shader=air_shader
-	if not legacy_air:
+	ring_material=ShaderMaterial.new();ring_material.shader=preload("res://shaders/impact_air_ring_legacy.gdshader") if ring_legacy else preload("res://shaders/impact_air_ring.gdshader")
+	if not ring_legacy:
 		ring_material.set_shader_parameter("tint",Color(tint.r,tint.g,tint.b,1.0))
 		ring_material.set_shader_parameter("opacity",.24)
 	ring.material_override=ring_material
@@ -148,7 +158,10 @@ func configure(incoming:Vector3,kind:int,s:Dictionary)->Dictionary:
 	ring.position.y=.12
 	ring.scale=Vector3.ONE*.15
 	scale_peak=s.ring_radius_m
-	actual["air_presentation"]={"legacy":legacy_air,"ring_peak_opacity":.60 if legacy_air else .24,"streak_opacity":.62 if legacy_air else .42}
+	actual["air_presentation"]={"legacy":legacy_air,"ring_peak_opacity":.60 if ring_legacy else .24,"streak_opacity":.62 if legacy_air else .42}
+	if ring_legacy!=legacy_air:
+		actual.air_presentation["actual_c_ring_only"]=true
+		actual.air_presentation["actual_ring_shader"]=ring_material.shader.resource_path
 	return actual
 
 func _process(delta:float)->void:
@@ -159,6 +172,6 @@ func _process(delta:float)->void:
 	if is_instance_valid(ring):
 		var t:=clampf(age/.42,0,1)
 		ring.scale=Vector3.ONE*lerpf(.18,scale_peak,1.0-pow(1.0-t,2.0))
-		if not legacy_air:ring_material.set_shader_parameter("phase",t)
-		ring_material.set_shader_parameter("opacity",(.60 if legacy_air else .24)*(1.0-t)*(1.0-t))
+		if not ring_legacy:ring_material.set_shader_parameter("phase",t)
+		ring_material.set_shader_parameter("opacity",(.60 if ring_legacy else .24)*(1.0-t)*(1.0-t))
 		ring.visible=t<1.0
