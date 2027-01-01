@@ -2176,6 +2176,10 @@ func _finish(reason: String) -> void:
 		event_label.text+="  •  %d/%d HITS"%[career_hits.hits.size(),CareerHitLedger.HIT_GOALS[biome]]
 		if not career.last_result.get("liveries",[]).is_empty():event_label.text+="  •  NEW LIVERY EARNED"
 		if not passed and stage_score>=int(MountainWorld.BIOMES[biome].target) and career_hits.hits.size()<CareerHitLedger.HIT_GOALS[biome]:event_label.text+="  •  HIT MORE TARGETS"
+		if CareerMissionReadout.enabled():
+			event_label.text=CareerMissionReadout.result_line(career.last_result,biome,reason,bonus)
+			if not newly_unlocked.is_empty():event_label.text+="  •  UNLOCKED "+newly_unlocked.to_upper()
+			if not career.last_result.get("liveries",[]).is_empty():event_label.text+="  •  NEW LIVERY EARNED"
 	if not next_gen_career and not capture_mode and not practice_mode:
 		best_score=maxi(best_score,campaign_score)
 		_save_progress()
@@ -2993,6 +2997,10 @@ PATH  %dm   /   TOP  %d km/h"%[heading_text,roundi(tire.angular_velocity.length(
 		timing_meter.value=challenges.release_phase() if challenges.timing_armed else 0.0
 		mission_status.text=challenges.status(self)+("  |  "+challenges.route_status() if not challenges.route_status().is_empty() else "")
 		mission_status.visible=not exploration_mode
+		if next_gen_career and not exploration_mode and CareerMissionReadout.enabled():
+			var mission_score:int=int(career.last_result.get("score",stage_score)) if state=="RESULTS" else stage_score
+			var mission_hits:int=int(career.last_result.get("hits",0)) if state=="RESULTS" else career_hits.hits.size()
+			mission_status.text=CareerMissionReadout.stage_line(biome,mission_score,mission_hits)+"\n"+CareerMissionReadout.bonus_line(challenges.status(self),challenges.route_status())
 		if next_gen_career:career_objectives.text="FREE EXPLORATION  •  F7 MAP  •  NO CAREER AWARDS" if exploration_mode else career_hits.status()
 		powerup_status.text=campaign_powerups.status() if campaign_powerups.selected!=CampaignPowerups.Power.NONE or campaign_powerups.active!=CampaignPowerups.Power.NONE else ""
 	if next_gen_career and is_instance_valid(career_equip_menu):
