@@ -1,0 +1,238 @@
+name: Held Ireland coherent Dingle C actual native gameplay and cinematic capture QA
+on:
+  push:
+    branches:
+      - godot/future-irish-dingle-c-gameplay-native-20270101
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: held-irish-dingle-c-gameplay-native
+  cancel-in-progress: false
+env:
+  SOURCE: f299648554a150668e111f8513ac01551030cafb
+  SOURCE_TREE: f0a421663d4226dca8764d9514f5f465f836e157
+  QA_SOURCE: 1e62b2492dff11c2b0c9f8ccfa07b6c84a760ae9
+  QA_TREE: a8ec37828f3fd3d39daac73f57fc63763928b5f8
+  QA_WORKFLOW: .github/workflows/held-irish-dingle-c-gameplay-native-qa.yml
+jobs:
+  native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-dingle-c-gameplay-native-20270101'
+    name: native-heading-${{ matrix.heading }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        heading: [0, -25]
+    env:
+      HEADING: ${{ matrix.heading }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    steps:
+      - name: Initialize held raw and identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/irish-dingle-c-gameplay-$GITHUB_RUN_ID-$HEADING"
+          mkdir -p "$RAW/capture"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\nheading=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$HEADING" > "$RAW/identity.txt"
+          printf 'QA-only actual ordinary C career child start and genuine credited contact, actual source camera pair/handoff/return. Native software Vulkan not physical GPU. No source mutation, capture mode, deployment, merge, marketing or release. Current geography/art editorial HOLD; previous C direction and formal release RED retained separately.\n' > "$RAW/known-hold.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Exact runtime source and QA-only additions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-dingle-c-gameplay-native-20270101
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_dingle_c_gameplay_native_qa.gd godot/tools/verify_irish_dingle_c_gameplay_native.py godot/docs/IRISH-DINGLE-C-GAMEPLAY-NATIVE-PROFILE.json | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/tests/irish_dingle_c_gameplay_native_qa.gd)" = fb1ac4e0d0e45653a72f4b3092a1d8a0ff2afe12
+          test "$(git hash-object godot/tools/verify_irish_dingle_c_gameplay_native.py)" = 033d257ad854b45f1bbbc58d84d5891265bacb8f
+          test "$(git hash-object godot/docs/IRISH-DINGLE-C-GAMEPLAY-NATIVE-PROFILE.json)" = e28d5c262277a71f94c29d3093f7cb839a9bc55d
+          test "$(git hash-object godot/scripts/mountain_world.gd)" = 77287a353aee904ec4aa20481dd0cdcb1c65b141
+          test "$(git hash-object godot/scripts/irish_dingle_c_low_habitat.gd)" = ba17850b0dea45f081ed48550e74e8c260a047dd
+          test "$(git hash-object godot/scripts/irish_dingle_c_living_fauna.gd)" = 4f0b2e90a79ca3cb72b5ff6447abfbb2cf427623
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = 69c881dd0935984da02cf248f17cd51935a8298c
+          test "$(git hash-object godot/scripts/descent.gd)" = 54c3fc058534e46f9f7eaca51f9e6629da98d6b8
+          test "$(git hash-object godot/scripts/irish_dingle_c_surface_habitat.gd)" = a45b282c0354aa79460c8fdb98a7e9e81f8d12c0
+          test "$(git hash-object godot/scripts/irish_dingle_c_surface_material.gd)" = 41415d212f2b6043157ef7f6965ad500dfecfcad
+          test "$(git hash-object godot/shaders/irish_dingle_c_surface_material.gdshader)" = 947a89ba306c00b61cb30e3e9834e3ffb026fb42
+          test "$(git hash-object godot/tests/irish_dingle_c_camera_impact_qa.gd)" = 6c962a577b103e0ec2d6496db2ade121f1a62fd0
+          test "$(git hash-object godot/tools/verify_dingle_c_camera_impact.py)" = 2b977a7845818e814aa396339bdf23fa5eae86d1
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Native X11 and independent CPU Vulkan device
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RAW/device-probes"
+          deps=(xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil)
+          deps_ok() {
+            local pkg
+            for pkg in "${deps[@]}"; do
+              [[ "$(dpkg-query -W -f='${db:Status-Abbrev}' "$pkg" 2>/dev/null)" == ii* ]] || return 1
+            done
+            command -v xvfb-run >/dev/null && command -v xdpyinfo >/dev/null && command -v vulkaninfo >/dev/null && /usr/bin/python3 -c 'from PIL import Image'
+          }
+          # Fresh runner packages can already be present. Avoid unnecessary apt
+          # requests; bounded infrastructure setup retries only, no QA rerun.
+          if ! deps_ok; then
+            for attempt in 1 2; do
+              if timeout --signal=TERM --kill-after=5 150 sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 update -q > "$RAW/device-probes/apt-update-$attempt.log" 2>&1 && timeout --signal=TERM --kill-after=5 210 sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 install -y "${deps[@]}" > "$RAW/device-probes/apt-install-$attempt.log" 2>&1 && deps_ok; then break; fi
+            done
+          fi
+          deps_ok
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/plush-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/packages.txt"
+      - name: Clean exact full source import and actual QA parsers
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          if timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script res://tests/irish_dingle_c_gameplay_native_qa.gd > "$RAW/parser.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/parser.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser.log"
+          /usr/bin/python3 -m py_compile godot/tools/verify_irish_dingle_c_gameplay_native.py godot/tools/verify_dingle_c_camera_impact.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual ordinary C child launch and source camera cue capture
+        timeout-minutes: 43
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp godot/docs/IRISH-DINGLE-C-GAMEPLAY-NATIVE-PROFILE.json "$RAW/capture/resolved-profile.json"
+          /usr/bin/python3 -c 'import json,sys; p=json.load(open(sys.argv[1]));assert p["source"]==sys.argv[2] and p["tree"]==sys.argv[3] and p["registry_count"]==129 and int(sys.argv[4]) in p["headings"] and p["actual_ordinary_gameplay"] and not p["public_release"]' "$RAW/capture/resolved-profile.json" "$SOURCE" "$SOURCE_TREE" "$HEADING"
+          mapfile -t flags < <(/usr/bin/python3 -c 'import json,sys;print(*json.load(open(sys.argv[1]))["flags"],sep=chr(10))' "$RAW/capture/resolved-profile.json")
+          test "${#flags[@]}" = 32
+          P="$RUNNER_TEMP/irish-combined-camera-qa-$HEADING"
+          mkdir -p "$P/data" "$P/config" "$P/cache"
+          printf '%s\n' "${flags[@]}" > "$RAW/capture/flags.txt"
+          if IRISH_COMBINED_CAMERA_ISOLATED=1 XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 2400 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$RAW/capture/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/irish_dingle_c_gameplay_native_qa.gd -- "${flags[@]}" --native-capture-dir="$RAW/capture" --c-camera-arm=positive --c-camera-fps=120 --c-camera-heading="$HEADING" --c-camera-source="$SOURCE" --trace="$RAW/capture/trace.jsonl" --trace-stride=1 > "$RAW/capture/native.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/capture/native.exit";test "$rc" = 0
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$RAW/capture/native.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:|^FAIL ' "$RAW/capture/native.log"
+      - name: Independent genuine source contact and camera raw proof
+        if: always()
+        shell: bash
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 godot/tools/verify_dingle_c_camera_impact.py "$RAW/capture/native.log" "$RAW/capture/trace.jsonl" "$RAW/capture/trace.camera-render-order.jsonl" "$RAW/capture/trace.fragment-callback-order.jsonl" | tee "$RAW/independent-physics.json"
+      - name: Independent actual native source material, frame pixels and timed camera story
+        if: always()
+        shell: bash
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 godot/tools/verify_irish_dingle_c_gameplay_native.py "$RAW/capture" "$SOURCE" "$HEADING" | tee "$RAW/independent-native.log"
+      - name: Final exact tracked source, even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-dingle-c-gameplay-heading-${{ matrix.heading }}-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+
+  aggregate:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-dingle-c-gameplay-native-20270101'
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: held-irish-dingle-c-gameplay-heading-*-raw
+          path: ${{ runner.temp }}/gameplay-raw
+      - name: Independent aggregate actual two distinct physical source routes and original frames
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          mkdir -p "$RUNNER_TEMP/gameplay-aggregate"
+          /usr/bin/python3 - "$RUNNER_TEMP/gameplay-raw" "$RUNNER_TEMP/gameplay-aggregate" "$SOURCE" <<'PYTHON'
+          import json,sys,pathlib
+          p=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2]);source=sys.argv[3];errors=[];arms={}
+          for heading in (0,-25):
+              q=p/f"held-irish-dingle-c-gameplay-heading-{heading}-raw"
+              try:
+                  native=json.loads((q/"capture/native-independent.json").read_text())
+                  physics=json.loads((q/"independent-physics.json").read_text())
+                  events=[json.loads(s) for s in (q/"capture/trace.jsonl").read_text().splitlines()]
+                  launch=[x for x in events if x["event"]=="launch"]
+                  first=[x for x in events if x["event"]=="first_career_impact_feedback"]
+                  if native["errors"] or not physics["valid"] or native["source"]!=source or native["heading"]!=heading or len(first)!=1 or len(launch)!=1:
+                      errors.append(f"{heading}: failed actual native or raw physics")
+                  arms[heading]={"first_target":first[0]["data"]["target"],"first_impulse_ns":first[0]["data"]["impulse_ns"],"first_elapsed_s":(first[0]["physics_tick"]-launch[0]["physics_tick"])/120,"score":native["score"],"frames":native["actual_frames"],"atlas_sha":native["actual_material_atlas_sha"],"raw_verified":physics["valid"],"native_verified":not native["errors"]}
+              except Exception as e:errors.append(f"{heading}: {type(e).__name__}: {e}")
+          if len(arms)!=2 or arms[0]["first_target"]==arms[-25]["first_target"] or arms[0]["atlas_sha"]!=arms[-25]["atlas_sha"]:errors.append("two distinct actual targets, identical source atlas mandatory")
+          result={"source":source,"arms":arms,"errors":errors,"editorial_accepted":False,"physical_gpu_claim":False,"public_release":False}
+          (out/"aggregate.json").write_text(json.dumps(result,indent=2)+"\n")
+          print(json.dumps(result,indent=2))
+          raise SystemExit(bool(errors))
+          PYTHON
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-dingle-c-gameplay-aggregate
+          path: ${{ runner.temp }}/gameplay-aggregate
+          if-no-files-found: error
+          retention-days: 10
