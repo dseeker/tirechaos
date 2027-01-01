@@ -660,7 +660,6 @@ func _lighting(detailed: bool) -> void:
 	irish_dingle_c_daylight_active=false
 	if has_actual_dingle_c() and not WebProfile.compatibility() and not OutdoorAtmospherePilot.active(self):
 		irish_dingle_c_daylight_active=IrishDingleCDaylight.apply(regional_profile,env,sun,exposure)
-		if irish_dingle_c_daylight_active:sky_sun_direction=sun.global_basis.z
 	# All per-biome overrides are now authored. Capture their actual values
 	# before applying the live native quality budget; never change WebGL.
 	DesktopVisualQuality.install_outdoor_budget(self,world,biome)

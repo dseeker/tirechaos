@@ -25,8 +25,8 @@ func run()->void:
 	check(actual==expected,"actual requested/negative C-only source activation")
 	check(before==snapshot(e,sun,camera),"all existing sky/lux/IBL/exposure/fog color/quality unchanged")
 	if actual:
-		check(sun.global_basis.z.distance_to(IrishDingleCDaylight.direction())<1.e-6,"actual world solar source direction aligned")
-		check(absf(sun.light_angular_distance-IrishDingleCDaylight.ANGULAR_DIAMETER_DEG)<1.e-6,"actual source angular diameter")
+		check(sun.global_basis==before_basis,"actual existing sun basis exact; measured solar direction diagnostic only")
+		check(sun.light_angular_distance==before_angle,"actual existing sun angular diameter exact; measured solar diameter diagnostic only")
 		check(absf(e.fog_density-IrishDingleCDaylight.CLEAR_FOG_DENSITY)<1.e-8,"clear-air density design value")
 	else:check(sun.global_basis==before_basis and sun.light_angular_distance==before_angle and e.fog_density==before_fog,"actual explicit OFF leaves exact source values")
 	var changed_before:=sun.global_basis;var changed_angle:=sun.light_angular_distance;var changed_fog:=e.fog_density

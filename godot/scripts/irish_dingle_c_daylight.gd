@@ -1,8 +1,8 @@
 class_name IrishDingleCDaylight
 extends RefCounted
 ## Coherent C only. Retain the exact already licensed photographic HDRI;
-## calibrate its true solar centroid/diameter, and choose a clear-air
-## visibility design target. This is not a measured Irish weather event.
+## retain its measured solar centroid/diameter as a diagnostic only, and
+## choose a clear-air visibility design target without changing the sun. This is not a measured Irish weather event.
 const ID:=&"irish_actual_dingle_c_daylight_review"
 const PANORAMA:="res://assets/skies/sunflowers_puresky.hdr"
 const SOURCE_SHA:="430861cb722951c1eeff3b3c5762e7e73a610fcffc4186b5d828c5e7557fe1b4"
@@ -21,7 +21,7 @@ static func direction()->Vector3:
 static func source_receipt()->Dictionary:
 	# MOR model: T=5% at optical range, if exponential extinction is
 	# interpreted in world metres. Godot is not a calibrated visibility meter.
-	return {"source":PANORAMA,"source_sha256":SOURCE_SHA,"relative_source_direct_diffuse_horizontal":RELATIVE_DIRECT_DIFFUSE_HORIZONTAL,"source_solar_azimuth_deg":AZIMUTH_DEG,"source_solar_elevation_deg":ELEVATION_DEG,"source_solar_fwhm_equivalent_diameter_deg":ANGULAR_DIAMETER_DEG,"stock_fog_density":STOCK_FOG_DENSITY,"clear_fog_density":CLEAR_FOG_DENSITY,"stock_exponential_mor_model_m":-log(.05)/STOCK_FOG_DENSITY,"clear_exponential_mor_model_m":-log(.05)/CLEAR_FOG_DENSITY,"observed_dingle_weather":false,"absolute_hdr_lux_calibration":false}
+	return {"source":PANORAMA,"source_sha256":SOURCE_SHA,"relative_source_direct_diffuse_horizontal":RELATIVE_DIRECT_DIFFUSE_HORIZONTAL,"source_solar_azimuth_deg":AZIMUTH_DEG,"source_solar_elevation_deg":ELEVATION_DEG,"source_solar_fwhm_equivalent_diameter_deg":ANGULAR_DIAMETER_DEG,"stock_fog_density":STOCK_FOG_DENSITY,"clear_fog_density":CLEAR_FOG_DENSITY,"stock_exponential_mor_model_m":-log(.05)/STOCK_FOG_DENSITY,"clear_exponential_mor_model_m":-log(.05)/CLEAR_FOG_DENSITY,"observed_dingle_weather":false,"absolute_hdr_lux_calibration":false,"fog_only":true,"source_solar_direction_applied":false,"source_solar_diameter_applied":false}
 static func apply(profile:RegionalTerrainScale,env:Environment,sun:DirectionalLight3D,exposure:CameraAttributesPhysical)->bool:
 	if not allowed(profile) or env==null or sun==null or exposure==null or env.sky==null:return false
 	if not bool(ProjectSettings.get_setting("rendering/lights_and_shadows/use_physical_light_units",false)):return false
@@ -33,11 +33,12 @@ static func apply(profile:RegionalTerrainScale,env:Environment,sun:DirectionalLi
 	if sky==null or sky.shader==null or sky.shader.resource_path not in ["res://shaders/irish_regional_sky.gdshader","res://shaders/outdoor_sky.gdshader"]:return false
 	var source:=sky.get_shader_parameter("panorama") as Texture2D
 	if source==null or source.resource_path!=PANORAMA or source.get_size()!=Vector2(2048,1024):return false
-	var world_basis:=Basis.looking_at(-direction(),Vector3.UP)
-	if sun.is_inside_tree():sun.global_basis=world_basis
-	else:sun.basis=world_basis
-	sun.light_angular_distance=ANGULAR_DIAMETER_DEG
+	# FOG ONLY: the existing actual sun has its own direction, angular
+	# diameter, lux and color. The measured photographed solar direction
+	# and diameter above are diagnostic; applying either would confound
+	# this isolated atmospheric contrast A/B.
 	env.fog_density=CLEAR_FOG_DENSITY
-	# All lux, temperature, exposure, ambient/sky source/IBL, tonal curve,
-	# fog colour/energy, volumetrics and shadow quality remain authored.
+	# All direction/angle, lux, temperature, exposure, ambient/sky
+	# source/IBL, tonal curve, fog color/energy, volumetrics and shadow
+	# quality remain authored.
 	return true
