@@ -1,0 +1,216 @@
+name: Held Ireland actual carton paper and QA-only seeded impact comparison
+
+on:
+  push:
+    branches:
+      - godot/future-irish-carton-paper-native-diagnostic-20270101
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: held-irish-carton-paper
+  cancel-in-progress: false
+env:
+  SOURCE: c1c51eba656ebedc2ddce660a4de3385bc60d96d
+  SOURCE_TREE: d89d968554cd96f75f97bdf0d984faf21eef6941
+  QA_SOURCE: a1b3cacf38535026b8a967650c8b086de0cc8798
+  QA_TREE: 8553b372b70b07ce9dcb40b03b7d4169b49d8418
+  QA_WORKFLOW: .github/workflows/held-irish-carton-paper-native-qa.yml
+  ROOT118: aebaea65e87a1c44eff20f2c6733472167ae8e4e
+  ROOT118_TREE: 9dd05f956621e8841528ee640af3b7f0414542be
+jobs:
+  native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-carton-paper-native-diagnostic-20270101'
+    name: native-${{ matrix.arm }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        arm: [legacy-stock, legacy-negative, paper-stock, paper-positive, paper-negative]
+    env:
+      ARM: ${{ matrix.arm }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - name: Initialize held raw and identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/irish-paper-native-$GITHUB_RUN_ID-$ARM"
+          mkdir -p "$RAW/capture"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\narm=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$ARM" > "$RAW/identity.txt"
+          printf 'QA-only visual seed diagnostic; prior production root112 raw stock timeout and stochastic stock/negative raster RED unwaived. No production RNG, physics, merge, product promotion, release, editorial acceptance or GPU hardware claim.\n' > "$RAW/known-hold.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Exact runtime source and QA-only additions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-carton-paper-native-diagnostic-20270101
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^")" = "$ROOT118"
+          test "$(git rev-parse "$ROOT118^{tree}")" = "$ROOT118_TREE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_carton_paper_native_diagnostic_qa.gd godot/tools/verify_irish_carton_paper_native_diagnostic.py godot/docs/IRISH-CARTON-PAPER-NATIVE-QA-PROFILES.json godot/tools/verify_irish_carton_paper_seed_aggregate.py godot/tests/irish_carton_paper_seed_handler_qa.gd | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/tests/irish_carton_paper_native_diagnostic_qa.gd)" = dcfbe0f22d0baaa74b6f88a29de33ef5ca437c38
+          test "$(git hash-object godot/tools/verify_irish_carton_paper_native_diagnostic.py)" = 9cbd87c7b03efac16f393c5abd2ef77ed1f611c0
+          test "$(git hash-object godot/docs/IRISH-CARTON-PAPER-NATIVE-QA-PROFILES.json)" = a9c90712c79876a9d8f917ef68f6cba8ad600ccc
+          test "$(git hash-object godot/tools/verify_irish_carton_paper_seed_aggregate.py)" = f45989cda23b2238491321395d59d68b5a02de24
+          test "$(git hash-object godot/tests/irish_carton_paper_seed_handler_qa.gd)" = 28cf5f5285c84fc9be8923b4ed1271a6e4b94554
+          test "$(git hash-object godot/scripts/descent.gd)" = 815e7971aa589c0eccce1b89ec31ef5fce372000
+          test "$(git hash-object godot/scripts/impact_spectacle.gd)" = 2f313552a0a70e8c115ec5d61efe4d61f2cb83e5
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = 8508bc527198668ac96c728e4799f7e008231380
+          test "$(git hash-object godot/tests/experimental_features_native_qa.gd)" = c4e528f910faf73939782dd2fa039e83c3bfac5c
+          test "$(git hash-object godot/tests/v5_registry_pure_qa.gd)" = 83598c290a2b2606e9e2e024f6359d58a27f57fd
+          test "$(git hash-object godot/tools/test_experimental_features_web.py)" = 0fdd52b9c24b63abab9706344b2cd3084563e5ef
+          test "$(git hash-object godot/tools/test_experimental_earned_career_web.py)" = 9c2e8f46e242c2be55d43b2c562a693079466a83
+          test "$(git hash-object godot/scripts/carton_paper_impact_fx.gd)" = cc27b2e3a6171c67c5b15e6ce8a4a28425531b88
+          test "$(git hash-object godot/tests/carton_paper_impact_source_qa.gd)" = d66112472ac44c4d575b8a4e9c3b826a580c4bef
+          test "$(git hash-object godot/docs/IRISH-CARTON-PAPER-IMPACT-REVIEW.md)" = 3cb348929a51ec2764d1e1b861c13fa8566cf8db
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Native X11 and independent CPU Vulkan device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/plush-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/packages.txt"
+      - name: Clean exact full source import and actual QA parsers
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          if timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script res://tests/irish_carton_paper_native_diagnostic_qa.gd > "$RAW/parser.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/parser.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser.log"
+          python3 -m py_compile godot/tools/verify_irish_carton_paper_native_diagnostic.py godot/tools/verify_irish_carton_paper_seed_aggregate.py
+          for script in carton_paper_impact_source_qa irish_carton_paper_seed_handler_qa; do
+            timeout --signal=TERM --kill-after=5 60 "$GODOT_CI_BIN/godot" --headless --path godot --script "res://tests/$script.gd" > "$RAW/$script.log" 2>&1
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:|^FAIL ' "$RAW/$script.log"
+          done
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual natural first impact with explicitly scoped QA-only pre-emission visual seed treatment
+        timeout-minutes: 43
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Read one actual JSON value per line, with no shell evaluation.
+          python3 -c 'import json,sys; print(json.dumps(json.load(open("godot/docs/IRISH-CARTON-PAPER-NATIVE-QA-PROFILES.json"))[sys.argv[1]],indent=2))' "$ARM" > "$RAW/capture/resolved-profile.json"
+          python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); assert p["source"]==sys.argv[2] and p["tree"]==sys.argv[3] and p["registry_count"]==119 and p["fx_arm"]==sys.argv[4] and p["qa_visual_seed_treatment"] is True' "$RAW/capture/resolved-profile.json" "$SOURCE" "$SOURCE_TREE" "$ARM"
+          mapfile -t flags < <(python3 -c 'import json,sys;print(*json.load(open(sys.argv[1]))["flags"],sep=chr(10))' "$RAW/capture/resolved-profile.json")
+          case "$ARM" in legacy-stock) n=104;;legacy-negative) n=108;;paper-stock) n=106;;paper-positive) n=107;;paper-negative) n=108;;*) exit 2;;esac
+          test "${#flags[@]}" = "$n"
+          P="$RUNNER_TEMP/irish-paper-native-$ARM"
+          mkdir -p "$P/data" "$P/config" "$P/cache"
+          printf '%s\n' "${flags[@]}" > "$RAW/capture/flags.txt"
+          if IRISH_MEADOW_VIEWS_ISOLATED=1 XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 2400 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$RAW/capture/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/irish_carton_paper_native_diagnostic_qa.gd -- "${flags[@]}" --capture-dir="$RAW/capture" --early-arm=natural-first --fx-arm="$ARM" --qa-seed-visual-only --source-sha="$SOURCE" --trace="$RAW/capture/actual.jsonl" > "$RAW/capture/native.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/capture/native.exit";test "$rc" = 0
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$RAW/capture/native.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:|^FAIL ' "$RAW/capture/native.log"
+      - name: Independent actual source, original pixels and first-impact traces
+        if: always()
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 godot/tools/verify_irish_carton_paper_native_diagnostic.py "$RAW" natural-first "$RAW/capture/resolved-profile.json" 2>&1 | tee "$RAW/independent.log"
+      - name: Final exact tracked source, even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^")" = "$ROOT118"
+          test "$(git rev-parse "$ROOT118^{tree}")" = "$ROOT118_TREE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-carton-paper-native-${{ matrix.arm }}-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+
+  aggregate:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-carton-paper-native-diagnostic-20270101'
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: held-irish-carton-paper-native-*-raw
+          path: ${{ runner.temp }}/fx-raw
+      - name: Strict seeded actual same-pair raster, raw physical and camera comparison
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^")" = "$ROOT118"
+          test "$(git rev-parse "$ROOT118^{tree}")" = "$ROOT118_TREE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git hash-object godot/tools/verify_irish_carton_paper_seed_aggregate.py)" = f45989cda23b2238491321395d59d68b5a02de24
+          sudo apt-get update -q
+          sudo apt-get install -y python3-pil
+          mkdir -p "$RUNNER_TEMP/fx-raw"
+          python3 godot/tools/verify_irish_carton_paper_seed_aggregate.py "$RUNNER_TEMP/fx-raw" "$RUNNER_TEMP/fx-aggregate"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-carton-paper-seed-diagnostic-aggregate
+          path: ${{ runner.temp }}/fx-aggregate
+          if-no-files-found: error
+          retention-days: 10
