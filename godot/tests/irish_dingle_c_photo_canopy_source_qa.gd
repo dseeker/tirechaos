@@ -14,7 +14,9 @@ func ck(ok:bool,msg:String)->void:
 	checks+=1
 	if not ok:errors.append(msg);push_error(msg)
 func digest(b:PackedByteArray)->String:
-	var h:=HashingContext.new();h.start(HashingContext.HASH_SHA256);h.update(b);return h.finish().hex_encode()
+	var h:=HashingContext.new();h.start(HashingContext.HASH_SHA256)
+	if not b.is_empty():h.update(b)
+	return h.finish().hex_encode()
 func vec(v:Vector3)->Array:return [v.x,v.y,v.z]
 func pose(t:Transform3D)->Array:return [vec(t.basis.x),vec(t.basis.y),vec(t.basis.z),vec(t.origin)]
 func root_line(q:Dictionary)->String:
@@ -45,7 +47,12 @@ func source_plan(h:IrishDingleCPhotoSward,keys:Array[Dictionary])->Dictionary:
 	lines.sort()
 	return {"rows":lines.size(),"sha":digest("\n".join(lines).to_utf8_buffer()),"bad":bad,"native_rejected_centers":rejected_centers,"actual_pond_centers":pond_centers,"actual_rock_centers":rock_centers}
 func live_source(h:IrishDingleCPhotoSward)->Dictionary:
-	var keys:Array[String]=[];var rows:Array[String]=[];var buffers:Array[String]=[];var bad:=0
+	# The actual pinned headless dummy renderer returns identity from
+	# get_instance_transform and an empty native buffer (independent probe).
+	# Compare the actual source CPU submission ledger and real resource
+	# instance/mesh counts; only native X11 can qualify transform readback.
+	var keys:Array[String]=[];var rows:Array[String]=[];var submission:Array[String]=[];var buffers:Array[String]=[]
+	var bad:=0;var actual_instances:=0;var actual_groups:=0;var driver_groups:=0
 	for id:String in h.live:
 		keys.append(id);var tile:Dictionary=h.live[id]
 		var groups:Dictionary={}
@@ -57,12 +64,19 @@ func live_source(h:IrishDingleCPhotoSward)->Dictionary:
 		for role:int in groups:
 			var mm_node:=tile.node.get_node_or_null("PhotoSource_%d"%role) as MultiMeshInstance3D
 			if not is_instance_valid(mm_node) or mm_node.multimesh==null or mm_node.multimesh.instance_count!=groups[role].size():bad+=1;continue
-			var mm:=mm_node.multimesh
+			var mm:=mm_node.multimesh;actual_groups+=1;actual_instances+=mm.instance_count
+			if mm.mesh!=h.catalog[role].mesh:bad+=1
 			for j in groups[role].size():
-				if not mm.get_instance_transform(j).is_equal_approx(groups[role][j].pose):bad+=1
-			buffers.append(id+":"+str(role)+":"+digest(mm.buffer.to_byte_array()))
-	keys.sort();rows.sort();buffers.sort()
-	return {"keys":keys,"roots":rows.size(),"root_sha":digest("\n".join(rows).to_utf8_buffer()),"buffer_sha":digest("\n".join(buffers).to_utf8_buffer()),"triangles":h.actual_triangles,"bad":bad}
+				submission.append(id+":"+str(role)+":"+str(j)+":"+root_line(groups[role][j]))
+			var raw:PackedFloat32Array=mm.buffer
+			if not raw.is_empty():
+				driver_groups+=1
+				for j in groups[role].size():
+					if not mm.get_instance_transform(j).is_equal_approx(groups[role][j].pose):bad+=1
+				buffers.append(id+":"+str(role)+":"+digest(raw.to_byte_array()))
+			elif DisplayServer.get_name()!="headless":bad+=1
+	keys.sort();rows.sort();submission.sort();buffers.sort()
+	return {"keys":keys,"roots":rows.size(),"root_sha":digest("\n".join(rows).to_utf8_buffer()),"source_cpu_submission_sha":digest("\n".join(submission).to_utf8_buffer()),"actual_instance_count":actual_instances,"actual_group_count":actual_groups,"actual_driver_group_count":driver_groups,"native_driver_buffer_sha":digest("\n".join(buffers).to_utf8_buffer()) if driver_groups>0 else "unavailable_headless_dummy","triangles":h.actual_triangles,"bad":bad}
 func footprint_press(p:Vector2,center:Vector2,axis:Vector2)->float:
 	var d:=p-center
 	return (1.0-smoothstep(.025,.05,absf(d.dot(axis))))*(1.0-smoothstep(.08,.115,absf(d.dot(axis.orthogonal()))))
@@ -190,8 +204,8 @@ func _run()->void:
 			for q in tile.roots:
 				if Vector2(q.p).distance_to(prev)<far-.001:visible_churn+=1
 		prev=p
-	ck(bad==0 and added>0 and removed>0 and visible_churn==0,"actual controlled source camera lifecycle and all actual MultiMesh transform buffers exact, zero within-fade churn")
+	ck(bad==0 and added>0 and removed>0 and visible_churn==0,"actual controlled source camera lifecycle, CPU source submission and actual MultiMesh instance counts exact, zero within-fade churn; native driver parity separate")
 	var receipt:=h.snapshot()
 	ck(int(receipt.actual_new_colliders)==0 and int(receipt.physics_or_score_writes)==0 and int(receipt.peak_triangles)<=IrishDingleCPhotoSward.MAX_TRIANGLES,"actual source fixed original triangle cap and no physics or score writes")
-	print(JSON.stringify({"checks":checks,"errors":errors,"actual_model":model,"actual_source_plan":candidate_plan,"actual_live_state_sha":digest("\n".join(state_lines).to_utf8_buffer()),"actual_live_steps":121,"actual_live_state_mismatches":bad,"actual_added_tiles":added,"actual_removed_tiles":removed,"actual_visible_root_churn":visible_churn,"actual_source":receipt,"actual_source_sync_total_usec":total_usec,"actual_source_sync_max_usec":max_usec,"actual_authored_pond_active":profile.authored_pond_active,"scope":"actual isolated imported texture/material/mesh, source root and actual MultiMesh transform identity, controlled source camera/tread math oracle only; no real solver contact, native raster, GPU performance or editorial acceptance"}))
+	print(JSON.stringify({"checks":checks,"errors":errors,"actual_model":model,"actual_source_plan":candidate_plan,"actual_live_state_sha":digest("\n".join(state_lines).to_utf8_buffer()),"actual_live_steps":121,"actual_live_state_mismatches":bad,"actual_native_driver_parity_qualified":DisplayServer.get_name()!="headless","actual_headless_driver_readback_unavailable":DisplayServer.get_name()=="headless","actual_added_tiles":added,"actual_removed_tiles":removed,"actual_visible_root_churn":visible_churn,"actual_source":receipt,"actual_source_sync_total_usec":total_usec,"actual_source_sync_max_usec":max_usec,"actual_authored_pond_active":profile.authored_pond_active,"scope":"actual isolated imported texture/material/mesh, source root/CPU submission identity, actual MultiMesh instance counts, headless actual driver readback unavailable (native X11 required), controlled source camera/tread math oracle only; no real solver contact, native raster, GPU performance or editorial acceptance"}))
 	quit(0 if errors.is_empty() else 1)

@@ -48,7 +48,11 @@ static func build(original:Dictionary,tier:int,variant:int)->Dictionary:
 	if original.is_empty() or tier<0 or tier>1 or variant<0 or variant>1:return {}
 	var source_mesh:=original.mesh as ArrayMesh
 	if source_mesh==null or source_mesh.get_surface_count()!=1:return {}
-	var a:=source_mesh.surface_get_arrays(0);var sv:PackedVector3Array=a[Mesh.ARRAY_VERTEX];var sn:PackedVector3Array=a[Mesh.ARRAY_NORMAL];var su:PackedVector2Array=a[Mesh.ARRAY_TEX_UV];var st:PackedFloat32Array=a[Mesh.ARRAY_TANGENT];var si:PackedInt32Array=a[Mesh.ARRAY_INDEX]
+	var a:Array=original.get("_hybrid_original_raw_arrays",[])
+	if a.size()!=Mesh.ARRAY_MAX:return {}
+	# Use original pre-ArrayMesh exact source arrays. Reading packed engine
+	# normals/tangents then re-packing caused a second quantization.
+	var sv:PackedVector3Array=a[Mesh.ARRAY_VERTEX];var sn:PackedVector3Array=a[Mesh.ARRAY_NORMAL];var su:PackedVector2Array=a[Mesh.ARRAY_TEX_UV];var st:PackedFloat32Array=a[Mesh.ARRAY_TANGENT];var si:PackedInt32Array=a[Mesh.ARRAY_INDEX]
 	var v:=PackedVector3Array();var n:=PackedVector3Array();var uv:=PackedVector2Array();var tan:=PackedFloat32Array();var idx:=PackedInt32Array();var col:=PackedColorArray()
 	var rng:=RandomNumberGenerator.new();rng.seed=927130+tier*82031+variant*19173
 	var source_indices:Array[int]=[]
@@ -114,6 +118,7 @@ static func build(original:Dictionary,tier:int,variant:int)->Dictionary:
 	var mesh:=ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
 	if mesh.get_faces().size()!=int(original.triangles)*3:return {}
 	var result:Dictionary=original.duplicate()
+	result.erase("_hybrid_original_raw_arrays")
 	result["mesh"]=mesh;result["blades"]=source_indices.size();result["max_blade_m"]=max_h
 	# Source geographic plan uses original exact footprint and same triangles,
 	# not the new rendered AABB. New actual geometry is fully inside it.

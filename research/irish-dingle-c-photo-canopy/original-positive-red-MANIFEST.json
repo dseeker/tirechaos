@@ -1,0 +1,15 @@
+{
+  "source_original": "cf6535b253d91f587839805e30a31cd5c4a4dd69",
+  "qa_original": "8e0bb6b1cbab2d28a392bb7050fd335be69207c9",
+  "scope": "Original actual source-positive semantic strict RED preserved. Exact complete raw log compressed gzip, raw SHA f40dff783827fe20876decd843f4bb1625ab44578820ed40249092bd386fc26d bytes33625508, gzipSHA4ac5999cc83a37f736eca0a6616405488a91dbd4efa35e9fbe99249c65aae541 bytes148833. Original actual source model 106 decoded engine normal/tangent re-quantization mismatches, original position/UV/index/marker exact. Actual headless dummy MultiMesh nonidentity transform probe returns identity and buffer size0; previous strict raw driver ledger RED all121. New narrower source-only test CPU submission/real resource instance counts and source root/pose, native actual X11 driver parity remains unqualified. Product source correction preserves original raw pre-ArrayMesh selected attributes, same geometry/light/placement and feature flags.",
+  "raw_files": {
+    "godot/scripts/irish_dingle_c_photo_canopy.gd": "2584cf8c30c15504a5f5e688be2fc06064e8c4a4",
+    "godot/scripts/irish_dingle_c_photo_sward.gd": "6a2fdbc723c7c1679da885fe65bda63ad8676ed6",
+    "godot/tests/irish_dingle_c_photo_canopy_source_qa.gd": "0e9265c84b9b087d596a887035f091f0c965d6ae",
+    "research/irish-dingle-c-photo-canopy/original-positive-red.log.gz": "d5f15c50482ff685cc64caaa6f1abd5005d73720",
+    "research/irish-dingle-c-photo-canopy/original-positive-red-summary.json": "5037c223b51a605e5f56f886961378527ce5ecb9",
+    "research/irish-dingle-c-photo-canopy/original-positive-model-diagnostic.gd": "0634562302371bcbfcb16843707424d04d161fa5",
+    "research/irish-dingle-c-photo-canopy/original-positive-model-diagnostic.log": "90852a913e5688ae29c43022bc86c062c057f480",
+    "research/irish-dingle-c-photo-canopy/headless-mm-readback-diagnostic.gd": "f7108e9cf6dfa633611ebc216f3ec8b1ef898c9b"
+  }
+}

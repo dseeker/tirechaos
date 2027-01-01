@@ -71,6 +71,8 @@ func _init_catalog()->bool:
 	if pixels==null or pixels.is_empty():return false
 	if pixels.is_compressed() and pixels.decompress()!=OK:return false
 	if pixels.get_pixel(500,110).a<.7 or pixels.get_pixel(500,10).a>.05:return false
+	hybrid_requested=ExperimentalFeatures.runtime_requested(IrishDingleCPhotoCanopy.ID)
+	var retain_hybrid_raw:=hybrid_requested and IrishDingleCPhotoCanopy.allowed()
 	for tier in 2:
 		var mat:=ShaderMaterial.new();mat.shader=preload("res://shaders/irish_dingle_c_photo_sward.gdshader")
 		mat.set_shader_parameter("leaf_color",color);mat.set_shader_parameter("leaf_normal",normal)
@@ -84,14 +86,16 @@ func _init_catalog()->bool:
 		var count:=NEAR_BLADES if tier==0 else MID_BLADES
 		var cell:=NEAR_TILE/float(NEAR_GRID) if tier==0 else MID_TILE/float(MID_GRID)
 		for variant in VARIANTS:
-			var row:=_patch_mesh(tier,variant,count,cell)
+			var row:=_patch_mesh(tier,variant,count,cell,retain_hybrid_raw)
 			if row.is_empty():return false
 			var mesh:ArrayMesh=row.mesh;mesh.surface_set_material(0,mat);catalog.append(row)
 	if catalog.size()!=4 or materials.size()!=2:return false
-	hybrid_requested=ExperimentalFeatures.runtime_requested(IrishDingleCPhotoCanopy.ID)
 	if hybrid_requested:
-		if IrishDingleCPhotoCanopy.allowed():_install_hybrid_catalog()
+		if retain_hybrid_raw:_install_hybrid_catalog()
 		else:hybrid_failure="optional source canopy unavailable; original photo retained"
+	# Temporary pre-pack arrays never remain in the catalog after setup,
+	# including a failed optional source. Stock never allocates this field.
+	for row in catalog:row.erase("_hybrid_original_raw_arrays")
 	return true
 
 func _install_hybrid_catalog()->void:
@@ -113,7 +117,7 @@ func _install_hybrid_catalog()->void:
 	catalog=candidate_catalog;materials=candidate_materials;hybrid_active=true
 	hybrid_texture_receipt={"actual_color_base_sha":tex.actual_color_base_sha,"actual_normal_base_sha":tex.actual_normal_base_sha,"actual_color_mips":tex.actual_color_mips,"actual_normal_mips":tex.actual_normal_mips,"actual_source_card_counts":tex.actual_source_card_counts}
 
-func _patch_mesh(tier:int,variant:int,count:int,cell:float)->Dictionary:
+func _patch_mesh(tier:int,variant:int,count:int,cell:float,retain_original_raw:=false)->Dictionary:
 	# Original 7 single-photo blade source contours; no fern/fan card
 	# meshes, no opaque triangle approximation. All source UVs preserved.
 	var rng:=RandomNumberGenerator.new();rng.seed=612029+tier*82031+variant*19173
@@ -152,7 +156,9 @@ func _patch_mesh(tier:int,variant:int,count:int,cell:float)->Dictionary:
 	var mesh:=ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
 	if mesh.get_faces().size()!=count*8*3:return {}
 	var aabb:=mesh.get_aabb()
-	return {"mesh":mesh,"tier":tier,"variant":variant,"blades":count,"triangles":count*8,"min_blade_m":shortest,"max_blade_m":longest,"footprint":Vector2(maxf(absf(aabb.position.x),absf(aabb.end.x)),maxf(absf(aabb.position.z),absf(aabb.end.z)))}
+	var result:Dictionary={"mesh":mesh,"tier":tier,"variant":variant,"blades":count,"triangles":count*8,"min_blade_m":shortest,"max_blade_m":longest,"footprint":Vector2(maxf(absf(aabb.position.x),absf(aabb.end.x)),maxf(absf(aabb.position.z),absf(aabb.end.z)))}
+	if retain_original_raw:result["_hybrid_original_raw_arrays"]=arr
+	return result
 
 func _key(p:Vector2,tier:int)->Vector2i:
 	return Vector2i((p/(NEAR_TILE if tier==0 else MID_TILE)).floor())
