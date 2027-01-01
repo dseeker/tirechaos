@@ -194,26 +194,39 @@ func safe(g:Dictionary,ready:bool)->bool:
 	if ready:ok=ok and bool(g.get("actual_launch_panel_visible",false)) and bool(g.get("actual_launch_panel_in_viewport",false)) and float(g.get("actual_launch_panel_overlap_fraction",1.))<.001
 	return ok
 func visible_click(point:Vector2)->void:
+	var m:=InputEventMouseMotion.new();m.position=point;m.global_position=point;root.push_input(m,true);await process_frame
 	for pressed:bool in [true,false]:
 		var e:=InputEventMouseButton.new();e.button_index=MOUSE_BUTTON_LEFT;e.position=point;e.global_position=point;e.pressed=pressed;root.push_input(e,true)
 		await process_frame
 
 func current_aim_pointer(slider:HSlider,value:float)->bool:
 	var inst:=game.get("career_launch_instrument") as CareerLaunchInstrument
-	if not is_instance_valid(inst) or not inst.is_visible_in_tree() or not inst.angle.available() or inst.angle.source!=slider:return false
+	if not is_instance_valid(inst):return false
+	for i in 12:
+		if inst.is_visible_in_tree() and inst.angle.available():break
+		await process_frame
+	print("ACTUAL_AIM_INSTRUMENT visible=",inst.is_visible_in_tree()," available=",inst.angle.available()," source=",inst.angle.source==slider," root=",root.get_visible_rect()," rect=",inst.angle.get_global_rect())
+	if not inst.is_visible_in_tree() or not inst.angle.available() or inst.angle.source!=slider:return false
 	var box:=inst.angle.get_global_rect()
 	if not root.get_visible_rect().encloses(box):return false
 	var a:=deg_to_rad(value)
 	await visible_click(box.get_center()+Vector2(sin(a),-cos(a))*minf(box.size.x,box.size.y)*.33)
-	return absf(wrapf(slider.value-value,-180.,180.))<=.11
+	print("ACTUAL_AIM_POINTER expected=",value," selected=",slider.value," actual=",rad_to_deg(game.aim)," focus=",root.gui_get_focus_owner()==inst.angle)
+	return absf(wrapf(slider.value-value,-180.,180.))<=.11 and root.gui_get_focus_owner()==inst.angle
 
 func current_power_pointer(slider:HSlider,value:float)->bool:
 	var inst:=game.get("career_launch_instrument") as CareerLaunchInstrument
-	if not is_instance_valid(inst) or not inst.is_visible_in_tree() or not inst.power.available() or inst.power.source!=slider:return false
+	if not is_instance_valid(inst):return false
+	for i in 12:
+		if inst.is_visible_in_tree() and inst.power.available():break
+		await process_frame
+	print("ACTUAL_POWER_INSTRUMENT visible=",inst.is_visible_in_tree()," available=",inst.power.available()," source=",inst.power.source==slider," root=",root.get_visible_rect()," rect=",inst.power.get_global_rect())
+	if not inst.is_visible_in_tree() or not inst.power.available() or inst.power.source!=slider:return false
 	var box:=inst.power.get_global_rect()
 	if not root.get_visible_rect().encloses(box):return false
 	await visible_click(box.position+Vector2(7.+(value-slider.min_value)/(slider.max_value-slider.min_value)*(box.size.x-14.),box.size.y*.5))
-	return absf(slider.value-value)<.11
+	print("ACTUAL_POWER_POINTER expected=",value," selected=",slider.value," actual=",game.speed," focus=",root.gui_get_focus_owner()==inst.power)
+	return absf(slider.value-value)<.11 and root.gui_get_focus_owner()==inst.power
 
 func run()->void:
 	var arm:="positive";var mode:="auto";var heading:=0;var fps:=120
