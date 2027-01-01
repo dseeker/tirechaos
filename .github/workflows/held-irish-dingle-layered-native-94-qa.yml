@@ -1,0 +1,210 @@
+name: Held Irish actual layered Dingle skyline and native camera QA
+on:
+  push:
+    branches:
+      - godot/future-irish-dingle-layered-native-94-20270101
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: held-irish-dingle-layered-native-94
+  cancel-in-progress: false
+env:
+  SOURCE: fa0871c75df7a7fc6117be173aceb3acd8a24c9f
+  SOURCE_TREE: 1a7838c479be7f6b0ce6570667e44ae5b661db54
+  QA_SOURCE: dc24a213f4b95265d8ecbc745f8050c08ef0fbc1
+  QA_TREE: b89ad8d8d3998db9604d7a11fce020ffe915ff8d
+  QA_WORKFLOW: .github/workflows/held-irish-dingle-layered-native-94-qa.yml
+jobs:
+  actual:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-dingle-layered-native-94-20270101'
+    name: ${{ matrix.arm }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [positive, negative, route-pair]
+    env:
+      ARM: ${{ matrix.arm }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 42
+    steps:
+      - name: Initialize held raw identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-layered-sky-$GITHUB_RUN_ID-$ARM";META="$RAW/meta/$ARM";mkdir -p "$META"
+          echo "RAW=$RAW" >> "$GITHUB_ENV";echo "META=$META" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\narm=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$ARM" > "$META/identity.txt"
+          printf 'Visual-only source; no publication, no main, no deploy. Broad extended career x160 crossing RED, original broad native proxy harness RED and other independent release gates unwaived. Actual screenshot editorial HOLD.\n' > "$META/known-hold.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Immutable exact source and QA-only additions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-dingle-layered-native-94-20270101
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$META/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_dingle_layered_native_qa.gd godot/tools/verify_irish_dingle_layered_native.py godot/docs/IRISH-DINGLE-LAYERED-NATIVE-VALIDATION.md godot/docs/IRISH-DINGLE-LAYERED-COMMON-FLAGS.txt | sort) <(sort "$META/overlay.txt")
+          test "$(git hash-object godot/tests/irish_dingle_layered_native_qa.gd)" = fb695ebedd21a72ceff3a6e72f991748e8a3b009
+          test "$(git hash-object godot/tools/verify_irish_dingle_layered_native.py)" = bbd485440c015f50fe0c7f20bee1cdf5e8e27677
+          test "$(git hash-object godot/docs/IRISH-DINGLE-LAYERED-NATIVE-VALIDATION.md)" = f7f6cbed3afa09dd54d1369adb1963c3494878c9
+          test "$(git hash-object godot/docs/IRISH-DINGLE-LAYERED-COMMON-FLAGS.txt)" = 0bf19b14b9e8f2b6285bab161352fe49806c908a
+          test "$(git hash-object godot/scripts/irish_dingle_layered_uplands.gd)" = a1cfc41ea1f490ab31c2795a0d47e70640febd5d
+          test "$(git hash-object godot/scripts/regional_landcover_art.gd)" = b379cc8a3549655431d8ac0b8e1d99191c7d09ac
+          test "$(git hash-object godot/tests/irish_layered_atlas_grid_actual_qa.gd)" = c180484e699bff2d536c6cd243ee392f0ba9b0e4
+          test "$(git hash-object godot/tests/irish_dingle_layered_uplands_profile_qa.gd)" = c923b1a5568515aca29085c938652c02d587bb62
+          test "$(git hash-object godot/tests/irish_first_run_route_qa.gd)" = 6889d73730a1d5ce7a5554ee03532fa5c3e263bc
+          test "$(git hash-object godot/tools/verify_irish_first_run.py)" = fec31d725c75d210b8b44130f77400fcc44b61d1
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          printf '%s  %s\n' 43facd5c4acf2fbd2de0b4ec2e12c8fbf6249a614aa63f27386ec21ff770e9c5 godot/docs/IRISH-DINGLE-LAYERED-COMMON-FLAGS.txt | sha256sum -c -
+          test "$(wc -l < godot/docs/IRISH-DINGLE-LAYERED-COMMON-FLAGS.txt)" = 73
+          grep -Fx -- --irish-broad-meadow-landforms godot/docs/IRISH-DINGLE-LAYERED-COMMON-FLAGS.txt
+          grep -Fx -- --no-irish-near-meadow-landforms godot/docs/IRISH-DINGLE-LAYERED-COMMON-FLAGS.txt
+          ! grep -Fx -- --irish-dingle-layered-uplands godot/docs/IRISH-DINGLE-LAYERED-COMMON-FLAGS.txt
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned engine installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$META/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$META/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$META/godot-version.txt"
+      - name: Native X11 and exact software Vulkan device
+        if: matrix.arm != 'route-pair'
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/plush-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$META/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$META/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}";printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$META/packages.txt"
+      - name: Exact full Godot source import and QA parsers
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 480 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$META/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$META/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$META/import.log"
+          for script in irish_dingle_layered_native_qa irish_dingle_layered_uplands_profile_qa irish_first_run_route_qa irish_layered_atlas_grid_actual_qa;do
+            if timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://tests/$script.gd" > "$META/$script-parser.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$META/$script-parser.exit";test "$rc" = 0
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$META/$script-parser.log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_dingle_layered_native.py godot/tools/verify_irish_first_run.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual native Forward+ same-pose skyline frames and source meshes
+        if: matrix.arm != 'route-pair'
+        timeout-minutes: 28
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t common < godot/docs/IRISH-DINGLE-LAYERED-COMMON-FLAGS.txt
+          flags=("${common[@]}" --irish-dingle-layered-uplands)
+          if [[ "$ARM" == negative ]];then flags+=(--no-irish-dingle-layered-uplands);fi
+          P="$RUNNER_TEMP/held-sky-native-$ARM";O="$RAW/native/$ARM";mkdir -p "$O" "$P/data" "$P/config" "$P/cache"
+          printf '%s\n' "${flags[@]}" > "$O/flags.txt"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 1560 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$O/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 120 --script res://tests/irish_dingle_layered_native_qa.gd -- "${flags[@]}" --layered-arm="$ARM" --source-sha="$SOURCE" --capture-dir="$O" --trace="$O/actual.jsonl" > "$O/run.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$O/exit";test "$rc" = 0
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$O/run.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$O/run.log"
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual original default first-career independent visual source pair
+        if: matrix.arm == 'route-pair'
+        timeout-minutes: 28
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t common < godot/docs/IRISH-DINGLE-LAYERED-COMMON-FLAGS.txt
+          bad=0
+          for arm in positive negative;do
+            flags=("${common[@]}" --irish-dingle-layered-uplands)
+            if [[ "$arm" == negative ]];then flags+=(--no-irish-dingle-layered-uplands);fi
+            P="$RUNNER_TEMP/held-sky-route-$arm";O="$RAW/route/$arm/h0";mkdir -p "$O" "$P/data" "$P/config" "$P/cache"
+            printf '%s\n' "${flags[@]}" > "$O/flags.txt"
+            if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_first_run_route_qa.gd -- "${flags[@]}" --first-run-heading=0 --trace="$O/trace.jsonl" --trace-stride=12 > "$O/run.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$O/exit";if [[ "$rc" != 0 ]];then bad=1;fi
+            if grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$O/run.log";then bad=1;fi
+          done
+          test -z "$(git diff --name-only HEAD)"
+          exit "$bad"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-layered-sky-${{ matrix.arm }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  aggregate:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-dingle-layered-native-94-20270101'
+    needs: actual
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact source and verifier only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tools/verify_irish_dingle_layered_native.py)" = bbd485440c015f50fe0c7f20bee1cdf5e8e27677
+          test "$(git hash-object godot/tools/verify_irish_first_run.py)" = fec31d725c75d210b8b44130f77400fcc44b61d1
+          mkdir -p "$RUNNER_TEMP/layered-aggregate/raw" "$RUNNER_TEMP/layered-aggregate/report"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: held-layered-sky-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/layered-aggregate/raw
+      - name: Independent actual meshes, matched poses and route independence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/layered-aggregate/raw";REPORT="$RUNNER_TEMP/layered-aggregate/report";bad=0
+          count="$(find "$RAW/meta" -name identity.txt | wc -l)"
+          printf 'actual_jobs=%s\nsource=%s\ntree=%s\nhead=%s\nrun=%s\n' "$count" "$SOURCE" "$SOURCE_TREE" "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$REPORT/identity.txt"
+          if [[ "$count" != 3 ]];then bad=1;fi
+          while IFS= read -r -d '' f;do grep -Fx "source=$SOURCE" "$f" && grep -Fx "tree=$SOURCE_TREE" "$f" && grep -Fx "head=$GITHUB_SHA" "$f" && grep -Fx "run=$GITHUB_RUN_ID" "$f" || bad=1;done < <(find "$RAW/meta" -name identity.txt -print0)
+          if python3 godot/tools/verify_irish_dingle_layered_native.py "$RAW" --source-sha="$SOURCE" --output="$REPORT/layered-strict.json" > "$REPORT/strict.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$REPORT/strict.exit";if [[ "$rc" != 0 ]];then bad=1;fi
+          (cd "$RAW";find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$REPORT/raw.sha256"
+          printf 'editorial_pass=false\nno_main_or_deploy=true\nindependent_other_release_gates_unwaived=true\n' > "$REPORT/release-hold.txt"
+          exit "$bad"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-layered-skyline-aggregate-report
+          path: ${{ runner.temp }}/layered-aggregate/report
+          if-no-files-found: error
+          retention-days: 10
