@@ -50,6 +50,7 @@ var formation:=preload("res://scripts/formation_drone.gd").new()
 var drone_enabled:=false
 var camera_choice:=0
 var skate:=SkateCameraRig.new()
+var trial_high_eye_initial_pending:=false
 var camera_focus:=Vector3.ZERO
 var camera_pos:=Vector3.ZERO
 var foley: DescentAudio
@@ -123,6 +124,7 @@ func _reset() -> void:
 	_aim_ready()
 
 func _aim_ready() -> void:
+	trial_high_eye_initial_pending=false
 	state=State.AIM
 	power=power_slider.min_value;aim=0.;offset=0.
 	power_slider.value=power;angle_slider.value=0.;offset_slider.value=0.
@@ -145,6 +147,7 @@ func launch() -> bool:
 	shot_clock=0.0
 	calm_clock=0.0
 	state=State.ROLLING
+	trial_high_eye_initial_pending=ExperimentalFeatures.runtime_requested(SkateCameraRig.HIGH_EYE_FEED_FLAG) and SkateCameraRig.handheld_enabled() and camera_choice==0 and not drone_enabled and selected_radius()<=SkateCameraRig.HANDHELD_OVERSIZE_RADIUS_M and not SkateCameraRig.comfort(camera)
 	top_speed=0.0
 	ghost.visible=false
 	aim_line.visible=false
@@ -322,7 +325,10 @@ func _process(delta: float) -> void:
 	if not drone_enabled and camera_choice==0 and state==State.ROLLING and is_instance_valid(active_tire):
 		var p:Vector3=active_tire.global_position
 		var v:Vector3=active_tire.linear_velocity
-		if not skate.active:skate.resume(camera)
+		if not skate.active:
+			skate.resume(camera)
+			if trial_high_eye_initial_pending:skate.begin_initial_high_eye_settle(camera,_camera_ground,p,selected_radius(),SkateCameraRig.comfort(camera))
+		trial_high_eye_initial_pending=false
 		camera.fov=SkateCameraRig.VERTICAL_FOV
 		skate.step(camera,p,v,delta/maxf(Engine.time_scale,.01),null,_camera_ground,SkateCameraRig.comfort(camera),selected_radius())
 		camera_pos=camera.position;camera_focus=skate.focal
@@ -387,6 +393,7 @@ func _unhandled_key_input(event:InputEvent) -> void:
 			if is_instance_valid(lens_fx):lens_fx.toggle_scene()
 			get_viewport().set_input_as_handled()
 		KEY_C:
+			trial_high_eye_initial_pending=false
 			camera_choice=(camera_choice+1)%3
 			drone_enabled=camera_choice==1
 			_refresh_live_trial_hud()

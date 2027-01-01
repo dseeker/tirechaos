@@ -86,6 +86,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"career_launch_instrument","Career / Exploration • interactive launch instrument","Replace duplicate READY gauges and sliders with one true aim/power panel in career and Free Exploration. Original launch, placement, timing and tire physics remain unchanged.",false,Support.ANY,["--career-launch-instrument"],["--no-career-launch-instrument"]),
 			Definition.new(&"career_stock_compact_ready","Career • compact original launch controls","Reflow original stock aim/power sliders at narrow widths. Interactive instrument takes priority if both are requested.",false,Support.ANY,["--career-stock-compact-ready"],["--no-career-stock-compact-ready"]),
 			Definition.new(&"skate_handheld_review","Skate camera • grounded handheld","Optional collision-safe crouching operator with real lag, ground-biased framing and restrained handheld motion. Comfort and saved OFF respected.",false,Support.ANY,["--skate-handheld-review"],["--no-skate-handheld-review"]),
+			Definition.new(&"skate_high_eye_feed_review","Trials Skate • initial high-eye settling","Optional ordinary Bowling / Curling initial handheld release only. Suppress unnecessary positive ground-rise feed while the real eye already clears the newly higher support; near-ground follow, physical clearance, existing pose springs, manual, READY, giant and physics unchanged.",false,Support.ANY,["--skate-high-eye-feed-review"],["--no-skate-high-eye-feed-review"]),
 			Definition.new(&"skate_standoff_review","Skate camera • common operator standoff","Optional 2.35m ordinary-tire physical standoff, only with grounded handheld enabled. Same fixed eye, lens, operator lag and large-carcass safety; no tire/terrain-specific scale.",false,Support.ANY,["--skate-standoff-review"],["--no-skate-standoff-review"]),
 			Definition.new(&"skate_minimum_oversize_fit_review","Skate camera • minimum physical intermediate fit","Optional conservative enclosing-volume fit for intermediate oversized tires. Uses actual low eye, scene clearance and bounded lens envelope; original largest-tire safety unchanged. Requires close action operator; restart to change.",false,Support.ANY,["--skate-minimum-oversize-fit-review"],["--no-skate-minimum-oversize-fit-review"]),
 			Definition.new(&"skate_intimate_mount_review","Skate camera • close action operator","Optional common 1.85m physical standoff for ordinary tires, same .68m eye, 18mm optics, lag and sweeps. Oversized physical clearance unchanged. Requires common standoff; restart to change.",false,Support.ANY,["--skate-intimate-mount-review"],["--no-skate-intimate-mount-review"]),
@@ -204,6 +205,7 @@ static func _dependency(id:StringName)->StringName:
 	if id==&"irish_opengrass_short_pasture_species_review":return &"irish_opengrass_actual_leaf_geometry_review"
 	if id==&"skate_ready_hud_clearance_review":return &"skate_ready_operator_review"
 	if id==&"skate_short_hero_return_review":return &"skate_all_impact_return_review"
+	if id==&"skate_high_eye_feed_review":return &"skate_handheld_review"
 	if id==&"skate_all_impact_return_review":return &"skate_handheld_review"
 	if id==&"skate_airborne_frame_review":return &"skate_all_impact_return_review"
 	if id==&"skate_minimum_oversize_fit_review":return &"skate_intimate_mount_review"
@@ -307,6 +309,7 @@ static func _dependency_reason(id:StringName)->String:
 	if id==&"irish_broad_meadow_landforms":return "Enable Ireland starter terrain and actual OPW fields first • saved broad meadow choice is retained"
 	if id==&"skate_ready_hud_clearance_review":return "Enable the READY Skate operator first • saved navigation clearance choice retained"
 	if id==&"skate_short_hero_return_review":return "Enable automatic grounded impact return first • saved short detail return choice retained"
+	if id==&"skate_high_eye_feed_review":return "Enable grounded handheld Skate camera first • saved high-eye settling choice retained"
 	if id==&"skate_all_impact_return_review":return "Enable grounded handheld Skate camera first • saved automatic impact return choice retained"
 	if id==&"skate_airborne_frame_review":return "Enable automatic grounded impact return first • saved airborne framing choice retained"
 	if id==&"skate_minimum_oversize_fit_review":return "Enable close action operator first • saved minimum fit choice retained"

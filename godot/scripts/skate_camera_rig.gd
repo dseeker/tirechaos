@@ -27,6 +27,8 @@ const SWEPT_BYPASS_FLAG:=&"skate_swept_sidestep_review"
 const AIRBORNE_FRAME_FLAG:=&"skate_airborne_frame_review"
 const REACHABLE_RETURN_FLAG:=&"skate_reachable_return_review"
 const READY_FLAG:=&"skate_ready_operator_review"
+const HIGH_EYE_FEED_FLAG:=&"skate_high_eye_feed_review"
+const HIGH_EYE_SETTLE_S:=1.0
 var active:=false
 var first_step:=true
 var emergency_cuts:=0
@@ -55,6 +57,7 @@ var handheld_bypass_clear_steps:=0
 var retained_return_pending:=false
 var retained_return_active:=false
 var retained_return_turn_deg:=0.
+var high_eye_settle_age:=-1.0
 
 static func handheld_enabled()->bool:
 	return ExperimentalFeatures.runtime_requested(HANDHELD_FLAG)
@@ -74,11 +77,13 @@ static func comfort(cam:Camera3D)->bool:
 	return is_instance_valid(settings) and bool(settings.values.get("reduce_motion",false))
 
 func reset()->void:
+	high_eye_settle_age=-1.0
 	ready_primed=false;handheld_bypass_side=0.;handheld_bypass_steps=0;handheld_bypass_direction=Vector3.ZERO;handheld_bypass_clear_steps=0;retained_return_pending=false;retained_return_active=false;retained_return_turn_deg=0.
 	active=false;first_step=true;motion=Vector3.ZERO;sway=0.0;last.clear();safety_count=0;emergency_cuts=0
 	handheld_initialized=false;handheld_age=0.0;handheld_roll=0.0;handheld_range_m=HANDHELD_DISTANCE_M
 
 func resume(cam:Camera3D)->void:
+	high_eye_settle_age=-1.0
 	ready_primed=false;handheld_bypass_side=0.;handheld_bypass_steps=0;handheld_bypass_direction=Vector3.ZERO;handheld_bypass_clear_steps=0;retained_return_pending=false;retained_return_active=false;retained_return_turn_deg=0.
 	position=cam.global_position;motion=Vector3.ZERO
 	focal=position-cam.global_basis.z*DISTANCE_M
@@ -88,6 +93,23 @@ func resume(cam:Camera3D)->void:
 func resume_reachable_return(cam:Camera3D)->void:
 	resume(cam)
 	retained_return_pending=ExperimentalFeatures.runtime_requested(REACHABLE_RETURN_FLAG)
+
+# Only an actual ordinary standalone trial initial release arms this.
+# Existing terrain spring feed remains exact for the grounded operator.
+func begin_initial_high_eye_settle(cam:Camera3D,provider:Callable,p:Vector3,radius:float,comfort:bool)->void:
+	high_eye_settle_age=-1.0
+	if not ExperimentalFeatures.runtime_requested(HIGH_EYE_FEED_FLAG) or not handheld_enabled() or radius>HANDHELD_OVERSIZE_RADIUS_M or comfort:return
+	if cam.global_position.y-terrain_y(cam,null,provider,cam.global_position,p)>HANDHELD_EYE_M+.65:
+		high_eye_settle_age=0.0
+
+static func high_eye_positive_feed(feed:float,eye_y:float,old_ground:float,new_ground:float)->float:
+	# A spectator-height eye already clears the entire actual ground
+	# rise. Don't inherit the terrain's positive height step as a bob
+	# during the initial settling spring. Full near-ground/descending
+	# feed and the existing actual envelope/sweeps remain authoritative.
+	if feed<=0.:return feed
+	var excess:=eye_y-maxf(old_ground,new_ground)-HANDHELD_EYE_M
+	return feed*(1.-smoothstep(.15,.65,excess))
 
 static func spring(current:float,speed:float,target:float,rate:float,dt:float)->Vector2:
 	# Closed form critically damped spring, stable across frame rates.
@@ -603,6 +625,16 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 	var previous_floor:=terrain_y(cam,terrain,provider,old_pos,p)
 	var planar_step:=Vector2(candidate.x-old_pos.x,candidate.z-old_pos.z).length()
 	var feed:=clampf(floor_y-previous_floor,-maxf(.12,planar_step*1.7),maxf(.12,planar_step*1.7))
+	var high_eye_receipt:Dictionary={}
+	if high_eye_settle_age>=0.:
+		if comfort or ready_mode or oversized or not ExperimentalFeatures.runtime_requested(HIGH_EYE_FEED_FLAG) or position.y-previous_floor<=HANDHELD_EYE_M+.20:
+			high_eye_settle_age=-1.0
+		else:
+			var original_feed:=feed
+			feed=high_eye_positive_feed(feed,position.y,previous_floor,floor_y)
+			high_eye_receipt={"age_s":high_eye_settle_age,"original_feed_m":original_feed,"actual_feed_m":feed,"actual_old_ground_y":previous_floor,"actual_new_ground_y":floor_y,"actual_prior_eye_y":position.y}
+			high_eye_settle_age+=dt
+			if high_eye_settle_age>=HIGH_EYE_SETTLE_S:high_eye_settle_age=-1.0
 	var y:=spring(position.y+feed,motion.y,floor_y+HANDHELD_EYE_M+bob,7.0 if comfort else 5.4,dt)
 	candidate.y=maxf(y.x,handheld_floor(cam,terrain,provider,candidate,p))
 	motion.y=y.y if candidate.y==y.x else maxf(0.0,y.y)
@@ -711,6 +743,7 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 	var eye_floor:=terrain_y(cam,terrain,provider,position,p)
 	var envelope_floor:=handheld_floor(cam,terrain,provider,position,p)
 	last={"active":true,"handheld":true,"position":LabTrace.vec(position),"ground_eye_m":position.y-eye_floor,"desired_ground_eye_m":HANDHELD_EYE_M,"horizontal_m":Vector2(position.x-p.x,position.z-p.z).length(),"ground_feed_m":feed,"camera_vertical_delta_m":position.y-old_pos.y,"camera_vertical_speed_mps":motion.y,"tire_vertical_speed_mps":v.y,"sway_m":sway,"strategy":strategy,"safety":safety,"safety_count":safety_count,"emergency_cuts":emergency_cuts,"camera_step_m":position.distance_to(old_pos),"camera_sphere_clear":handheld_clear(cam,terrain,provider,position,p),"ground_envelope_clear":position.y>=envelope_floor-.001,"ground_envelope_margin_m":position.y-envelope_floor,"subject_los":visible(cam,terrain,provider,p,position),"pitch_deg":rad_to_deg(handheld_pitch),"roll_deg":rad_to_deg(handheld_roll),"comfort":comfort,"lookahead_m":Vector2(ahead.x-p.x,ahead.z-p.z).length(),"subject_pitch_deg":rad_to_deg(direct_pitch)}
+	if not high_eye_receipt.is_empty():last["high_eye_settle"]=high_eye_receipt
 	if ExperimentalFeatures.runtime_requested(SWEPT_BYPASS_FLAG):
 		last["swept_bypass_steps"]=handheld_bypass_steps
 		last["swept_bypass_side"]=handheld_bypass_side
