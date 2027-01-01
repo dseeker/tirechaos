@@ -21,6 +21,7 @@ const NEAR_LANDFORMS=preload("res://scripts/irish_near_meadow_landforms.gd")
 var near_landforms_active:=false
 const EARLY_DISTRICT=preload("res://scripts/irish_early_meadow_district.gd")
 var early_district_active:=false
+var early_energy_active:=false
 const TRIBUTARY=preload("res://scripts/irish_meadow_tributary.gd")
 const BANK_LANDFORMS=preload("res://scripts/irish_meadow_bank_landforms.gd")
 var bank_landforms_active:=false
@@ -49,6 +50,7 @@ func configure(_index:int=0)->void:
 	lower_brook_active=pool_riffle_active and opw_field_relief_active and MEADOWS.lower_brook_allowed()
 	glacial_meadow_active=opw_field_relief_active and GLACIAL.allowed()
 	early_district_active=starter_relief_active and opw_field_relief_active and EARLY_DISTRICT.allowed()
+	early_energy_active=early_district_active and EARLY_DISTRICT.energy_allowed()
 	# Independent choices remain saved, but overlapping geography is never double-applied.
 	near_landforms_active=starter_relief_active and opw_field_relief_active and not early_district_active and NEAR_LANDFORMS.allowed()
 	tributary_active=lower_brook_active and TRIBUTARY.allowed()
@@ -132,7 +134,7 @@ func _dry_height(x:float,z:float)->float:
 		if opw_field_relief_active:original+=opw_field_relief.correction(x,z,authored_rolling,lower_brook_active)
 		if glacial_meadow_active:original+=GLACIAL.correction(x,z,opw_field_relief,lower_brook_active)
 		if near_landforms_active:original+=NEAR_LANDFORMS.correction(x,z,opw_field_relief,lower_brook_active)
-		if early_district_active:original+=EARLY_DISTRICT.correction(x,z,opw_field_relief,lower_brook_active,authored_rolling)
+		if early_district_active:original+=EARLY_DISTRICT.correction(x,z,opw_field_relief,lower_brook_active,authored_rolling,early_energy_active)
 		if broad_landforms_active:
 			if broad_saddles_active and x>160. and x<420.:
 				var native_weight:=opw_field_relief.replacement_weight(x,z,lower_brook_active) if opw_field_relief_active else 0.

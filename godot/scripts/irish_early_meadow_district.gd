@@ -14,6 +14,8 @@ const SECTORS:=[
 	{"id":"central_field_hollow","world":Vector2(116.,-4.),"source":"donegal_f","source_center":Vector2(308.,52.),"radii":Vector2(44.,40.),"angle_deg":0.,"vertical_gain":1.6}
 ]
 const LIMIT:=7.8
+static func energy_allowed()->bool:
+	return ExperimentalFeatures.runtime_requested(&"irish_early_meadow_energy_review") and ExperimentalFeatures.unavailable_reason(&"irish_early_meadow_energy_review").is_empty()
 static func allowed()->bool:
 	return ExperimentalFeatures.runtime_requested(&"irish_early_meadow_district") and ExperimentalFeatures.unavailable_reason(&"irish_early_meadow_district").is_empty()
 static func guard(x:float,z:float,lower:bool)->float:
@@ -29,7 +31,7 @@ static func guard(x:float,z:float,lower:bool)->float:
 		weight*=smoothstep(0.,36.,(d-4.6)*minf(r.x,r.y))
 		if weight<=0.:return 0.
 	return weight
-static func correction(x:float,z:float,source:OPW,lower:bool,authored_rolling:float)->float:
+static func correction(x:float,z:float,source:OPW,lower:bool,authored_rolling:float,energy_review:bool=false)->float:
 	var protect:=guard(x,z,lower)
 	if protect<=0.:return 0.
 	var q:=Vector2(x,z);var total:=0.;var sum:=0.;var uncovered:=1.
@@ -47,4 +49,9 @@ static func correction(x:float,z:float,source:OPW,lower:bool,authored_rolling:fl
 	# Replace the locally covered procedural undulation, not the existing
 	# launch-grade envelope or the existing actual OPW high-detail layer.
 	var correction:float=(sum/total-(authored_rolling-M.opening_landforms(x,z)))*(1.-uncovered)
-	return protect*clampf(correction,-LIMIT,LIMIT)
+	var result:=protect*clampf(correction,-LIMIT,LIMIT)
+	# Geographic working pasture envelope, across the entire inner field,
+	# not selected trajectories, targets, rays or launch angles. Preserve the
+	# complete original source at the high outer flanks; continuous transition.
+	if energy_review:result*=lerpf(.65,1.,smoothstep(120.,195.,absf(z)))
+	return result
