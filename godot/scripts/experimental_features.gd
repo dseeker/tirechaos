@@ -200,6 +200,7 @@ static func _dependency_reason(id:StringName)->String:
 	if id==&"irish_opengrass_actual_leaf_geometry_review":return "Enable Ireland rich near botanical leaf geometry first • saved actual leaf choice is retained"
 	if id==&"irish_opengrass_short_pasture_species_review":return "Enable Ireland actual original botanical source leaves first • saved mixed short pasture choice retained"
 	if id==&"irish_near_meadow_landforms":return "Enable Ireland starter terrain and actual OPW fields first • saved near-meadow choice is retained"
+	if id==&"irish_early_meadow_district":return "Enable Ireland starter terrain and actual OPW fields first • saved early-district choice is retained"
 	if id==&"irish_broad_meadow_landforms":return "Enable Ireland starter terrain and actual OPW fields first • saved broad meadow choice is retained"
 	if id==&"skate_ready_hud_clearance_review":return "Enable the READY Skate operator first • saved navigation clearance choice retained"
 	if id==&"skate_swept_sidestep_review":return "Enable grounded handheld Skate camera first • saved swept sidestep choice retained"
@@ -249,6 +250,7 @@ static func _active_with_dependencies(id:StringName,depth:int=0)->bool:
 	if depth>=8 or not bool(_active.get(id,false)):return false
 	for dep in _dependencies(id):
 		if not _active_with_dependencies(dep,depth+1):return false
+	if id==&"irish_near_meadow_landforms" and _active_with_dependencies(&"irish_early_meadow_district",depth+1) and unavailable_reason(&"irish_early_meadow_district").is_empty():return false
 	if id==&"irish_field_material_review":
 		return _active_with_dependencies(&"irish_mapped_field_pattern_review",depth+1) or _active_with_dependencies(&"irish_field_patchwork_review",depth+1)
 	return true
@@ -342,6 +344,7 @@ static func _effective_requested_from(id:StringName,args:PackedStringArray,prefe
 	if depth>=8 or not _requested_from(id,args,preferences,values):return false
 	for dep in _dependencies(id):
 		if not _effective_requested_from(dep,args,preferences,values,depth+1):return false
+	if id==&"irish_near_meadow_landforms" and _effective_requested_from(&"irish_early_meadow_district",args,preferences,values,depth+1) and unavailable_reason(&"irish_early_meadow_district").is_empty():return false
 	if id==&"irish_field_material_review":
 		return _effective_requested_from(&"irish_mapped_field_pattern_review",args,preferences,values,depth+1) or _effective_requested_from(&"irish_field_patchwork_review",args,preferences,values,depth+1)
 	return true
@@ -371,11 +374,13 @@ static func status(id:StringName,saved:Dictionary)->Dictionary:
 		if not _effective_requested_from(dep,args,true,saved):dependency_blocked=true;break
 	if id==&"irish_field_material_review" and not (_effective_requested_from(&"irish_mapped_field_pattern_review",args,true,saved) or _effective_requested_from(&"irish_field_patchwork_review",args,true,saved)):
 		dependency_blocked=true
-	var next_effective:bool=next_requested and not dependency_blocked
+	var conflict_blocked:bool=id==&"irish_near_meadow_landforms" and _effective_requested_from(&"irish_early_meadow_district",args,true,saved) and unavailable_reason(&"irish_early_meadow_district").is_empty()
+	var next_effective:bool=next_requested and not dependency_blocked and not conflict_blocked
 	var locked:bool=override is bool or _qa_baseline(args)
 	var base_available:=reason.is_empty()
 	if dependency_blocked and base_available:reason=_dependency_reason(id)
-	return {"id":String(id),"available":reason.is_empty(),"reason":reason,"default_on":spec.default_on,"persistent":persistent,"saved":stored,"session_requested":active,"runtime_effective":effective,"next_effective":next_effective,"dependency_blocked":dependency_blocked,"cli_locked":locked,"pending_restart":base_available and not locked and (stored!=active or effective!=next_effective),"apply":"next application startup"}
+	if conflict_blocked and base_available:reason="Early real-source district takes precedence • saved near-meadow choice is retained"
+	return {"id":String(id),"available":reason.is_empty(),"reason":reason,"default_on":spec.default_on,"persistent":persistent,"saved":stored,"session_requested":active,"runtime_effective":effective,"next_effective":next_effective,"dependency_blocked":dependency_blocked,"conflict_blocked":conflict_blocked,"cli_locked":locked,"pending_restart":base_available and not locked and (stored!=active or effective!=next_effective),"apply":"next application startup"}
 
 static func snapshot(saved:Dictionary)->Dictionary:
 	var result:Dictionary={}

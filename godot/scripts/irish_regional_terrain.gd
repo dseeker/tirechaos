@@ -47,8 +47,9 @@ func configure(_index:int=0)->void:
 	opw_field_relief_active=rolling_meadows_active and ExperimentalFeatures.runtime_requested(&"irish_opw_field_relief") and ExperimentalFeatures.unavailable_reason(&"irish_opw_field_relief").is_empty() and opw_field_relief.configure()
 	lower_brook_active=pool_riffle_active and opw_field_relief_active and MEADOWS.lower_brook_allowed()
 	glacial_meadow_active=opw_field_relief_active and GLACIAL.allowed()
-	near_landforms_active=starter_relief_active and opw_field_relief_active and NEAR_LANDFORMS.allowed()
 	early_district_active=starter_relief_active and opw_field_relief_active and EARLY_DISTRICT.allowed()
+	# Independent choices remain saved, but overlapping geography is never double-applied.
+	near_landforms_active=starter_relief_active and opw_field_relief_active and not early_district_active and NEAR_LANDFORMS.allowed()
 	tributary_active=lower_brook_active and TRIBUTARY.allowed()
 	bank_landforms_active=lower_brook_active and BANK_LANDFORMS.allowed()
 	broad_landforms_field=BROAD_LANDFORMS.new()
