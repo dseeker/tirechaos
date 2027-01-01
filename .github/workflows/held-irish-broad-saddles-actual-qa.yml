@@ -1,0 +1,183 @@
+name: Held Irish actual broad meadow saddle geography
+on:
+  push:
+    branches:
+      - godot/future-irish-broad-saddles-actual-20270101
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: held-irish-broad-saddles-actual
+  cancel-in-progress: false
+env:
+  SOURCE: fd760d6a7fc733cc0597db1303012483df479766
+  SOURCE_TREE: 68b186f7abec3ac3e8ae0c62f04587801e58b2d9
+  QA_SOURCE: 8eabbbb6c8a4b9fdd0ef5e8a553a196a41d0cf13
+  QA_TREE: 3d186c85d42d210b76d204540e13e4d07199aefa
+  QA_WORKFLOW: .github/workflows/held-irish-broad-saddles-actual-qa.yml
+jobs:
+  routes:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-broad-saddles-actual-20270101'
+    name: route-${{ matrix.site }}
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [0, 1, 2, 3, 4, 5, 6]
+    env:
+      SITE: ${{ matrix.site }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 42
+    steps:
+      - name: Held raw identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-saddles-$GITHUB_RUN_ID-site$SITE";META="$RAW/meta/site$SITE";mkdir -p "$META"
+          echo "RAW=$RAW" >> "$GITHUB_ENV";echo "META=$META" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\nsite=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$SITE" > "$META/identity.txt"
+          printf 'Original broad V1 traversal RED and career x160 RED; early separate local default turn RED. No publication or deployment. Same seven predefined map placements and legal controls.\n' > "$META/known-hold.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact source and QA-only additions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-broad-saddles-actual-20270101
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$META/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_broad_saddles_actual_route_qa.gd godot/tests/irish_broad_saddles_actual_replay_qa.gd godot/tools/verify_irish_broad_saddles_actual.py godot/docs/IRISH-BROAD-SADDLES-ACTUAL-FLAGS.txt | sort) <(sort "$META/overlay.txt")
+          test "$(git hash-object godot/tests/irish_broad_saddles_actual_route_qa.gd)" = 13b0b5518f9da49564b6d82ccb136b0dc9678312
+          test "$(git hash-object godot/tests/irish_broad_saddles_actual_replay_qa.gd)" = 4dd2860a8ecd84bc60ab1fa372d867759f72d80e
+          test "$(git hash-object godot/tools/verify_irish_broad_saddles_actual.py)" = 44532154bfcb436dd79c19fc0475f99130132a85
+          test "$(git hash-object godot/docs/IRISH-BROAD-SADDLES-ACTUAL-FLAGS.txt)" = 26ff7874fcc445bc5178a18941200bf94ad5c538
+          test "$(git hash-object godot/scripts/irish_broad_meadow_landforms.gd)" = ffabcc46a286668e1a4ff9ec8bcc243c55c09d32
+          test "$(git hash-object godot/scripts/irish_opw_field_relief.gd)" = 4169abdffcaf99e1eb72e6566b197b3e263c59f2
+          test "$(git hash-object godot/scripts/irish_regional_terrain.gd)" = 3472e04762b95be107d7e1a85add65f36091f532
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = 553e7cbf39ff28cf770f97225997fa6e22abb0b9
+          test "$(git hash-object godot/tests/irish_broad_meadow_saddles_profile_qa.gd)" = d235defdb07375a6165ba86f011b3520460f0319
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          printf '%s  %s\n' 227f80f3a04c9e63c295cafd14fb19152e4029e22364eb11ba1fab962469d7ca godot/docs/IRISH-BROAD-SADDLES-ACTUAL-FLAGS.txt | sha256sum -c -
+          test "$(wc -l < godot/docs/IRISH-BROAD-SADDLES-ACTUAL-FLAGS.txt)" = 76
+          grep -Fx -- --irish-broad-meadow-landforms godot/docs/IRISH-BROAD-SADDLES-ACTUAL-FLAGS.txt
+          grep -Fx -- --no-irish-near-meadow-landforms godot/docs/IRISH-BROAD-SADDLES-ACTUAL-FLAGS.txt
+          grep -Fx -- --no-irish-early-meadow-district godot/docs/IRISH-BROAD-SADDLES-ACTUAL-FLAGS.txt
+          ! grep -Fx -- --irish-broad-meadow-saddles godot/docs/IRISH-BROAD-SADDLES-ACTUAL-FLAGS.txt
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned engine installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$META/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$META/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$META/godot-version.txt"
+      - name: Exact full import and parsers
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 480 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$META/import.log" 2>&1
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$META/import.log"
+          for script in irish_broad_saddles_actual_route_qa irish_broad_saddles_actual_replay_qa irish_broad_meadow_saddles_profile_qa;do
+            timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://tests/$script.gd" > "$META/$script-parser.log" 2>&1
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$META/$script-parser.log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_broad_saddles_actual.py
+      - name: Actual legal geography pair and independent triangle replay
+        timeout-minutes: 28
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t common < godot/docs/IRISH-BROAD-SADDLES-ACTUAL-FLAGS.txt
+          bad=0
+          for arm in positive negative;do
+            flags=("${common[@]}" --irish-broad-meadow-saddles)
+            if [[ "$arm" == negative ]];then flags+=(--no-irish-broad-meadow-saddles);fi
+            P="$RUNNER_TEMP/held-saddles-$SITE-$arm";O="$RAW/routes/$arm/site$SITE";mkdir -p "$O" "$P/data" "$P/config" "$P/cache"
+            printf '%s\n' "${flags[@]}" > "$O/flags.txt"
+            if [[ "$SITE" == 0 ]];then
+              mkdir -p "$RAW/profile"
+              if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout 240 "$GODOT_CI_BIN/godot" --headless --path godot --script res://tests/irish_broad_meadow_saddles_profile_qa.gd -- "${flags[@]}" > "$RAW/profile/$arm.log" 2>&1;then prc=0;else prc=$?;fi
+              echo "$prc" > "$RAW/profile/$arm.exit";if [[ "$prc" != 0 ]];then bad=1;fi
+            fi
+            if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 720 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_broad_saddles_actual_route_qa.gd -- "${flags[@]}" --broad-site="$SITE" --broad-arm="$arm" --broad-output="$O" --source-sha="$SOURCE" --trace="$O/trace.jsonl" --trace-stride=12 > "$O/run.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$O/exit";if [[ "$rc" != 0 ]];then bad=1;fi
+            if [[ -f "$O/broad-route.json" ]];then
+              if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 240 "$GODOT_CI_BIN/godot" --headless --path godot --script res://tests/irish_broad_saddles_actual_replay_qa.gd -- "${flags[@]}" --route-json="$O/broad-route.json" > "$O/replay.log" 2>&1;then rc=0;else rc=$?;fi
+              echo "$rc" > "$O/replay.exit";if [[ "$rc" != 0 ]];then bad=1;fi
+            else bad=1;fi
+            if grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$O/run.log" "$O/replay.log";then bad=1;fi
+          done
+          test -z "$(git diff --name-only HEAD)"
+          exit "$bad"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-broad-saddles-site-${{ matrix.site }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  aggregate:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-broad-saddles-actual-20270101'
+    needs: routes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact immutable verifier
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tools/verify_irish_broad_saddles_actual.py)" = 44532154bfcb436dd79c19fc0475f99130132a85
+          mkdir -p "$RUNNER_TEMP/saddles-aggregate/raw" "$RUNNER_TEMP/saddles-aggregate/report"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: held-broad-saddles-site-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/saddles-aggregate/raw
+      - name: Independent actual geographic integrity and unchanged strict traversal
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/saddles-aggregate/raw";REPORT="$RUNNER_TEMP/saddles-aggregate/report";bad=0
+          count="$(find "$RAW/meta" -name identity.txt | wc -l)"
+          printf 'actual_jobs=%s\nsource=%s\ntree=%s\nhead=%s\nrun=%s\n' "$count" "$SOURCE" "$SOURCE_TREE" "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$REPORT/identity.txt"
+          if [[ "$count" != 7 ]];then bad=1;fi
+          while IFS= read -r -d '' f;do grep -Fx "source=$SOURCE" "$f" && grep -Fx "tree=$SOURCE_TREE" "$f" && grep -Fx "head=$GITHUB_SHA" "$f" && grep -Fx "run=$GITHUB_RUN_ID" "$f" || bad=1;done < <(find "$RAW/meta" -name identity.txt -print0)
+          for arm in positive negative;do
+            if [[ ! -f "$RAW/profile/$arm.exit" ]] || [[ "$(cat "$RAW/profile/$arm.exit")" != 0 ]];then bad=1;fi
+          done
+          if python3 godot/tools/verify_irish_broad_saddles_actual.py "$RAW" --source-sha="$SOURCE" --output="$REPORT/saddles-strict.json" > "$REPORT/strict.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$REPORT/strict.exit";if [[ "$rc" != 0 ]];then bad=1;fi
+          (cd "$RAW";find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$REPORT/raw.sha256"
+          printf 'editorial_pass=false\nno_main_or_deploy=true\nindependent_other_release_gates_unwaived=true\n' > "$REPORT/release-hold.txt"
+          exit "$bad"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-broad-saddles-aggregate-report
+          path: ${{ runner.temp }}/saddles-aggregate/report
+          if-no-files-found: error
+          retention-days: 10
