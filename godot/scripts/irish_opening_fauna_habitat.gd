@@ -90,29 +90,34 @@ func _build_corvid_habitat()->void:
 	for b:LivingBird in world.birds:old_sites.append(Vector2(b.anchor.x,b.anchor.z))
 	for b:LivingBird in meadow.birds:old_sites.append(Vector2(b.anchor.x,b.anchor.z))
 	var bounds:=Rect2(meadow.profile.minimum+Vector2.ONE*15.0,meadow.profile.dimensions()-Vector2.ONE*30.0)
-	# Geographic open meadow flanks, not camera-visible trajectory fitting.
-	# Stable deterministic first clear site, actual source existing birds
-	# remain independent scoring actors and are never duplicated/replaced.
-	for sector in 8:
-		var rng:=RandomNumberGenerator.new();rng.seed=629413+sector*73856093
-		var p:=ORIGIN+Vector2.from_angle(.36+float(sector)*TAU/8.0)*rng.randf_range(46.0,62.0)
-		candidate_flocks+=1
-		if not bounds.has_point(p) or world.in_lake(p.x,p.y) or world.surface_kind(p.x,p.y)!="GRASS" or world.normal_at(p.x,p.y).y<.85 or not _separated(p,old_sites,38.0):continue
-		var clear:=true
-		for i in 8:
-			var q:=p+Vector2.from_angle(float(i)*TAU/8.0)*15.0
-			if not bounds.has_point(q) or not is_finite(world.height(q.x,q.y)):clear=false
-		if not clear:continue
-		for i in MAX_CORVIDS:
-			var b:=LivingBird.new();add_child(b)
-			b.configure("OpeningScenicCorvid_%02d"%i,Vector3(p.x,world.height(p.x,p.y),p.y),rng.randf()*TAU,Vector2(12.0+float(i)*2.0,8.0+float(i)*1.5),7.0+float(i)*1.0,0,world)
-			# Actual licensed imported skeletal clip only; don't add fake
-			# geometric proxy birds if existing asset cannot instantiate.
-			if not is_instance_valid(b.bird_skeleton) or not is_instance_valid(b.bird_animation):
-				remove_child(b);b.free();continue
-			b.position=b._flight(meadow.clock);b.previous_position=b.position
-			birds.append(b)
-		break
+	# Search the fixed forward/downhill meadow flanks only. All candidates
+	# are geographic bearing/radius sites, independent of actual camera,
+	# tire heading or path and chosen before the ordinary run. Several
+	# radii per bearing prevent a failed forward candidate from selecting
+	# a site on the opposite (uphill/behind) side of the meadow.
+	var bearings:=[.18,-.18,.38,-.38,.62,-.62,.82,-.82]
+	var radii:=[48.0,54.0,60.0,66.0,72.0,78.0]
+	for sector in bearings.size():
+		for ring in radii.size():
+			var rng:=RandomNumberGenerator.new();rng.seed=629413+sector*73856093+ring*19349663
+			var p:=ORIGIN+Vector2.from_angle(float(bearings[sector]))*float(radii[ring])
+			candidate_flocks+=1
+			if not bounds.has_point(p) or world.in_lake(p.x,p.y) or world.surface_kind(p.x,p.y)!="GRASS" or world.normal_at(p.x,p.y).y<.85 or not _separated(p,old_sites,38.0):continue
+			var clear:=true
+			for i in 12:
+				var q:=p+Vector2.from_angle(float(i)*TAU/12.0)*15.0
+				if not bounds.has_point(q) or not is_finite(world.height(q.x,q.y)) or not _separated(q,old_sites,22.0):clear=false
+			if not clear:continue
+			for i in MAX_CORVIDS:
+				var b:=LivingBird.new();add_child(b)
+				b.configure("OpeningScenicCorvid_%02d"%i,Vector3(p.x,world.height(p.x,p.y),p.y),rng.randf()*TAU,Vector2(12.0+float(i)*2.0,8.0+float(i)*1.5),4.5+float(i)*1.0,0,world)
+				# Actual licensed source rig and low pasture foraging
+				# altitude, not a camera-following or collidable actor.
+				if not is_instance_valid(b.bird_skeleton) or not is_instance_valid(b.bird_animation):
+					remove_child(b);b.free();continue
+				b.position=b._flight(meadow.clock);b.previous_position=b.position
+				birds.append(b)
+			return
 
 func step(clock:float,dt:float)->void:
 	for bug in butterflies:bug.step(clock)
