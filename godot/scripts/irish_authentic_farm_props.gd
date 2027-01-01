@@ -8,10 +8,13 @@ const BUCKET_SHA:="e2309672a42604e1b45bd4c9827ec58738dad4bbd706821d60032531f2463
 const APPLE_SIZE:=Vector3(.0762851685285568,.0777661129832268,.0757060796022415)
 const ART:=&"irish_authentic_farm_props_art_review"
 const BUCKET:=&"irish_galvanized_bucket_review"
+const SAFE:=&"irish_safe_farm_prop_recipes_review"
 static func art_enabled()->bool:
 	return ExperimentalFeatures.runtime_requested(ART) and ExperimentalFeatures.unavailable_reason(ART).is_empty()
 static func bucket_enabled()->bool:
 	return ExperimentalFeatures.runtime_requested(BUCKET) and ExperimentalFeatures.unavailable_reason(BUCKET).is_empty()
+static func safe_enabled()->bool:
+	return ExperimentalFeatures.runtime_requested(SAFE) and ExperimentalFeatures.unavailable_reason(SAFE).is_empty()
 static func apple_visual(body:RigidBody3D)->bool:
 	if not art_enabled():return false
 	var scene:=load(BASE+"red-apple/red-apple_lod1.glb") as PackedScene

@@ -22,6 +22,7 @@ static func enabled()->bool:
 	return OS.get_name() in ["Windows","macOS","Linux"] and ExperimentalFeatures.runtime_requested(&"irish_yielding_props_review") and ExperimentalFeatures.unavailable_reason(&"irish_yielding_props_review").is_empty()
 static func recipe_allowed(id:String)->bool:
 	if id=="galvanized_bucket":return SourceProps.enabled() and IrishAuthenticFarmProps.bucket_enabled()
+	if id in ["orchard_pear","tennis_ball"]:return SourceProps.enabled() and IrishAuthenticFarmProps.safe_enabled()
 	return RECIPES.has(id) or (SourceProps.enabled() and SourceProps.RECIPES.has(id))
 static func target_allowed(target:Node3D,id:String)->bool:
 	if not enabled() or not recipe_allowed(id) or not is_instance_valid(target):return false
@@ -136,7 +137,7 @@ func setup_recipe(id:String)->bool:
 			var sourced:=SourceProps.make_visual_and_shape(id,self)
 			if sourced.is_empty():return false
 			shape=sourced.shape;physical_size=sourced.size;source_visual_hash=sourced.source_visual_hash
-			if id=="football":inertia=Vector3.ONE*(2.0/3.0*mass*pow(physical_size.x*.5,2.0))
+			if id in ["football","tennis_ball"]:inertia=Vector3.ONE*(2.0/3.0*mass*pow(physical_size.x*.5,2.0))
 			else:inertia=CareerMovableProp.box_inertia(mass,physical_size)
 	if shape==null:return false
 	var c:=CollisionShape3D.new();c.shape=shape;add_child(c)

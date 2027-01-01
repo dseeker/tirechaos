@@ -12,7 +12,11 @@ const RECIPES:={
 	# source vertices, not conservative rotated handle AABB corners. Authored .95kg from
 	# comparable real 12L 300x320x320mm galvanized steel product data.
 	# No live placement until independent direct solver qualification.
-	"galvanized_bucket":{"label":"GALVANIZED FARM BUCKET","mass":.95,"size":Vector3(.343196600675583,.332560628652573,.298402369022369),"material_role":"metal","foley_kind":1,"friction":.42,"bounce":.07,"model":"metal-bucket","rotation":PI*.5,"sha":"e2309672a42604e1b45bd4c9827ec58738dad4bbd706821d60032531f246343a"}
+	"galvanized_bucket":{"label":"GALVANIZED FARM BUCKET","mass":.95,"size":Vector3(.343196600675583,.332560628652573,.298402369022369),"material_role":"metal","foley_kind":1,"friction":.42,"bounce":.07,"model":"metal-bucket","rotation":PI*.5,"sha":"e2309672a42604e1b45bd4c9827ec58738dad4bbd706821d60032531f246343a"},
+	# Low genuine fruit and toy sources: exact side-rest vertex envelope/ITF
+	# ball metric diameter. Independent solver qualification before placement.
+	"orchard_pear":{"label":"ORCHARD PEAR","mass":.18,"size":Vector3(.0653547048568726,.0650127306580544,.127332478761673),"material_role":"fruit","foley_kind":0,"friction":.63,"bounce":.18,"model":"russet-pear","rotation":PI*.5,"sha":"cb19e46a27d9de7cf40a7fea9962c7f8186612d8388da640fb9ac6609acb6b9f"},
+	"tennis_ball":{"label":"FELT TENNIS BALL","mass":.058,"size":Vector3(.0664929747581482,.0664929747581482,.0664929747581482),"material_role":"rubber","foley_kind":0,"friction":.62,"bounce":.72,"model":"tennis-ball","rotation":0.,"sha":"949a65374f00ec5b834b4fce47b299b387b4992c21c5478a4277ec4ff88110b7"}
 }
 # Only the two exact recipes that passed both starter tire direct solver
 # contacts are used in live candidate world. Other source assets stay held.
@@ -28,9 +32,9 @@ static func replacement(original:String,site:Vector2,index:int,fan:bool)->String
 	if not fan and (site.x<60. or absf(site.y)<3.):return original
 	return str((FAN if fan else ORIGINAL).get(index,original))
 static func make_visual_and_shape(id:String,body:RigidBody3D)->Dictionary:
-	if not RECIPES.has(id) or (id=="galvanized_bucket" and not IrishAuthenticFarmProps.bucket_enabled()):return {}
+	if not RECIPES.has(id) or (id=="galvanized_bucket" and not IrishAuthenticFarmProps.bucket_enabled()) or (id in ["orchard_pear","tennis_ball"] and not IrishAuthenticFarmProps.safe_enabled()):return {}
 	var spec:Dictionary=RECIPES[id];var model:String=spec.model
-	var source_root:String=IrishAuthenticFarmProps.BASE if id=="galvanized_bucket" else BASE
+	var source_root:String=IrishAuthenticFarmProps.BASE if id in ["galvanized_bucket","orchard_pear","tennis_ball"] else BASE
 	var scene:=load(source_root+model+"/"+model+"_lod1.glb") as PackedScene
 	if scene==null:return {}
 	var asset:=scene.instantiate() as Node3D
@@ -52,7 +56,7 @@ static func make_visual_and_shape(id:String,body:RigidBody3D)->Dictionary:
 		asset.free();return {}
 	var center:=(lo+hi)*.5
 	var shape:Shape3D
-	if id=="football":
+	if id in ["football","tennis_ball"]:
 		var sphere:=SphereShape3D.new();sphere.radius=(hi.x-lo.x)*.5;shape=sphere
 	else:
 		# True convex envelope, not a fictitious box around a narrow spout.
