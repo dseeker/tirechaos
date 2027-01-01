@@ -1,0 +1,389 @@
+{
+  "provider": "Tevy",
+  "model": "tennis-ball",
+  "source_page": "https://tevy.dev/models/tennis-ball",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal RGBA32, pngjs 7.0.0. Exact normalized vertex and topology preservation; RGB/alpha PNG lossless. No source geometry scaling.",
+  "lods": [
+    {
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/tennis-ball/v1/lod0.glb",
+      "source_sha256": "8a614e5c33714fd787c3e84fd0b4e06e7dfa4b990bde9e3035d4466e4fdf01e3",
+      "source_bytes": 260196,
+      "source_geometry": {
+        "nodes": [
+          {
+            "name": "tennis-ball",
+            "matrix": [
+              0.03350000083446503,
+              0,
+              0,
+              0,
+              0,
+              0.03350000083446503,
+              0,
+              0,
+              0,
+              0,
+              0.03350000083446503,
+              0,
+              0,
+              0.03350000083446503,
+              0,
+              1
+            ],
+            "mesh": "tennis-ball"
+          }
+        ],
+        "meshes": [
+          {
+            "name": "tennis-ball",
+            "primitives": [
+              {
+                "mode": 4,
+                "indices_sha": "72ce4bb4dee3ad9500554432b8575481901e9d11be42ec3e70427b9a633a1aae",
+                "position_sha": "418ab5e59c9d584b53d9075a5e9882e189f753d18ec2d2edb52cee44b4205bfb",
+                "vertices": 2166,
+                "triangles": 3888,
+                "material": "tennis_ball"
+              }
+            ]
+          }
+        ]
+      },
+      "runtime": false
+    },
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/tennis-ball/v1/lod1.glb",
+      "source_sha256": "bdb1a05fce1a364bb2f8ac47e9f614681d419cd0ce1e583c6219343d138a4d04",
+      "source_bytes": 79500,
+      "source_geometry": {
+        "nodes": [
+          {
+            "name": "tennis-ball_lod1",
+            "matrix": [
+              0.033246488630538806,
+              0,
+              0,
+              0,
+              0,
+              0.033246488630538806,
+              0,
+              0,
+              0,
+              0,
+              0.033246488630538806,
+              0,
+              0,
+              0.03349999958300032,
+              0,
+              1
+            ],
+            "mesh": "tennis-ball_lod1"
+          }
+        ],
+        "meshes": [
+          {
+            "name": "tennis-ball_lod1",
+            "primitives": [
+              {
+                "mode": 4,
+                "indices_sha": "a2215e6d0fdaeaf8b4866df47c8f5708e19dcdc8d3022c8400ca95afdb6bed64",
+                "position_sha": "5a2a948137bbe32f78482440fbb881515f2669ed1076c39208c73cf6c9065524",
+                "vertices": 600,
+                "triangles": 972,
+                "material": "tennis_ball_lod1"
+              }
+            ]
+          }
+        ]
+      },
+      "runtime": true,
+      "runtime_sha256": "949a65374f00ec5b834b4fce47b299b387b4992c21c5478a4277ec4ff88110b7",
+      "runtime_bytes": 221460,
+      "textures": [
+        {
+          "name": "tennis_ball_normal_lod1",
+          "width": 192,
+          "height": 128,
+          "source_has_alpha": false,
+          "actual_alpha_nonopaque_pixels": 0,
+          "source_ktx2_sha256": "63b0a297dd231478696234fa29e22f6c0778888aa6c1798d1ebeb707dad7bf24",
+          "decoded_png_sha256": "34ba47337a54141fb396bc7706f269b8d1849a0f679a85f957a217bb8f67d7ff"
+        },
+        {
+          "name": "tennis_ball_color_lod1",
+          "width": 384,
+          "height": 256,
+          "source_has_alpha": false,
+          "actual_alpha_nonopaque_pixels": 0,
+          "source_ktx2_sha256": "dde104e1276b688754af56494d45b95f26f1129b481bbdb00533a6a6faad0e0f",
+          "decoded_png_sha256": "d98bfed9c91fd82c30b2ecdb0f6a0d2eb5d0df6e3087eac1c7b5860d26c02fb4"
+        },
+        {
+          "name": "tennis_ball_orm_lod1",
+          "width": 96,
+          "height": 64,
+          "source_has_alpha": false,
+          "actual_alpha_nonopaque_pixels": 0,
+          "source_ktx2_sha256": "688e2c524b71ca1338e692ab688265b46d6d80f59dab815a61c6ad09230589db",
+          "decoded_png_sha256": "ffd7ad0455281394e08822ce3d6f4bd5f63c623473d6379ddad942435aa75ff8"
+        }
+      ],
+      "runtime_exact_original_geometry": true
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/tennis-ball/v1/lod2.glb",
+      "source_sha256": "a2a051cb5bb5141f5ce5c49537afc94ce114bc3642de1ee1140cd4e3926e1c1e",
+      "source_bytes": 23444,
+      "source_geometry": {
+        "nodes": [
+          {
+            "name": "tennis-ball_lod2",
+            "matrix": [
+              0.03350000083446503,
+              0,
+              0,
+              0,
+              0,
+              0.03350000083446503,
+              0,
+              0,
+              0,
+              0,
+              0.03350000083446503,
+              0,
+              0,
+              0.03350000083446503,
+              0,
+              1
+            ],
+            "mesh": "tennis-ball_lod2"
+          }
+        ],
+        "meshes": [
+          {
+            "name": "tennis-ball_lod2",
+            "primitives": [
+              {
+                "mode": 4,
+                "indices_sha": "bde1f963a746537435471468ec046f3af0213b66721f6760c69f553eb831523f",
+                "position_sha": "815b0b755ef4b2b7441a9659c4ad05766963afe6ad839cc1ecfbdae6c7f46310",
+                "vertices": 150,
+                "triangles": 192,
+                "material": "tennis_ball_lod2"
+              }
+            ]
+          }
+        ]
+      },
+      "runtime": true,
+      "runtime_sha256": "05dea016041464fab9bb577672577f3ecbce53824a22e03133f182451211a2fd",
+      "runtime_bytes": 51496,
+      "textures": [
+        {
+          "name": "tennis_ball_normal_lod2",
+          "width": 96,
+          "height": 64,
+          "source_has_alpha": false,
+          "actual_alpha_nonopaque_pixels": 0,
+          "source_ktx2_sha256": "fc92497d904221c9b5c8840cdd5e0bd48e44fecf3ecb61b3960f1c98f24117e0",
+          "decoded_png_sha256": "e99173f8b80f188b072bd305ee8879995932bf63634e25aa8559fa55341a5da1"
+        },
+        {
+          "name": "tennis_ball_color_lod2",
+          "width": 192,
+          "height": 128,
+          "source_has_alpha": false,
+          "actual_alpha_nonopaque_pixels": 0,
+          "source_ktx2_sha256": "84af9b125ee769f5510d837cde69ce74dde85c1d4632c8e715a3787ad93ab1bb",
+          "decoded_png_sha256": "b40f7041d32941b2bbbbbba59856e0bbc7dc2a222e5d6256f05d8211e3c3f2e2"
+        },
+        {
+          "name": "tennis_ball_orm_lod2",
+          "width": 48,
+          "height": 32,
+          "source_has_alpha": false,
+          "actual_alpha_nonopaque_pixels": 0,
+          "source_ktx2_sha256": "08d3ad12f7a1a4d257129683cf55d84219d161a4417fea16eb9b0d016c35cea4",
+          "decoded_png_sha256": "6d09ca191460ac882db48cecc1d1c7f12c4a4d0679d9bb60bc6ece3efe5feb61"
+        }
+      ],
+      "runtime_exact_original_geometry": true
+    }
+  ],
+  "actual_godot_import_engine": "Godot 4.8.stable.official.6b1d9928d",
+  "actual_godot_metric_vertex_and_material_audit": [
+    {
+      "actual_vertices": 600,
+      "id": "tennis-ball",
+      "lod": 1,
+      "materials": [
+        {
+          "actual_standard_material": true,
+          "albedo_texture": true,
+          "mesh": "tennis-ball_lod1",
+          "metal_texture": true,
+          "normal_enabled": true,
+          "normal_texture": true,
+          "roughness_texture": true
+        }
+      ],
+      "metric_vertex_center": [
+        0.0,
+        0.033500000834465,
+        0.0
+      ],
+      "metric_vertex_max": [
+        0.0332464873790741,
+        0.0667464882135391,
+        0.0332464873790741
+      ],
+      "metric_vertex_min": [
+        -0.0332464873790741,
+        0.00025351345539093,
+        -0.0332464873790741
+      ],
+      "metric_vertex_size": [
+        0.0664929747581482,
+        0.0664929747581482,
+        0.0664929747581482
+      ],
+      "side_rest_rotation": 0.0,
+      "side_rest_vertex_center": [
+        0.0,
+        0.033500000834465,
+        0.0
+      ],
+      "side_rest_vertex_max": [
+        0.0332464873790741,
+        0.0667464882135391,
+        0.0332464873790741
+      ],
+      "side_rest_vertex_min": [
+        -0.0332464873790741,
+        0.00025351345539093,
+        -0.0332464873790741
+      ],
+      "side_rest_vertex_size": [
+        0.0664929747581482,
+        0.0664929747581482,
+        0.0664929747581482
+      ],
+      "triangles": 972
+    },
+    {
+      "actual_vertices": 150,
+      "id": "tennis-ball",
+      "lod": 2,
+      "materials": [
+        {
+          "actual_standard_material": true,
+          "albedo_texture": true,
+          "mesh": "tennis-ball_lod2",
+          "metal_texture": true,
+          "normal_enabled": true,
+          "normal_texture": true,
+          "roughness_texture": true
+        }
+      ],
+      "metric_vertex_center": [
+        0.0,
+        0.033500000834465,
+        0.0
+      ],
+      "metric_vertex_max": [
+        0.033500000834465,
+        0.0670000016689301,
+        0.033500000834465
+      ],
+      "metric_vertex_min": [
+        -0.033500000834465,
+        0.0,
+        -0.033500000834465
+      ],
+      "metric_vertex_size": [
+        0.0670000016689301,
+        0.0670000016689301,
+        0.0670000016689301
+      ],
+      "side_rest_rotation": 0.0,
+      "side_rest_vertex_center": [
+        0.0,
+        0.033500000834465,
+        0.0
+      ],
+      "side_rest_vertex_max": [
+        0.033500000834465,
+        0.0670000016689301,
+        0.033500000834465
+      ],
+      "side_rest_vertex_min": [
+        -0.033500000834465,
+        0.0,
+        -0.033500000834465
+      ],
+      "side_rest_vertex_size": [
+        0.0670000016689301,
+        0.0670000016689301,
+        0.0670000016689301
+      ],
+      "triangles": 192
+    }
+  ],
+  "actual_runtime_files": [
+    {
+      "file": "tennis-ball_lod1.glb",
+      "bytes": 221460,
+      "sha256": "949a65374f00ec5b834b4fce47b299b387b4992c21c5478a4277ec4ff88110b7"
+    },
+    {
+      "file": "tennis-ball_lod1_tennis_ball_color_lod1.png",
+      "bytes": 148538,
+      "sha256": "d98bfed9c91fd82c30b2ecdb0f6a0d2eb5d0df6e3087eac1c7b5860d26c02fb4"
+    },
+    {
+      "file": "tennis-ball_lod1_tennis_ball_normal_lod1.png",
+      "bytes": 39917,
+      "sha256": "34ba47337a54141fb396bc7706f269b8d1849a0f679a85f957a217bb8f67d7ff"
+    },
+    {
+      "file": "tennis-ball_lod1_tennis_ball_orm_lod1.png",
+      "bytes": 6018,
+      "sha256": "ffd7ad0455281394e08822ce3d6f4bd5f63c623473d6379ddad942435aa75ff8"
+    },
+    {
+      "file": "tennis-ball_lod2.glb",
+      "bytes": 51496,
+      "sha256": "05dea016041464fab9bb577672577f3ecbce53824a22e03133f182451211a2fd"
+    },
+    {
+      "file": "tennis-ball_lod2_tennis_ball_color_lod2.png",
+      "bytes": 33769,
+      "sha256": "b40f7041d32941b2bbbbbba59856e0bbc7dc2a222e5d6256f05d8211e3c3f2e2"
+    },
+    {
+      "file": "tennis-ball_lod2_tennis_ball_normal_lod2.png",
+      "bytes": 8324,
+      "sha256": "e99173f8b80f188b072bd305ee8879995932bf63634e25aa8559fa55341a5da1"
+    },
+    {
+      "file": "tennis-ball_lod2_tennis_ball_orm_lod2.png",
+      "bytes": 1506,
+      "sha256": "6d09ca191460ac882db48cecc1d1c7f12c4a4d0679d9bb60bc6ece3efe5feb61"
+    }
+  ],
+  "proposed_physical_recipe": {
+    "mass_kg": 0.058,
+    "mass_source": "ITF 2026 type2 tennis ball 56\u201359.4g, 6.54\u20136.86cm, authored .058kg; felt friction and game bounce authored",
+    "mass_source_url": "https://www.itftennis.com/media/7221/2026-rules-of-tennis-english.pdf#page=22",
+    "friction": 0.62,
+    "bounce": 0.72,
+    "shape": "sphere radius actual source LOD1 metric envelope .033246487m, hollow shell inertia",
+    "live_placement": false
+  }
+}

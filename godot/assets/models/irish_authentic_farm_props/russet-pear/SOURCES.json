@@ -1,0 +1,431 @@
+{
+  "provider": "Tevy",
+  "model": "russet-pear",
+  "source_page": "https://tevy.dev/models/russet-pear",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "v1",
+  "format_conversion": "glTF Transform 4.5.1, Meshoptimizer 0.25.0, Three.js r180 official Basis Universal RGBA32, pngjs 7.0.0. Exact normalized vertex and topology preservation; RGB/alpha PNG lossless. No source geometry scaling.",
+  "lods": [
+    {
+      "lod": 0,
+      "source_url": "https://tevy.dev/models/russet-pear/v1/lod0.glb",
+      "source_sha256": "f237fcf48072ac03dd75ec5105b86b7d269fc10ed61d2ffd7c060b7df6313890",
+      "source_bytes": 549068,
+      "source_geometry": {
+        "nodes": [
+          {
+            "name": "pear",
+            "matrix": [
+              0.06362541730754856,
+              0,
+              0,
+              0,
+              0,
+              0.06362541730754856,
+              0,
+              0,
+              0,
+              0,
+              0.06362541730754856,
+              0,
+              0.0004965513944625854,
+              0.06361999396926876,
+              0.0002698339521884918,
+              1
+            ],
+            "mesh": "pear"
+          }
+        ],
+        "meshes": [
+          {
+            "name": "pear",
+            "primitives": [
+              {
+                "mode": 4,
+                "indices_sha": "e719eb094f7f532905f6ccad1f5ffe584d823ae69bb5a304f1e987437a41c410",
+                "position_sha": "17dd3d6511d788fc66f24ac4f4f2bb0340a5828c73b38c9ffa67ee7eab116d35",
+                "vertices": 156,
+                "triangles": 160,
+                "material": "pear_lod0"
+              },
+              {
+                "mode": 4,
+                "indices_sha": "64a178d491c9b94ae372dbaee8cf0b038bdd85ff0b6132c25d08b1a055a5bf63",
+                "position_sha": "1442877d6bd0830de0be9c9e5baaa27b44240f2a9be38b000e46a46e198ffa13",
+                "vertices": 1884,
+                "triangles": 3200,
+                "material": "pear_lod0_coat_soft"
+              }
+            ]
+          }
+        ]
+      },
+      "runtime": false
+    },
+    {
+      "lod": 1,
+      "source_url": "https://tevy.dev/models/russet-pear/v1/lod1.glb",
+      "source_sha256": "0f1e956e34799de063210418f6ae978d22b2d89dbb36a969be638c66f4f6108c",
+      "source_bytes": 215752,
+      "source_geometry": {
+        "nodes": [
+          {
+            "name": "pear",
+            "matrix": [
+              0.06366623616304423,
+              0,
+              0,
+              0,
+              0,
+              0.06366623616304423,
+              0,
+              0,
+              0,
+              0,
+              0.06366623616304423,
+              0,
+              0.00047500431537628174,
+              0.06361459517393087,
+              0.00027459487318992615,
+              1
+            ],
+            "mesh": "pear"
+          }
+        ],
+        "meshes": [
+          {
+            "name": "pear",
+            "primitives": [
+              {
+                "mode": 4,
+                "indices_sha": "f6a7d4a2fd4fa58f7f577f63572744f66e3065ede98343c857e35504a25e1c99",
+                "position_sha": "cf5ba1855bf384e1902eaced83786273ecf32aeb6b722c48ce6fc016c612d251",
+                "vertices": 66,
+                "triangles": 60,
+                "material": "pear_lod1"
+              },
+              {
+                "mode": 4,
+                "indices_sha": "0ac84eb2819978cf42b7d8aa38dcdd127bef818682acf7435a00edcdc02ee168",
+                "position_sha": "92637cc6b7ba131cf6f81518188370d3fde79e4590cb37193ee55bddf4a65507",
+                "vertices": 732,
+                "triangles": 1100,
+                "material": "pear_lod1_coat_soft"
+              }
+            ]
+          }
+        ]
+      },
+      "runtime": true,
+      "runtime_sha256": "cb19e46a27d9de7cf40a7fea9962c7f8186612d8388da640fb9ac6609acb6b9f",
+      "runtime_bytes": 237488,
+      "textures": [
+        {
+          "name": "pear_lod1_normal",
+          "width": 512,
+          "height": 512,
+          "source_has_alpha": false,
+          "actual_alpha_nonopaque_pixels": 0,
+          "source_ktx2_sha256": "12cefbbcd986b9c540bee14a94f47273d106855b1cabf82e6acf67425f565c6f",
+          "decoded_png_sha256": "7e64c9eb198f260e9172e8c56b46b00211a4aca16a2a00889414efebc2be373e"
+        },
+        {
+          "name": "pear_lod1_orm",
+          "width": 128,
+          "height": 128,
+          "source_has_alpha": false,
+          "actual_alpha_nonopaque_pixels": 0,
+          "source_ktx2_sha256": "58939c1ad43abc63247aee4248b769f468f635d380d456f87ada2744a7bd7b1c",
+          "decoded_png_sha256": "57bdbc9903b5814e6b35080e9f3222e8a2a55dbc32764b9d41c4ec0795dea2e7"
+        },
+        {
+          "name": "pear_lod1_color",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "actual_alpha_nonopaque_pixels": 0,
+          "source_ktx2_sha256": "9420d06b0c2de4f62a3a586a90f42d94490d2511df6fc037353e20a92e98e82e",
+          "decoded_png_sha256": "b067022e104f98fc09e92102dbae5e462c80fdf096aa5d1c79e52cf56a354a59"
+        }
+      ],
+      "runtime_exact_original_geometry": true
+    },
+    {
+      "lod": 2,
+      "source_url": "https://tevy.dev/models/russet-pear/v1/lod2.glb",
+      "source_sha256": "4b12585e9666ee84851d02a6c824a9eb312a124d8285699d39c9c59b3274f1d3",
+      "source_bytes": 80528,
+      "source_geometry": {
+        "nodes": [
+          {
+            "name": "pear",
+            "matrix": [
+              0.06353536396636628,
+              0,
+              0,
+              0,
+              0,
+              0.06353536396636628,
+              0,
+              0,
+              0,
+              0,
+              0.06353536396636628,
+              0,
+              0.0003433600068092346,
+              0.06328964084968902,
+              0.00034636445343494415,
+              1
+            ],
+            "mesh": "pear"
+          }
+        ],
+        "meshes": [
+          {
+            "name": "pear",
+            "primitives": [
+              {
+                "mode": 4,
+                "indices_sha": "eb513dadcba6d636875f59473366e817cc1d251fa1e8d8e5cdfff526c4b7e8d4",
+                "position_sha": "a510a1a90e27baf36177d5018da31dee090f0eb9477f9876c985564cd4578cec",
+                "vertices": 30,
+                "triangles": 16,
+                "material": "pear_lod2"
+              },
+              {
+                "mode": 4,
+                "indices_sha": "4768708d0b46f4ea7d386ee759d8cdf2cdf765d7aae8f515af200ac7ada22f48",
+                "position_sha": "ea621c89dddc5d619625deaeda70ceb78390a609000d2f36255337caaafcbc62",
+                "vertices": 239,
+                "triangles": 300,
+                "material": "pear_lod2_coat_soft"
+              }
+            ]
+          }
+        ]
+      },
+      "runtime": true,
+      "runtime_sha256": "bc2981370c19e739206d4cb2bbfed0011326c344db47fc5affd61fcf934d239e",
+      "runtime_bytes": 91508,
+      "textures": [
+        {
+          "name": "pear_lod2_normal",
+          "width": 256,
+          "height": 256,
+          "source_has_alpha": false,
+          "actual_alpha_nonopaque_pixels": 0,
+          "source_ktx2_sha256": "1446b49c99ceed7dcbac5a2c150865ea2689a790708357a9b4c116ae740973d7",
+          "decoded_png_sha256": "38cb220531e735ad6844045baa2708d0deb99b37a66d5c1ab2373c7de5728e65"
+        },
+        {
+          "name": "pear_lod2_orm",
+          "width": 128,
+          "height": 128,
+          "source_has_alpha": false,
+          "actual_alpha_nonopaque_pixels": 0,
+          "source_ktx2_sha256": "39fb263382383b6461300e55cae9b26dccd90ce23bb837c1732c7cfe8d756d50",
+          "decoded_png_sha256": "870547c0b7723ce2b6d5263a2e197eb840531bb5b0614de9c6947554e02128d8"
+        },
+        {
+          "name": "pear_lod2_color",
+          "width": 128,
+          "height": 128,
+          "source_has_alpha": false,
+          "actual_alpha_nonopaque_pixels": 0,
+          "source_ktx2_sha256": "ae3ce284e57c3ff42cac693bd1ad2073ef36b492f4f2d8337ddb6a6bba78f00b",
+          "decoded_png_sha256": "56f6d8470f0529b00cf55631b239373f493e5d311e412adef79728fb4cecfef3"
+        }
+      ],
+      "runtime_exact_original_geometry": true
+    }
+  ],
+  "actual_godot_import_engine": "Godot 4.8.stable.official.6b1d9928d",
+  "actual_godot_metric_vertex_and_material_audit": [
+    {
+      "actual_vertices": 798,
+      "id": "russet-pear",
+      "lod": 1,
+      "materials": [
+        {
+          "actual_standard_material": true,
+          "albedo_texture": true,
+          "mesh": "pear",
+          "metal_texture": true,
+          "normal_enabled": true,
+          "normal_texture": true,
+          "roughness_texture": true
+        },
+        {
+          "actual_standard_material": true,
+          "albedo_texture": true,
+          "mesh": "pear",
+          "metal_texture": true,
+          "normal_enabled": true,
+          "normal_texture": true,
+          "roughness_texture": true
+        }
+      ],
+      "metric_vertex_center": [
+        0.000475004315376282,
+        0.0636145919561386,
+        0.000274594873189926
+      ],
+      "metric_vertex_max": [
+        0.0331523567438126,
+        0.127280831336975,
+        0.0327809602022171
+      ],
+      "metric_vertex_min": [
+        -0.03220234811306,
+        -5.1647424697876e-05,
+        -0.0322317704558372
+      ],
+      "metric_vertex_size": [
+        0.0653547048568726,
+        0.127332478761673,
+        0.0650127306580544
+      ],
+      "side_rest_rotation": 1.5707963267949,
+      "side_rest_vertex_center": [
+        0.000475004315376282,
+        -0.000274594873189926,
+        0.0636145919561386
+      ],
+      "side_rest_vertex_max": [
+        0.0331523567438126,
+        0.0322317704558372,
+        0.127280831336975
+      ],
+      "side_rest_vertex_min": [
+        -0.03220234811306,
+        -0.0327809602022171,
+        -5.16478648933116e-05
+      ],
+      "side_rest_vertex_size": [
+        0.0653547048568726,
+        0.0650127306580544,
+        0.127332478761673
+      ],
+      "triangles": 1160
+    },
+    {
+      "actual_vertices": 269,
+      "id": "russet-pear",
+      "lod": 2,
+      "materials": [
+        {
+          "actual_standard_material": true,
+          "albedo_texture": true,
+          "mesh": "pear",
+          "metal_texture": true,
+          "normal_enabled": true,
+          "normal_texture": true,
+          "roughness_texture": true
+        },
+        {
+          "actual_standard_material": true,
+          "albedo_texture": true,
+          "mesh": "pear",
+          "metal_texture": true,
+          "normal_enabled": true,
+          "normal_texture": true,
+          "roughness_texture": true
+        }
+      ],
+      "metric_vertex_center": [
+        0.000343360006809235,
+        0.0632896423339844,
+        0.000346362590789795
+      ],
+      "metric_vertex_max": [
+        0.0329225175082684,
+        0.126825004816055,
+        0.0329642966389656
+      ],
+      "metric_vertex_min": [
+        -0.0322357974946499,
+        -0.000245720148086548,
+        -0.032271571457386
+      ],
+      "metric_vertex_size": [
+        0.0651583150029182,
+        0.127070724964142,
+        0.0652358680963516
+      ],
+      "side_rest_rotation": 1.5707963267949,
+      "side_rest_vertex_center": [
+        0.000343360006809235,
+        -0.000346362590789795,
+        0.0632896423339844
+      ],
+      "side_rest_vertex_max": [
+        0.0329225175082684,
+        0.032271571457386,
+        0.126825004816055
+      ],
+      "side_rest_vertex_min": [
+        -0.0322357974946499,
+        -0.0329642966389656,
+        -0.000245720322709531
+      ],
+      "side_rest_vertex_size": [
+        0.0651583150029182,
+        0.0652358680963516,
+        0.127070724964142
+      ],
+      "triangles": 316
+    }
+  ],
+  "actual_runtime_files": [
+    {
+      "file": "russet-pear_lod1.glb",
+      "bytes": 237488,
+      "sha256": "cb19e46a27d9de7cf40a7fea9962c7f8186612d8388da640fb9ac6609acb6b9f"
+    },
+    {
+      "file": "russet-pear_lod1_pear_lod1_color.png",
+      "bytes": 50212,
+      "sha256": "b067022e104f98fc09e92102dbae5e462c80fdf096aa5d1c79e52cf56a354a59"
+    },
+    {
+      "file": "russet-pear_lod1_pear_lod1_normal.png",
+      "bytes": 140434,
+      "sha256": "7e64c9eb198f260e9172e8c56b46b00211a4aca16a2a00889414efebc2be373e"
+    },
+    {
+      "file": "russet-pear_lod1_pear_lod1_orm.png",
+      "bytes": 11347,
+      "sha256": "57bdbc9903b5814e6b35080e9f3222e8a2a55dbc32764b9d41c4ec0795dea2e7"
+    },
+    {
+      "file": "russet-pear_lod2.glb",
+      "bytes": 91508,
+      "sha256": "bc2981370c19e739206d4cb2bbfed0011326c344db47fc5affd61fcf934d239e"
+    },
+    {
+      "file": "russet-pear_lod2_pear_lod2_color.png",
+      "bytes": 18488,
+      "sha256": "56f6d8470f0529b00cf55631b239373f493e5d311e412adef79728fb4cecfef3"
+    },
+    {
+      "file": "russet-pear_lod2_pear_lod2_normal.png",
+      "bytes": 48760,
+      "sha256": "38cb220531e735ad6844045baa2708d0deb99b37a66d5c1ab2373c7de5728e65"
+    },
+    {
+      "file": "russet-pear_lod2_pear_lod2_orm.png",
+      "bytes": 10777,
+      "sha256": "870547c0b7723ce2b6d5263a2e197eb840531bb5b0614de9c6947554e02128d8"
+    }
+  ],
+  "proposed_physical_recipe": {
+    "mass_kg": 0.18,
+    "mass_source": "USDA ERS TB-1927 assumed medium pear 178g, authored rounded comparable .18kg; not measured individual fruit",
+    "mass_source_url": "https://www.ers.usda.gov/media/8547/tb-1927.pdf?v=92780#page=62",
+    "friction": 0.63,
+    "bounce": 0.18,
+    "shape": "exact transformed source vertex convex, actual unscaled side resting",
+    "live_placement": false
+  }
+}
