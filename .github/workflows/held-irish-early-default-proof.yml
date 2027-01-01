@@ -1,0 +1,142 @@
+name: Held Irish actual startup conflict and default route reproof
+on:
+  push:
+    branches:
+      - godot/future-irish-early-default-proof-20270101
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: held-irish-early-default-proof
+  cancel-in-progress: false
+env:
+  SOURCE: e300864bc2bfd17f0828c39bcd475d1ae2457df3
+  SOURCE_TREE: 1d026fa7896aa3a0324b3a9be22ecf35ae33e0dc
+  QA_SOURCE: 68446cced3d705d760e978e0dc2f94b70c74a676
+  QA_TREE: ec967844fa6c36144281ce2294ac35d0ae80b04e
+  QA_WORKFLOW: .github/workflows/held-irish-early-default-proof.yml
+jobs:
+  actual:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-early-default-proof-20270101'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 42
+    steps:
+      - name: Initialize held raw identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-early-reproof-$GITHUB_RUN_ID";META="$RAW/meta";mkdir -p "$META"
+          echo "RAW=$RAW" >> "$GITHUB_ENV";echo "META=$META" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$META/identity.txt"
+          printf 'Original 53167994345 first-0 RED before launch due PlayerSettings latch; local actual source turn6.592 RED; original geometry proof GREEN. No release, no deploy, all seven-heading gates remain independent.\n' > "$META/known-hold.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact immutable source and QA-only additions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-early-default-proof-20270101
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$META/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_early_meadow_full_conflict_qa.gd godot/docs/IRISH-EARLY-ACTUAL-COMMON-FLAGS.txt | sort) <(sort "$META/overlay.txt")
+          test "$(git hash-object godot/tests/irish_early_meadow_full_conflict_qa.gd)" = 52949eb2e8071025ea87aa5eaff649bd88575e53
+          test "$(git hash-object godot/docs/IRISH-EARLY-ACTUAL-COMMON-FLAGS.txt)" = 16f21bbb129dcf60a9832432e807832bb460bb2f
+          test "$(git hash-object godot/scripts/irish_early_meadow_district.gd)" = d51890614459abab664f7ac0f4c3e34c8ccc4896
+          test "$(git hash-object godot/scripts/irish_regional_terrain.gd)" = 2dcc367ab8e1ebbaf5560c81dc96116fd87fcd6a
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = 871be6476100b3397f12b8b3193312f77daa8a9a
+          test "$(git hash-object godot/tests/irish_first_run_route_qa.gd)" = 6889d73730a1d5ce7a5554ee03532fa5c3e263bc
+          test "$(git hash-object godot/tools/verify_irish_first_run.py)" = fec31d725c75d210b8b44130f77400fcc44b61d1
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          printf '%s  %s\n' 5814265fe2fa36d90b03ab3844440743cdffb51ddbceea49c3e1f077c530e7a0 godot/docs/IRISH-EARLY-ACTUAL-COMMON-FLAGS.txt | sha256sum -c -
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned engine installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$META/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$META/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$META/godot-version.txt"
+      - name: Exact import and parsers
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 480 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$META/import.log" 2>&1
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$META/import.log"
+          for script in irish_early_meadow_full_conflict_qa irish_first_run_route_qa;do
+            timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://tests/$script.gd" > "$META/$script-parser.log" 2>&1
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$META/$script-parser.log"
+          done
+      - name: Actual startup settings and independent default route pair
+        timeout-minutes: 28
+        shell: bash
+        run: |
+          set -euo pipefail
+          bad=0
+          for arm in both_saved both_cli early_negative near_negative dependency_negative;do
+            P="$RUNNER_TEMP/held-early-conflict-$arm";O="$RAW/conflict/$arm";mkdir -p "$O" "$P/data/godot/app_userdata/Tire Chaos- Reforged" "$P/config" "$P/cache"
+            CFG="$P/data/godot/app_userdata/Tire Chaos- Reforged/tirechaos-settings.cfg"
+            cat > "$CFG" <<'CFG'
+          [format]
+          version=1
+          [experimental]
+          irish_starter_terrain_review=true
+          irish_rolling_meadows=true
+          irish_opw_field_relief=true
+          irish_near_meadow_landforms=true
+          irish_early_meadow_district=true
+          CFG
+            cp "$CFG" "$O/settings-before.cfg"
+            args=()
+            case "$arm" in
+              both_cli) args=(--irish-near-meadow-landforms --irish-early-meadow-district);;
+              early_negative) args=(--irish-near-meadow-landforms --irish-early-meadow-district --no-irish-early-meadow-district);;
+              near_negative) args=(--irish-near-meadow-landforms --no-irish-near-meadow-landforms --irish-early-meadow-district);;
+              dependency_negative) args=(--irish-near-meadow-landforms --irish-early-meadow-district --no-irish-starter-terrain-review);;
+            esac
+            if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --script res://tests/irish_early_meadow_full_conflict_qa.gd -- "${args[@]}" > "$O/run.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$O/exit";if [[ "$rc" != 0 ]];then bad=1;fi
+            cp "$CFG" "$O/settings-after.cfg";if ! cmp "$O/settings-before.cfg" "$O/settings-after.cfg";then bad=1;fi
+          done
+          mapfile -t common < godot/docs/IRISH-EARLY-ACTUAL-COMMON-FLAGS.txt
+          for arm in positive negative;do
+            flags=("${common[@]}" --irish-early-meadow-district)
+            if [[ "$arm" == negative ]];then flags+=(--no-irish-early-meadow-district);fi
+            P="$RUNNER_TEMP/held-early-default-$arm";O="$RAW/first/$arm/h0";mkdir -p "$O" "$P/data" "$P/config" "$P/cache"
+            printf '%s\n' "${flags[@]}" > "$O/flags.txt"
+            if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 720 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_first_run_route_qa.gd -- "${flags[@]}" --first-run-heading=0 --trace="$O/trace.jsonl" --trace-stride=12 > "$O/run.log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" > "$O/exit";if [[ "$rc" != 0 ]];then bad=1;fi
+          done
+          python3 - "$RAW" <<'PY'
+          import json, pathlib, sys
+          sys.path.insert(0,"godot/tools")
+          from verify_irish_first_run import read_arm
+          p=pathlib.Path(sys.argv[1]);out={}
+          for arm in ("positive","negative"):
+              r=read_arm(p/"first"/arm,0)
+              gates={"default_first_contact_by_2_5s":bool(r["physical_hit_times_s"]) and r["physical_hit_times_s"][0]<=2.5,"default_two_hits":len(r["physical_hit_ids"])>=2,"default_heading_ge_8":r["max_heading_change_deg"]>=8,"default_real_motion":r["duration_solver_s"]==10 and r["speed_span_mps"]>=2 and r["max_sample_speed_change_mps"]>=.75,"default_real_cinematic":bool(r["first_cinematic"]) and r["first_cinematic"]["actual_cue"] and r["first_cinematic"]["actual_same_tick_material_fx"] and r["first_cinematic"]["paired_samples"]>=3 and r["first_cinematic"]["camera_span_m"]>=.5 and r["first_cinematic"]["completed_return"]}
+              out[arm]={"actual":r,"gates":gates,"pass":all(gates.values())}
+          (p/"default-proof.json").write_text(json.dumps(out,indent=2)+"\n")
+          sys.exit(0 if all(r["pass"]for r in out.values()) else 1)
+          PY
+          test "$bad" = 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-early-default-conflict-proof
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
