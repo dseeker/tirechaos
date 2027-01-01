@@ -1,0 +1,147 @@
+{
+  "terrain_origin_itm": [
+    443600,
+    602500
+  ],
+  "world_min_xz": [
+    -160,
+    -480
+  ],
+  "world_max_xz": [
+    1280,
+    480
+  ],
+  "native_posts_xz": [
+    721,
+    481
+  ],
+  "terrain_height_sha": "5cad70471c6d1da4d924805bfae7027d83ce077fecb9d624241742b257f77440",
+  "terrain_class_u16le_sha": "5637141d21676b2719f7a1bb95e16c995b8c607ab8fc9032964325d8c9603646",
+  "class_source_ambiguous_posts": 4,
+  "class_source_id_raw_before_mask_sha": "2b3ad0027a429b6d0dfa01ade244a33b6f4892e79454f9cf21171ebb6fff2373",
+  "actual_source_id_count": 491,
+  "actual_source_class_safe_cells": 302112,
+  "actual_source_grass_safe_cells": 251005,
+  "actual_physical_grass_safe_cells": 249082,
+  "actual_grass_source_safe_area_m2": 996328,
+  "source_ids": {
+    "raw_sha": "daf0255ddb088284dedb18688f401cb177918297bdcc2983649dd0cbd26aa11a",
+    "pack_sha": "7f63697e1c3ab0e038284c1d2cee048aa619374be527a99308e1b9373fc26411",
+    "raw_bytes": 1387204,
+    "pack_bytes": 29102
+  },
+  "source_macro": {
+    "dimensions_wh": [
+      144,
+      96
+    ],
+    "center0_xz": [
+      -155,
+      -475
+    ],
+    "step_m": 10,
+    "actual_clear_source_total": 13824,
+    "actual_meadow_supported_source_cells": 9949,
+    "actual_masked_source_cells": 3875,
+    "class_counts": {
+      "Amenity Grassland": 563,
+      "Dry Grassland": 452,
+      "Improved Grassland": 8426,
+      "Wet Grassland": 508
+    },
+    "raw_sha": "15305d5a5008e2ec3a586be95688e21994124c1e0e1c6fd801d2fd4a2c7b80f8",
+    "pack_sha": "92746a18a5ed6086a1c1fb75e8c16538e8805c0b357707d3f3397a81c38cbaf1",
+    "raw_bytes": 55296,
+    "pack_bytes": 33488,
+    "spectral_reference": [
+      0.058744580000000005,
+      0.34218358395989973,
+      0.23765169201001113
+    ],
+    "raw_rgb_C_SHA": [
+      "f79df999b83b9dd12f9d635909217b8291089a897f33ad632570773847b435f0",
+      "61ac0bde1a4bdfeb169adbd47beb5c02b78cceab293770b436ea20fc03d608ec",
+      "58dfdf0d5c4dfc3c0862d01d9194c72b5565c494671352aac0d251364933b8df"
+    ]
+  },
+  "same_source_material_geometry_only": true,
+  "native_rendered_or_physics_qualified": false,
+  "schema": 1,
+  "national_landcover": {
+    "official_source": "Tailte Éireann and Environmental Protection Agency, National Land Cover 2018",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source_item": "https://www.arcgis.com/home/item.html?id=3f3cec799db545a684f1361ab433ab5e",
+    "source_layer": "https://services-eu1.arcgis.com/FH5XCsx8rYXqnjF5/arcgis/rest/services/MapGenieNationalLandCover2018ITM/FeatureServer/0",
+    "source_merged_geojson_sha256": "4618ae17031575bddb4bb01f6b3a47832ccd90f812764b6246423dd8da43b5b1",
+    "source_polygons": 3255,
+    "source_coordinate_system": "EPSG:2157",
+    "source_affine_center_grid": [
+      443761,
+      -2,
+      0,
+      602981,
+      0,
+      -2
+    ],
+    "source_polygon_geometry_note": "classified national landcover, generalized not legal surveyed boundaries or individual trees"
+  },
+  "sentinel": {
+    "catalog": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_29UMT_20240519_0_L2A",
+    "catalog_sha256": "966d517fdbec165a62af1f301fa2de3a086e5815e643bcad903ff21b2a69e6ee",
+    "source_date": "2024-05-19T11:47:03.448000Z",
+    "attribution": "Contains modified Copernicus Sentinel data 2024",
+    "license": "https://ewds.climate.copernicus.eu/licences/ec-sentinel",
+    "source_cog_base": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/29/U/MT/2024/5/S2B_29UMT_20240519_0_L2A/",
+    "RGB_native_window_xywh": [
+      1045,
+      1971,
+      303,
+      303
+    ],
+    "native_RGB10m_LE_SHA": [
+      "556404972bf7b1dfd2f1689b4f65b84f7425bdd77673ce1c4635e89c32674257",
+      "da5dada3ff19c8868371b9677498394e569dc0e25ccc343649bad759e3a697c6",
+      "d6f7640dd61f58c48fc9a934b6853b5f16cea8163c81e9dc2d5095840ee17b7c"
+    ],
+    "common_ITM10m_shape": [
+      299,
+      299
+    ],
+    "common_ITM10m_clear_RGB_45": 89016,
+    "common_ITM10m_total": 89401,
+    "SCL_native_source_sha256": "4edfebe104d521cb614e2a8480a44483c1c237a0fe7504d3bce55f0e5bf0df3b",
+    "SCL_sampled_common_SHA256": "b51f945aea0ddad486a5d952ba43cbf0ce36319d0454d4cdb431c1c7ad2452ea"
+  },
+  "low_source_assets": {
+    "source_provenance": "existing CC0 Tevy model source assets and SOURCES.json, same exact imported geometry/textures",
+    "asset_paths": [
+      "res://assets/models/irish_mosaic/lawn-tufts/lawn-tufts_lod1.glb",
+      "res://assets/models/irish_mosaic/meadow-grass-patch/meadow-grass-patch_lod2.glb",
+      "res://assets/models/irish_mosaic/wildflower-patch/wildflower-patch_lod2.glb",
+      "res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb"
+    ],
+    "source_face_counts": [
+      1024,
+      304,
+      500,
+      280
+    ],
+    "actual_imported_geometry_size": "GLB accessor count and native source records, actual Godot loaded mesh proof pending",
+    "schema": "low flexible authored plant sizes <=0.18m; no woody collisionless assets"
+  },
+  "cpu_geometry": {
+    "scope": "all same polygon physical grass source cell centres actual native source terrain, conservative .8m radius sample16 directions, not actual Godot roots or rendered quality",
+    "source_cells": 249082,
+    "actual_seat_eligible": 247482,
+    "normal_reject": 4,
+    "gap_reject": 1596,
+    "max_admitted_gap_m": 0.03499119028819209,
+    "minimum_admitted_normal_y": 0.8428794384662164,
+    "source_class_counts": {
+      "Amenity Grassland": 14106,
+      "Dry Grassland": 11103,
+      "Improved Grassland": 209618,
+      "Wet Grassland": 12655
+    }
+  }
+}
