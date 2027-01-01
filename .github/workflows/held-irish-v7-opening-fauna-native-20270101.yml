@@ -1,0 +1,252 @@
+name: Held Ireland V7 fixed-geography opening source fauna natural route
+on:
+  push:
+    branches:
+      - godot/future-irish-v7-opening-fauna-native-20270101
+permissions:
+  contents: read
+concurrency:
+  group: held-irish-v7-opening-fauna-native-20270101
+  cancel-in-progress: false
+env:
+  SOURCE: 1d87ef703a544d3294c143af62e177a0314fa3c2
+  SOURCE_TREE: 4c6beba5a9369a331ab664047384277d7cf16a03
+  QA_SOURCE: 814c2e072995e03583034feac991897b2d3935ed
+  QA_TREE: 3f18b041bb3c868c4c9e301ac8a23d34ee11bc1b
+  QA_WORKFLOW: .github/workflows/held-irish-v7-opening-fauna-native-20270101.yml
+jobs:
+  actual-native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-v7-opening-fauna-native-20270101'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        arm: [stock, positive, negative]
+    env:
+      ARM: ${{ matrix.arm }}
+    steps:
+      - name: Immutable raw identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/irish-v7-opening-fauna-native-$ARM";mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\narm=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$ARM" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Guard exact source, canonical security and QA-only additions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-v7-opening-fauna-native-20270101
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_opening_fauna_source_qa.gd | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object .github/workflows/deploy.yml)" = 56c65899a36a48cbc26b488e9b245b99edf481c8
+          test "$(git hash-object .github/workflows/macos-preview.yml)" = cf98778e8f67307508c77ff8b5d7b6d7701b16d7
+          test "$(git hash-object godot/tests/irish_opening_fauna_source_qa.gd)" = 7e46ffd52361bd53466e58aa76b82d513aa3f049
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/godot-ci/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/godot-ci/cache" >> "$GITHUB_ENV"
+      - name: Pinned Godot 4.8 and exact import
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          "$GODOT_CI_BIN/godot" --version | tee "$RAW/version.txt"
+          grep -Fxq '4.8.stable.official.6b1d9928d' "$RAW/version.txt"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          timeout --signal=TERM --kill-after=10 420 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|shader compile error|shader_set_code|Parse Error:|Compile Error:' "$RAW/import.log"
+          for script in res://tests/irish_opening_fauna_source_qa.gd res://scripts/irish_opening_fauna_habitat.gd res://scripts/irish_living_meadow.gd res://scripts/irish_meadow_butterfly.gd res://scripts/living_bird.gd res://tests/irish_first_run_route_qa.gd res://tests/v5_registry_pure_qa.gd;do
+            timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "$script" >> "$RAW/parser.log" 2>&1
+          done
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser.log"
+          timeout 90 "$GODOT_CI_BIN/godot" --headless --path godot --script res://tests/v5_registry_pure_qa.gd > "$RAW/registry.log" 2>&1
+          ! grep -Ei 'SCRIPT ERROR:|FAIL |Parse Error:|Compile Error:' "$RAW/registry.log"
+          test -z "$(git diff --name-only HEAD)"
+      - name: Complete actual headless 120Hz ordinary natural source route observer
+        continue-on-error: true
+        timeout-minutes: 14
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-starter-hard-clearance --irish-rolling-meadows --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-natural-banks --irish-meadow-render-lod-review --irish-meadow-water-art --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-distance-habitat-review --irish-starter-source-props --irish-starter-flat-cartons --irish-starter-ramp-shoulders --irish-far-geomorphology --irish-broad-field-habitat --irish-pasture-render-detail --no-irish-meadow-afternoon-review --irish-meadow-pool-riffle --irish-meadow-wetbed-review --irish-wildlife-pockets --irish-opengrass-renderer --skate-standoff-review --irish-opw-field-relief --irish-dense-habitat-corridors --irish-physical-woodland-corridors --no-impact-physics-clock-review --irish-lower-brook-meander --irish-meadow-water-optics-review --irish-opengrass-art-calibration --irish-opengrass-contact-calibration --irish-ramp-earth-skin-review --irish-mapped-field-pattern-review --irish-field-material-review --irish-dingle-skyline --irish-clear-distance-fog-review --no-irish-field-patchwork-review --impact-fixed-space-gate-review --irish-fixed-camera-presentation-review --skate-ready-operator-review --irish-glacial-meadow-relief --irish-meadow-water-turbidity-review --irish-opengrass-photoleaf-review --irish-meadow-living-fauna-review --first-career-close-pair-review --irish-mapped-hedge-canopy-review --irish-field-material-distance-review --irish-satellite-field-macro-review --irish-meadow-tributary --irish-meadow-bank-landforms --irish-meadow-bank-surface-review --irish-opengrass-rich-near-canopy-review --irish-actual-riparian-margin-review --skate-swept-sidestep-review --skate-ready-hud-clearance-review --no-irish-near-meadow-landforms --no-irish-meadow-bank-eligibility-review --irish-broad-meadow-landforms --no-irish-natural-film-lighting-review --irish-mapped-hedge-source-detail-review --irish-riparian-near-pond-review --irish-riparian-dense-margin-review --no-irish-authentic-farm-props-art-review --no-irish-galvanized-bucket-review --no-irish-dingle-layered-macro-review --no-irish-dingle-layered-uplands --no-irish-opengrass-actual-leaf-geometry-review --no-irish-opengrass-short-pasture-species-review)
+          if [[ "$ARM" != stock ]];then flags+=(--irish-opening-fauna-habitat-review);fi
+          if [[ "$ARM" = negative ]];then flags+=(--no-irish-opening-fauna-habitat-review);fi
+          D="$RAW/fauna-observer";P="$RUNNER_TEMP/irish-fauna-observer-$ARM";mkdir -p "$D" "$P"/{data,config,cache}
+          printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 720 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_opening_fauna_source_qa.gd -- "${flags[@]}" --opening-fauna-dir="$D" --trace="$D/trace.jsonl" --trace-stride=12 > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$D/exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|FAIL |Parse Error:|Compile Error:|Invalid call.:' "$D/run.log"
+      - name: Actual direct solver routes untouched by field visuals
+        continue-on-error: true
+        timeout-minutes: 32
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-starter-hard-clearance --irish-rolling-meadows --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-natural-banks --irish-meadow-render-lod-review --irish-meadow-water-art --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-distance-habitat-review --irish-starter-source-props --irish-starter-flat-cartons --irish-starter-ramp-shoulders --irish-far-geomorphology --irish-broad-field-habitat --irish-pasture-render-detail --no-irish-meadow-afternoon-review --irish-meadow-pool-riffle --irish-meadow-wetbed-review --irish-wildlife-pockets --irish-opengrass-renderer --skate-standoff-review --irish-opw-field-relief --irish-dense-habitat-corridors --irish-physical-woodland-corridors --no-impact-physics-clock-review --irish-lower-brook-meander --irish-meadow-water-optics-review --irish-opengrass-art-calibration --irish-opengrass-contact-calibration --irish-ramp-earth-skin-review --irish-mapped-field-pattern-review --irish-field-material-review --irish-dingle-skyline --irish-clear-distance-fog-review --no-irish-field-patchwork-review --impact-fixed-space-gate-review --irish-fixed-camera-presentation-review --skate-ready-operator-review --irish-glacial-meadow-relief --irish-meadow-water-turbidity-review --irish-opengrass-photoleaf-review --irish-meadow-living-fauna-review --first-career-close-pair-review --irish-mapped-hedge-canopy-review --irish-field-material-distance-review --irish-satellite-field-macro-review --irish-meadow-tributary --irish-meadow-bank-landforms --irish-meadow-bank-surface-review --irish-opengrass-rich-near-canopy-review --irish-actual-riparian-margin-review --skate-swept-sidestep-review --skate-ready-hud-clearance-review --no-irish-near-meadow-landforms --no-irish-meadow-bank-eligibility-review --irish-broad-meadow-landforms --no-irish-natural-film-lighting-review --irish-mapped-hedge-source-detail-review --irish-riparian-near-pond-review --irish-riparian-dense-margin-review --no-irish-authentic-farm-props-art-review --no-irish-galvanized-bucket-review --no-irish-dingle-layered-macro-review --no-irish-dingle-layered-uplands --no-irish-opengrass-actual-leaf-geometry-review --no-irish-opengrass-short-pasture-species-review)
+          if [[ "$ARM" != stock ]];then flags+=(--irish-opening-fauna-habitat-review);fi
+          if [[ "$ARM" = negative ]];then flags+=(--no-irish-opening-fauna-habitat-review);fi
+          route_failed=0
+          if true;then
+            for h in -25 0 25;do
+              D="$RAW/routes/h$h";P="$RUNNER_TEMP/irish-route-$ARM-$h";mkdir -p "$D" "$P"/{data,config,cache}
+              printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+              if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 540 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_first_run_route_qa.gd -- "${flags[@]}" --first-run-heading="$h" --trace="$D/trace.jsonl" --trace-stride=12 > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+              echo "$rc" > "$D/exit"
+              if [[ "$rc" != 0 ]] || grep -Ei 'SCRIPT ERROR:|FAIL |Parse Error:|Compile Error:|Invalid call.:' "$D/run.log" || [[ "$(grep -c '^IRISH_FIRST_RUN_ROUTE ' "$D/run.log")" != 1 ]];then route_failed=1;fi
+            done
+          fi
+          echo "$route_failed" > "$RAW/strict-route-exit"
+          test "$route_failed" = 0
+      - name: Real native Linux X11 CPU Vulkan device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/irish-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}";printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+      - name: Actual native first four seconds ordinary camera natural source event PNGs
+        timeout-minutes: 35
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-starter-hard-clearance --irish-rolling-meadows --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-natural-banks --irish-meadow-render-lod-review --irish-meadow-water-art --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-distance-habitat-review --irish-starter-source-props --irish-starter-flat-cartons --irish-starter-ramp-shoulders --irish-far-geomorphology --irish-broad-field-habitat --irish-pasture-render-detail --no-irish-meadow-afternoon-review --irish-meadow-pool-riffle --irish-meadow-wetbed-review --irish-wildlife-pockets --irish-opengrass-renderer --skate-standoff-review --irish-opw-field-relief --irish-dense-habitat-corridors --irish-physical-woodland-corridors --no-impact-physics-clock-review --irish-lower-brook-meander --irish-meadow-water-optics-review --irish-opengrass-art-calibration --irish-opengrass-contact-calibration --irish-ramp-earth-skin-review --irish-mapped-field-pattern-review --irish-field-material-review --irish-dingle-skyline --irish-clear-distance-fog-review --no-irish-field-patchwork-review --impact-fixed-space-gate-review --irish-fixed-camera-presentation-review --skate-ready-operator-review --irish-glacial-meadow-relief --irish-meadow-water-turbidity-review --irish-opengrass-photoleaf-review --irish-meadow-living-fauna-review --first-career-close-pair-review --irish-mapped-hedge-canopy-review --irish-field-material-distance-review --irish-satellite-field-macro-review --irish-meadow-tributary --irish-meadow-bank-landforms --irish-meadow-bank-surface-review --irish-opengrass-rich-near-canopy-review --irish-actual-riparian-margin-review --skate-swept-sidestep-review --skate-ready-hud-clearance-review --no-irish-near-meadow-landforms --no-irish-meadow-bank-eligibility-review --irish-broad-meadow-landforms --no-irish-natural-film-lighting-review --irish-mapped-hedge-source-detail-review --irish-riparian-near-pond-review --irish-riparian-dense-margin-review --no-irish-authentic-farm-props-art-review --no-irish-galvanized-bucket-review --no-irish-dingle-layered-macro-review --no-irish-dingle-layered-uplands --no-irish-opengrass-actual-leaf-geometry-review --no-irish-opengrass-short-pasture-species-review)
+          if [[ "$ARM" != stock ]];then flags+=(--irish-opening-fauna-habitat-review);fi
+          if [[ "$ARM" = negative ]];then flags+=(--no-irish-opening-fauna-habitat-review);fi
+          D="$RAW/fauna-native";P="$RUNNER_TEMP/irish-woodland-views-$ARM";mkdir -p "$D" "$P"/{data,config,cache}
+          printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 1780 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$D/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script res://tests/irish_opening_fauna_source_qa.gd -- "${flags[@]}" --opening-fauna-dir="$D" --opening-fauna-native --trace="$D/trace.jsonl" --trace-stride=12 > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$D/exit";test "$rc" = 0
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$D/run.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|shader compile error|shader_set_code|Parse Error:|Compile Error:|FAIL ' "$D/run.log"
+      - name: Strict original route failures remain failures
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat "$RAW/strict-route-exit")" = 0
+          test "$(cat "$RAW/fauna-observer/exit")" = 0
+          test "$(cat "$RAW/fauna-native/exit")" = 0
+          for h in -25 0 25;do test "$(cat "$RAW/routes/h$h/exit")" = 0;done
+      - name: Final exact tracked source
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test ! -s "$RAW/final-tracked.patch";test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: irish-v7-opening-fauna-native-${{ matrix.arm }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  aggregate:
+    if: always()
+    needs: actual-native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: irish-v7-opening-fauna-native-*
+          path: held-habitat
+      - name: Exact original body identity and direct solver route parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p aggregate
+          /usr/bin/python3 - <<'PY' | tee aggregate/result.txt
+          import json,pathlib,math,hashlib
+          root=pathlib.Path('held-habitat')
+          arms=('stock','positive','negative')
+          base={a:root/f'irish-v7-opening-fauna-native-{a}' for a in arms}
+          records={}
+          for kind in ('fauna-observer','fauna-native'):
+              records[kind]={}
+              for a,p in base.items():
+                  d=p/kind; f=d/'opening-fauna-source-route.json'
+                  if f.exists():records[kind][a]=json.loads(f.read_text())
+          pathlib.Path('aggregate/raw-actual-fauna-source.json').write_text(json.dumps({'actual_source_reports':records,'editorial_accepted':False,'native_scope_seconds':4,'headless_scope_seconds':10},indent=2))
+          keys0=('tick','game_s','state','tire','velocity','score','camera')
+          for kind in ('fauna-observer','fauna-native'):
+              recs=records[kind]; assert set(recs)==set(arms)
+              assert len({json.dumps(x['before_identity'],sort_keys=True) for x in recs.values()})==1
+              for a,q in recs.items():
+                  d=base[a]/kind; assert (d/'exit').read_text().strip()=='0'
+                  assert q['expected']==(a=='positive') and q['failures']==0 and q['actual_ticks']==(1200 if kind=='fauna-observer' else 480)
+                  assert q['target_ticks']==q['actual_ticks'] and q['native_capture']==(kind=='fauna-native')
+                  assert q['launch_aim']==0.0 and q['launch_speed']==12.0 and len(q['rows'])==(101 if kind=='fauna-observer' else 41)
+                  assert q['before_identity']['ground']==q['after_identity']['ground'] and q['before_identity']['physical_birds']==q['after_identity']['physical_birds']
+                  if a=='positive':
+                      src=q['actual_source'];assert src['actual_source_errors']==0 and 3<=src['actual_pollinators']<=6 and src['actual_flower_roots']==src['actual_pollinators']*3 and src['actual_scenic_corvids']==2
+                      assert q['best_pollinator_at_1280px']>=8 and q['best_scenic_corvid_at_1280px']>=24 and q['moved_butterflies']>=2 and q['moved_scenic_corvids']==2
+                  else:
+                      assert not q['actual_source'] and q['best_pollinator_at_1280px']==q['best_scenic_corvid_at_1280px']==0 and not q['maximum_source_proxy']
+                  if kind=='fauna-native':
+                      assert len(q['frames'])==(4 if a=='positive' else 2)
+                      for frame in q['frames']:
+                          f=d/(frame['name']+'.png');assert hashlib.sha256(f.read_bytes()).hexdigest()==frame['hash']
+                  else:assert not q['frames']
+              assert all([{k:o[k] for k in keys0} for o in recs[a]['rows']]==[{k:o[k] for k in keys0} for o in recs['stock']['rows']] for a in arms),(kind,'actual physical route rows must match visual source only')
+              assert recs['stock']['before_identity']==recs['negative']['before_identity']
+          keys=('step','solver_s','game_s','position','velocity','speed_mps','hit_count','score','state','scale')
+          routes={}
+          for h in (-25,0,25):
+              reports={}
+              for a in arms:
+                  d=base[a]/'routes'/f'h{h}';assert (d/'exit').read_text().strip()=='0'
+                  recs=[json.loads(l.split('IRISH_FIRST_RUN_ROUTE ',1)[1]) for l in (d/'run.log').read_text().splitlines() if l.startswith('IRISH_FIRST_RUN_ROUTE ')]
+                  assert len(recs)==1;rec=recs[0];assert rec['heading']==h and rec['failures']==0 and rec['save_before']=='absent' and rec['physics_hz']==120
+                  trace=[json.loads(l) for l in (d/'trace.jsonl').read_text().splitlines() if l.strip()]
+                  assert trace[0]['event']=='session_start' and trace[-1]['event']=='session_end' and all(x['seq']==i+1 for i,x in enumerate(trace))
+                  launches=[x for x in trace if x['event']=='launch'];assert len(launches)==1
+                  tick=launches[0]['physics_tick']
+                  hits=[(x['physics_tick']-tick,x['data'].get('target'),x['data'].get('evidence_type'),x['data'].get('evidence_ns')) for x in trace if x['event']=='career_hit']
+                  reports[a]={'observations':[{k:o[k] for k in keys} for o in rec['observations']],'ledger':rec['ledger'],'score':rec['score'],'state':rec['state'],'start':rec['start_position'],'save_after':rec['save_after'],'hits':hits}
+              assert all(reports[a]==reports['stock'] for a in arms),(h,'visual-only V6 actual hedge source detail source solver/ledger/score mismatch')
+              routes[h]={'samples':len(reports['stock']['observations']),'hits':reports['stock']['hits'],'score':reports['stock']['score']}
+          out={'routes':routes,'actual_native_scope_seconds':4,'actual_opening_fauna':records['fauna-native']['positive'],'actual_headless_scope_seconds':10,'actual_full_solver_observer':records['fauna-observer']['positive'],'editorial_accepted':False,'browser_or_gpu_qualified':False}
+          pathlib.Path('aggregate/report.json').write_text(json.dumps(out,indent=2));print(json.dumps(out))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: irish-v7-opening-fauna-native-aggregate
+          path: aggregate
+          if-no-files-found: error
+          retention-days: 10
+
