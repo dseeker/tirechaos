@@ -6,6 +6,10 @@ const ID:=&"irish_actual_dingle_c_material_review"
 const SHADER:="res://shaders/irish_dingle_c_surface_material.gdshader"
 const DIRT_ID:=&"irish_actual_dingle_c_dirt_pbr_review"
 const DIRT_SHADER:="res://shaders/irish_dingle_c_dirt_pbr.gdshader"
+const GRASS_RELIEF_ID:=&"irish_actual_dingle_c_grass_relief_review"
+const GRASS_RELIEF_SHADER:="res://shaders/irish_dingle_c_grass_relief.gdshader"
+const GRASS_HEIGHT_0:="res://assets/irish_turf_relief/grass005_height.jpg"
+const GRASS_HEIGHT_1:="res://assets/irish_turf_relief/grass001_height.jpg"
 const WIDTH:=721
 const POST_Y:=0
 const CELL_Y:=481
@@ -135,15 +139,23 @@ func configure(p:IrishDingleCoherentTerrain,h:IrishDingleCSurfaceHabitat)->bool:
 	return true
 
 static func source_abi_shader(path:String)->bool:
-	return path==SHADER or (path==DIRT_SHADER and ExperimentalFeatures.runtime_requested(DIRT_ID) and ExperimentalFeatures.unavailable_reason(DIRT_ID).is_empty())
+	return path==SHADER or (path==DIRT_SHADER and ExperimentalFeatures.runtime_requested(DIRT_ID) and ExperimentalFeatures.unavailable_reason(DIRT_ID).is_empty()) or (path==GRASS_RELIEF_SHADER and ExperimentalFeatures.runtime_requested(GRASS_RELIEF_ID) and ExperimentalFeatures.unavailable_reason(GRASS_RELIEF_ID).is_empty())
 
 func material()->ShaderMaterial:
 	if not source_ok or atlas==null or not ResourceLoader.exists(SHADER):return null
-	var chosen:=SHADER
-	if ExperimentalFeatures.runtime_requested(DIRT_ID) and ExperimentalFeatures.unavailable_reason(DIRT_ID).is_empty() and ResourceLoader.exists(DIRT_SHADER):chosen=DIRT_SHADER
+	var dirt_active:=ExperimentalFeatures.runtime_requested(DIRT_ID) and ExperimentalFeatures.unavailable_reason(DIRT_ID).is_empty() and ResourceLoader.exists(DIRT_SHADER)
+	var chosen:=DIRT_SHADER if dirt_active else SHADER
+	var height0:Texture2D;var height1:Texture2D
+	if ExperimentalFeatures.runtime_requested(GRASS_RELIEF_ID) and ExperimentalFeatures.unavailable_reason(GRASS_RELIEF_ID).is_empty() and ResourceLoader.exists(GRASS_RELIEF_SHADER):
+		height0=load(GRASS_HEIGHT_0) as Texture2D;height1=load(GRASS_HEIGHT_1) as Texture2D
+		if height0!=null and height1!=null:chosen=GRASS_RELIEF_SHADER
 	var m:=ShaderMaterial.new();m.shader=load(chosen) as Shader
 	if m.shader==null:return null
-	if chosen==DIRT_SHADER:receipt["dirt_pbr_active"]=true
+	if dirt_active:receipt["dirt_pbr_active"]=true
+	if chosen==GRASS_RELIEF_SHADER:
+		m.set_shader_parameter("c_dirt_pbr_enabled",dirt_active)
+		m.set_shader_parameter("c_height_0",height0);m.set_shader_parameter("c_height_1",height1)
+		receipt["grass_relief_active"]=true
 	m.set_shader_parameter("c_source_atlas",ImageTexture.create_from_image(atlas))
 	m.set_shader_parameter("c_pond_levels",pond_levels)
 	var t:="res://assets/terrain/";var i:="res://assets/irish_surface/"
