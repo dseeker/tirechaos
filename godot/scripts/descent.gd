@@ -1,4 +1,5 @@
 extends Node3D
+const DingleCrest=preload("res://scripts/irish_dingle_launch_crest.gd")
 # Native campaign. The previous Tire Lab remains available as a separate scene.
 @export var next_gen_career:=false
 @export var exploration_mode:=false
@@ -49,6 +50,7 @@ var tire_index:=0
 var biome:=0
 var speed:=8.0
 var aim:=0.0
+var dingle_crest_active:=false
 var state:="READY"
 var shots:=MAX_SHOTS
 var stage_score:=0
@@ -340,6 +342,8 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	add_child(world)
 	world.build(biome,quality)
 	var actual_dingle_selected:=IrishDingleTargetLayout.source_world(world)
+	dingle_crest_active=IrishDingleTargetLayout.crest_active(world)
+	if dingle_crest_active:aim=DingleCrest.world_yaw(0.,true)
 	if world.regional_profile is IrishMappedTerrain or actual_dingle_selected:world.defer_meadow_art=false
 	if not world.voxel_outcrops.is_empty():
 		var voxel_faces:=0
@@ -365,9 +369,9 @@ func load_stage(index: int,reset_campaign: bool=false) -> void:
 	if is_instance_valid(aim_slider):
 		aim=wrapf(aim,-PI,PI)
 		aim_slider.set_block_signals(true)
-		aim_slider.min_value=0.0 if _radial_launch() else -180.0
-		aim_slider.max_value=360.0 if _radial_launch() else 180.0
-		aim_slider.set_value_no_signal(fposmod(rad_to_deg(aim)+90.0,360.0) if _radial_launch() else clampf(rad_to_deg(aim),-180.0,180.0))
+		aim_slider.min_value=0.0 if _radial_launch() else DingleCrest.slider_min(dingle_crest_active,-180.)
+		aim_slider.max_value=360.0 if _radial_launch() else DingleCrest.slider_max(dingle_crest_active,180.)
+		aim_slider.set_value_no_signal(fposmod(rad_to_deg(aim)+90.0,360.0) if _radial_launch() else clampf(rad_to_deg(control_aim()),aim_slider.min_value,aim_slider.max_value))
 		aim_slider.set_block_signals(false)
 	terrain_fx=TireTerrainFX.new()
 	world.add_child(terrain_fx)
@@ -613,7 +617,7 @@ func prepare() -> void:
 	tire_finish.configure(rubber,spec)
 	tire_visual.material_override=rubber
 	tire.add_child(tire_visual)
-	var launch_xz:=exploration_origin if exploration_mode and exploration_origin.is_finite() else Vector2(MountainWorld.START,0)
+	var launch_xz:=exploration_origin if exploration_mode and exploration_origin.is_finite() else DingleCrest.origin(dingle_crest_active,Vector2(MountainWorld.START,0))
 	world.sync_region(Vector3(launch_xz.x,world.height(launch_xz.x,launch_xz.y),launch_xz.y))
 	var spawn_y:float=FreeExplorePlacement.seat_y(world,launch_xz,spec,aim) if exploration_mode and exploration_origin.is_finite() else (CareerLaunch.seated_y(world,launch_xz.x,launch_xz.y,spec,aim) if next_gen_career else world.height(launch_xz.x,launch_xz.y)+spec.radius+0.12)
 	if exploration_mode and exploration_origin.is_finite():spawn_y=maxf(spawn_y,exploration_seat.y)
@@ -651,6 +655,9 @@ func prepare() -> void:
 	if IrishDingleTargetLayout.active(world) and world.regional_cartons.size()>0:event_label.text="CHOOSE YOUR LINE  •  HIT TARGETS"
 	_draw_aim()
 	_update_hud()
+
+func control_aim()->float:
+	return DingleCrest.relative_yaw(aim,dingle_crest_active)
 
 func _radial_launch()->bool:
 	return is_instance_valid(world) and world.regional_profile!=null and world.regional_profile.radial_launch
@@ -734,6 +741,7 @@ func launch() -> void:
 	tire.linear_velocity=direction*speed
 	tire.angular_velocity=tire.global_basis.z*(-CareerLaunch.launch_spin(speed,spec.radius) if next_gen_career else -speed/spec.radius)
 	event("launch",{"stage":biome,"tire":spec.name,"shots_left":shots,"speed":speed,"aim":aim})
+	if dingle_crest_active:event("irish_dingle_crest_launch",DingleCrest.snapshot(world.regional_profile,true,control_aim()))
 	if next_gen_career:
 		var energy:=CareerLaunch.motion_energy(tire.mass,tire.inertia,tire.linear_velocity,tire.global_basis.inverse()*tire.angular_velocity)
 		energy.tire_id=career.selected_id
@@ -2399,7 +2407,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e.pressed:
 			dragging=true
 			drag_start=e.position
-			drag_start_aim=aim
+			drag_start_aim=control_aim()
 			drag_start_speed=speed
 		elif dragging:
 			dragging=false
@@ -2407,7 +2415,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and dragging:
 		if _radial_launch():
 			aim_slider.value=fposmod(rad_to_deg(drag_start_aim)+90.0+(e.position.x-drag_start.x)*.20,360.0)
-		else:aim_slider.value=clampf(rad_to_deg(drag_start_aim)+(e.position.x-drag_start.x)*0.20,-180,180)
+		else:aim_slider.value=clampf(rad_to_deg(drag_start_aim)+(e.position.x-drag_start.x)*0.20,aim_slider.min_value,aim_slider.max_value)
 		power_slider.value=clampf(drag_start_speed+(drag_start.y-e.position.y)*0.045,power_slider.min_value,power_slider.max_value)
 
 func _toggle_pause() -> void:
@@ -2671,7 +2679,7 @@ func _hud() -> void:
 	aim_readout=aim_slider.get_parent().get_child(0)
 	if HUDMotionReview.active():HUDMotionReview.decorate_slider(aim_slider,HUDMotionReview.CYAN)
 	aim_slider.value_changed.connect(func(v: float):
-		aim=deg_to_rad(v-90.0 if _radial_launch() else v)
+		aim=deg_to_rad(v-90.) if _radial_launch() else DingleCrest.world_yaw(deg_to_rad(v),dingle_crest_active)
 		if state=="READY":
 			tire.rotation.y=-aim
 			if next_gen_career:
@@ -2966,7 +2974,7 @@ func _update_hud() -> void:
 	var v: Vector3=tire.linear_velocity
 	var kmh:=v.length()*3.6
 	power_readout.text="LAUNCH / %.1f m/s"%speed+" · "+CareerLaunch.displayed_energy(base_tire_spec(),tire.inertia,speed) if next_gen_career else "LAUNCH POWER  /  %.1f m/s"%speed
-	aim_readout.text="COMPASS  /  %03.0f°"%fposmod(rad_to_deg(aim)+90.0,360.0) if _radial_launch() else "DIRECTION  /  %+.1f°"%rad_to_deg(aim)
+	aim_readout.text="COMPASS  /  %03.0f°"%fposmod(rad_to_deg(aim)+90.0,360.0) if _radial_launch() else "DIRECTION  /  %+.1f°"%rad_to_deg(control_aim())
 	speed_label.text="%03d km/h"%roundi(kmh)
 	speed_meter.value=clampf(kmh,0.0,200.0)
 	var direction_deg:=rad_to_deg(aim) if state=="READY" else rad_to_deg(atan2(v.z,v.x))

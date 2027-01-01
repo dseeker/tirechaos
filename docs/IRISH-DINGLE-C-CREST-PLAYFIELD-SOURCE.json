@@ -1,0 +1,2029 @@
+{
+  "source_sha256": "cb56695b830193a698d452b367cf8b3022bc62870bbffa5eceb77422b832c846",
+  "source_polygon_raw_sha256": "daf0255ddb088284dedb18688f401cb177918297bdcc2983649dd0cbd26aa11a",
+  "prior_static_plan_sha256": "c73930db52adcddf54a664aafa7db7cf7fbf5b7eca83867cfde1bb8f20dd870a",
+  "level_design_not_gameplay_simulation": true,
+  "no_observed_trajectory_or_score_input": true,
+  "authoring_method": "staggered broad polar sectors around surveyed starter aperture; true dry same-source-field support, geometric actual recipe footprint coverage only; no wall or scripted collision",
+  "crest_origin": [
+    -10.0,
+    -210.0
+  ],
+  "crest_base_yaw_deg": -15.0,
+  "ground_ring_sites": [
+    [
+      43.675,
+      -244.857
+    ],
+    [
+      49.546,
+      -248.669
+    ],
+    [
+      55.416,
+      -252.482
+    ]
+  ],
+  "crest_fauna": [
+    {
+      "id": "B0-DINGLE-FAUNA-CREST-00-00",
+      "group": 20,
+      "member": 0,
+      "site": [
+        6.635,
+        -255.75
+      ],
+      "radius_m": 3.8,
+      "animal": true,
+      "kind": 3,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 45.780677795410156,
+      "minimum_source_normal_y": 0.9930470585823059,
+      "minimum_native_water_margin_m": 58.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 27
+    },
+    {
+      "id": "B0-DINGLE-FAUNA-CREST-00-01",
+      "group": 20,
+      "member": 1,
+      "site": [
+        -5.165,
+        -252.075
+      ],
+      "radius_m": 3.8,
+      "animal": true,
+      "kind": 3,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 47.26969528198242,
+      "minimum_source_normal_y": 0.9882667660713196,
+      "minimum_native_water_margin_m": 62.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 28
+    },
+    {
+      "id": "B0-DINGLE-FAUNA-CREST-00-02",
+      "group": 20,
+      "member": 2,
+      "site": [
+        -12.769,
+        -257.653
+      ],
+      "radius_m": 3.8,
+      "animal": true,
+      "kind": 3,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 47.60922622680664,
+      "minimum_source_normal_y": 0.9901249408721924,
+      "minimum_native_water_margin_m": 56.0357029044876,
+      "source_samples": 49,
+      "source_four_corner_posts": 29
+    },
+    {
+      "id": "B0-DINGLE-FAUNA-CREST-01-00",
+      "group": 21,
+      "member": 0,
+      "site": [
+        20.972,
+        -160.522
+      ],
+      "radius_m": 2.5,
+      "animal": true,
+      "kind": 6,
+      "actual_source_polygon_id": 8733887,
+      "source_class": 8,
+      "source_height_m": 49.10601806640625,
+      "minimum_source_normal_y": 0.9915003776550293,
+      "minimum_native_water_margin_m": 4.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 16
+    },
+    {
+      "id": "B0-DINGLE-FAUNA-CREST-01-01",
+      "group": 21,
+      "member": 1,
+      "site": [
+        11.149,
+        -161.576
+      ],
+      "radius_m": 2.5,
+      "animal": true,
+      "kind": 6,
+      "actual_source_polygon_id": 8733887,
+      "source_class": 8,
+      "source_height_m": 50.1375732421875,
+      "minimum_source_normal_y": 0.9871379137039185,
+      "minimum_native_water_margin_m": 4.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 18
+    },
+    {
+      "id": "B0-DINGLE-FAUNA-CREST-01-02",
+      "group": 21,
+      "member": 2,
+      "site": [
+        19.073,
+        -181.077
+      ],
+      "radius_m": 2.5,
+      "animal": true,
+      "kind": 6,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 48.180728912353516,
+      "minimum_source_normal_y": 0.9836630821228027,
+      "minimum_native_water_margin_m": 4.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 16
+    },
+    {
+      "id": "B0-DINGLE-FAUNA-CREST-01-03",
+      "group": 21,
+      "member": 3,
+      "site": [
+        28.896,
+        -180.023
+      ],
+      "radius_m": 2.5,
+      "animal": true,
+      "kind": 6,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 47.496482849121094,
+      "minimum_source_normal_y": 0.9902190566062927,
+      "minimum_native_water_margin_m": 4.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 20
+    },
+    {
+      "id": "B0-DINGLE-FAUNA-CREST-03-00",
+      "group": 23,
+      "member": 0,
+      "site": [
+        49.883,
+        -142.863
+      ],
+      "radius_m": 2.85,
+      "animal": true,
+      "kind": 5,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 46.68653106689453,
+      "minimum_source_normal_y": 0.9960989952087402,
+      "minimum_native_water_margin_m": 4.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 20
+    },
+    {
+      "id": "B0-DINGLE-FAUNA-CREST-03-02",
+      "group": 23,
+      "member": 2,
+      "site": [
+        61.932,
+        -141.702
+      ],
+      "radius_m": 2.85,
+      "animal": true,
+      "kind": 5,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 45.83769989013672,
+      "minimum_source_normal_y": 0.9949806332588196,
+      "minimum_native_water_margin_m": 6.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 21
+    }
+  ],
+  "rejected_fauna": [
+    {
+      "group": 2,
+      "member": 0,
+      "kind": 4
+    },
+    {
+      "group": 2,
+      "member": 1,
+      "kind": 4
+    },
+    {
+      "group": 3,
+      "member": 1,
+      "kind": 5
+    },
+    {
+      "group": 4,
+      "member": 0,
+      "kind": 7
+    },
+    {
+      "group": 4,
+      "member": 1,
+      "kind": 7
+    },
+    {
+      "group": 5,
+      "member": 0,
+      "kind": 8
+    },
+    {
+      "group": 5,
+      "member": 1,
+      "kind": 8
+    }
+  ],
+  "accepted": [
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-00-00",
+      "band": 0,
+      "sector": 0,
+      "member": 0,
+      "site": [
+        -8.749,
+        -217.902
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 0.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.621795654296875,
+      "minimum_source_normal_y": 0.9930933713912964,
+      "minimum_native_water_margin_m": 34.52535300326414,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-00-01",
+      "band": 0,
+      "sector": 0,
+      "member": 1,
+      "site": [
+        -7.557,
+        -219.697
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 113.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.537559509277344,
+      "minimum_source_normal_y": 0.9930933713912964,
+      "minimum_native_water_margin_m": 36.49657518178932,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-11-00",
+      "band": 0,
+      "sector": 11,
+      "member": 0,
+      "site": [
+        -5.154,
+        -203.635
+      ],
+      "recipe": "enamel_cup",
+      "radius_m": 0.12,
+      "yaw_deg": 47.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 50.40194320678711,
+      "minimum_source_normal_y": 0.9823068976402283,
+      "minimum_native_water_margin_m": 22.090722034374522,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-11-01",
+      "band": 0,
+      "sector": 11,
+      "member": 1,
+      "site": [
+        -3.253,
+        -202.619
+      ],
+      "recipe": "empty_pail",
+      "radius_m": 0.2,
+      "yaw_deg": 160.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 50.254207611083984,
+      "minimum_source_normal_y": 0.9874416589736938,
+      "minimum_native_water_margin_m": 22.360679774997898,
+      "source_samples": 49,
+      "source_four_corner_posts": 4
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-01-00",
+      "band": 0,
+      "sector": 1,
+      "member": 0,
+      "site": [
+        -6.475,
+        -217.182
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 37.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.41574478149414,
+      "minimum_source_normal_y": 0.9943766593933105,
+      "minimum_native_water_margin_m": 34.92849839314596,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-01-01",
+      "band": 0,
+      "sector": 1,
+      "member": 1,
+      "site": [
+        -5.706,
+        -222.27
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 150.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.26930618286133,
+      "minimum_source_normal_y": 0.9934167861938477,
+      "minimum_native_water_margin_m": 38.8329756778952,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-10-00",
+      "band": 0,
+      "sector": 10,
+      "member": 0,
+      "site": [
+        -2.679,
+        -204.765
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 10.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.878387451171875,
+      "minimum_source_normal_y": 0.9874416589736938,
+      "minimum_native_water_margin_m": 22.360679774997898,
+      "source_samples": 49,
+      "source_four_corner_posts": 8
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-10-01",
+      "band": 0,
+      "sector": 10,
+      "member": 1,
+      "site": [
+        -0.904,
+        -202.173
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 123.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.8097038269043,
+      "minimum_source_normal_y": 0.9900770783424377,
+      "minimum_native_water_margin_m": 20.8806130178211,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-02-00",
+      "band": 0,
+      "sector": 2,
+      "member": 0,
+      "site": [
+        -3.464,
+        -220.064
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 74.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.142303466796875,
+      "minimum_source_normal_y": 0.9928159713745117,
+      "minimum_native_water_margin_m": 37.36308338453881,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-02-01",
+      "band": 0,
+      "sector": 2,
+      "member": 1,
+      "site": [
+        -3.824,
+        -217.865
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 187.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.22783660888672,
+      "minimum_source_normal_y": 0.9944936037063599,
+      "minimum_native_water_margin_m": 35.4400902933387,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-09-00",
+      "band": 0,
+      "sector": 9,
+      "member": 0,
+      "site": [
+        -2.575,
+        -207.022
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 333.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.52589797973633,
+      "minimum_source_normal_y": 0.987636923789978,
+      "minimum_native_water_margin_m": 26.30589287593181,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-09-01",
+      "band": 0,
+      "sector": 9,
+      "member": 1,
+      "site": [
+        -0.199,
+        -205.006
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 86.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.50127410888672,
+      "minimum_source_normal_y": 0.9900770783424377,
+      "minimum_native_water_margin_m": 24.73863375370596,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-03-00",
+      "band": 0,
+      "sector": 3,
+      "member": 0,
+      "site": [
+        -4.015,
+        -215.308
+      ],
+      "recipe": "enamel_cup",
+      "radius_m": 0.12,
+      "yaw_deg": 111.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.26152801513672,
+      "minimum_source_normal_y": 0.9941944479942322,
+      "minimum_native_water_margin_m": 33.52610922848042,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-03-01",
+      "band": 0,
+      "sector": 3,
+      "member": 1,
+      "site": [
+        -1.772,
+        -218.735
+      ],
+      "recipe": "empty_pail",
+      "radius_m": 0.2,
+      "yaw_deg": 224.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.05029296875,
+      "minimum_source_normal_y": 0.9927235245704651,
+      "minimum_native_water_margin_m": 37.94733192202055,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-08-00",
+      "band": 0,
+      "sector": 8,
+      "member": 0,
+      "site": [
+        -0.341,
+        -207.412
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 296.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.350948333740234,
+      "minimum_source_normal_y": 0.9905362725257874,
+      "minimum_native_water_margin_m": 26.68332812825267,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-08-01",
+      "band": 0,
+      "sector": 8,
+      "member": 1,
+      "site": [
+        1.823,
+        -207.946
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 49.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.128047943115234,
+      "minimum_source_normal_y": 0.9900023937225342,
+      "minimum_native_water_margin_m": 27.202941017470888,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-04-00",
+      "band": 0,
+      "sector": 4,
+      "member": 0,
+      "site": [
+        -0.775,
+        -215.991
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 148.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 48.91940689086914,
+      "minimum_source_normal_y": 0.9929935336112976,
+      "minimum_native_water_margin_m": 34.52535300326414,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-04-01",
+      "band": 0,
+      "sector": 4,
+      "member": 1,
+      "site": [
+        -2.043,
+        -214.205
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 261.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.14360046386719,
+      "minimum_source_normal_y": 0.9933564066886902,
+      "minimum_native_water_margin_m": 32.2490309931942,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-07-00",
+      "band": 0,
+      "sector": 7,
+      "member": 0,
+      "site": [
+        -2.002,
+        -209.82
+      ],
+      "recipe": "enamel_cup",
+      "radius_m": 0.12,
+      "yaw_deg": 259.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.382049560546875,
+      "minimum_source_normal_y": 0.9918416738510132,
+      "minimum_native_water_margin_m": 28.284271247461902,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-07-01",
+      "band": 0,
+      "sector": 7,
+      "member": 1,
+      "site": [
+        0.992,
+        -210.411
+      ],
+      "recipe": "empty_pail",
+      "radius_m": 0.2,
+      "yaw_deg": 12.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.22135543823242,
+      "minimum_source_normal_y": 0.9920976161956787,
+      "minimum_native_water_margin_m": 29.120439557122072,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-05-00",
+      "band": 0,
+      "sector": 5,
+      "member": 0,
+      "site": [
+        1.203,
+        -214.3
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 185.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 48.78203582763672,
+      "minimum_source_normal_y": 0.9926375150680542,
+      "minimum_native_water_margin_m": 32.984845004941285,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-05-01",
+      "band": 0,
+      "sector": 5,
+      "member": 1,
+      "site": [
+        -0.381,
+        -212.732
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 298.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.139713287353516,
+      "minimum_source_normal_y": 0.9926375150680542,
+      "minimum_native_water_margin_m": 30.59411708155671,
+      "source_samples": 49,
+      "source_four_corner_posts": 8
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-06-00",
+      "band": 0,
+      "sector": 6,
+      "member": 0,
+      "site": [
+        2.895,
+        -211.649
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 222.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 48.92588424682617,
+      "minimum_source_normal_y": 0.9926375150680542,
+      "minimum_native_water_margin_m": 31.622776601683793,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-00-06-01",
+      "band": 0,
+      "sector": 6,
+      "member": 1,
+      "site": [
+        4.738,
+        -212.789
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 335.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 48.72372055053711,
+      "minimum_source_normal_y": 0.99165278673172,
+      "minimum_native_water_margin_m": 32.0624390837628,
+      "source_samples": 49,
+      "source_four_corner_posts": 8
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-05-00",
+      "band": 1,
+      "sector": 5,
+      "member": 0,
+      "site": [
+        5.25,
+        -216.927
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 246.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 48.31809616088867,
+      "minimum_source_normal_y": 0.9881077408790588,
+      "minimum_native_water_margin_m": 37.94733192202055,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-05-01",
+      "band": 1,
+      "sector": 5,
+      "member": 1,
+      "site": [
+        11.239,
+        -218.153
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 359.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 47.33449172973633,
+      "minimum_source_normal_y": 0.9871724843978882,
+      "minimum_native_water_margin_m": 38.8329756778952,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-06-00",
+      "band": 1,
+      "sector": 6,
+      "member": 0,
+      "site": [
+        9.705,
+        -211.329
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 283.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 48.00577926635742,
+      "minimum_source_normal_y": 0.9873090386390686,
+      "minimum_native_water_margin_m": 32.55764119219941,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-06-01",
+      "band": 1,
+      "sector": 6,
+      "member": 1,
+      "site": [
+        10.606,
+        -215.192
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 36.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 47.74918746948242,
+      "minimum_source_normal_y": 0.9871724843978882,
+      "minimum_native_water_margin_m": 36.49657518178932,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-04-00",
+      "band": 1,
+      "sector": 4,
+      "member": 0,
+      "site": [
+        7.098,
+        -222.619
+      ],
+      "recipe": "empty_pail",
+      "radius_m": 0.2,
+      "yaw_deg": 209.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 47.66365432739258,
+      "minimum_source_normal_y": 0.9887269735336304,
+      "minimum_native_water_margin_m": 44.181444068749045,
+      "source_samples": 49,
+      "source_four_corner_posts": 4
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-04-01",
+      "band": 1,
+      "sector": 4,
+      "member": 1,
+      "site": [
+        4.353,
+        -221.272
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 322.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 48.20016860961914,
+      "minimum_source_normal_y": 0.9887269735336304,
+      "minimum_native_water_margin_m": 41.23105625617661,
+      "source_samples": 49,
+      "source_four_corner_posts": 8
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-07-00",
+      "band": 1,
+      "sector": 7,
+      "member": 0,
+      "site": [
+        14.098,
+        -207.285
+      ],
+      "recipe": "empty_pail",
+      "radius_m": 0.2,
+      "yaw_deg": 320.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 47.684391021728516,
+      "minimum_source_normal_y": 0.9899768233299255,
+      "minimum_native_water_margin_m": 29.732137494637012,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-07-01",
+      "band": 1,
+      "sector": 7,
+      "member": 1,
+      "site": [
+        8.188,
+        -208.5
+      ],
+      "recipe": "enamel_cup",
+      "radius_m": 0.12,
+      "yaw_deg": 73.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 48.476200103759766,
+      "minimum_source_normal_y": 0.9881861209869385,
+      "minimum_native_water_margin_m": 30.265491900843113,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-03-00",
+      "band": 1,
+      "sector": 3,
+      "member": 0,
+      "site": [
+        3.105,
+        -224.776
+      ],
+      "recipe": "empty_pail",
+      "radius_m": 0.2,
+      "yaw_deg": 172.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 48.055023193359375,
+      "minimum_source_normal_y": 0.9900285601615906,
+      "minimum_native_water_margin_m": 45.12205669071391,
+      "source_samples": 49,
+      "source_four_corner_posts": 4
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-03-01",
+      "band": 1,
+      "sector": 3,
+      "member": 1,
+      "site": [
+        2.193,
+        -221.484
+      ],
+      "recipe": "enamel_cup",
+      "radius_m": 0.12,
+      "yaw_deg": 285.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 48.40492248535156,
+      "minimum_source_normal_y": 0.9911382794380188,
+      "minimum_native_water_margin_m": 40.792156108742276,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-08-00",
+      "band": 1,
+      "sector": 8,
+      "member": 0,
+      "site": [
+        9.349,
+        -206.038
+      ],
+      "recipe": "empty_pail",
+      "radius_m": 0.2,
+      "yaw_deg": 357.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 48.30125045776367,
+      "minimum_source_normal_y": 0.9892731308937073,
+      "minimum_native_water_margin_m": 26.68332812825267,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-08-01",
+      "band": 1,
+      "sector": 8,
+      "member": 1,
+      "site": [
+        7.479,
+        -204.751
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 110.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 48.67836380004883,
+      "minimum_source_normal_y": 0.9892731308937073,
+      "minimum_native_water_margin_m": 24.331050121192877,
+      "source_samples": 49,
+      "source_four_corner_posts": 8
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-02-00",
+      "band": 1,
+      "sector": 2,
+      "member": 0,
+      "site": [
+        -1.302,
+        -224.314
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 135.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 48.79240417480469,
+      "minimum_source_normal_y": 0.9916782379150391,
+      "minimum_native_water_margin_m": 42.37924020083418,
+      "source_samples": 49,
+      "source_four_corner_posts": 8
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-02-01",
+      "band": 1,
+      "sector": 2,
+      "member": 1,
+      "site": [
+        2.391,
+        -229.08
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 248.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 48.062801361083984,
+      "minimum_source_normal_y": 0.9861014485359192,
+      "minimum_native_water_margin_m": 48.662100242385755,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-09-00",
+      "band": 1,
+      "sector": 9,
+      "member": 0,
+      "site": [
+        7.993,
+        -198.694
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 34.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 48.96476364135742,
+      "minimum_source_normal_y": 0.9897097945213318,
+      "minimum_native_water_margin_m": 18.439088914585774,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-09-01",
+      "band": 1,
+      "sector": 9,
+      "member": 1,
+      "site": [
+        6.006,
+        -201.232
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 147.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.07621383666992,
+      "minimum_source_normal_y": 0.9893709421157837,
+      "minimum_native_water_margin_m": 22.090722034374522,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-01-00",
+      "band": 1,
+      "sector": 1,
+      "member": 0,
+      "site": [
+        -1.215,
+        -230.986
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 98.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 48.61227035522461,
+      "minimum_source_normal_y": 0.9833750128746033,
+      "minimum_native_water_margin_m": 49.47726750741192,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-01-01",
+      "band": 1,
+      "sector": 1,
+      "member": 1,
+      "site": [
+        -4.604,
+        -228.998
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 211.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 48.93236541748047,
+      "minimum_source_normal_y": 0.9880903959274292,
+      "minimum_native_water_margin_m": 47.07440918375928,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-10-00",
+      "band": 1,
+      "sector": 10,
+      "member": 0,
+      "site": [
+        3.096,
+        -197.29
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 71.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.47017288208008,
+      "minimum_source_normal_y": 0.9898675680160522,
+      "minimum_native_water_margin_m": 18.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-10-01",
+      "band": 1,
+      "sector": 10,
+      "member": 1,
+      "site": [
+        5.249,
+        -195.2
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 184.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.33928298950195,
+      "minimum_source_normal_y": 0.98949134349823,
+      "minimum_native_water_margin_m": 16.1245154965971,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-00-00",
+      "band": 1,
+      "sector": 0,
+      "member": 0,
+      "site": [
+        -8.083,
+        -229.657
+      ],
+      "recipe": "empty_pail",
+      "radius_m": 0.2,
+      "yaw_deg": 61.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 49.357425689697266,
+      "minimum_source_normal_y": 0.9903738498687744,
+      "minimum_native_water_margin_m": 46.389654018972806,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-00-01",
+      "band": 1,
+      "sector": 0,
+      "member": 1,
+      "site": [
+        -6.441,
+        -232.47
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 174.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 49.03733444213867,
+      "minimum_source_normal_y": 0.9821884036064148,
+      "minimum_native_water_margin_m": 48.662100242385755,
+      "source_samples": 49,
+      "source_four_corner_posts": 8
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-11-00",
+      "band": 1,
+      "sector": 11,
+      "member": 0,
+      "site": [
+        2.883,
+        -195.03
+      ],
+      "recipe": "empty_pail",
+      "radius_m": 0.2,
+      "yaw_deg": 108.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.83562469482422,
+      "minimum_source_normal_y": 0.9889954328536987,
+      "minimum_native_water_margin_m": 16.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 4
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-01-11-01",
+      "band": 1,
+      "sector": 11,
+      "member": 1,
+      "site": [
+        4.107,
+        -190.275
+      ],
+      "recipe": "enamel_cup",
+      "radius_m": 0.12,
+      "yaw_deg": 221.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 49.95614242553711,
+      "minimum_source_normal_y": 0.9874409437179565,
+      "minimum_native_water_margin_m": 10.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-02-00-00",
+      "band": 2,
+      "sector": 0,
+      "member": 0,
+      "site": [
+        -3.389,
+        -244.943
+      ],
+      "recipe": "empty_pail",
+      "radius_m": 0.2,
+      "yaw_deg": 122.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 47.55998229980469,
+      "minimum_source_normal_y": 0.9851663708686829,
+      "minimum_native_water_margin_m": 63.150613615387776,
+      "source_samples": 49,
+      "source_four_corner_posts": 4
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-02-11-00",
+      "band": 2,
+      "sector": 11,
+      "member": 0,
+      "site": [
+        15.258,
+        -182.367
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 169.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 48.72760772705078,
+      "minimum_source_normal_y": 0.9853078126907349,
+      "minimum_native_water_margin_m": 5.656854249492381,
+      "source_samples": 49,
+      "source_four_corner_posts": 8
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-02-01-00",
+      "band": 2,
+      "sector": 1,
+      "member": 0,
+      "site": [
+        1.868,
+        -247.478
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 159.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 46.50121307373047,
+      "minimum_source_normal_y": 0.9902669787406921,
+      "minimum_native_water_margin_m": 65.96969000988257,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-02-10-00",
+      "band": 2,
+      "sector": 10,
+      "member": 0,
+      "site": [
+        14.113,
+        -189.249
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 132.0,
+      "actual_source_polygon_id": 8733886,
+      "source_class": 8,
+      "source_height_m": 48.63948440551758,
+      "minimum_source_normal_y": 0.9909225106239319,
+      "minimum_native_water_margin_m": 12.165525060596439,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-02-02-00",
+      "band": 2,
+      "sector": 2,
+      "member": 0,
+      "site": [
+        10.004,
+        -237.105
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 196.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 46.31848907470703,
+      "minimum_source_normal_y": 0.9914574027061462,
+      "minimum_native_water_margin_m": 58.240879114244144,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-02-09-00",
+      "band": 2,
+      "sector": 9,
+      "member": 0,
+      "site": [
+        26.032,
+        -194.279
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 95.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 47.04031753540039,
+      "minimum_source_normal_y": 0.9894378185272217,
+      "minimum_native_water_margin_m": 18.439088914585774,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-02-03-00",
+      "band": 2,
+      "sector": 3,
+      "member": 0,
+      "site": [
+        16.472,
+        -236.472
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 233.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 45.912864685058594,
+      "minimum_source_normal_y": 0.9847580194473267,
+      "minimum_native_water_margin_m": 57.723478758647246,
+      "source_samples": 49,
+      "source_four_corner_posts": 8
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-02-08-00",
+      "band": 2,
+      "sector": 8,
+      "member": 0,
+      "site": [
+        24.351,
+        -200.796
+      ],
+      "recipe": "empty_pail",
+      "radius_m": 0.2,
+      "yaw_deg": 58.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 46.8990592956543,
+      "minimum_source_normal_y": 0.9900791645050049,
+      "minimum_native_water_margin_m": 26.076809620810597,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-02-04-00",
+      "band": 2,
+      "sector": 4,
+      "member": 0,
+      "site": [
+        23.856,
+        -233.456
+      ],
+      "recipe": "empty_pail",
+      "radius_m": 0.2,
+      "yaw_deg": 270.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 45.15863800048828,
+      "minimum_source_normal_y": 0.9952467083930969,
+      "minimum_native_water_margin_m": 57.271284253105414,
+      "source_samples": 49,
+      "source_four_corner_posts": 8
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-02-07-00",
+      "band": 2,
+      "sector": 7,
+      "member": 0,
+      "site": [
+        21.612,
+        -206.438
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 21.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 46.847225189208984,
+      "minimum_source_normal_y": 0.9873543381690979,
+      "minimum_native_water_margin_m": 29.732137494637012,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-02-05-00",
+      "band": 2,
+      "sector": 5,
+      "member": 0,
+      "site": [
+        23.903,
+        -220.736
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 307.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 45.81048583984375,
+      "minimum_source_normal_y": 0.9911699295043945,
+      "minimum_native_water_margin_m": 43.68065933568311,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-02-06-00",
+      "band": 2,
+      "sector": 6,
+      "member": 0,
+      "site": [
+        28.391,
+        -218.461
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 344.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 45.578514099121094,
+      "minimum_source_normal_y": 0.9941434264183044,
+      "minimum_native_water_margin_m": 42.42640687119285,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-03-05-00",
+      "band": 3,
+      "sector": 5,
+      "member": 0,
+      "site": [
+        39.678,
+        -232.565
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 8.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 44.60786819458008,
+      "minimum_source_normal_y": 0.9796081781387329,
+      "minimum_native_water_margin_m": 51.419840528729765,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-03-06-00",
+      "band": 3,
+      "sector": 6,
+      "member": 0,
+      "site": [
+        46.23,
+        -217.189
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 45.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 43.90029525756836,
+      "minimum_source_normal_y": 0.9948964715003967,
+      "minimum_native_water_margin_m": 36.49657518178932,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-03-04-00",
+      "band": 3,
+      "sector": 4,
+      "member": 0,
+      "site": [
+        32.196,
+        -237.402
+      ],
+      "recipe": "enamel_cup",
+      "radius_m": 0.12,
+      "yaw_deg": 331.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 45.03940963745117,
+      "minimum_source_normal_y": 0.9561371207237244,
+      "minimum_native_water_margin_m": 59.464274989274024,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-03-07-00",
+      "band": 3,
+      "sector": 7,
+      "member": 0,
+      "site": [
+        40.3,
+        -208.871
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 82.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 44.78929901123047,
+      "minimum_source_normal_y": 0.9933136105537415,
+      "minimum_native_water_margin_m": 30.463092423455635,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-03-03-00",
+      "band": 3,
+      "sector": 3,
+      "member": 0,
+      "site": [
+        32.41,
+        -247.615
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 294.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 43.79921340942383,
+      "minimum_source_normal_y": 0.9950535893440247,
+      "minimum_native_water_margin_m": 68.96375859826666,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-03-08-00",
+      "band": 3,
+      "sector": 8,
+      "member": 0,
+      "site": [
+        41.225,
+        -191.211
+      ],
+      "recipe": "enamel_cup",
+      "radius_m": 0.12,
+      "yaw_deg": 119.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 45.54611587524414,
+      "minimum_source_normal_y": 0.9923954010009766,
+      "minimum_native_water_margin_m": 14.422205101855956,
+      "source_samples": 49,
+      "source_four_corner_posts": 4
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-03-02-00",
+      "band": 3,
+      "sector": 2,
+      "member": 0,
+      "site": [
+        15.878,
+        -255.607
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 257.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 44.943511962890625,
+      "minimum_source_normal_y": 0.991256594657898,
+      "minimum_native_water_margin_m": 60.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-03-09-00",
+      "band": 3,
+      "sector": 9,
+      "member": 0,
+      "site": [
+        32.935,
+        -188.123
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 156.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 46.77465057373047,
+      "minimum_source_normal_y": 0.99434894323349,
+      "minimum_native_water_margin_m": 15.231546211727817,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-03-01-00",
+      "band": 3,
+      "sector": 1,
+      "member": 0,
+      "site": [
+        11.232,
+        -253.258
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 220.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 45.35950469970703,
+      "minimum_source_normal_y": 0.9953202605247498,
+      "minimum_native_water_margin_m": 62.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 8
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-03-10-00",
+      "band": 3,
+      "sector": 10,
+      "member": 0,
+      "site": [
+        32.652,
+        -179.496
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 193.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 47.08308029174805,
+      "minimum_source_normal_y": 0.9929763674736023,
+      "minimum_native_water_margin_m": 7.211102550927978,
+      "source_samples": 49,
+      "source_four_corner_posts": 8
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-03-00-00",
+      "band": 3,
+      "sector": 0,
+      "member": 0,
+      "site": [
+        3.332,
+        -262.909
+      ],
+      "recipe": "enamel_cup",
+      "radius_m": 0.12,
+      "yaw_deg": 183.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 45.84158706665039,
+      "minimum_source_normal_y": 0.995368480682373,
+      "minimum_native_water_margin_m": 54.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 4
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-04-11-00",
+      "band": 4,
+      "sector": 11,
+      "member": 0,
+      "site": [
+        37.01,
+        -144.268
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 291.0,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 47.5547981262207,
+      "minimum_source_normal_y": 0.9955838322639465,
+      "minimum_native_water_margin_m": 4.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-04-09-00",
+      "band": 4,
+      "sector": 9,
+      "member": 0,
+      "site": [
+        51.778,
+        -185.219
+      ],
+      "recipe": "empty_pail",
+      "radius_m": 0.2,
+      "yaw_deg": 217.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 44.87612533569336,
+      "minimum_source_normal_y": 0.9934158325195312,
+      "minimum_native_water_margin_m": 4.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-04-03-00",
+      "band": 4,
+      "sector": 3,
+      "member": 0,
+      "site": [
+        35.638,
+        -258.454
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 355.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 43.12144470214844,
+      "minimum_source_normal_y": 0.9954952001571655,
+      "minimum_native_water_margin_m": 60.166435825965294,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-04-08-00",
+      "band": 4,
+      "sector": 8,
+      "member": 0,
+      "site": [
+        50.262,
+        -187.896
+      ],
+      "recipe": "empty_pail",
+      "radius_m": 0.2,
+      "yaw_deg": 180.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 44.94221878051758,
+      "minimum_source_normal_y": 0.9930799603462219,
+      "minimum_native_water_margin_m": 6.324555320336759,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-04-04-00",
+      "band": 4,
+      "sector": 4,
+      "member": 0,
+      "site": [
+        53.048,
+        -243.322
+      ],
+      "recipe": "empty_pail",
+      "radius_m": 0.2,
+      "yaw_deg": 32.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 42.505882263183594,
+      "minimum_source_normal_y": 0.9965540170669556,
+      "minimum_native_water_margin_m": 62.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 4
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-04-05-00",
+      "band": 4,
+      "sector": 5,
+      "member": 0,
+      "site": [
+        58.281,
+        -243.514
+      ],
+      "recipe": "empty_pail",
+      "radius_m": 0.2,
+      "yaw_deg": 69.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 42.26872634887695,
+      "minimum_source_normal_y": 0.9940328001976013,
+      "minimum_native_water_margin_m": 62.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-04-06-00",
+      "band": 4,
+      "sector": 6,
+      "member": 0,
+      "site": [
+        66.06,
+        -229.165
+      ],
+      "recipe": "carton",
+      "radius_m": 0.43,
+      "yaw_deg": 106.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 42.26095199584961,
+      "minimum_source_normal_y": 0.9291952848434448,
+      "minimum_native_water_margin_m": 48.373546489791295,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-05-05-00",
+      "band": 5,
+      "sector": 5,
+      "member": 0,
+      "site": [
+        72.908,
+        -233.55
+      ],
+      "recipe": "empty_pail",
+      "radius_m": 0.2,
+      "yaw_deg": 130.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 41.54171371459961,
+      "minimum_source_normal_y": 0.994914174079895,
+      "minimum_native_water_margin_m": 53.85164807134504,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-05-06-00",
+      "band": 5,
+      "sector": 6,
+      "member": 0,
+      "site": [
+        83.522,
+        -224.812
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 167.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 41.49635696411133,
+      "minimum_source_normal_y": 0.9426004886627197,
+      "minimum_native_water_margin_m": 50.11985634456667,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-05-04-00",
+      "band": 5,
+      "sector": 4,
+      "member": 0,
+      "site": [
+        62.283,
+        -256.941
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 93.0,
+      "actual_source_polygon_id": 637409,
+      "source_class": 12,
+      "source_height_m": 41.49894714355469,
+      "minimum_source_normal_y": 0.997639536857605,
+      "minimum_native_water_margin_m": 73.23933369440222,
+      "source_samples": 49,
+      "source_four_corner_posts": 6
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-05-10-00",
+      "band": 5,
+      "sector": 10,
+      "member": 0,
+      "site": [
+        57.948,
+        -144.055
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 315.0,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 46.13835525512695,
+      "minimum_source_normal_y": 0.9961690306663513,
+      "minimum_native_water_margin_m": 4.47213595499958,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    },
+    {
+      "id": "B0-DINGLE-PROP-CREST-05-11-00",
+      "band": 5,
+      "sector": 11,
+      "member": 0,
+      "site": [
+        45.577,
+        -141.368
+      ],
+      "recipe": "watering_can",
+      "radius_m": 0.44,
+      "yaw_deg": 352.0,
+      "actual_source_polygon_id": 790541,
+      "source_class": 12,
+      "source_height_m": 46.96903991699219,
+      "minimum_source_normal_y": 0.9965102076530457,
+      "minimum_native_water_margin_m": 6.0,
+      "source_samples": 49,
+      "source_four_corner_posts": 9
+    }
+  ],
+  "rejected": [
+    {
+      "band": 3,
+      "sector": 11,
+      "member": 0,
+      "recipe": "carton",
+      "reason": "no dry same-field source cell with static physical clearance"
+    },
+    {
+      "band": 4,
+      "sector": 0,
+      "member": 0,
+      "recipe": "empty_pail",
+      "reason": "no dry same-field source cell with static physical clearance"
+    },
+    {
+      "band": 4,
+      "sector": 1,
+      "member": 0,
+      "recipe": "empty_pail",
+      "reason": "no dry same-field source cell with static physical clearance"
+    },
+    {
+      "band": 4,
+      "sector": 10,
+      "member": 0,
+      "recipe": "carton",
+      "reason": "no dry same-field source cell with static physical clearance"
+    },
+    {
+      "band": 4,
+      "sector": 2,
+      "member": 0,
+      "recipe": "carton",
+      "reason": "no dry same-field source cell with static physical clearance"
+    },
+    {
+      "band": 4,
+      "sector": 7,
+      "member": 0,
+      "recipe": "watering_can",
+      "reason": "no dry same-field source cell with static physical clearance"
+    },
+    {
+      "band": 5,
+      "sector": 7,
+      "member": 0,
+      "recipe": "watering_can",
+      "reason": "no dry same-field source cell with static physical clearance"
+    },
+    {
+      "band": 5,
+      "sector": 3,
+      "member": 0,
+      "recipe": "watering_can",
+      "reason": "no dry same-field source cell with static physical clearance"
+    },
+    {
+      "band": 5,
+      "sector": 8,
+      "member": 0,
+      "recipe": "watering_can",
+      "reason": "no dry same-field source cell with static physical clearance"
+    },
+    {
+      "band": 5,
+      "sector": 2,
+      "member": 0,
+      "recipe": "watering_can",
+      "reason": "no dry same-field source cell with static physical clearance"
+    },
+    {
+      "band": 5,
+      "sector": 9,
+      "member": 0,
+      "recipe": "empty_pail",
+      "reason": "no dry same-field source cell with static physical clearance"
+    },
+    {
+      "band": 5,
+      "sector": 1,
+      "member": 0,
+      "recipe": "empty_pail",
+      "reason": "no dry same-field source cell with static physical clearance"
+    },
+    {
+      "band": 5,
+      "sector": 0,
+      "member": 0,
+      "recipe": "watering_can",
+      "reason": "no dry same-field source cell with static physical clearance"
+    }
+  ],
+  "near_props_within28m_added": 48,
+  "all_props_within100m_added": 83,
+  "band_counts": {
+    "0": 24,
+    "1": 24,
+    "2": 12,
+    "3": 11,
+    "4": 7,
+    "5": 5
+  },
+  "sector_counts": {
+    "0": 6,
+    "11": 7,
+    "1": 6,
+    "10": 7,
+    "2": 6,
+    "9": 7,
+    "3": 7,
+    "8": 7,
+    "4": 8,
+    "7": 6,
+    "5": 8,
+    "6": 8
+  },
+  "recipe_counts": {
+    "carton": 30,
+    "watering_can": 27,
+    "enamel_cup": 9,
+    "empty_pail": 17
+  },
+  "minimum_source_shape_gap_m": 0.8627911885575754,
+  "abstract_ray_coverage_before_pct": 0.0,
+  "abstract_ray_coverage_after_pct": 100.0,
+  "abstract_ray_coverage_two_after_pct": 48.93617021276596,
+  "abstract_early28m_ray_coverage_pct": 99.29078014184397,
+  "abstract_angular_cells_with_zero_footprint": [],
+  "abstract_ray_coverage_never_guarantees_hit": true
+}

@@ -1,9 +1,11 @@
 class_name IrishDingleTargetLayout
 extends RefCounted
+const DingleCrest=preload("res://scripts/irish_dingle_launch_crest.gd")
 ## Independent exact C profile only. No fallback to old Irish locations;
 ## actual source/physical support and existing actors are authoritative.
 const ID:=&"irish_actual_dingle_targets_review"
 const Plan=preload("res://scripts/irish_dingle_target_plan.gd")
+const CrestPlan=preload("res://scripts/irish_dingle_crest_playfield_plan.gd")
 const OPENING:=Vector2(-12.,0.)
 const RING_CLEAR_M:=2.80 # existing physical collectible radius2.05 + .75m
 const RECIPE_MASS:={"carton":.08,"empty_pail":.26,"watering_can":.31,"enamel_cup":.118}
@@ -13,6 +15,8 @@ static func active(world:Node)->bool:
 	if not source_world(world) or not ExperimentalFeatures.runtime_requested(ID) or not ExperimentalFeatures.unavailable_reason(ID).is_empty():return false
 	var game:=world.get_parent()
 	return is_instance_valid(game) and "next_gen_career" in game and bool(game.next_gen_career) and not bool(game.exploration_mode) and game.career!=null and int(game.career.mode)==CareerProgress.Mode.CAREER
+static func crest_active(world:Node)->bool:
+	return active(world) and ExperimentalFeatures.unavailable_reason(DingleCrest.FLAG).is_empty() and DingleCrest.active(world.regional_profile,true)
 static func _normal(world:MountainWorld,p:Vector2)->Vector3:
 	return Vector3(world.surface_fx_height(p.x-.5,p.y)-world.surface_fx_height(p.x+.5,p.y),1.,world.surface_fx_height(p.x,p.y-.5)-world.surface_fx_height(p.x,p.y+.5)).normalized()
 static func _support(world:MountainWorld,p:Vector2,radius:float,min_normal:float,min_water:float,source_class:int=-1)->Dictionary:
@@ -50,13 +54,14 @@ static func ground_ring_plan(world:MountainWorld)->Dictionary:
 	var result:Dictionary={"centers":[],"heading":0.,"rejected":[],"source_sha256":Plan.SOURCE_SHA256}
 	if not active(world):return result
 	var inventory:=IrishWildlifePockets._inventory(world);var accepted:Array[Vector3]=[]
-	for p:Vector2 in Plan.RINGS:
+	var sites:Array=CrestPlan.RINGS if crest_active(world) else Plan.RINGS
+	for p:Vector2 in sites:
 		var support:=_support(world,p,RING_CLEAR_M,.90,4.)
 		var reason:=_clear(p,RING_CLEAR_M,inventory,[],[])
 		if not support.ok or not reason.is_empty():result.rejected.append({"site":[p.x,p.y],"reason":support.get("reason",reason)});continue
 		accepted.append(Vector3(p.x,world.surface_fx_height(p.x,p.y)+1.15,p.y))
 	# One complete coherent ring sequence only; never orphan a partial route.
-	if accepted.size()!=Plan.RINGS.size():return result
+	if accepted.size()!=sites.size():return result
 	var a:Vector3=accepted[0];var b:Vector3=accepted[-1]
 	result.heading=atan2(b.z-a.z,b.x-a.x);result.centers=accepted
 	return result
@@ -98,11 +103,24 @@ static func build(world:MountainWorld,rings:Array[Vector3])->Dictionary:
 	var inventory:=IrishWildlifePockets._inventory(world);var prior:Array=[]
 	report["initial_actual_physical_shapes"]=inventory.bounds.size();report["missing_shape_geometry"]=inventory.missing
 	if not inventory.missing.is_empty():return report
-	for row:Array in Plan.PROPS:
+	var crest:=crest_active(world)
+	var opening:=DingleCrest.origin(crest,OPENING)
+	var props:Array=Plan.PROPS
+	var animals:Array=Plan.ANIMALS
+	if crest:
+		props=CrestPlan.PROPS.duplicate()
+		for row:Array in Plan.PROPS:
+			if int(row[1])>=9:props.append(row)
+		animals=Plan.ANIMALS.duplicate()
+		animals.append_array(CrestPlan.ANIMALS)
+	report["actual_crest"]=crest
+	report["actual_crest_launch"]=DingleCrest.snapshot(world.regional_profile,crest,0.)
+	report["expected_candidate_props"]=props.size();report["expected_candidate_animals"]=animals.size()
+	for row:Array in props:
 		var id:String=row[0];var p:Vector2=row[3];var recipe:String=row[5];var radius:float=row[6]
 		var support:=_support(world,p,radius+.38,.88,3.,int(row[4]))
 		var reason:=_clear(p,radius,inventory,rings,prior)
-		if p.distance_to(OPENING)<4.2:reason="protected launch aperture"
+		if p.distance_to(opening)<4.2:reason="protected launch aperture"
 		if not support.ok or not reason.is_empty() or not RECIPE_MASS.has(recipe):report.rejected.append({"id":id,"site":[p.x,p.y],"reason":support.get("reason",reason)});continue
 		var target:=DescentTarget.new();target.name=id;target.target_id=id;target.kind=0;target.career_light_mass=CareerLightCarton.MASS
 		target.set_meta("dingle_actual_placement",true);target.set_meta("dingle_actual_recipe",recipe);target.set_meta("dingle_source_class",row[4]);target.set_meta("dingle_source_polygon",row[8]);target.set_meta("irish_yielding_recipe",recipe)
@@ -119,10 +137,13 @@ static func build(world:MountainWorld,rings:Array[Vector3])->Dictionary:
 			report.rejected.append({"id":id,"reason":seat.get("reason","actual prop bottom support or physical shape failed"),"seat":seat});_discard(world,target);continue
 		world.regional_cartons.append(target);world.target_count+=1;prior.append({"id":id,"center":p,"radius":radius})
 		report.actual_props.append({"id":id,"pocket":row[1],"member":row[2],"site":[p.x,p.y],"actual_position":LabTrace.vec(actual.global_position),"recipe":recipe,"actual_mass_kg":actual.mass,"authored_source_polygon":row[8],"actual_source_visual_sha":str(actual.get("source_visual_hash")) if actual is IrishYieldingProp else "", "source_support":support,"actual_seat":seat})
-	for row:Array in Plan.ANIMALS:
+	for row:Array in animals:
 		var id:String=row[0];var p:Vector2=row[3];var kind:int=row[5];var radius:=IrishWildlifePockets.footprint(kind)
 		var support:=_support(world,p,radius,.91 if kind in [3,5,6,7] else .88,4.,int(row[4]));var reason:=_clear(p,radius,inventory,rings,prior)
-		if p.x<38. or p.distance_to(OPENING)<38.+radius or (p.x<105. and absf(p.y)<24.+radius):reason="protected beginner field and full gait aperture"
+		if crest:
+			var delta:=p-opening;var f:=Vector2.from_angle(deg_to_rad(DingleCrest.BASE_YAW_DEG))
+			if delta.length()<38.+radius or (delta.length()<120. and delta.dot(f)<105. and absf(delta.cross(f))<24.+radius):reason="protected crest field and full gait aperture"
+		elif p.x<38. or p.distance_to(OPENING)<38.+radius or (p.x<105. and absf(p.y)<24.+radius):reason="protected beginner field and full gait aperture"
 		if not support.ok or not reason.is_empty():report.rejected.append({"id":id,"site":[p.x,p.y],"reason":support.get("reason",reason)});continue
 		var model_path:String="res://assets/models/"+DescentTarget.ANIMAL_MODELS[kind-3]+".glb"
 		if not ResourceLoader.exists(model_path) or not load(model_path) is PackedScene:report.rejected.append({"id":id,"reason":"licensed source rig unavailable"});continue
