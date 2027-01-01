@@ -4,6 +4,7 @@ extends Node3D
 ## solver-driven. Strong first-tire minimum, compressed energy escalation,
 ## bounded active bursts/particles and no points or added physical momentum.
 const GROUP="career_impact_spectacle"
+const CARTON_PAPER_FX=preload("res://scripts/carton_paper_impact_fx.gd")
 const LIVE_CAP:=4
 const DURATION:=1.35
 var age:=0.0
@@ -100,7 +101,12 @@ func configure(incoming:Vector3,kind:int,s:Dictionary)->Dictionary:
 	quad.material=cloud;dust.mesh=quad;dust.emitting=true
 	var medium_shards:Dictionary={}
 	if MaterialShardFX.enabled() and ImpactContactAtlas.enabled() and float(s.get("impulse_ns",0.))>0.:
-		medium_shards=MaterialShardFX.spawn(self,global_position,incoming,clampi(kind,0,2),float(s.get("actual_tire_radius_m",.4)),float(s.get("energy_j",0.)),float(s.get("impulse_ns",0.)),bool(s.low_cost),floori(float(s.chips)*.48))
+		var paper_contact:Array=s.get("carton_paper_contact",[])
+		if paper_contact.size()==3 and CARTON_PAPER_FX.enabled():
+			var p:=Vector3(float(paper_contact[0]),float(paper_contact[1]),float(paper_contact[2]))
+			medium_shards=CARTON_PAPER_FX.spawn(self,p,incoming,float(s.get("actual_tire_radius_m",.4)),float(s.get("energy_j",0.)),float(s.get("impulse_ns",0.)),bool(s.low_cost),floori(float(s.chips)*.48))
+		if medium_shards.is_empty():
+			medium_shards=MaterialShardFX.spawn(self,global_position,incoming,clampi(kind,0,2),float(s.get("actual_tire_radius_m",.4)),float(s.get("energy_j",0.)),float(s.get("impulse_ns",0.)),bool(s.low_cost),floori(float(s.chips)*.48))
 	var chips:=emitter(maxi(1,int(s.chips)-int(medium_shards.get("count",0))),(dir+Vector3.UP*.8).normalized(),.83,65,Vector2(2.5,4.0+3.0*strength),Vector3(0,-9.82,0))
 	var legacy:bool=not ImpactContactAtlas.enabled() or "--legacy-impact-rubber-flecks" in OS.get_cmdline_user_args() or "--legacy-impact-flecks" in OS.get_cmdline_user_args()
 	var pres:Dictionary=s.get("chip_visual_presentation",chip_presentation(kind,float(s.get("actual_tire_radius_m",.4)),strength,legacy))

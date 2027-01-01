@@ -7,6 +7,7 @@ var exploration_origin:=Vector2(INF,INF)
 var exploration_seat:=Vector3.ZERO
 var exploration_run_origin:=Vector2.ZERO
 const CareerRuntimeProfile=preload("res://scripts/career_runtime.gd")
+const CARTON_PAPER_FX=preload("res://scripts/carton_paper_impact_fx.gd")
 const CareerLaunch=preload("res://scripts/career_launch_profile.gd")
 const NavigationClarity=preload("res://scripts/career_navigation_clarity.gd")
 const CareerImpact=preload("res://scripts/career_impact_profile.gd")
@@ -1370,15 +1371,19 @@ func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool,new_
 		_record_impact("LIGHT PRODUCE CARTON",data.relative_speed,data.impulse_ns,data.contact)
 		if not first_cue:_highlight(data.contact,data.relative_speed,target)
 		impact_cinematic.attach_fragments(data.contact,cinematic_carton_panels)
-	_emit_impact_spectacle(pose.origin,data.incoming,0,data.relative_energy_j,data.impulse_ns,first_cue)
+	_emit_impact_spectacle(pose.origin,data.incoming,0,data.relative_energy_j,data.impulse_ns,first_cue,data.contact)
 	_update_hud()
 
-func _emit_impact_spectacle(point:Vector3,direction:Vector3,material_kind:int,energy:float,impulse:float,first_cue:bool=false)->void:
+func _emit_impact_spectacle(point:Vector3,direction:Vector3,material_kind:int,energy:float,impulse:float,first_cue:bool=false,carton_paper_contact:Vector3=Vector3.INF)->void:
 	var fx:=ImpactSpectacle.profile(energy,impulse,WebProfile.compatibility() or not quality,float(effective_spec().radius),material_kind)
 	fx.energy_j=energy
 	fx.impulse_ns=impulse
 	fx.material_kind=material_kind
 	fx.position=LabTrace.vec(point)
+	# Only actual light-carton release supplies a source point. Keep the
+	# original material_kind for physical/audio/score ownership.
+	if carton_paper_contact.is_finite() and CARTON_PAPER_FX.enabled():
+		fx["carton_paper_contact"]=LabTrace.vec(carton_paper_contact)
 	# Existing genuine source burst only; the close first-hit camera makes
 	# it readable, no additional fake particles or enlarged legacy blocks.
 	if first_cue:fx["first_career_feedback"]=true
