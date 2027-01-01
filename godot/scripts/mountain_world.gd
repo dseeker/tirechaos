@@ -57,6 +57,9 @@ var caldera_lava_geometry:CalderaLavaGeometry
 var caldera_atmosphere:CalderaAtmosphere
 var caldera_biome_scatter:CalderaBiomeScatter
 var regional_profile:RegionalTerrainScale
+var dingle_c_surface_habitat:IrishDingleCSurfaceHabitat
+var dingle_c_low_habitat:IrishDingleCLowHabitat
+var dingle_c_living_fauna:IrishDingleCLivingFauna
 var dolomite_survey_fallback_status:=""
 var highland_survey_art:RefCounted
 var highland_survey_ecology:Node3D
@@ -346,6 +349,12 @@ func build(index: int, detailed: bool = true) -> void:
 	rng.seed=1234+index*71
 	add_child(targets)
 	add_child(debris)
+	# One exact shared C source authority before material/terrain selection.
+	# Independent source/low/scenic flags preserve stock and saved OFF.
+	if has_actual_dingle_c() and IrishDingleCSurfaceHabitat.allowed(regional_profile):
+		var c_source:=IrishDingleCSurfaceHabitat.new()
+		if c_source.configure(regional_profile as IrishDingleCoherentTerrain):dingle_c_surface_habitat=c_source
+		else:push_warning("Actual C habitat source unavailable: "+c_source.source_failure)
 	_lighting(detailed)
 	_terrain()
 	if not regional_profile and (detailed or WebProfile.compatibility()):
@@ -401,9 +410,31 @@ func build(index: int, detailed: bool = true) -> void:
 		add_child(irish_rock_field)
 		irish_rock_field.configure(self)
 		irish_rock_field.build()
+	if has_actual_dingle_c():_build_actual_dingle_c_habitat()
 	if not has_actual_dingle_c():
 		preload("res://scripts/whimsical_target_sites.gd").augment(self)
 		_spawn_birds()
+
+func _build_actual_dingle_c_habitat()->void:
+	# The actual world surface, source ponds and target inventory already
+	# exist. Low flexible source flora and scenic actors share the exact
+	# C polygon owner; no legacy Irish scenery or physical actors added.
+	if not IrishDingleCLowHabitat.allowed(dingle_c_surface_habitat):return
+	var low:=IrishDingleCLowHabitat.new();low.name="ActualDingleCLowHabitat";add_child(low)
+	if not low.configure(self,dingle_c_surface_habitat):
+		remove_child(low);low.queue_free();return
+	dingle_c_low_habitat=low
+	if not IrishDingleCLivingFauna.allowed(dingle_c_surface_habitat,dingle_c_low_habitat):return
+	var life:=IrishDingleCLivingFauna.new();life.name="ActualDingleCLivingFauna";add_child(life)
+	if not life.configure(self,dingle_c_surface_habitat,dingle_c_low_habitat):
+		remove_child(life);life.queue_free();return
+	dingle_c_living_fauna=life
+	# Existing world life clock owns animation; no independent render-frame
+	# airborne trajectory or camera target placement.
+	life.set_process(false)
+
+func actual_dingle_c_habitat_snapshot()->Dictionary:
+	return {"source":dingle_c_surface_habitat.macro_receipt() if dingle_c_surface_habitat!=null else {},"low_flora":dingle_c_low_habitat.snapshot() if is_instance_valid(dingle_c_low_habitat) else {},"scenic_fauna":dingle_c_living_fauna.snapshot() if is_instance_valid(dingle_c_living_fauna) else {}} if has_actual_dingle_c() else {}
 
 func _lighting(detailed: bool) -> void:
 	var profile: Dictionary = BIOMES[biome]
@@ -1934,6 +1965,7 @@ func _spawn_birds() -> void:
 
 func step_life(delta: float,tire_position: Vector3,tire_motion: float) -> void:
 	life_clock+=delta
+	if is_instance_valid(dingle_c_living_fauna):dingle_c_living_fauna.step(delta)
 	if is_instance_valid(highland_survey_ecology):highland_survey_ecology.step(delta,tire_position,tire_motion)
 	if is_instance_valid(regional_upland_landscape):regional_upland_landscape.step(delta,tire_position,tire_motion)
 	if is_instance_valid(caldera_vfx):caldera_vfx.step(delta,tire_position)

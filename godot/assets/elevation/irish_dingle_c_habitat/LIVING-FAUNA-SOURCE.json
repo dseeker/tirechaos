@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "scope": "actual C source CPU geographic eligibility; authored scenic wildlife, not surveyed animal locations or physical hit actors",
+  "origin_itm": [
+    443600,
+    602500
+  ],
+  "world_axes": "x west, z south; E=443600-x,N=602500-z",
+  "terrain_height_sha": "5cad70471c6d1da4d924805bfae7027d83ce077fecb9d624241742b257f77440",
+  "terrain_class_sha": "5637141d21676b2719f7a1bb95e16c995b8c607ab8fc9032964325d8c9603646",
+  "source_polygon_ids_sha": "daf0255ddb088284dedb18688f401cb177918297bdcc2983649dd0cbd26aa11a",
+  "source_bird_territories": [
+    {
+      "territory": "near_north_open",
+      "eligible": 1351,
+      "anchor": [
+        61,
+        -93
+      ],
+      "class": 12,
+      "source_oid": 790541,
+      "orbit": [
+        18,
+        11
+      ],
+      "altitude_m": 5.2,
+      "min_ground_clearance_m": 4.55,
+      "source_field_clearance_m": 46.17358552246078,
+      "mapped_stream_distance_m": 362.1380952067871,
+      "orbit_terrain_y_range": [
+        45.39521026611328,
+        47.36808776855469
+      ],
+      "full_bbox_native_support": true
+    },
+    {
+      "territory": "near_south_open",
+      "eligible": 746,
+      "anchor": [
+        1,
+        57
+      ],
+      "class": 12,
+      "source_oid": 790541,
+      "orbit": [
+        18,
+        11
+      ],
+      "altitude_m": 5.2,
+      "min_ground_clearance_m": 4.55,
+      "source_field_clearance_m": 36.71511950137164,
+      "mapped_stream_distance_m": 523.6831102871278,
+      "orbit_terrain_y_range": [
+        40.54206085205078,
+        42.77436828613281
+      ],
+      "full_bbox_native_support": true
+    },
+    {
+      "territory": "middle_north",
+      "eligible": 1077,
+      "anchor": [
+        335,
+        -227
+      ],
+      "class": 12,
+      "source_oid": 374178,
+      "orbit": [
+        22,
+        13
+      ],
+      "altitude_m": 6,
+      "min_ground_clearance_m": 5.35,
+      "source_field_clearance_m": 42.42640687119285,
+      "mapped_stream_distance_m": 153.68799562750502,
+      "orbit_terrain_y_range": [
+        26.65702247619629,
+        28.164234161376953
+      ],
+      "full_bbox_native_support": true
+    },
+    {
+      "territory": "middle_south",
+      "eligible": 6308,
+      "anchor": [
+        473,
+        103
+      ],
+      "class": 12,
+      "source_oid": 637361,
+      "orbit": [
+        22,
+        13
+      ],
+      "altitude_m": 6,
+      "min_ground_clearance_m": 5.35,
+      "source_field_clearance_m": 82,
+      "mapped_stream_distance_m": 229.38177782901587,
+      "orbit_terrain_y_range": [
+        22.60651969909668,
+        24.139312744140625
+      ],
+      "full_bbox_native_support": true
+    },
+    {
+      "territory": "lower_wet_margin",
+      "eligible": 68,
+      "anchor": [
+        795,
+        329
+      ],
+      "class": 22,
+      "source_oid": 2764814,
+      "orbit": [
+        14,
+        9
+      ],
+      "altitude_m": 4.6,
+      "min_ground_clearance_m": 3.9499999999999997,
+      "source_field_clearance_m": 23.323807579381203,
+      "mapped_stream_distance_m": 26,
+      "orbit_terrain_y_range": [
+        9.607091903686523,
+        10.904415130615234
+      ],
+      "full_bbox_native_support": true
+    },
+    {
+      "territory": "far_north_open",
+      "eligible": 6410,
+      "anchor": [
+        1045,
+        -149
+      ],
+      "class": 12,
+      "source_oid": 895614,
+      "orbit": [
+        22,
+        13
+      ],
+      "altitude_m": 6,
+      "min_ground_clearance_m": 5.35,
+      "source_field_clearance_m": 72.47068372797375,
+      "mapped_stream_distance_m": 332.8242779606079,
+      "orbit_terrain_y_range": [
+        24.54430389404297,
+        25.316011428833008
+      ],
+      "full_bbox_native_support": true
+    }
+  ],
+  "source_bird_model": {
+    "path": "res://assets/models/hooded-crow.glb",
+    "licensed_source": "https://tevy.dev/models/hooded-crow",
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "upstream_source_glb_sha": "e675818525947cde35bbabaa5bfaeb037d84d5c8b11f8db2134cbd798a5f0cab",
+    "existing_game_decoded_glb_sha": "c5b596d821131b7d6038dbe86c7e6f2e3516767d04b7d1d6b66a3c7230fd91e6",
+    "existing_source_asset_doc": "godot/assets/ASSET-SOURCES.md",
+    "existing_wingspan_m": 0.69,
+    "existing_model_mass_kg": 0.62,
+    "source_clip": "fly"
+  },
+  "butterflies": "existing original 45–55mm articulated meadow butterfly; actual source low floral mesh plan anchors, no duplicated flowers or surveyed insect claims",
+  "actual_runtime_or_native_verified": false,
+  "physical_hits": false,
+  "notes": "Source full native grass cell bbox +2m safe for all six authored source territories, no actual source woody/building/way/stream footprint, exact sampled native terrain ranges; optional actual authored water sites runtime guarded, no observed water depth claim."
+}
