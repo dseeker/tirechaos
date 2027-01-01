@@ -3057,9 +3057,13 @@ func career_launch_review_active()->bool:
 func _sync_career_launch_instrument()->void:
 	if not is_instance_valid(career_launch_instrument):return
 	var ready:=state=="READY" and not replaying
+	var view:=get_viewport().get_visible_rect().size
+	var window:=Vector2(get_window().size)
 	if ready!=career_launch_layout_active:
-		# Release instrument-only actions before stock can take the row.
-		if not ready:career_launch_instrument.sync_compact_actions(false,get_viewport().get_visible_rect().size)
+		# Release either instrument action owner before stock can take the row.
+		if not ready:
+			career_launch_instrument.desktop_wide_dock.update(career_launch_instrument,launch_controls,false,view,window)
+			career_launch_instrument.sync_compact_actions(false,view)
 		career_launch_layout_active=ready
 		power_slider.get_parent().visible=not ready
 		aim_slider.get_parent().visible=not ready
@@ -3083,9 +3087,15 @@ func _sync_career_launch_instrument()->void:
 			controls.tooltip_text=career_launch_original_tooltip
 			controls.autowrap_mode=career_launch_original_wrap
 	if ready:
-		var view:=get_viewport().get_visible_rect().size
-		career_launch_instrument.sync_compact_actions(true,view)
-		launch_controls.offset_top=-minf(254.,view.y*.54+18.) if career_launch_instrument.compact_short_active else -254.
+		var wide:=CareerDesktopWideDock.wanted(not exploration_mode,view,window)
+		if wide:
+			career_launch_instrument.sync_compact_actions(false,view)
+			career_launch_instrument.desktop_wide_dock.update(career_launch_instrument,launch_controls,true,view,window)
+		else:
+			career_launch_instrument.desktop_wide_dock.update(career_launch_instrument,launch_controls,false,view,window)
+			career_launch_instrument.sync_compact_actions(true,view)
+		if not career_launch_instrument.desktop_wide_dock.active:
+			launch_controls.offset_top=-minf(254.,view.y*.54+18.) if career_launch_instrument.compact_short_active else -254.
 	var nav:=get_node_or_null("/root/ModeNavigation")
 	var settings:=get_node_or_null("/root/PlayerSettings")
 	var blocked:bool=(is_instance_valid(exploration_panel) and exploration_panel.visible) or (is_instance_valid(career_panel) and career_panel.visible) or (is_instance_valid(garage_panel) and garage_panel.visible) or (is_instance_valid(mode_hub) and mode_hub.visible) or (is_instance_valid(nav) and nav.menu_open) or (is_instance_valid(settings) and is_instance_valid(settings.panel) and settings.panel.visible)

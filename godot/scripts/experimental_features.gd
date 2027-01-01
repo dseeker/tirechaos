@@ -82,6 +82,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"career_mission_readout_review","Career • explicit stage and bonus objectives","Optional actual score and verified hit condition readout, distinguishes bonus objective and explains terminal shortfall. No scoring, progression, attempt, or physics changes.",false,Support.ANY,["--career-mission-readout-review"],["--no-career-mission-readout-review"]),
 			Definition.new(&"career_impact_readout_review","Career • meaningful impact units","Adaptive J/kJ tire kinetic energy and N/kN average impact load readouts. Presentation only; existing solver, score, estimates and controls unchanged.",false,Support.ANY,["--career-impact-readout-review"],["--no-career-impact-readout-review"]),
 			Definition.new(&"career_desktop_navigation_clarity_review","Career / Exploration • clear menu and navigation hints","Optional native desktop actual Modes button opens the persistent Main Menu, accurate G Garage/Map and F8 Menu shortcuts, concise launch hints and F7 reserved for existing local GPU capture. No gameplay or camera changes.",false,Support.DESKTOP,["--career-desktop-navigation-clarity-review"],["--no-career-desktop-navigation-clarity-review"]),
+			Definition.new(&"career_desktop_compact_dock_review","Career • compact wide desktop launch dock","Optional native wide READY layout uses the same original aim, power and action controls in two interactive rows; retains at least 44 physical-pixel targets and restores stock/short/touch layout. No gameplay or camera changes.",false,Support.DESKTOP,["--career-desktop-compact-dock-review"],["--no-career-desktop-compact-dock-review"]),
 			Definition.new(&"career_launch_instrument","Career / Exploration • interactive launch instrument","Replace duplicate READY gauges and sliders with one true aim/power panel in career and Free Exploration. Original launch, placement, timing and tire physics remain unchanged.",false,Support.ANY,["--career-launch-instrument"],["--no-career-launch-instrument"]),
 			Definition.new(&"career_stock_compact_ready","Career • compact original launch controls","Reflow original stock aim/power sliders at narrow widths. Interactive instrument takes priority if both are requested.",false,Support.ANY,["--career-stock-compact-ready"],["--no-career-stock-compact-ready"]),
 			Definition.new(&"skate_handheld_review","Skate camera • grounded handheld","Optional collision-safe crouching operator with real lag, ground-biased framing and restrained handheld motion. Comfort and saved OFF respected.",false,Support.ANY,["--skate-handheld-review"],["--no-skate-handheld-review"]),
@@ -166,6 +167,7 @@ static func validate(values:Dictionary)->Dictionary:
 	return result
 
 static func _dependency(id:StringName)->StringName:
+	if id==&"career_desktop_compact_dock_review":return &"career_launch_instrument"
 	if id==&"irish_carton_solver_queue_review":return &"impact_fixed_space_gate_review"
 	if id==&"irish_field_height_probe_cache_review":return &"irish_field_material_review"
 	if id==&"irish_satellite_probe_cache_review":return &"irish_satellite_field_macro_review"
@@ -242,6 +244,7 @@ static func _dependencies(id:StringName)->Array[StringName]:
 	return [dep]
 
 static func _dependency_reason(id:StringName)->String:
+	if id==&"career_desktop_compact_dock_review":return "Enable the actual interactive launch instrument first • compact desktop choice retained"
 	if id==&"irish_carton_solver_queue_review":return "Enable fixed-space impact physics first • saved carton evidence choice retained"
 	if id==&"irish_turf_relief_review":return "Enable actual field material and wet substrate protection first • saved close relief choice retained"
 	if id==&"irish_field_height_probe_cache_review":return "Enable Ireland actual source field materials first • saved exact height-cache choice retained"
