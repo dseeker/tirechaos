@@ -82,6 +82,7 @@ var sky_sun_direction:=Vector3(0,1,0)
 # Independent optional Irish source-light profile; the default panorama stays untouched.
 const IRISH_AFTERNOON_SKY:="res://assets/skies/rustig_koppie_puresky.hdr"
 var irish_meadow_afternoon_active:=false
+var irish_ticknock_daylight_active:=false
 var irish_natural_film_active:=false
 var irish_neutral_film_active:=false
 var lake_y:=-999.0 # Compatibility alias: lower pool only; gameplay queries water_surface_at.
@@ -401,9 +402,13 @@ func _lighting(detailed: bool) -> void:
 	sky.sky_material=atm
 	var sky_path: String="res://assets/skies/"+str(profile.sky_id)+".hdr"
 	irish_meadow_afternoon_active=regional_profile is IrishRegionalTerrain and not regional_profile is IrishMappedTerrain and not OutdoorAtmospherePilot.active(self) and ExperimentalFeatures.runtime_requested(&"irish_meadow_afternoon_review") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_afternoon_review").is_empty() and ResourceLoader.exists(IRISH_AFTERNOON_SKY)
+	irish_ticknock_daylight_active=regional_profile is IrishRegionalTerrain and not regional_profile is IrishMappedTerrain and not irish_meadow_afternoon_active and not OutdoorAtmospherePilot.active(self) and IrishTicknockDaylight.enabled()
 	if irish_meadow_afternoon_active:sky_path=IRISH_AFTERNOON_SKY
+	elif irish_ticknock_daylight_active:sky_path=IrishTicknockDaylight.PANORAMA
 	if ResourceLoader.exists(sky_path) and (regional_profile is DolomiteStrataTerrain or regional_profile is DolomiteSurveyTerrain):
 		sky.sky_material=DolomiteVisuals.horizon_material(load(sky_path))
+	elif irish_ticknock_daylight_active:
+		sky.sky_material=IrishTicknockDaylight.material(load(sky_path) as Texture2D)
 	elif ResourceLoader.exists(sky_path) and (IrishRegionalHorizon.active(regional_profile) or irish_meadow_afternoon_active):
 		if irish_meadow_afternoon_active:
 			# Preserve actual near-horizon azimuth variation, not the rejected
@@ -479,6 +484,9 @@ func _lighting(detailed: bool) -> void:
 		# Original 2048×1024 HDR source brightest solar pixel at 214.8926° / 28.3887°.
 		sunlight_azimuth=deg_to_rad(214.892578125)
 		sunlight_elevation=deg_to_rad(28.388671875)
+	if irish_ticknock_daylight_active:
+		sunlight_azimuth=deg_to_rad(IrishTicknockDaylight.AZIMUTH_DEG)
+		sunlight_elevation=deg_to_rad(IrishTicknockDaylight.ELEVATION_DEG)
 	var to_sun:=Vector3(sin(sunlight_azimuth)*cos(sunlight_elevation),sin(sunlight_elevation),-cos(sunlight_azimuth)*cos(sunlight_elevation))
 	sky_sun_direction=to_sun
 	sun.basis=Basis.looking_at(-to_sun,Vector3.UP)
@@ -583,15 +591,22 @@ func _lighting(detailed: bool) -> void:
 	# Native-only photographic daylight review. Retain the exact source
 	# solar azimuth/elevation, panorama, real material maps, fog, shadows,
 	# camera/physics and all quality settings. It is not a baked ground tint.
+	if irish_ticknock_daylight_active:IrishTicknockDaylight.apply_light(env,sun)
 	irish_natural_film_active=false
 	irish_neutral_film_active=false
-	if regional_profile is IrishRegionalTerrain and not regional_profile is IrishMappedTerrain and not irish_meadow_afternoon_active and not OutdoorAtmospherePilot.active(self) and ExperimentalFeatures.runtime_requested(&"irish_natural_film_lighting_review") and ExperimentalFeatures.unavailable_reason(&"irish_natural_film_lighting_review").is_empty():
+	if regional_profile is IrishRegionalTerrain and not regional_profile is IrishMappedTerrain and not irish_meadow_afternoon_active and not irish_ticknock_daylight_active and not OutdoorAtmospherePilot.active(self) and ExperimentalFeatures.runtime_requested(&"irish_natural_film_lighting_review") and ExperimentalFeatures.unavailable_reason(&"irish_natural_film_lighting_review").is_empty():
 		var neutral:=ExperimentalFeatures.runtime_requested(&"irish_neutral_film_lighting_review") and ExperimentalFeatures.unavailable_reason(&"irish_neutral_film_lighting_review").is_empty()
 		irish_natural_film_active=IrishNaturalFilmLighting.apply(env,sun,neutral)
 		irish_neutral_film_active=irish_natural_film_active and neutral
 	# All per-biome overrides are now authored. Capture their actual values
 	# before applying the live native quality budget; never change WebGL.
 	DesktopVisualQuality.install_outdoor_budget(self,world,biome)
+
+# The exact same source panorama is used by actual pond and brook reflections.
+func _irish_water_sky_path()->String:
+	if irish_meadow_afternoon_active:return IRISH_AFTERNOON_SKY
+	if irish_ticknock_daylight_active:return IrishTicknockDaylight.PANORAMA
+	return "res://assets/skies/%s.hdr"%BIOMES[biome].sky_id
 
 func _terrain() -> void:
 	var mesh:ArrayMesh
@@ -976,7 +991,7 @@ func _lake() -> void:
 		mat.set_shader_parameter("tarn_center",center)
 		mat.set_shader_parameter("tarn_radii",site.radii)
 		# Use the same photometric outdoor ShaderMaterial panorama as the sky.
-		mat.set_shader_parameter("sky_panorama",load(IRISH_AFTERNOON_SKY if irish_meadow_afternoon_active else "res://assets/skies/%s.hdr"%BIOMES[biome].sky_id))
+		mat.set_shader_parameter("sky_panorama",load(_irish_water_sky_path()))
 		mat.set_shader_parameter("sky_energy",env.background_energy_multiplier if is_instance_valid(env) else 0.65)
 		mat.set_shader_parameter("sun_direction",sky_sun_direction)
 		var resolution:=24 if DisplayServer.get_name()=="headless" else (48 if WebProfile.compatibility() else 96)
@@ -1035,7 +1050,7 @@ func _irish_meadow_brook()->void:
 	if _irish_water_optics_active():mat.set_shader_parameter("meadow_turbidity_review",_irish_water_turbidity_active())
 	mat.render_priority=-2
 	mat.set_shader_parameter("meadow_water_art",_irish_water_art_active())
-	mat.set_shader_parameter("sky_panorama",load(IRISH_AFTERNOON_SKY if irish_meadow_afternoon_active else "res://assets/skies/%s.hdr"%BIOMES[biome].sky_id))
+	mat.set_shader_parameter("sky_panorama",load(_irish_water_sky_path()))
 	mat.set_shader_parameter("sky_energy",env.background_energy_multiplier if is_instance_valid(env) else 0.65)
 	mat.set_shader_parameter("sun_direction",sky_sun_direction)
 	water.material_override=mat;lake_materials.append(mat);add_child(water)

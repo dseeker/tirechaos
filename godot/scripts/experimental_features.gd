@@ -99,6 +99,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_neutral_film_lighting_review","Ireland • neutral film daylight","Optional native neutral daylight and restrained HDR tone curve, preserving real photographed sky, source solar angle, quality and gameplay.",false,Support.FORWARD_PLUS,["--irish-neutral-film-lighting-review"],["--no-irish-neutral-film-lighting-review"]),
 			Definition.new(&"irish_natural_turf_color_review","Ireland • natural source turf reflectance","Optional restrained actual mapped dry grass reflectance calibration. Protects exposed soil, wet beds, damp banks, distant apron and all physics.",false,Support.FORWARD_PLUS,["--irish-natural-turf-color-review"],["--no-irish-natural-turf-color-review"]),
 			Definition.new(&"irish_natural_leaf_color_review","Ireland • natural pasture leaf colour","Optional measured source pasture leaf colour and thin leaf transmission; no geometry, contact or density changes.",false,Support.FORWARD_PLUS,["--irish-natural-leaf-color-review"],["--no-irish-natural-leaf-color-review"]),
+			Definition.new(&"irish_ticknock_daylight_review","Ireland • photographed cool Irish daylight","Optional native actual Ticknock cloud opening and source sky radiance. Preserves true terrain, current camera and quality; clear afternoon overrides this optional weather source.",false,Support.FORWARD_PLUS,["--irish-ticknock-daylight-review"],["--no-irish-ticknock-daylight-review"],[],["res://assets/skies/ticknock_04_directional_sky_v3.hdr"]),
 			Definition.new(&"irish_clear_distance_fog_review","Ireland • clear distant field visibility","Optional native Forward+ lighter distance haze in ordinary regional Irish meadow daylight only. Retains physical terrain, light, exposure, fog colour and all gameplay. Requires meadow daylight; restart to change.",false,Support.FORWARD_PLUS,["--irish-clear-distance-fog-review"],["--no-irish-clear-distance-fog-review"]),
 			Definition.new(&"irish_meadow_afternoon_review","Ireland • clear afternoon sunlight","Optional real low-sun clear sky, matched direct source and reflections, stronger ridge contrast. Native-only review; original cloud-rich sky remains default. Restart to change.",false,Support.DESKTOP,["--irish-meadow-afternoon-review"],["--no-irish-meadow-afternoon-review"],[],["res://assets/skies/rustig_koppie_puresky.hdr"]),
 			Definition.new(&"irish_starter_terrain_review","Ireland • rolling starter terrain","Optional desktop physical opening relief: gentle branching grass swales, asymmetric banks and natural knolls. Existing tire physics and score rules retained; restart to change.",false,Support.DESKTOP,["--irish-starter-terrain-review"],["--no-irish-starter-terrain-review"]),
@@ -203,6 +204,7 @@ static func _dependencies(id:StringName)->Array[StringName]:
 	if id==&"irish_neutral_film_lighting_review":return [&"irish_natural_film_lighting_review"]
 	if id==&"irish_natural_turf_color_review":return [&"irish_field_material_review",&"irish_meadow_wetbed_review"]
 	if id==&"irish_natural_leaf_color_review":return [&"irish_opengrass_photoleaf_review",&"irish_opengrass_art_calibration"]
+	if id==&"irish_ticknock_daylight_review":return [&"irish_meadow_daylight_review"]
 	if id==&"irish_dingle_layered_uplands":return [&"irish_dingle_skyline"]
 	if id==&"irish_dingle_layered_macro_review":return [&"irish_dingle_layered_uplands",&"irish_opening_habitat_review"]
 	if id==&"irish_near_meadow_landforms":return [&"irish_starter_terrain_review",&"irish_opw_field_relief"]
@@ -225,6 +227,7 @@ static func _dependency_reason(id:StringName)->String:
 	if id==&"irish_natural_turf_color_review":return "Enable actual field material and wetbed first • saved turf choice retained"
 	if id==&"irish_natural_leaf_color_review":return "Enable actual photographed leaf and calibrated grass first • saved leaf colour choice retained"
 	if id==&"irish_early_meadow_energy_review":return "Enable Ireland real-source early meadow district first • saved gentle pasture choice retained"
+	if id==&"irish_ticknock_daylight_review":return "Enable Ireland meadow daylight first • saved photographed weather choice retained"
 	if id==&"irish_dingle_layered_uplands":return "Enable Ireland real Dingle skyline first • saved layered uplands choice is retained"
 	if id==&"irish_dingle_layered_macro_review":return "Enable real layered Dingle uplands and Ireland whole-map meadow habitat first • saved exterior colour choice retained"
 	if id==&"irish_opengrass_actual_leaf_geometry_review":return "Enable Ireland rich near botanical leaf geometry first • saved actual leaf choice is retained"
