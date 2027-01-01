@@ -29,6 +29,10 @@ func run()->void:
 	var c_dirt_args:=c_material_args+PackedStringArray(["--irish-actual-dingle-c-dirt-pbr-review"])
 	check(ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_dirt_pbr_review",c_dirt_args,false),"actual C dirt metric positive")
 	check(ExperimentalFeatures.find(&"irish_actual_dingle_c_dirt_pbr_review").support==ExperimentalFeatures.Support.FORWARD_PLUS,"actual C dirt Forward+ only")
+	check(not ExperimentalFeatures.requested(&"irish_actual_dingle_c_dirt_pbr_review",PackedStringArray(),false) and not bool(ExperimentalFeatures.validate({"irish_actual_dingle_c_dirt_pbr_review":false})["irish_actual_dingle_c_dirt_pbr_review"]),"actual C dirt independent default OFF saved OFF")
+	check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_dirt_pbr_review",PackedStringArray(["--irish-actual-dingle-c-review","--irish-actual-dingle-c-dirt-pbr-review"]),false),"actual C dirt requires actual habitat and source material")
+	check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_dirt_pbr_review",PackedStringArray(["--irish-actual-dingle-c-review","--irish-actual-dingle-c-habitat-review","--irish-actual-dingle-c-dirt-pbr-review"]),false),"actual C dirt requires actual source material")
+	check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_dirt_pbr_review",PackedStringArray(["--no-irish-actual-dingle-c-dirt-pbr-review"])+c_dirt_args,false),"actual C dirt explicit OFF wins reverse order")
 	for blocked in ["--no-irish-actual-dingle-c-review","--no-irish-actual-dingle-c-habitat-review","--no-irish-actual-dingle-c-material-review","--no-irish-actual-dingle-c-dirt-pbr-review"]:check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_dirt_pbr_review",c_dirt_args+PackedStringArray([blocked]),false),"actual C dirt ancestor explicit OFF "+blocked)
 	var apron_args:=c_material_args+PackedStringArray(["--irish-actual-dingle-c-wide-vista","--irish-actual-dingle-c-apron-art-review"])
 	check(ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_apron_art_review",apron_args,false),"actual C exterior requires source material and real wide vista")
@@ -57,7 +61,7 @@ func run()->void:
 		check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_photo_sward_review",c_photo_args+PackedStringArray([blocked]),false),"actual C photo source explicit OFF "+blocked)
 		check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_photo_sward_review",PackedStringArray([blocked])+c_photo_args,false),"actual C photo source negative wins order "+blocked)
 	check(not ExperimentalFeatures.effective_requested(&"irish_actual_dingle_c_photo_sward_review",PackedStringArray(["--irish-actual-dingle-c-review","--irish-actual-dingle-c-habitat-review","--irish-actual-dingle-c-photo-sward-review"]),false),"actual C photo source without existing low flora stays OFF")
-	for pair:Array in [[&"irish_actual_dingle_c_dirt_pbr_review","--irish-actual-dingle-c-dirt-pbr-review","--no-irish-actual-dingle-c-dirt-pbr-review"],[&"irish_actual_dingle_c_visual_normals","--irish-actual-dingle-c-visual-normals","--no-irish-actual-dingle-c-visual-normals"],[&"irish_actual_dingle_c_wide_vista","--irish-actual-dingle-c-wide-vista","--no-irish-actual-dingle-c-wide-vista"]]:
+	for pair:Array in [[&"irish_actual_dingle_c_visual_normals","--irish-actual-dingle-c-visual-normals","--no-irish-actual-dingle-c-visual-normals"],[&"irish_actual_dingle_c_wide_vista","--irish-actual-dingle-c-wide-vista","--no-irish-actual-dingle-c-wide-vista"]]:
 		var visual_args:=PackedStringArray(["--irish-actual-dingle-c-review",pair[1]])
 		check(ExperimentalFeatures.effective_requested(pair[0],visual_args,false),"actual C independent visual source chain "+str(pair[0]))
 		check(not ExperimentalFeatures.effective_requested(pair[0],PackedStringArray([pair[1]]),false),"actual C visual source requires coherent terrain "+str(pair[0]))
