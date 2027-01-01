@@ -1,0 +1,33 @@
+{
+  "scope": "QA-only timing successor; unchanged runtime and original f118 native fixture retained. No actual hosted or native route run. No gameplay duration floor independent of real controls.",
+  "runtime_source": "1deff79f6dcbafd79aa2a13c9d1c8a5e485abfd9",
+  "original_fixture": "f1189e2999a3dd42bbf8566f6de5fd9f2d33a358",
+  "cause": "The original >500-row requirement and 300–540-tick C/L schedule could outlive a perfectly valid Bowling natural RESULT. Actual authored start X=-12, target X=8, legal 12m/s Bowling and 6.5m/s Curling; even ideal Bowling arrival near 1.67s and ordinary calm requirement >0.6s. No previous exact native run; source timing rationale only.",
+  "new_schedule": {
+    "rolling_frame_ticks": [
+      48,
+      96
+    ],
+    "comfort_on": 108,
+    "comfort_frame": 120,
+    "comfort_off": 132,
+    "restored_frame": 144,
+    "formation_key": 156,
+    "formation_receipt": 164,
+    "chase_key": 168,
+    "chase_receipt": 176,
+    "skate_key": 180,
+    "skate_receipt": 188,
+    "L_off": 192,
+    "L_off_receipt": 204,
+    "L_on": 216,
+    "L_on_receipt": 228
+  },
+  "gate": "All required controls must actually occur while source state ROLLING; min229 raw rows only to encompass final receipt at228 and a natural RESULT, no artificial wait in RESULT. Strict native fixture fails if action route ends before required controls. Positive needs actual native original focus frame as well as actual active rows.",
+  "observer": "QA-only process_priority=100 observer emits after normal TireTrials _process; camera and optics sampled after actual UI/camera update, no extra runtime call or state mutation.",
+  "durability": "Actual raw and actual frame manifest each write JSONL, flushed every30 physical rows and immediately after each original PNG, compared exact to full report when successful. Incomplete timeout stays RED; retained PNG/log/partial trace never relabelled complete.",
+  "actual_parser": "Godot4.8 check-only GREEN and Python syntax GREEN",
+  "corrected_parser_log_sha256": "1d90a19d9b0246d136b8b64f855ad7d47e06d29a2e3b01c30d1ad3de6d10c847",
+  "original_fixture_only_parser_red_sha256": "7394b16c7c1402c6f7eae36b6142baebf60c5fa5394de7f4c05079f37434c978",
+  "preserve": "Original all source tests and strict native physics/score/actual pose/projection/HUD comparison remain. No optical/physical source change. No native bokeh claim. No source activation."
+}

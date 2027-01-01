@@ -47,8 +47,14 @@ def main():
         reports={a:load(paths[a]) for a in arms}
         for a,r in reports.items():
             ck(r["source"]==args.source and r["mode"]==mode and r["arm"]==a and r["renderer"]=="forward_plus" and r["failed"]==0,f"{mode}/{a}: exact actual native driver")
-            ck(len(r["raw_rows"])>500 and r["raw_rows"][-1]["state"]==2,f"{mode}/{a}: complete actual RESULT route")
+            ck(len(r["raw_rows"])>=229 and r["raw_rows"][-1]["state"]==2,f"{mode}/{a}: complete actual RESULT route")
             ck(r["actual_active_rows"]>0 if a=="positive" else r["actual_active_rows"]==0,f"{mode}/{a}: owner count")
+            controls=("keyboard_power","comfort_on","comfort_off","formation","chase","skate","lens_off","lens_on")
+            ck(all(r["control_receipts"].get(k) is True for k in controls),f"{mode}/{a}: all genuine rolling controls")
+            ck([json.loads(l) for l in (paths[a]/"partial-raw.jsonl").read_text().splitlines()]==r["raw_rows"],f"{mode}/{a}: complete durable raw equality")
+            ck([json.loads(l) for l in (paths[a]/"partial-frames.jsonl").read_text().splitlines()]==r["frames"],f"{mode}/{a}: complete durable actual frame manifest equality")
+            focused=any(f["label"] in ("01-rolling","02-rolling-later","04-comfort-restored") and f["row"]["optics"]["active"] for f in r["frames"])
+            ck(focused==(a=="positive"),f"{mode}/{a}: actual original captured focus witness")
             if args.require_offscreen:ck(r["actual_offscreen_rows"]>0,f"{mode}/{a}: genuine offscreen witness")
             for f in r["frames"]:
                 path=paths[a]/(f["label"]+".png")

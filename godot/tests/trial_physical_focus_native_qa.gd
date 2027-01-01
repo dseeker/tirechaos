@@ -13,6 +13,13 @@ var failed:=0
 var checks:=0
 var rows:Array[Dictionary]=[]
 var frames:Array[Dictionary]=[]
+var raw_file:FileAccess
+var frame_file:FileAccess
+var control_receipts:Dictionary={}
+class AfterProcess extends Node:
+	signal observed
+	func _process(_dt:float)->void:observed.emit()
+var observer:AfterProcess
 func _initialize()->void:call_deferred("run")
 func ck(ok:bool,label:String)->void:
 	checks+=1
@@ -96,6 +103,7 @@ func capture(label:String)->void:
 	var after:=sample()
 	ck(before==after,"capture preserves exact ordinary actual state "+label)
 	frames.append({"label":label,"row":before,"sha256":FileAccess.get_sha256(p),"size":[im.get_width(),im.get_height()],"viewport":rect(cam.get_viewport().get_visible_rect()),"tire_regions":tire_regions,"arena_mesh_regions":regions,"opaque_hud_regions":opaque_hud_regions()})
+	frame_file.store_line(JSON.stringify(frames.back()));frame_file.flush()
 	RenderingServer.render_loop_enabled=false
 	paused=false
 func run()->void:
@@ -110,18 +118,23 @@ func run()->void:
 	ck(ExperimentalFeatures.runtime_requested(&"trial_physical_focus_review")==expected,"exact declared option arm")
 	ck((("--trial-physical-focus-review" in args)==(arm!="stock")) and (("--no-trial-physical-focus-review" in args)==(arm=="negative")),"exact flag controls")
 	DirAccess.make_dir_recursive_absolute(out)
+	raw_file=FileAccess.open(out.path_join("partial-raw.jsonl"),FileAccess.WRITE)
+	frame_file=FileAccess.open(out.path_join("partial-frames.jsonl"),FileAccess.WRITE)
+	if raw_file==null or frame_file==null:quit(3);return
 	settings=root.get_node("PlayerSettings")
 	settings.set_value("quality",2,false);settings.set_value("lens_strength",1.,false);settings.set_value("reduce_motion",false,false)
 	RenderingServer.render_loop_enabled=false
 	g=load("res://scenes/"+mode+".tscn").instantiate()
 	root.add_child(g)
-	for i in 12:await process_frame
+	observer=AfterProcess.new();observer.process_priority=100;root.add_child(observer)
+	for i in 12:await observer.observed
 	cam=g.camera
 	ck(g.state==TireTrials.State.AIM and cam.attributes==null,"actual clean READY original world attributes")
 	await capture("00-ready")
 	var target_power:=12. if mode=="tire_bowling" else 6.5
 	for i in roundi((target_power-g.power_slider.value)/.25):key(KEY_W)
-	ck(absf(g.power-target_power)<.001 and g.aim==0. and g.offset==0.,"actual keyboard aim/power legal")
+	control_receipts["keyboard_power"]=absf(g.power-target_power)<.001 and g.aim==0. and g.offset==0.
+	ck(control_receipts.keyboard_power,"actual keyboard aim/power legal")
 	key(KEY_SPACE)
 	var last_tick:=-1
 	var active_count:=0
@@ -130,12 +143,14 @@ func run()->void:
 	var comfort_seen:=false
 	var restore_seen:=false
 	for i in 5500:
-		await process_frame
+		await observer.observed
 		if g.state==TireTrials.State.AIM:continue
 		var t:=g.elapsed_ticks
 		if t==last_tick and g.state==TireTrials.State.ROLLING:continue
 		var row:=sample()
 		rows.append(row)
+		raw_file.store_line(JSON.stringify(row))
+		if t%30==0:raw_file.flush()
 		if last_tick>=0 and g.state==TireTrials.State.ROLLING:ck(t==last_tick+1,"actual consecutive solver sample")
 		last_tick=t
 		var opt:Dictionary=row.optics
@@ -144,32 +159,62 @@ func run()->void:
 			ck(expected and opt.subject_visible and not row.comfort and row.lens_allowed and g.state==TireTrials.State.ROLLING,"true rolling visible source only")
 			ck(absf(opt.effective_ev-opt.stage_ev)<.00001 and absf(opt.physical_fov-row.fov)<.0001 and absf(opt.physical_near-row.near)<.000001 and opt.physical_far==row.far,"actual FOV clip EV preserved")
 		elif not opt.subject_visible and g.state==TireTrials.State.ROLLING:outside_count+=1
-		if t==120:await capture("01-rolling")
-		if t==240:await capture("02-rolling-later");captured=true
-		if t==300:settings.set_value("reduce_motion",true,false)
-		if t==320:
-			comfort_seen=true;ck(not opt.active,"actual comfort clears physical owner")
-			await capture("03-comfort")
-		if t==340:settings.set_value("reduce_motion",false,false)
-		if t==360:
-			restore_seen=true;await capture("04-comfort-restored")
-		if t==400:key(KEY_C)
-		if t==440:key(KEY_C)
-		if t==480:key(KEY_C)
-		if t==500:key(KEY_L)
-		if t==520:ck(not opt.active and not row.lens_allowed,"actual L clears physical owner")
-		if t==540:key(KEY_L)
+		# All controls are exercised while genuinely ROLLING, before a
+		# normal 12 m/s Bowling shot can reach the pin deck and settle.
+		if g.state==TireTrials.State.ROLLING:
+			if t==48:await capture("01-rolling")
+			if t==96:await capture("02-rolling-later");captured=true
+			if t==108:settings.set_value("reduce_motion",true,false)
+			if t==120:
+				comfort_seen=true
+				control_receipts["comfort_on"]=row.comfort and not opt.active
+				ck(control_receipts.comfort_on,"actual comfort clears physical owner")
+				await capture("03-comfort")
+			if t==132:settings.set_value("reduce_motion",false,false)
+			if t==144:
+				restore_seen=true
+				control_receipts["comfort_off"]=not row.comfort
+				ck(control_receipts.comfort_off,"actual comfort restored")
+				await capture("04-comfort-restored")
+			if t==156:key(KEY_C)
+			if t==164:
+				control_receipts["formation"]=g.camera_choice==1 and g.drone_enabled
+				ck(control_receipts.formation,"actual C formation")
+			if t==168:key(KEY_C)
+			if t==176:
+				control_receipts["chase"]=g.camera_choice==2 and not g.drone_enabled
+				ck(control_receipts.chase,"actual C chase")
+			if t==180:key(KEY_C)
+			if t==188:
+				control_receipts["skate"]=g.camera_choice==0 and not g.drone_enabled
+				ck(control_receipts.skate,"actual C Skate restored")
+			if t==192:key(KEY_L)
+			if t==204:
+				control_receipts["lens_off"]=not opt.active and not row.lens_allowed
+				ck(control_receipts.lens_off,"actual L clears physical owner")
+			if t==216:key(KEY_L)
+			if t==228:
+				control_receipts["lens_on"]=row.lens_allowed
+				ck(control_receipts.lens_on,"actual L restores lens policy")
 		if g.state==TireTrials.State.RESULT:
 			ck(not opt.active and cam.attributes==null,"actual natural result restores world attributes")
 			await capture("05-result")
 			break
-	ck(captured and comfort_seen and restore_seen and rows.size()>500 and g.state==TireTrials.State.RESULT,"complete actual route with controls and natural result")
+	var all_controls:=true
+	for name in ["keyboard_power","comfort_on","comfort_off","formation","chase","skate","lens_off","lens_on"]:
+		all_controls=all_controls and bool(control_receipts.get(name,false))
+	ck(captured and comfort_seen and restore_seen and all_controls and rows.size()>=229 and g.state==TireTrials.State.RESULT,"complete actual route with all predeclared rolling controls and natural result (no artificial duration)")
+	var focused_frame:=false
+	for frame in frames:
+		if frame.label in ["01-rolling","02-rolling-later","04-comfort-restored"] and frame.row.optics.active:focused_frame=true
+	ck(focused_frame if expected else not focused_frame,"actual original rolling focus frame only positive")
 	ck(active_count>0 if expected else active_count==0,"actual optical owner only positive")
 	ck(not rows.is_empty() and float(rows.back().tire.pos[0])>TireTrials.START_X+3.,"genuine physical travel")
 	key(KEY_R)
-	for i in 6:await process_frame
+	for i in 6:await observer.observed
 	ck(g.state==TireTrials.State.AIM and cam.attributes==null,"actual reset restores READY")
 	await capture("06-reset")
+	raw_file.flush();raw_file.close();frame_file.close()
 	var f:=FileAccess.open(out.path_join("report.json"),FileAccess.WRITE)
-	f.store_string(JSON.stringify({"source":source,"mode":mode,"arm":arm,"renderer":RenderingServer.get_current_rendering_method(),"device":RenderingServer.get_rendering_device().get_device_name(),"raw_rows":rows,"frames":frames,"actual_active_rows":active_count,"actual_offscreen_rows":outside_count,"checks":checks,"failed":failed},"\t")+"\n")
+	f.store_string(JSON.stringify({"source":source,"mode":mode,"arm":arm,"renderer":RenderingServer.get_current_rendering_method(),"device":RenderingServer.get_rendering_device().get_device_name(),"raw_rows":rows,"frames":frames,"control_receipts":control_receipts,"actual_active_rows":active_count,"actual_offscreen_rows":outside_count,"checks":checks,"failed":failed},"\t")+"\n")
 	f.close();quit(1 if failed>0 else 0)
