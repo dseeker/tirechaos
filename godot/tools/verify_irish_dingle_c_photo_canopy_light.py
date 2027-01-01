@@ -16,6 +16,7 @@ for row in report.get('rows',[]):
     k=(row['label'],int(row['side']),int(row['camera_relative_light_side']),int(row['incidence_deg']))
     check(k in expect and k not in rows,'unique exact source incidence row '+str(k));rows[k]=row
 check(set(rows)==expect,'all 36 real native optical incidence cases')
+check(report.get('isolated_optical_taa') is False and report.get('isolated_optical_msaa')==0,'isolated diagnostic no temporal/multisample history; no game settings changed')
 bindings=report.get('actual_bindings',{});old=bindings.get('original',{});new=bindings.get('hybrid',{})
 check(old.get('shader')=='res://shaders/irish_dingle_c_photo_sward.gdshader' and new.get('shader')=='res://shaders/irish_dingle_c_photo_canopy.gdshader','exact actual original/hybrid source shader identities')
 for key in ('leaf_color','leaf_normal','has_normal','source_tint','source_roughness','height_m','wind_clock','bend_response','lod_near','lod_far','begin_near','begin_far','supported'):
@@ -42,6 +43,9 @@ for k,row in rows.items():
     check(dm==row['actual_depth_attachment_proxy'].get('masked_depth_proxy_sha'),'independent actual masked native depth proxy hash '+stem)
     groups.setdefault((label,side),set()).add((am,dm,count))
     metrics[stem]={'actual_color_png_sha':hashlib.sha256(color_path.read_bytes()).hexdigest(),'actual_depth_png_sha':hashlib.sha256(depth_path.read_bytes()).hexdigest(),'actual_alpha_mask_sha':am,'actual_masked_depth_proxy_sha':dm,'actual_opaque_pixels':count,'actual_depth_proxy_p10_50_90':[values[int((len(values)-1)*v)] for v in (.1,.5,.9)],'actual_luma_p10_50_90':row['stats'].get('luma_p10_50_90')}
+for label in labels:
+    finite=[v['actual_luma_p10_50_90'][1] for stem,v in metrics.items() if stem.startswith(label+'-') and v.get('actual_luma_p10_50_90')]
+    check(len(finite)==12 and any(.015<x<.98 for x in finite),'actual optical source response has measurable unsaturated range '+label)
 for key,value in groups.items(): check(len(value)==1,'native actual alpha/depth geometry invariant under illumination '+str(key))
 for side in sides:
     check(groups.get(('individual_original',side))==groups.get(('individual_in_hybrid_material',side)),'actual retained individual source optical alpha/depth exact under hybrid shader side '+str(side))
