@@ -41,6 +41,11 @@ var ready_probe:=SphereShape3D.new()
 
 var shot:=Shot.LAUNCH
 var hit_time:=0.0
+const SHORT_HERO_RETURN_FLAG:=&"skate_short_hero_return_review"
+const SHORT_HERO_RETURN_WINDOW_S:=.78
+const SHORT_HERO_RETURN_MIN_WINDOW_S:=.65
+var short_hero_previous_remaining_s:=0.
+var short_hero_ground_return_active:=false
 var shot_age:=0.0
 var initialized:=false
 var focal:=Vector3.ZERO
@@ -121,6 +126,7 @@ func _trackside_anchor(p:Vector3,forward:Vector3,side:Vector3,world:MountainWorl
 	return false
 
 func reset_transient() -> void:
+	short_hero_ground_return_active=false
 	reachable_legacy_return=false;reachable_choice_valid=false
 	_reset_ready_orbit()
 	skate.reset()
@@ -152,6 +158,7 @@ func water_contact(point: Vector3,speed: float,skip: bool) -> void:
 	water_cooldown=2.1
 
 func cycle() -> void:
+	short_hero_ground_return_active=false
 	_reset_ready_orbit()
 	skate.reset()
 	gopro_anchored=false
@@ -254,10 +261,23 @@ static func smooth_normal_ground_heading(previous:Vector3,goal:Vector3,weight:fl
 		return EverestScaleDirector.smooth_planar_heading(previous,goal,weight)
 	return previous.slerp(goal,weight).normalized()
 
+# The existing vertical rig is a critically damped physical spring. Estimate
+# its zero-velocity settling error from the actual current terrain-relative
+# eye, allowing a little earlier pre-ease only when a high detail pose needs
+# it. This is independent of tire type, map coordinates and impact outcome.
+func _short_hero_return_window(world:MountainWorld)->float:
+	var actual_error:=maxf(0.,global_position.y-world.height(global_position.x,global_position.z)-SkateCameraRig.HANDHELD_EYE_M)
+	var spring_rate:=7.0 if reduce_motion else 5.4
+	for seconds:float in [SHORT_HERO_RETURN_MIN_WINDOW_S,.68,.71,.74,.77,SHORT_HERO_RETURN_WINDOW_S]:
+		var remaining_error:=actual_error*(1.+spring_rate*seconds)*exp(-spring_rate*seconds)
+		if remaining_error<=.20:return seconds
+	return SHORT_HERO_RETURN_WINDOW_S
+
 func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: MountainWorld) -> void:
 	close_pair_render_active=false;close_pair_render_required=false;close_pair_render_points.clear()
 	var real_dt:=minf(delta,0.12)
 	if running:_reset_ready_orbit()
+	if short_hero_ground_return_active and (manual!=0 or not running):short_hero_ground_return_active=false;skate.reset()
 	if manual==Shot.FORMATION:
 		skate.reset()
 		shot=Shot.FORMATION
@@ -276,6 +296,8 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 		return
 	formation.stop()
 	hit_time=maxf(0.0,hit_time-real_dt)
+	if short_hero_ground_return_active and hit_time>short_hero_previous_remaining_s+.12:
+		short_hero_ground_return_active=false;skate.reset()
 	water_cooldown=maxf(0.0,water_cooldown-real_dt)
 	if hit_time<=0.0:
 		post_hit_chase=maxf(0.0,post_hit_chase-real_dt)
@@ -324,6 +346,10 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 			if SkateCameraRig.ready_enabled() and shot==Shot.LAUNCH and skate.ready_primed:
 				# Retain the same operator spring/heading/pitch across release.
 				skate.ready_primed=false
+			elif short_hero_ground_return_active and skate.active:
+				# The same actual damped operator has already been easing in
+				# during the last part of the automatic detail shot.
+				short_hero_ground_return_active=false
 			else:skate.resume(self)
 		shot=desired
 		shot_age=0.0
@@ -356,6 +382,23 @@ func update_camera(delta: float, p: Vector3,v: Vector3, running: bool, world: Mo
 		ground_eye_last["ready_target_pending"]=false
 		initialized=true
 		return
+	if running and career_scale_framing and manual==0 and shot==Shot.HERO and hit_time>0. and SkateCameraRig.handheld_enabled() and ExperimentalFeatures.runtime_requested(SHORT_HERO_RETURN_FLAG) and (short_hero_ground_return_active or hit_time<=_short_hero_return_window(world)):
+		# Keep the real original short HERO shot, hit_time countdown,
+		# water/impact timing, and early detail view. Only its final part
+		# eases through the existing physical handheld springs; never cut
+		# or snap a high spectator pose into the default running operator.
+		if not short_hero_ground_return_active:
+			skate.resume(self)
+			short_hero_ground_return_active=true
+		short_hero_previous_remaining_s=hit_time
+		ground_eye_last={}
+		skate.step(self,p,v,real_dt,world,Callable(),reduce_motion,subject_radius)
+		focal=skate.focal;near=.08
+		apply_cinematic_lens(real_dt,world,SkateCameraRig.FOCAL_MM,9.0,p,true,"SKATE_HERO_RETURN",false)
+		skate.refresh_handheld_frame(self,p)
+		initialized=true
+		return
+	if short_hero_ground_return_active:short_hero_ground_return_active=false
 	if skate.active:skate.reset()
 	# Human-eye scale is the default READY and ordinary CHASE only. Full
 	# panoramic, orbit and impact compositions retain authored freedom.
@@ -607,6 +650,7 @@ func _readable_grounded_return(world:MountainWorld,p:Vector3,heading:Vector3,foc
 	return {"position":best,"ground_rays":best_hits,"alternate":is_finite(best_cost),"reachable":reach_review and is_finite(best_cost)}
 
 func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vector3,world:MountainWorld,tire_basis:Basis=Basis.IDENTITY,tire_width:float=.25,render_elapsed:float=-1.0)->void:
+	short_hero_ground_return_active=false
 	var real_dt:=minf(dt,.12)
 	var horizontal:=Vector3(v.x,0,v.z)
 	if horizontal.length()>1.0:
@@ -691,6 +735,7 @@ func update_impact_cinematic(sequence:ImpactCinematic,dt:float,p:Vector3,v:Vecto
 	else:ensure_framed(p)
 
 func finish_impact_cinematic()->void:
+	short_hero_ground_return_active=false
 	close_pair_render_active=false;close_pair_render_required=false;close_pair_render_points.clear()
 	hit_time=0.0
 	water_shot=false

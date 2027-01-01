@@ -86,9 +86,11 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"career_stock_compact_ready","Career • compact original launch controls","Reflow original stock aim/power sliders at narrow widths. Interactive instrument takes priority if both are requested.",false,Support.ANY,["--career-stock-compact-ready"],["--no-career-stock-compact-ready"]),
 			Definition.new(&"skate_handheld_review","Skate camera • grounded handheld","Optional collision-safe crouching operator with real lag, ground-biased framing and restrained handheld motion. Comfort and saved OFF respected.",false,Support.ANY,["--skate-handheld-review"],["--no-skate-handheld-review"]),
 			Definition.new(&"skate_standoff_review","Skate camera • common operator standoff","Optional 2.35m ordinary-tire physical standoff, only with grounded handheld enabled. Same fixed eye, lens, operator lag and large-carcass safety; no tire/terrain-specific scale.",false,Support.ANY,["--skate-standoff-review"],["--no-skate-standoff-review"]),
+			Definition.new(&"skate_minimum_oversize_fit_review","Skate camera • minimum physical intermediate fit","Optional conservative enclosing-volume fit for intermediate oversized tires. Uses actual low eye, scene clearance and bounded lens envelope; original largest-tire safety unchanged. Requires close action operator; restart to change.",false,Support.ANY,["--skate-minimum-oversize-fit-review"],["--no-skate-minimum-oversize-fit-review"]),
 			Definition.new(&"skate_intimate_mount_review","Skate camera • close action operator","Optional common 1.85m physical standoff for ordinary tires, same .68m eye, 18mm optics, lag and sweeps. Oversized physical clearance unchanged. Requires common standoff; restart to change.",false,Support.ANY,["--skate-intimate-mount-review"],["--no-skate-intimate-mount-review"]),
 			Definition.new(&"skate_ready_operator_review","Skate camera • ready operator","Optional same grounded handheld operator before ordinary career launch, with actual aim heading and continuous rig handoff. Constant physical eye, original tire physics/score and manual camera controls retained. Requires handheld Skate; restart to change.",false,Support.ANY,["--skate-ready-operator-review"],["--no-skate-ready-operator-review"]),
 			Definition.new(&"skate_ready_hud_clearance_review","Skate camera • clear navigation controls","Optional projected actual tire clearance for Main Menu and Explore Map buttons. Preserves fixed physical camera, same touch/focus targets, and all launch physics. Requires READY operator; restart to change.",false,Support.ANY,["--skate-ready-hud-clearance-review"],["--no-skate-ready-hud-clearance-review"]),
+			Definition.new(&"skate_short_hero_return_review","Skate camera • short detail shot grounded return","Optional late automatic short HERO water/detail camera pre-ease using the same physical grounded operator. Original shot timer, event and physics unchanged; manual and full impact cinematic cameras unchanged.",false,Support.ANY,["--skate-short-hero-return-review"],["--no-skate-short-hero-return-review"]),
 			Definition.new(&"skate_all_impact_return_review","Skate camera • every automatic impact returns to operator","Optional same safe grounded handheld mount after subsequent automatic career impact orbits, with actual lower-view terrain rays guiding alternate safe mount. Preserves first paired cue and impact timing/physics.",false,Support.ANY,["--skate-all-impact-return-review"],["--no-skate-all-impact-return-review"]),
 			Definition.new(&"skate_airborne_frame_review","Skate camera • actual airborne framing safety","Optional physical vertical envelope clearance at fixed low eye and wide lens. Temporarily retreats only when airborne/descending ordinary tire cannot fit bounded pitch; gentle bounded edge pan, no tier normalization.",false,Support.ANY,["--skate-airborne-frame-review"],["--no-skate-airborne-frame-review"]),
 			Definition.new(&"skate_reachable_return_review","Skate camera • reachable low return","Optional real polar arc and running sphere preflight for low legacy impact return; retains actual operator azimuth while original mount obstructed. No camera height normalization or gameplay changes.",false,Support.ANY,["--skate-reachable-return-review"],["--no-skate-reachable-return-review"]),
@@ -173,8 +175,10 @@ static func _dependency(id:StringName)->StringName:
 	if id==&"irish_opengrass_original_base_turf_review":return &"irish_opengrass_actual_leaf_geometry_review"
 	if id==&"irish_opengrass_short_pasture_species_review":return &"irish_opengrass_actual_leaf_geometry_review"
 	if id==&"skate_ready_hud_clearance_review":return &"skate_ready_operator_review"
+	if id==&"skate_short_hero_return_review":return &"skate_all_impact_return_review"
 	if id==&"skate_all_impact_return_review":return &"skate_handheld_review"
 	if id==&"skate_airborne_frame_review":return &"skate_all_impact_return_review"
+	if id==&"skate_minimum_oversize_fit_review":return &"skate_intimate_mount_review"
 	if id==&"skate_intimate_mount_review":return &"skate_standoff_review"
 	if id==&"skate_reachable_return_review":return &"skate_airborne_frame_review"
 	if id==&"skate_swept_sidestep_review":return &"skate_handheld_review"
@@ -258,8 +262,10 @@ static func _dependency_reason(id:StringName)->String:
 	if id==&"irish_early_meadow_district":return "Enable Ireland starter terrain and actual OPW fields first • saved early-district choice is retained"
 	if id==&"irish_broad_meadow_landforms":return "Enable Ireland starter terrain and actual OPW fields first • saved broad meadow choice is retained"
 	if id==&"skate_ready_hud_clearance_review":return "Enable the READY Skate operator first • saved navigation clearance choice retained"
+	if id==&"skate_short_hero_return_review":return "Enable automatic grounded impact return first • saved short detail return choice retained"
 	if id==&"skate_all_impact_return_review":return "Enable grounded handheld Skate camera first • saved automatic impact return choice retained"
 	if id==&"skate_airborne_frame_review":return "Enable automatic grounded impact return first • saved airborne framing choice retained"
+	if id==&"skate_minimum_oversize_fit_review":return "Enable close action operator first • saved minimum fit choice retained"
 	if id==&"skate_intimate_mount_review":return "Enable common Skate standoff first • saved close action operator choice retained"
 	if id==&"skate_reachable_return_review":return "Enable actual airborne frame safety first • saved reachable return choice retained"
 	if id==&"irish_deterministic_tire_deformation_review":return "Enable fixed-step cinematic space first • saved visual contact ordering retained"

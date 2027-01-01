@@ -16,6 +16,7 @@ const HANDHELD_STANDOFF_DISTANCE_M:=2.35
 const HANDHELD_STANDOFF_FLAG:=&"skate_standoff_review"
 const INTIMATE_DISTANCE_M:=1.85
 const INTIMATE_FLAG:=&"skate_intimate_mount_review"
+const MINIMUM_FIT_FLAG:=&"skate_minimum_oversize_fit_review"
 const HANDHELD_OVERSIZE_RADIUS_M:=.80 # Conservative large carcass clearance class; ordinary catalog radius <= .7025m.
 const HANDHELD_OVERSIZE_FIT:=2.25
 const HANDHELD_OVERSIZE_HEADING_SPEED:=1.6
@@ -61,6 +62,9 @@ static func handheld_enabled()->bool:
 static func ordinary_range()->float:
 	if ExperimentalFeatures.runtime_requested(INTIMATE_FLAG):return INTIMATE_DISTANCE_M
 	return HANDHELD_STANDOFF_DISTANCE_M if ExperimentalFeatures.runtime_requested(HANDHELD_STANDOFF_FLAG) else HANDHELD_CLOSE_DISTANCE_M
+
+static func minimum_fit_enabled(radius:float)->bool:
+	return radius>HANDHELD_OVERSIZE_RADIUS_M and radius<=1.45 and ExperimentalFeatures.runtime_requested(MINIMUM_FIT_FLAG)
 
 static func ready_enabled()->bool:
 	return handheld_enabled() and ExperimentalFeatures.runtime_requested(READY_FLAG)
@@ -315,7 +319,7 @@ func handheld_vertical_fit_range(cam:Camera3D,terrain:Node3D,provider:Callable,p
 # physically oversized carcasses get the minimum additional viewing range
 # needed for their actual enclosing volume and bounded pitch. Normal and
 # small tires retain the exact 3.25m mount, lens and ground height.
-func handheld_fit_range(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,subject_radius:float,anticipation:Vector3)->float:
+func handheld_fit_range(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,subject_radius:float,anticipation:Vector3,speed:float=0.)->float:
 	var distance:=maxf(HANDHELD_DISTANCE_M,subject_radius*HANDHELD_OVERSIZE_FIT)
 	var half:=deg_to_rad(clampf(cam.fov,40.,90.)*.5)
 	var upper_limit:=deg_to_rad(15.)+half*.91
@@ -328,6 +332,22 @@ func handheld_fit_range(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,
 		var angular_radius:=asin(clampf((subject_radius*1.08)/maxf(.05,delta.length()),0.,.98))
 		if elev+angular_radius<=upper_limit and elev-angular_radius>=lower_limit:break
 		distance=minf(distance+subject_radius*.28,maxf(HANDHELD_DISTANCE_M,subject_radius*3.15))
+	if minimum_fit_enabled(subject_radius):
+		# Use the common physical operator position when a conservative
+		# enclosing volume and bounded pitch actually fit. The original safe
+		# giant distance is unchanged and remains the fallback if no clear
+		# smaller real mount is available. The radii are not normalized.
+		var size:=cam.get_viewport().get_visible_rect().size
+		var horizontal_half:=atan(tan(deg_to_rad(VERTICAL_FOV*.5))*size.x/maxf(1.,size.y))
+		var low:=maxf(ordinary_range(),subject_radius*2.15)
+		for j in 18:
+			var candidate_range:=minf(distance,low+float(j)*.12)
+			var candidate:=handheld_mount(cam,terrain,provider,p,forward,0.,0.,candidate_range)+anticipation
+			candidate.y=maxf(terrain_y(cam,terrain,provider,candidate,p)+HANDHELD_EYE_M,handheld_floor(cam,terrain,provider,candidate,p))
+			var window:=handheld_vertical_window(candidate,p,subject_radius)
+			if bool(window.possible) and float(window.angular_extent)<horizontal_half-deg_to_rad(6.) and handheld_clear(cam,terrain,provider,candidate,p) and visible(cam,terrain,provider,p,candidate):
+				if handheld_return_ground_readable(cam,terrain,provider,p,candidate,forward,speed,subject_radius):return candidate_range
+			if candidate_range>=distance-.001:break
 	return distance
 
 func handheld_find(cam:Camera3D,terrain:Node3D,provider:Callable,p:Vector3,heading:Vector3,old:Vector3,distance_m:float=HANDHELD_DISTANCE_M)->Dictionary:
@@ -498,6 +518,7 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 		handheld_focus=p
 		handheld_ordinary_range_m=ordinary_range()
 		handheld_range_m=maxf(HANDHELD_DISTANCE_M,subject_radius*HANDHELD_OVERSIZE_FIT) if subject_radius>HANDHELD_OVERSIZE_RADIUS_M else handheld_ordinary_range_m
+		if minimum_fit_enabled(subject_radius):handheld_range_m=handheld_fit_range(cam,terrain,provider,p,subject_radius,Vector3.ZERO)
 		if retained_return_pending and not oversized and not ready_mode:
 			var old_offset:=Vector3(position.x-p.x,0.,position.z-p.z)
 			var original_heading:=(-heading).rotated(Vector3.UP,deg_to_rad(50.))
@@ -533,7 +554,7 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 			handheld_range_m=required_range if first_step else lerpf(handheld_range_m,required_range,1.0-exp(-dt*(12.0 if required_range>handheld_range_m else 2.4)))
 			range_m=handheld_range_m
 	if oversized:
-		var fit_range:=handheld_fit_range(cam,terrain,provider,p,subject_radius,forward*advance+side*sway)
+		var fit_range:=handheld_fit_range(cam,terrain,provider,p,subject_radius,forward*advance+side*sway,flat_v.length())
 		# Retreat promptly for a real top-edge risk, ease back in gently.
 		handheld_range_m=lerpf(handheld_range_m,fit_range,1.0-exp(-dt*(6.0 if fit_range>handheld_range_m else 2.4)))
 		range_m=handheld_range_m
@@ -671,11 +692,12 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 	aim_pitch=clampf(aim_pitch,direct_pitch-vertical_half*.62,direct_pitch+vertical_half*.62)
 	aim_pitch=clampf(aim_pitch,min_pitch,max_pitch)
 	var vertical_window:Dictionary={}
-	if vertical_review:
+	var actual_vertical_guard:=vertical_review or minimum_fit_enabled(subject_radius)
+	if actual_vertical_guard:
 		vertical_window=handheld_vertical_window(position,p,subject_radius)
 		if vertical_window.possible:aim_pitch=clampf(aim_pitch,float(vertical_window.low),float(vertical_window.high))
 	handheld_pitch=clampf(lerpf(handheld_pitch,aim_pitch,1.0-exp(-dt*(6.8 if comfort else 5.0))),min_pitch,max_pitch)
-	if vertical_review and bool(vertical_window.get("possible",false)):
+	if actual_vertical_guard and bool(vertical_window.get("possible",false)):
 		# An extra bounded edge correction is used only if the real tire
 		# leaves its padded optical envelope; otherwise original lag stays.
 		var safe_pitch:=clampf(handheld_pitch,float(vertical_window.low),float(vertical_window.high))
@@ -695,6 +717,7 @@ func step_handheld(cam:Camera3D,p:Vector3,v:Vector3,dt0:float,terrain:Node3D,pro
 	if ExperimentalFeatures.runtime_requested(REACHABLE_RETURN_FLAG):
 		last["retained_return_active"]=retained_return_active
 		last["retained_return_turn_deg"]=retained_return_turn_deg
+	if minimum_fit_enabled(subject_radius):last["minimum_clear_fit_m"]=range_m
 	if vertical_review:
 		last["airborne_vertical_window"]=vertical_window.duplicate()
 		last["airborne_fit_range_m"]=range_m
