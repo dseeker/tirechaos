@@ -110,7 +110,9 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_meadow_pool_riffle","Ireland • natural brook pools and riffles","Optional varying asymmetric channel widths and shallow inside-bank shelves from actual authored stream bend and grade. Requires natural banks; restart to change.",false,Support.ANY,["--irish-meadow-pool-riffle"],["--no-irish-meadow-pool-riffle"]),
 			Definition.new(&"irish_opw_field_relief","Ireland • real Irish field elevation","Optional 1:1 horizontal OPW bare-earth LiDAR field composite in the central grass landscape, with exact protected opening and water; requires rolling meadows. Restart to change.",false,Support.ANY,["--irish-opw-field-relief"],["--no-irish-opw-field-relief"],[],["res://assets/elevation/irish_opw_fields/suir_a.tres","res://assets/elevation/irish_opw_fields/suir_b.tres","res://assets/elevation/irish_opw_fields/suir_c.tres","res://assets/elevation/irish_opw_fields/west_e.tres","res://assets/elevation/irish_opw_fields/donegal_f.tres"]),
 			Definition.new(&"irish_near_meadow_landforms","Ireland • near source meadow shoulders","Optional actual native-source-derived asymmetric first-view hills, meadow folds and central rolling saddle. Exact launch crown, water; requires source OPW and starter terrain. Restart to change.",false,Support.ANY,["--irish-near-meadow-landforms"],["--no-irish-near-meadow-landforms"]),
+			Definition.new(&"irish_early_meadow_district","Ireland • real-source early meadow district","Optional distinct actual OPW 2m crest, hollow and pasture shapes that replace local repetitive relief. Existing launch crown, x160 seam and water unchanged. Requires starter and OPW relief; restart to change.",false,Support.ANY,["--irish-early-meadow-district"],["--no-irish-early-meadow-district"],[],["res://assets/elevation/irish_opw_fields/suir_a.tres","res://assets/elevation/irish_opw_fields/suir_b.tres","res://assets/elevation/irish_opw_fields/west_e.tres","res://assets/elevation/irish_opw_fields/donegal_f.tres"]),
 			Definition.new(&"irish_broad_meadow_landforms","Ireland • broad real-source rolling landscape","Optional coherent Dingle source crests and field hollows with exact protected opening collision tiles and water. Existing OPW detail remains; requires Irish starter and real field relief. Restart to change.",false,Support.ANY,["--irish-broad-meadow-landforms"],["--no-irish-broad-meadow-landforms"],[],["res://assets/elevation/irish_dingle_apron/dingle_apron.tres"]),
+			Definition.new(&"irish_broad_meadow_saddles","Ireland • gentle broad pasture saddles","Optional geographically bounded actual Dingle source crests and broad natural saddles with moderated first-field grade. Preserves native OPW relief, launch, water and saved choices. Requires broad meadow; restart to change.",false,Support.ANY,["--irish-broad-meadow-saddles"],["--no-irish-broad-meadow-saddles"],[],["res://assets/elevation/irish_dingle_apron/dingle_apron.tres"]),
 			Definition.new(&"irish_glacial_meadow_relief","Ireland • rolling glacial-style meadow knolls","Optional three varied native-source-derived knolls and saddles in independent playable dry fields. Shared physical/rendered terrain; requires real OPW fields. Restart to change.",false,Support.ANY,["--irish-glacial-meadow-relief"],["--no-irish-glacial-meadow-relief"]),
 			Definition.new(&"irish_far_geomorphology","Ireland • distinct far and flank landscapes","Optional real-source-derived nonperiodic terrain relief and natural authored ridge/hollow regions beyond the starter and hydrography. Requires rolling meadow landscape; restart to change.",false,Support.ANY,["--irish-far-geomorphology"],["--no-irish-far-geomorphology"]),
 			Definition.new(&"irish_dingle_skyline","Ireland • real Dingle horizon","Optional complete 30m source-derived visual skyline. Exact playable boundary and collision; requires rolling meadows. Restart to change.",false,Support.ANY,["--irish-dingle-skyline"],["--no-irish-dingle-skyline"],[],["res://assets/elevation/irish_dingle_apron/dingle_apron.tres"]),
@@ -147,6 +149,7 @@ static func validate(values:Dictionary)->Dictionary:
 	return result
 
 static func _dependency(id:StringName)->StringName:
+	if id==&"irish_broad_meadow_saddles":return &"irish_broad_meadow_landforms"
 	if id==&"irish_opengrass_actual_leaf_geometry_review":return &"irish_opengrass_rich_near_canopy_review"
 	if id==&"irish_opengrass_short_pasture_species_review":return &"irish_opengrass_actual_leaf_geometry_review"
 	if id==&"skate_ready_hud_clearance_review":return &"skate_ready_operator_review"
@@ -193,6 +196,7 @@ static func _dependencies(id:StringName)->Array[StringName]:
 	if id==&"irish_dingle_layered_uplands":return [&"irish_dingle_skyline"]
 	if id==&"irish_dingle_layered_macro_review":return [&"irish_dingle_layered_uplands",&"irish_opening_habitat_review"]
 	if id==&"irish_near_meadow_landforms":return [&"irish_starter_terrain_review",&"irish_opw_field_relief"]
+	if id==&"irish_early_meadow_district":return [&"irish_starter_terrain_review",&"irish_opw_field_relief"]
 	if id==&"irish_broad_meadow_landforms":return [&"irish_starter_terrain_review",&"irish_opw_field_relief"]
 	if id==&"irish_meadow_bank_surface_review":return [&"irish_meadow_wetbed_review",&"irish_meadow_natural_banks"]
 	if id==&"irish_meadow_bank_eligibility_review":return [&"irish_meadow_bank_surface_review"]
@@ -206,11 +210,13 @@ static func _dependencies(id:StringName)->Array[StringName]:
 	return [dep]
 
 static func _dependency_reason(id:StringName)->String:
+	if id==&"irish_broad_meadow_saddles":return "Enable Ireland broad meadow source first • saved saddle choice retained"
 	if id==&"irish_dingle_layered_uplands":return "Enable Ireland real Dingle skyline first • saved layered uplands choice is retained"
 	if id==&"irish_dingle_layered_macro_review":return "Enable real layered Dingle uplands and Ireland whole-map meadow habitat first • saved exterior colour choice retained"
 	if id==&"irish_opengrass_actual_leaf_geometry_review":return "Enable Ireland rich near botanical leaf geometry first • saved actual leaf choice is retained"
 	if id==&"irish_opengrass_short_pasture_species_review":return "Enable Ireland actual original botanical source leaves first • saved mixed short pasture choice retained"
 	if id==&"irish_near_meadow_landforms":return "Enable Ireland starter terrain and actual OPW fields first • saved near-meadow choice is retained"
+	if id==&"irish_early_meadow_district":return "Enable Ireland starter terrain and actual OPW fields first • saved early-district choice is retained"
 	if id==&"irish_broad_meadow_landforms":return "Enable Ireland starter terrain and actual OPW fields first • saved broad meadow choice is retained"
 	if id==&"skate_ready_hud_clearance_review":return "Enable the READY Skate operator first • saved navigation clearance choice retained"
 	if id==&"skate_all_impact_return_review":return "Enable grounded handheld Skate camera first • saved automatic impact return choice retained"
@@ -266,6 +272,7 @@ static func _active_with_dependencies(id:StringName,depth:int=0)->bool:
 	if depth>=8 or not bool(_active.get(id,false)):return false
 	for dep in _dependencies(id):
 		if not _active_with_dependencies(dep,depth+1):return false
+	if id==&"irish_near_meadow_landforms" and _active_with_dependencies(&"irish_early_meadow_district",depth+1) and unavailable_reason(&"irish_early_meadow_district").is_empty():return false
 	if id==&"irish_field_material_review":
 		return _active_with_dependencies(&"irish_mapped_field_pattern_review",depth+1) or _active_with_dependencies(&"irish_field_patchwork_review",depth+1)
 	return true
@@ -360,6 +367,7 @@ static func _effective_requested_from(id:StringName,args:PackedStringArray,prefe
 	if depth>=8 or not _requested_from(id,args,preferences,values):return false
 	for dep in _dependencies(id):
 		if not _effective_requested_from(dep,args,preferences,values,depth+1):return false
+	if id==&"irish_near_meadow_landforms" and _effective_requested_from(&"irish_early_meadow_district",args,preferences,values,depth+1) and unavailable_reason(&"irish_early_meadow_district").is_empty():return false
 	if id==&"irish_field_material_review":
 		return _effective_requested_from(&"irish_mapped_field_pattern_review",args,preferences,values,depth+1) or _effective_requested_from(&"irish_field_patchwork_review",args,preferences,values,depth+1)
 	return true
@@ -389,11 +397,13 @@ static func status(id:StringName,saved:Dictionary)->Dictionary:
 		if not _effective_requested_from(dep,args,true,saved):dependency_blocked=true;break
 	if id==&"irish_field_material_review" and not (_effective_requested_from(&"irish_mapped_field_pattern_review",args,true,saved) or _effective_requested_from(&"irish_field_patchwork_review",args,true,saved)):
 		dependency_blocked=true
-	var next_effective:bool=next_requested and not dependency_blocked
+	var conflict_blocked:bool=id==&"irish_near_meadow_landforms" and _effective_requested_from(&"irish_early_meadow_district",args,true,saved) and unavailable_reason(&"irish_early_meadow_district").is_empty()
+	var next_effective:bool=next_requested and not dependency_blocked and not conflict_blocked
 	var locked:bool=override is bool or _qa_baseline(args)
 	var base_available:=reason.is_empty()
 	if dependency_blocked and base_available:reason=_dependency_reason(id)
-	return {"id":String(id),"available":reason.is_empty(),"reason":reason,"default_on":spec.default_on,"persistent":persistent,"saved":stored,"session_requested":active,"runtime_effective":effective,"next_effective":next_effective,"dependency_blocked":dependency_blocked,"cli_locked":locked,"pending_restart":base_available and not locked and (stored!=active or effective!=next_effective),"apply":"next application startup"}
+	if conflict_blocked and base_available:reason="Early real-source district takes precedence • saved near-meadow choice is retained"
+	return {"id":String(id),"available":reason.is_empty(),"reason":reason,"default_on":spec.default_on,"persistent":persistent,"saved":stored,"session_requested":active,"runtime_effective":effective,"next_effective":next_effective,"dependency_blocked":dependency_blocked,"conflict_blocked":conflict_blocked,"cli_locked":locked,"pending_restart":base_available and not locked and (stored!=active or effective!=next_effective),"apply":"next application startup"}
 
 static func snapshot(saved:Dictionary)->Dictionary:
 	var result:Dictionary={}

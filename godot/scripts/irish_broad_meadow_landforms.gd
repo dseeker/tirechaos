@@ -27,8 +27,11 @@ var source:=DINGLE.new()
 var filtered:=PackedFloat32Array()
 var recipes:Array[Dictionary]=[]
 var field:=PackedFloat32Array()
+var coverage_field:=PackedFloat32Array()
 var dims:=Vector2i.ZERO
 var build_ms:=0.
+static func saddles_allowed()->bool:
+	return ExperimentalFeatures.runtime_requested(&"irish_broad_meadow_saddles") and ExperimentalFeatures.unavailable_reason(&"irish_broad_meadow_saddles").is_empty()
 static func allowed()->bool:
 	return ExperimentalFeatures.runtime_requested(&"irish_broad_meadow_landforms") and ExperimentalFeatures.unavailable_reason(&"irish_broad_meadow_landforms").is_empty()
 static func guard(x:float,z:float,lower:bool,tributary:bool)->float:
@@ -101,7 +104,20 @@ func shape(q:Vector2)->float:
 	var sum:=0.
 	for s in recipes:sum+=_sector_value(q,s)
 	return clampf(sum,-LIMIT,LIMIT)
-func prepare()->bool:
+func _coverage(q:Vector2)->float:
+	var uncovered:=1.
+	for s:Dictionary in recipes:
+		var radii:Vector2=s.radii
+		var offset:=q-Vector2(s.world)
+		if absf(offset.x)>maxf(radii.x,radii.y) or absf(offset.y)>maxf(radii.x,radii.y):continue
+		var local:=offset.rotated(-deg_to_rad(float(s.angle_deg)))
+		var r:float=(local/radii).length()
+		if r>=1.:continue
+		var raw_uv:=Vector2(s.source_uv)+Vector2(local.y/metres_z(),local.x/metres_x())
+		if not is_finite(_filtered_at(raw_uv)):continue
+		uncovered*=smoothstep(.26,1.,r)
+	return 1.-uncovered
+func prepare(include_saddles:bool=false)->bool:
 	var started:=Time.get_ticks_usec()
 	if not source.configure():return false
 	_filter_source();recipes.clear()
@@ -113,6 +129,11 @@ func prepare()->bool:
 	field.resize(dims.x*dims.y)
 	for iz in dims.y:
 		for ix in dims.x:field[iz*dims.x+ix]=shape(MINIMUM+Vector2(ix,iz)*STEP)
+	coverage_field.clear()
+	if include_saddles:
+		coverage_field.resize(dims.x*dims.y)
+		for iz in dims.y:
+			for ix in dims.x:coverage_field[iz*dims.x+ix]=_coverage(MINIMUM+Vector2(ix,iz)*STEP)
 	build_ms=float(Time.get_ticks_usec()-started)*.001
 	return true
 func correction(x:float,z:float,lower:bool,tributary:bool)->float:
@@ -122,6 +143,22 @@ func correction(x:float,z:float,lower:bool,tributary:bool)->float:
 	var q:=((Vector2(x,z)-MINIMUM)/STEP).clamp(Vector2.ZERO,Vector2(dims-Vector2i.ONE))
 	var a:=Vector2i(q.floor());var b:=Vector2i(mini(dims.x-1,a.x+1),mini(dims.y-1,a.y+1))
 	return m*lerpf(lerpf(field[a.y*dims.x+a.x],field[a.y*dims.x+b.x],q.x-float(a.x)),lerpf(field[b.y*dims.x+a.x],field[b.y*dims.x+b.x],q.x-float(a.x)),q.y-float(a.y))
+func correction_saddles(x:float,z:float,lower:bool,tributary:bool,remaining_periodic:float)->float:
+	var original:=correction(x,z,lower,tributary)
+	if x<=160. or x>=420. or coverage_field.is_empty():return original
+	var m:=guard(x,z,lower,tributary)
+	if m<=0.:return original
+	var q:=((Vector2(x,z)-MINIMUM)/STEP).clamp(Vector2.ZERO,Vector2(dims-Vector2i.ONE))
+	var a:=Vector2i(q.floor());var b:=Vector2i(mini(dims.x-1,a.x+1),mini(dims.y-1,a.y+1))
+	var w:=lerpf(lerpf(coverage_field[a.y*dims.x+a.x],coverage_field[a.y*dims.x+b.x],q.x-float(a.x)),lerpf(coverage_field[b.y*dims.x+a.x],coverage_field[b.y*dims.x+b.x],q.x-float(a.x)),q.y-float(a.y))
+	var envelope:=1.-smoothstep(340.,420.,x)
+	# Geographic vertical adaptation in the first two broad source sectors:
+	# retain true 1:1 horizontal Dingle crest/hollow, soften the positive
+	# residual and partially remove preexisting periodic relief only where
+	# native source coverage is available. Natural lowlands and water exact.
+	# No source fitting to any tire path, target or observation.
+	var gain:=.48 if original>=0. else .70
+	return original+envelope*(original*(gain-1.)-remaining_periodic*w*m)
 func diagnostics()->Dictionary:
 	var rows:Array=[]
 	for s in recipes:
