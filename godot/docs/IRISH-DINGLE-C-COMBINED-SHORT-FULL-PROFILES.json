@@ -1,0 +1,284 @@
+{
+  "stock": {
+    "source": "7f6267a506375cb0913381378b28907b734aacef",
+    "tree": "4151ca7b0fe94c61a3d1e338cc378a3377a59de9",
+    "registry_count": 135,
+    "flags": [
+      "--v04-world-preview",
+      "--irish-actual-dingle-c-review",
+      "--irish-actual-dingle-targets-review",
+      "--no-irish-actual-dingle-c-authored-ponds",
+      "--irish-yielding-props-review",
+      "--irish-starter-source-props",
+      "--irish-starter-flat-cartons",
+      "--irish-starter-playfield",
+      "--first-career-impact-feedback",
+      "--impact-fixed-space-gate-review",
+      "--irish-fixed-camera-presentation-review",
+      "--irish-carton-solver-queue-review",
+      "--irish-deterministic-tire-deformation-review",
+      "--skate-handheld-review",
+      "--skate-ready-operator-review",
+      "--no-impact-physics-clock-review",
+      "--irish-actual-dingle-c-launch-crest",
+      "--irish-actual-dingle-tire-damping-review",
+      "--irish-dingle-c-fixed-camera-review",
+      "--skate-standoff-review",
+      "--skate-intimate-mount-review",
+      "--career-launch-instrument",
+      "--skate-all-impact-return-review",
+      "--skate-airborne-frame-review",
+      "--skate-reachable-return-review",
+      "--skate-swept-sidestep-review",
+      "--first-career-close-pair-review",
+      "--skate-short-hero-return-review",
+      "--irish-actual-dingle-c-habitat-review",
+      "--irish-actual-dingle-c-low-flora-review",
+      "--irish-actual-dingle-c-living-fauna-review",
+      "--irish-actual-dingle-c-material-review"
+    ],
+    "headings": [
+      0,
+      -25
+    ],
+    "actual_ordinary_gameplay": true,
+    "editorial_accepted": false,
+    "public_release": false,
+    "short_native": {
+      "rig_ticks": 600,
+      "require_second": {
+        "0": true,
+        "-25": false
+      },
+      "resolution": [
+        1280,
+        720
+      ],
+      "render_scale": 1.0,
+      "taa": true,
+      "msaa": 1,
+      "expected_material_shader": "res://shaders/irish_dingle_c_surface_material.gdshader",
+      "expected_atlas_sha": "706ddcd1133960c72b49e5054de80841d1eae8df474be742a4e20332fa36cb18"
+    },
+    "full_headless": {
+      "rig_ticks": 1200,
+      "allow_earned_terminal": false,
+      "fps": [
+        30,
+        120
+      ],
+      "min_credited_targets": {
+        "0": 2,
+        "-25": 1
+      },
+      "direct_source_events": [
+        "career_moving_prop_impact",
+        "career_light_carton_impact"
+      ]
+    },
+    "arm": "stock",
+    "optional_keys": [
+      "irish_actual_dingle_c_visual_normals",
+      "irish_actual_dingle_c_wide_vista",
+      "irish_actual_dingle_c_apron_art_review",
+      "irish_actual_dingle_c_daylight_review",
+      "irish_actual_dingle_c_photo_sward_review",
+      "irish_dingle_c_impact_dust_gust_review"
+    ],
+    "optional_expected": false
+  },
+  "positive": {
+    "source": "7f6267a506375cb0913381378b28907b734aacef",
+    "tree": "4151ca7b0fe94c61a3d1e338cc378a3377a59de9",
+    "registry_count": 135,
+    "flags": [
+      "--v04-world-preview",
+      "--irish-actual-dingle-c-review",
+      "--irish-actual-dingle-targets-review",
+      "--no-irish-actual-dingle-c-authored-ponds",
+      "--irish-yielding-props-review",
+      "--irish-starter-source-props",
+      "--irish-starter-flat-cartons",
+      "--irish-starter-playfield",
+      "--first-career-impact-feedback",
+      "--impact-fixed-space-gate-review",
+      "--irish-fixed-camera-presentation-review",
+      "--irish-carton-solver-queue-review",
+      "--irish-deterministic-tire-deformation-review",
+      "--skate-handheld-review",
+      "--skate-ready-operator-review",
+      "--no-impact-physics-clock-review",
+      "--irish-actual-dingle-c-launch-crest",
+      "--irish-actual-dingle-tire-damping-review",
+      "--irish-dingle-c-fixed-camera-review",
+      "--skate-standoff-review",
+      "--skate-intimate-mount-review",
+      "--career-launch-instrument",
+      "--skate-all-impact-return-review",
+      "--skate-airborne-frame-review",
+      "--skate-reachable-return-review",
+      "--skate-swept-sidestep-review",
+      "--first-career-close-pair-review",
+      "--skate-short-hero-return-review",
+      "--irish-actual-dingle-c-habitat-review",
+      "--irish-actual-dingle-c-low-flora-review",
+      "--irish-actual-dingle-c-living-fauna-review",
+      "--irish-actual-dingle-c-material-review",
+      "--irish-actual-dingle-c-visual-normals",
+      "--irish-actual-dingle-c-wide-vista",
+      "--irish-actual-dingle-c-apron-art-review",
+      "--irish-actual-dingle-c-daylight-review",
+      "--irish-actual-dingle-c-photo-sward-review",
+      "--irish-dingle-c-impact-dust-gust-review"
+    ],
+    "headings": [
+      0,
+      -25
+    ],
+    "actual_ordinary_gameplay": true,
+    "editorial_accepted": false,
+    "public_release": false,
+    "short_native": {
+      "rig_ticks": 600,
+      "require_second": {
+        "0": true,
+        "-25": false
+      },
+      "resolution": [
+        1280,
+        720
+      ],
+      "render_scale": 1.0,
+      "taa": true,
+      "msaa": 1,
+      "expected_material_shader": "res://shaders/irish_dingle_c_surface_material.gdshader",
+      "expected_atlas_sha": "706ddcd1133960c72b49e5054de80841d1eae8df474be742a4e20332fa36cb18"
+    },
+    "full_headless": {
+      "rig_ticks": 1200,
+      "allow_earned_terminal": false,
+      "fps": [
+        30,
+        120
+      ],
+      "min_credited_targets": {
+        "0": 2,
+        "-25": 1
+      },
+      "direct_source_events": [
+        "career_moving_prop_impact",
+        "career_light_carton_impact"
+      ]
+    },
+    "arm": "positive",
+    "optional_keys": [
+      "irish_actual_dingle_c_visual_normals",
+      "irish_actual_dingle_c_wide_vista",
+      "irish_actual_dingle_c_apron_art_review",
+      "irish_actual_dingle_c_daylight_review",
+      "irish_actual_dingle_c_photo_sward_review",
+      "irish_dingle_c_impact_dust_gust_review"
+    ],
+    "optional_expected": true
+  },
+  "negative": {
+    "source": "7f6267a506375cb0913381378b28907b734aacef",
+    "tree": "4151ca7b0fe94c61a3d1e338cc378a3377a59de9",
+    "registry_count": 135,
+    "flags": [
+      "--v04-world-preview",
+      "--irish-actual-dingle-c-review",
+      "--irish-actual-dingle-targets-review",
+      "--no-irish-actual-dingle-c-authored-ponds",
+      "--irish-yielding-props-review",
+      "--irish-starter-source-props",
+      "--irish-starter-flat-cartons",
+      "--irish-starter-playfield",
+      "--first-career-impact-feedback",
+      "--impact-fixed-space-gate-review",
+      "--irish-fixed-camera-presentation-review",
+      "--irish-carton-solver-queue-review",
+      "--irish-deterministic-tire-deformation-review",
+      "--skate-handheld-review",
+      "--skate-ready-operator-review",
+      "--no-impact-physics-clock-review",
+      "--irish-actual-dingle-c-launch-crest",
+      "--irish-actual-dingle-tire-damping-review",
+      "--irish-dingle-c-fixed-camera-review",
+      "--skate-standoff-review",
+      "--skate-intimate-mount-review",
+      "--career-launch-instrument",
+      "--skate-all-impact-return-review",
+      "--skate-airborne-frame-review",
+      "--skate-reachable-return-review",
+      "--skate-swept-sidestep-review",
+      "--first-career-close-pair-review",
+      "--skate-short-hero-return-review",
+      "--irish-actual-dingle-c-habitat-review",
+      "--irish-actual-dingle-c-low-flora-review",
+      "--irish-actual-dingle-c-living-fauna-review",
+      "--irish-actual-dingle-c-material-review",
+      "--irish-actual-dingle-c-visual-normals",
+      "--irish-actual-dingle-c-wide-vista",
+      "--irish-actual-dingle-c-apron-art-review",
+      "--irish-actual-dingle-c-daylight-review",
+      "--irish-actual-dingle-c-photo-sward-review",
+      "--irish-dingle-c-impact-dust-gust-review",
+      "--no-irish-actual-dingle-c-visual-normals",
+      "--no-irish-actual-dingle-c-wide-vista",
+      "--no-irish-actual-dingle-c-apron-art-review",
+      "--no-irish-actual-dingle-c-daylight-review",
+      "--no-irish-actual-dingle-c-photo-sward-review",
+      "--no-irish-dingle-c-impact-dust-gust-review"
+    ],
+    "headings": [
+      0,
+      -25
+    ],
+    "actual_ordinary_gameplay": true,
+    "editorial_accepted": false,
+    "public_release": false,
+    "short_native": {
+      "rig_ticks": 600,
+      "require_second": {
+        "0": true,
+        "-25": false
+      },
+      "resolution": [
+        1280,
+        720
+      ],
+      "render_scale": 1.0,
+      "taa": true,
+      "msaa": 1,
+      "expected_material_shader": "res://shaders/irish_dingle_c_surface_material.gdshader",
+      "expected_atlas_sha": "706ddcd1133960c72b49e5054de80841d1eae8df474be742a4e20332fa36cb18"
+    },
+    "full_headless": {
+      "rig_ticks": 1200,
+      "allow_earned_terminal": false,
+      "fps": [
+        30,
+        120
+      ],
+      "min_credited_targets": {
+        "0": 2,
+        "-25": 1
+      },
+      "direct_source_events": [
+        "career_moving_prop_impact",
+        "career_light_carton_impact"
+      ]
+    },
+    "arm": "negative",
+    "optional_keys": [
+      "irish_actual_dingle_c_visual_normals",
+      "irish_actual_dingle_c_wide_vista",
+      "irish_actual_dingle_c_apron_art_review",
+      "irish_actual_dingle_c_daylight_review",
+      "irish_actual_dingle_c_photo_sward_review",
+      "irish_dingle_c_impact_dust_gust_review"
+    ],
+    "optional_expected": false
+  }
+}
