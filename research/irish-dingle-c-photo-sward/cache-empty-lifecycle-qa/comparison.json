@@ -1,0 +1,305 @@
+{
+  "stock": {
+    "same": true,
+    "cache_sha256": "06fc0c884668e2942ca17002f13f472f93ef44237c30d8892a113dd295167188",
+    "empty_sha256": "06fc0c884668e2942ca17002f13f472f93ef44237c30d8892a113dd295167188",
+    "only_actual_timing_counter_differences": [
+      {
+        "arm": "cached",
+        "path": [
+          "receipt",
+          "initial_low",
+          "source_only_setup_wall_usec"
+        ],
+        "value": 157818
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "initial_low",
+          "source_only_setup_wall_usec"
+        ],
+        "value": 130316
+      }
+    ],
+    "cached_checks": 6,
+    "empty_checks": 6
+  },
+  "positive": {
+    "same": true,
+    "cache_sha256": "a59acc7fae432906da3985028eb8f9b371bfa1419e6bee99bae95274db2fcc75",
+    "empty_sha256": "a59acc7fae432906da3985028eb8f9b371bfa1419e6bee99bae95274db2fcc75",
+    "only_actual_timing_counter_differences": [
+      {
+        "arm": "cached",
+        "path": [
+          "receipt",
+          "actual_source",
+          "actual_source_native_cell_cache_hits"
+        ],
+        "value": 235992
+      },
+      {
+        "arm": "cached",
+        "path": [
+          "receipt",
+          "actual_source",
+          "actual_source_native_cell_reads"
+        ],
+        "value": 9408
+      },
+      {
+        "arm": "cached",
+        "path": [
+          "receipt",
+          "initial_low",
+          "photo_sward",
+          "actual_source_native_cell_cache_hits"
+        ],
+        "value": 110715
+      },
+      {
+        "arm": "cached",
+        "path": [
+          "receipt",
+          "initial_low",
+          "photo_sward",
+          "actual_source_native_cell_reads"
+        ],
+        "value": 3854
+      },
+      {
+        "arm": "cached",
+        "path": [
+          "receipt",
+          "initial_low",
+          "source_only_setup_wall_usec"
+        ],
+        "value": 743250
+      },
+      {
+        "arm": "cached",
+        "path": [
+          "receipt",
+          "source_only_max_sync_wall_usec"
+        ],
+        "value": 85759
+      },
+      {
+        "arm": "cached",
+        "path": [
+          "receipt",
+          "source_only_sync_total_wall_usec"
+        ],
+        "value": 648674
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "actual_source",
+          "actual_empty_cache_evictions"
+        ],
+        "value": 0
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "actual_source",
+          "actual_empty_cache_hits"
+        ],
+        "value": 134
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "actual_source",
+          "actual_empty_cache_peak"
+        ],
+        "value": 51
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "actual_source",
+          "actual_empty_plan_probes"
+        ],
+        "value": 51
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "actual_source",
+          "actual_known_empty_count"
+        ],
+        "value": 51
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "actual_source",
+          "actual_source_native_cell_cache_hits"
+        ],
+        "value": 228984
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "actual_source",
+          "actual_source_native_cell_reads"
+        ],
+        "value": 7840
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "actual_source",
+          "fixed_empty_tile_cache_cap"
+        ],
+        "value": 4096
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "initial_low",
+          "photo_sward",
+          "actual_empty_cache_evictions"
+        ],
+        "value": 0
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "initial_low",
+          "photo_sward",
+          "actual_empty_cache_hits"
+        ],
+        "value": 0
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "initial_low",
+          "photo_sward",
+          "actual_empty_cache_peak"
+        ],
+        "value": 0
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "initial_low",
+          "photo_sward",
+          "actual_empty_plan_probes"
+        ],
+        "value": 0
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "initial_low",
+          "photo_sward",
+          "actual_known_empty_count"
+        ],
+        "value": 0
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "initial_low",
+          "photo_sward",
+          "actual_source_native_cell_cache_hits"
+        ],
+        "value": 110715
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "initial_low",
+          "photo_sward",
+          "actual_source_native_cell_reads"
+        ],
+        "value": 3854
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "initial_low",
+          "photo_sward",
+          "fixed_empty_tile_cache_cap"
+        ],
+        "value": 4096
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "initial_low",
+          "source_only_setup_wall_usec"
+        ],
+        "value": 707813
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "source_only_max_sync_wall_usec"
+        ],
+        "value": 70343
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "source_only_sync_total_wall_usec"
+        ],
+        "value": 473704
+      }
+    ],
+    "cached_checks": 49,
+    "empty_checks": 49
+  },
+  "explicit-negative": {
+    "same": true,
+    "cache_sha256": "06fc0c884668e2942ca17002f13f472f93ef44237c30d8892a113dd295167188",
+    "empty_sha256": "06fc0c884668e2942ca17002f13f472f93ef44237c30d8892a113dd295167188",
+    "only_actual_timing_counter_differences": [
+      {
+        "arm": "cached",
+        "path": [
+          "receipt",
+          "initial_low",
+          "source_only_setup_wall_usec"
+        ],
+        "value": 117198
+      },
+      {
+        "arm": "empty",
+        "path": [
+          "receipt",
+          "initial_low",
+          "source_only_setup_wall_usec"
+        ],
+        "value": 116639
+      }
+    ],
+    "cached_checks": 6,
+    "empty_checks": 6
+  }
+}

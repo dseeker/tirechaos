@@ -1,0 +1,41 @@
+{
+  "source": "e1a89be5ddda57799d9e1088b093aa396bfc5b6c",
+  "scope": "Actual explicit lossless source photo/normal mip import9/9 and actual source geo/model42/42, 896 roots. Exact all base alpha bytes, exact fully opaque source RGB111692 pixels and normal RGB; color10 mips, normal9; source alpha coverage ratios1–4 .9991/.9958/.9990/1.0763; coarse levels5/6 1.2908/1.5768, real native visual/editorial pending. No gameplay/tire/native raster/GPU claims.",
+  "logs": {
+    "source-overlay.json": {
+      "sha256": "274c71eb9dbe3859de410728a221a38863de0ee9d65a20454d6260091ce56b50",
+      "bytes": 771,
+      "git_blob": "cd111dc5107089a8100eeacbf0bb69bef509225d"
+    },
+    "import.log": {
+      "sha256": "8424db1deedac66282cd4f295fd30d721d0782aedd6ff359fad0e8724ffa37d0",
+      "bytes": 2125,
+      "git_blob": "7f6f76e54601e0b2428b2b6b42248f5f35b720f0"
+    },
+    "texture-parser.log": {
+      "sha256": "b869eb13ba027841af39c37bee0267042beb30fec6fe9e0bd5b86a48383cb573",
+      "bytes": 71,
+      "git_blob": "2519d965f728cefead7132a546cfd520684e0e6e"
+    },
+    "texture.log": {
+      "sha256": "8e0b14add549f4d783f07fcab964b81d3c3f8079349e40d52415623a23cb4e01",
+      "bytes": 1226,
+      "git_blob": "884b948a42f73c417fd787110bb88e3984a313a0"
+    },
+    "texture.exit": {
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2,
+      "git_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56"
+    },
+    "photo-source-model.log": {
+      "sha256": "b89920be2a5402b8b13b6f709e8f47d00e41eb457f6567bf409c173371dbdf4a",
+      "bytes": 3214,
+      "git_blob": "27b9fddd50970be72a99f2f62e5157acc45d7785"
+    },
+    "photo-source-model.exit": {
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2,
+      "git_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56"
+    }
+  }
+}

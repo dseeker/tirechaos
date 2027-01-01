@@ -423,7 +423,12 @@ func _build_actual_dingle_c_habitat()->void:
 	# C polygon owner; no legacy Irish scenery or physical actors added.
 	if not IrishDingleCLowHabitat.allowed(dingle_c_surface_habitat):return
 	var low:=IrishDingleCLowHabitat.new();low.name="ActualDingleCLowHabitat";add_child(low)
-	if not low.configure(self,dingle_c_surface_habitat):
+	# Only the optional photo source preloads the authoritative selected
+	# real career launch geography; stock/negative low flora starts unchanged.
+	var initial_center:=Vector2(-12.,0.)
+	if ExperimentalFeatures.runtime_requested(IrishDingleCPhotoSward.ID) and IrishDingleTargetLayout.crest_active(self):
+		initial_center=IrishDingleLaunchCrest.origin(true,initial_center)
+	if not low.configure(self,dingle_c_surface_habitat,initial_center):
 		remove_child(low);low.queue_free();return
 	# Explicitly bind the genuine audited solver-manifold observer. The
 	# low source mesh is a standalone art dependency; production must

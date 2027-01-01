@@ -1,0 +1,20 @@
+[
+  {
+    "path": "godot/assets/elevation/irish_dingle_c_photo_sward/foliage008-original-uv-rgba.png.import",
+    "git": "6c78ddeda96113379235570056a9c2a9c92e3533",
+    "sha256": "6c5cf7dd3cf48f62fc817a8a9e1137684be759e1147de22d65b2e69acd8b61ab",
+    "bytes": 1131
+  },
+  {
+    "path": "godot/assets/elevation/irish_dingle_c_photo_sward/foliage008-original-uv-normal-512.png.import",
+    "git": "ba004af4b0bfd3dceb0f23f7cf799750b3e36aa0",
+    "sha256": "ee4763dd697112825acd868ddfd0f4027d4dbef9a47f93409aa7cc7b3f6646d8",
+    "bytes": 1151
+  },
+  {
+    "path": "godot/tests/irish_dingle_c_photo_texture_qa.gd",
+    "git": "48e4cdaae7ac558671aff7f8ec177c756122d5d2",
+    "sha256": "4d767dbb82a71933238ee0e9962fb0d556afc5f459618e2e137ea45fa8e21b46",
+    "bytes": 4774
+  }
+]

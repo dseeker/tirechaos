@@ -30,11 +30,12 @@ var source_failure:=""
 var habitat:=FastNoiseLite.new()
 var tread_step:=Callable()
 var tread_snapshot:=Callable()
+var photo_sward:IrishDingleCPhotoSward
 
 static func allowed(a:IrishDingleCSurfaceHabitat)->bool:
 	return a!=null and a.source_ok and ExperimentalFeatures.runtime_requested(ID) and ExperimentalFeatures.unavailable_reason(ID).is_empty()
 
-func configure(land:Node3D,a:IrishDingleCSurfaceHabitat)->bool:
+func configure(land:Node3D,a:IrishDingleCSurfaceHabitat,initial_center:=Vector2(-12.,0.))->bool:
 	if not allowed(a) or land.regional_profile!=a.profile:return false
 	world=land;authority=a
 	habitat.seed=443600+602500;habitat.frequency=.075;habitat.fractal_octaves=3
@@ -42,7 +43,12 @@ func configure(land:Node3D,a:IrishDingleCSurfaceHabitat)->bool:
 		if not _catalog(str(row[0]),int(row[1]),int(row[2])):
 			source_failure="actual imported low plant source missing";catalog.clear();materials.clear();return false
 	source_ok=true
-	_sync(Vector2(-12.,0.))
+	if ExperimentalFeatures.runtime_requested(IrishDingleCPhotoSward.ID):
+		photo_sward=IrishDingleCPhotoSward.new();photo_sward.name="ActualDingleCPhotoSward";add_child(photo_sward)
+		if not photo_sward.configure(world,authority,initial_center):
+			source_failure=photo_sward.source_failure;remove_child(photo_sward);photo_sward.queue_free();photo_sward=null;source_ok=false;return false
+		materials.append_array(photo_sward.materials)
+	_sync(initial_center if is_instance_valid(photo_sward) else Vector2(-12.,0.))
 	set_process(source_ok)
 	return source_ok
 
@@ -170,6 +176,8 @@ func _process(dt:float)->void:
 	if camera==null:return
 	var p:=world.to_local(camera.global_position)
 	var center:=Vector2(p.x,p.z)
+	if is_instance_valid(photo_sward):
+		if not photo_sward.sync(center):source_failure=photo_sward.source_failure;source_ok=false;return
 	if _key(center)!=previous_key:_sync(center)
 
 func bind_actual_tread_observer(step_callback:Callable,snapshot_callback:Callable)->bool:
@@ -183,6 +191,7 @@ func observe_actual_tread(dt:float,tire_position:Vector3,tire_motion:float)->voi
 	if source_ok and tread_step.is_valid():tread_step.call(dt,tire_position,tire_motion)
 
 func _sync(center:Vector2)->void:
+	if is_instance_valid(photo_sward) and not photo_sward.sync(center):source_failure=photo_sward.source_failure;source_ok=false;return
 	var key:=_key(center);previous_key=key
 	var wanted:Dictionary={}
 	var origin:=_center(key)
@@ -200,6 +209,13 @@ func _sync(center:Vector2)->void:
 	for k in wanted:
 		if live.has(k):continue
 		var rows:=plan(k)
+		if is_instance_valid(photo_sward):
+			# Preserve exact original flower/pollinator plan and flexible sedges.
+			# Photo blades replace only the visually fern-like lawn/meadow cards.
+			var remaining:Array[Dictionary]=[]
+			for row in rows:
+				if int(row.role) in [2,3]:remaining.append(row)
+			rows=remaining
 		if rows.is_empty():continue
 		var triangles:=0
 		for row in rows:triangles+=int(row.triangles)
@@ -235,4 +251,4 @@ func snapshot()->Dictionary:
 		for row in tile.rows:
 			counts[str(row.source_class)]=int(counts.get(str(row.source_class),0))+1
 			ids[int(row.source_oid)]=true
-	return {"source_ok":source_ok,"source_failure":source_failure,"actual_source":authority.macro_receipt() if authority!=null else {},"source_class_counts":counts,"actual_source_polygon_count":ids.size(),"actual_roots":live_roots,"actual_live_tiles":live.size(),"actual_triangles":live_triangles,"peak_roots":peak_roots,"peak_triangles":peak_triangles,"fixed_triangle_cap":MAX_TRIANGLES,"max_flexible_height_m":MAX_HEIGHT,"actual_new_colliders":0,"physics_or_score_writes":0,"source_meshes":SOURCE_MODELS,"actual_tread_observer_bound":tread_step.is_valid() and tread_snapshot.is_valid(),"actual_solver_tread":tread_snapshot.call() if tread_snapshot.is_valid() else {}}
+	return {"source_ok":source_ok,"source_failure":source_failure,"actual_source":authority.macro_receipt() if authority!=null else {},"source_class_counts":counts,"actual_source_polygon_count":ids.size(),"actual_roots":live_roots,"actual_live_tiles":live.size(),"actual_triangles":live_triangles,"peak_roots":peak_roots,"peak_triangles":peak_triangles,"fixed_triangle_cap":MAX_TRIANGLES,"max_flexible_height_m":MAX_HEIGHT,"actual_new_colliders":0,"physics_or_score_writes":0,"source_meshes":SOURCE_MODELS,"actual_tread_observer_bound":tread_step.is_valid() and tread_snapshot.is_valid(),"actual_solver_tread":tread_snapshot.call() if tread_snapshot.is_valid() else {},"photo_sward":photo_sward.snapshot() if is_instance_valid(photo_sward) else {}}
