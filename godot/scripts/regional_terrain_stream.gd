@@ -630,6 +630,7 @@ func _retire(k:Vector2i)->void:
 	fine.erase(k)
 	if is_instance_valid(coarse[k]):coarse[k].show()
 func _local_scatter(k:Vector2i,parent:Node3D)->void:
+	if profile is IrishDingleCoherentTerrain:return # ecology owns exact source habitat
 	# Non-colliding small ground rock/foliage dressing; solid boulders and
 	# trees/targets are the explicit physical placements from MountainWorld.
 	var ori:=_origin(k)

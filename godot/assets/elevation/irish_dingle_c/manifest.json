@@ -1,0 +1,1135 @@
+{
+  "schema": 1,
+  "dataset": "OPW National Aerial Survey Contract 2011/2012 Dingle ISA58 2m bare-earth terrain, coherent west Dingle footprint C",
+  "attribution": "Contains Irish Public Sector Data (Office of Public Works) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "catalog": "https://www.floodinfo.ie/open-spatial-data-portal/aerial-survey-imagery-data-finder/",
+  "native_raw_tiles": [
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.528",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/443000_603000.tif",
+      "status": 200,
+      "bytes": 1078591,
+      "sha256": "17dfacc03bf23955b4747b24f90fe1b1563d513c7c7ee684930c8c71626bad8c",
+      "magic": "49492a00",
+      "catalog_mb": 1.079,
+      "file": "443000_603000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        442984.5134287341,
+        2.0,
+        0.0,
+        604055.5963916654,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 250000,
+      "missing": 0,
+      "min": 18.64830780029297,
+      "max": 99.4443130493164
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.1225",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/445000_601000.tif",
+      "status": 200,
+      "bytes": 820603,
+      "sha256": "92d943b204ffb30ef6f61a406df049b935656a566eecf772af10bdbd12d193e8",
+      "magic": "49492a00",
+      "catalog_mb": 0.821,
+      "file": "445000_601000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        444984.05940749147,
+        2.0,
+        0.0,
+        602056.0033238139,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 185904,
+      "missing": 64096,
+      "min": 9.438855171203613,
+      "max": 86.19180297851562
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.1636",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/446000_602000.tif",
+      "status": 200,
+      "bytes": 240943,
+      "sha256": "b9788dc649758bbc7b77fe7eb599e701de72f3cb4dbcf86b9bd54e63897fe5a8",
+      "magic": "49492a00",
+      "catalog_mb": 0.241,
+      "file": "446000_602000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        445983.8323968702,
+        2.0,
+        0.0,
+        603055.7998577397,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 55006,
+      "missing": 194994,
+      "min": 50.988990783691406,
+      "max": 129.37339782714844
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.2511",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/442000_600000.tif",
+      "status": 200,
+      "bytes": 734699,
+      "sha256": "ab50c06ec70b9dbe8f9a8f092c2e2bd582b2b9b87b6495edf9760611186fa32d",
+      "magic": "49492a00",
+      "catalog_mb": 0.735,
+      "file": "442000_600000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        441984.72394403716,
+        2.0,
+        0.0,
+        601056.226790219,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 188551,
+      "missing": 61449,
+      "min": 0.8203386664390564,
+      "max": 26.49273681640625
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.2669",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/444000_604000.tif",
+      "status": 200,
+      "bytes": 13624,
+      "sha256": "df1c5ae3413efcdf7589143f7c58ee44e2aee47c7e1a4ed80e29a14b654ceda5",
+      "magic": "49492a00",
+      "catalog_mb": 0.014,
+      "file": "444000_604000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        443984.2946657719,
+        2.0,
+        0.0,
+        605055.3829254258,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 2116,
+      "missing": 247884,
+      "min": 99.81710815429688,
+      "max": 185.1133270263672
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.2888",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/444000_600000.tif",
+      "status": 200,
+      "bytes": 798262,
+      "sha256": "789f82097aa0aa1d070be9cb7f2c2894196a0a17835cecc2c351ee3c5eba4ba1",
+      "magic": "49492a00",
+      "catalog_mb": 0.798,
+      "file": "444000_600000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        443984.26992279454,
+        2.0,
+        0.0,
+        601056.226790219,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 208419,
+      "missing": 41581,
+      "min": 0.7862792611122131,
+      "max": 23.528467178344727
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.3247",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/445000_604000.tif",
+      "status": 200,
+      "bytes": 11703,
+      "sha256": "0bb77a9499af774f8bb0941ae59f04742f0494700ae2c6f34e46f5eb4fac8071",
+      "magic": "49492a00",
+      "catalog_mb": 0.012,
+      "file": "445000_604000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        444984.0759028097,
+        2.0,
+        0.0,
+        605055.3829254258,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 1632,
+      "missing": 248368,
+      "min": 184.51844787597656,
+      "max": 407.5225524902344
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.3760",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/445000_602000.tif",
+      "status": 200,
+      "bytes": 1047255,
+      "sha256": "4d387a19554186f2d0fd33a7cc311b18e530bfefd6f7eaabcf651a6477d29d33",
+      "magic": "49492a00",
+      "catalog_mb": 1.047,
+      "file": "445000_602000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        444984.05940749147,
+        2.0,
+        0.0,
+        603055.7998577397,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 249911,
+      "missing": 89,
+      "min": 31.55415916442871,
+      "max": 193.3318328857422
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.3881",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/442000_601000.tif",
+      "status": 200,
+      "bytes": 1065347,
+      "sha256": "1a07daa8304ec53a992dff77be9ed27da50e6842df5cbee5cf4e2d0e87b8b75c",
+      "magic": "49492a00",
+      "catalog_mb": 1.065,
+      "file": "442000_601000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        441984.73219169624,
+        2.0,
+        0.0,
+        602056.0133239793,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 250000,
+      "missing": 0,
+      "min": 2.6597671508789062,
+      "max": 27.162561416625977
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.4537",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/442000_604000.tif",
+      "status": 200,
+      "bytes": 18156,
+      "sha256": "aedb649cbe6dfd5607f8e528168ccbdf61ce71d9751e9e55ac7838ae908d922c",
+      "magic": "49492a00",
+      "catalog_mb": 0.018,
+      "file": "442000_604000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        441984.74868701445,
+        2.0,
+        0.0,
+        605055.3929255911,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 3088,
+      "missing": 246912,
+      "min": 26.90091896057129,
+      "max": 84.13858795166016
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.4589",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/444000_603000.tif",
+      "status": 200,
+      "bytes": 1063172,
+      "sha256": "79fc87ed6fbf0c34fa9175670b44f959918beb52721a20bfcdda62b2b87d601e",
+      "magic": "49492a00",
+      "catalog_mb": 1.063,
+      "file": "444000_603000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        443984.28641811275,
+        2.0,
+        0.0,
+        604055.5963916654,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 250000,
+      "missing": 0,
+      "min": 55.61279296875,
+      "max": 186.43455505371094
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.4666",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/443000_604000.tif",
+      "status": 200,
+      "bytes": 15788,
+      "sha256": "bef5c92325078f7a199042363be06cd46a99adc7a93a65c7e0d1c47619c34398",
+      "magic": "49492a00",
+      "catalog_mb": 0.016,
+      "file": "443000_604000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        442984.52167639317,
+        2.0,
+        0.0,
+        605055.3829254258,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 2515,
+      "missing": 247485,
+      "min": 25.930509567260742,
+      "max": 100.33023071289062
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.5819",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/445000_600000.tif",
+      "status": 200,
+      "bytes": 302976,
+      "sha256": "535fa0ecd34fa037ea061bfd5d1c37190d623c6619f0cf55134a22f1cd282f04",
+      "magic": "49492a00",
+      "catalog_mb": 0.303,
+      "file": "445000_600000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        444984.0511598324,
+        2.0,
+        0.0,
+        601056.226790219,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 63990,
+      "missing": 186010,
+      "min": 5.337385654449463,
+      "max": 91.09022521972656
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.7859",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/442000_599000.tif",
+      "status": 200,
+      "bytes": 59112,
+      "sha256": "54dbb4e59f6ed9d4fbc634c5c894db26071777c9a33837505a6a73e1dabfdb5a",
+      "magic": "49492a00",
+      "catalog_mb": 0.059,
+      "file": "442000_599000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        441984.72394403716,
+        2.0,
+        0.0,
+        600056.4302562932,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 13441,
+      "missing": 236559,
+      "min": 0.8191928267478943,
+      "max": 18.09772300720215
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.8183",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/446000_603000.tif",
+      "status": 200,
+      "bytes": 296127,
+      "sha256": "83c06d63bd843da3648bb6de075f291e54e6e10f862821006c77438bc82f7191",
+      "magic": "49492a00",
+      "catalog_mb": 0.296,
+      "file": "446000_603000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        445983.8406445293,
+        2.0,
+        0.0,
+        604055.5863915,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 70093,
+      "missing": 179907,
+      "min": 108.18777465820312,
+      "max": 406.1486511230469
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.8452",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/442000_602000.tif",
+      "status": 200,
+      "bytes": 1051242,
+      "sha256": "372410ee50c03de62b362959963e6d159f1540bfc5afdffa63635044213b8d97",
+      "magic": "49492a00",
+      "catalog_mb": 1.051,
+      "file": "442000_602000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        441984.7404393554,
+        2.0,
+        0.0,
+        603055.7998577397,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 250000,
+      "missing": 0,
+      "min": 6.719986915588379,
+      "max": 35.882659912109375
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.8630",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/444000_602000.tif",
+      "status": 200,
+      "bytes": 1074370,
+      "sha256": "62180ae481ede5fb5bd651c21cdbc5e930ae356df8c6770c047e4ff9e859b5b0",
+      "magic": "49492a00",
+      "catalog_mb": 1.074,
+      "file": "444000_602000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        443984.2781704537,
+        2.0,
+        0.0,
+        603055.7998577397,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 250000,
+      "missing": 0,
+      "min": 53.92557144165039,
+      "max": 208.89768981933594
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.8756",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/446000_604000.tif",
+      "status": 200,
+      "bytes": 4794,
+      "sha256": "cf673384be7ee2584da0ecebd1c4ae1b3c6d4fff6a60172d57fb93455cc1bb18",
+      "magic": "49492a00",
+      "catalog_mb": 0.005,
+      "file": "446000_604000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        445983.8488921884,
+        2.0,
+        0.0,
+        605055.3829254258,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 21,
+      "missing": 249979,
+      "min": 405.9276428222656,
+      "max": 408.2986145019531
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.8980",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/444000_601000.tif",
+      "status": 200,
+      "bytes": 1008071,
+      "sha256": "098cb75ef4bb195a6831db33a206085fbbd9c91b7f42376cbb899eceac73b44d",
+      "magic": "49492a00",
+      "catalog_mb": 1.008,
+      "file": "444000_601000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        443984.2781704537,
+        2.0,
+        0.0,
+        602056.0033238139,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 250000,
+      "missing": 0,
+      "min": 1.365188717842102,
+      "max": 136.63470458984375
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.8992",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/443000_600000.tif",
+      "status": 200,
+      "bytes": 430993,
+      "sha256": "0d31ee6ad4b3e8dd82465a2952bc3fd58e71f8125720ebf5246dbccfe1a6ee74",
+      "magic": "49492a00",
+      "catalog_mb": 0.431,
+      "file": "443000_600000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        442984.4969334158,
+        2.0,
+        0.0,
+        601056.226790219,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 135346,
+      "missing": 114654,
+      "min": 0.821359395980835,
+      "max": 18.173564910888672
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.9441",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/442000_603000.tif",
+      "status": 200,
+      "bytes": 1034578,
+      "sha256": "2109533785886332a4c861a0e99f762bc08db017052344f1aadce1b0e53f130d",
+      "magic": "49492a00",
+      "catalog_mb": 1.035,
+      "file": "442000_603000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        441984.7404393554,
+        2.0,
+        0.0,
+        604055.5963916654,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 250000,
+      "missing": 0,
+      "min": 26.6726131439209,
+      "max": 82.45636749267578
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.9700",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/445000_603000.tif",
+      "status": 200,
+      "bytes": 1029899,
+      "sha256": "c9b3eb0d588dd054f647e9310ff504f8baca7ee587dc7ddc324a0c0cfc4d8121",
+      "magic": "49492a00",
+      "catalog_mb": 1.03,
+      "file": "445000_603000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        444984.0676551506,
+        2.0,
+        0.0,
+        604055.5863915,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 250000,
+      "missing": 0,
+      "min": 110.85691833496094,
+      "max": 404.9677429199219
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.9770",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/443000_601000.tif",
+      "status": 200,
+      "bytes": 1064450,
+      "sha256": "b3ff717194d3db5bcbb6e7434c5e93429395fd84ade747f648f51ec0314b8030",
+      "magic": "49492a00",
+      "catalog_mb": 1.064,
+      "file": "443000_601000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        442984.50518107496,
+        2.0,
+        0.0,
+        602056.0133239793,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 250000,
+      "missing": 0,
+      "min": 0.8599509596824646,
+      "max": 86.49036407470703
+    },
+    {
+      "id": "floodmaps_nationalaerialsurveycontract.648",
+      "url": "https://s3.eu-west-1.amazonaws.com/catalogue.floodinfo.opw/2328_nasc_deliverables/raster/isa58/dtm/itm/osgm02/2m/443000_602000.tif",
+      "status": 200,
+      "bytes": 1093676,
+      "sha256": "fe7c62aa224117e82cbdab6f961e777d615783d1f45a7744002241792e3a5411",
+      "magic": "49492a00",
+      "catalog_mb": 1.094,
+      "file": "443000_602000.tif",
+      "raster_shape": [
+        500,
+        500
+      ],
+      "affine": [
+        442984.5134287341,
+        2.0,
+        0.0,
+        603055.7998577397,
+        0.0,
+        -2.0
+      ],
+      "epsg": "2157",
+      "projection": "IRENET95 / Irish Transverse Mercator",
+      "nodata": -9999.0,
+      "dtype": "float32",
+      "valid": 250000,
+      "missing": 0,
+      "min": 10.97866153717041,
+      "max": 95.90569305419922
+    }
+  ],
+  "source_mosaic": {
+    "source_files": [
+      "443000_603000.tif",
+      "442000_601000.tif",
+      "444000_603000.tif",
+      "442000_602000.tif",
+      "444000_602000.tif",
+      "444000_601000.tif",
+      "442000_603000.tif",
+      "443000_601000.tif",
+      "443000_602000.tif"
+    ],
+    "raw_hashes": [
+      "17dfacc03bf23955b4747b24f90fe1b1563d513c7c7ee684930c8c71626bad8c",
+      "1a07daa8304ec53a992dff77be9ed27da50e6842df5cbee5cf4e2d0e87b8b75c",
+      "79fc87ed6fbf0c34fa9175670b44f959918beb52721a20bfcdda62b2b87d601e",
+      "372410ee50c03de62b362959963e6d159f1540bfc5afdffa63635044213b8d97",
+      "62180ae481ede5fb5bd651c21cdbc5e930ae356df8c6770c047e4ff9e859b5b0",
+      "098cb75ef4bb195a6831db33a206085fbbd9c91b7f42376cbb899eceac73b44d",
+      "2109533785886332a4c861a0e99f762bc08db017052344f1aadce1b0e53f130d",
+      "b3ff717194d3db5bcbb6e7434c5e93429395fd84ade747f648f51ec0314b8030",
+      "fe7c62aa224117e82cbdab6f961e777d615783d1f45a7744002241792e3a5411"
+    ],
+    "native_source_valid": 2250000,
+    "common_screen_affine": [
+      441986.0,
+      2.0,
+      0.0,
+      604054.0,
+      0.0,
+      -2.0
+    ],
+    "shape": [
+      1499,
+      1498
+    ],
+    "valid": 2245502,
+    "missing": 0,
+    "real_min": 0.8599509596824646,
+    "real_max": 208.89768981933594,
+    "resample": "nearest georeferenced actual raw sample only; no NoData fill; source per-tile offsets retained separately",
+    "screen_sha256": "413e4fbf1e80e0123ec2b96665e31936f3627653bee1dafec8b0e84256501c35"
+  },
+  "source_landcover": {
+    "official_source": "Tailte \u00c9ireann and Environmental Protection Agency, National Land Cover 2018",
+    "source_item": "https://www.arcgis.com/home/item.html?id=3f3cec799db545a684f1361ab433ab5e",
+    "license": "CC BY 4.0",
+    "actual_count": 3255,
+    "unique_ids": 3255,
+    "classes": {
+      "Coniferous Forest": 5,
+      "Improved Grassland": 223,
+      "Exposed Rock and Sediments": 6,
+      "Saltmarsh": 3,
+      "Bare Soil and Disturbed Ground": 8,
+      "Rivers and Streams": 39,
+      "Hedgerows": 215,
+      "Wet Grassland": 149,
+      "Other Artificial Surfaces": 297,
+      "Transitional Forest": 8,
+      "Ways": 136,
+      "Scrub": 157,
+      "Amenity Grassland": 385,
+      "Dry Heath": 37,
+      "Mixed Forest": 1,
+      "Broadleaved Forest and Woodland": 26,
+      "Wet Heath": 10,
+      "Bracken": 1,
+      "Blanket Bog": 6,
+      "Buildings": 1483,
+      "Dry Grassland": 28,
+      "Treelines": 30,
+      "Mudflats": 2
+    },
+    "receipts": [
+      {
+        "offset": 0,
+        "url": "https://services-eu1.arcgis.com/FH5XCsx8rYXqnjF5/arcgis/rest/services/MapGenieNationalLandCover2018ITM/FeatureServer/0/query?where=1%3D1&geometry=441986%2C601058%2C444984%2C604054&geometryType=esriGeometryEnvelope&inSR=2157&spatialRel=esriSpatialRelIntersects&outSR=2157&outFields=OBJECTID%2CLEVEL_1_VALUE%2CLEVEL_2_VALUE&returnGeometry=true&orderByFields=OBJECTID&resultRecordCount=1500&f=geojson&resultOffset=0",
+        "bytes": 12798274,
+        "sha256": "70807c4f3cfef380776679122d7f5d36ee43a8855e63bee61f810076e0dab0e2",
+        "count": 1500
+      },
+      {
+        "offset": 1500,
+        "url": "https://services-eu1.arcgis.com/FH5XCsx8rYXqnjF5/arcgis/rest/services/MapGenieNationalLandCover2018ITM/FeatureServer/0/query?where=1%3D1&geometry=441986%2C601058%2C444984%2C604054&geometryType=esriGeometryEnvelope&inSR=2157&spatialRel=esriSpatialRelIntersects&outSR=2157&outFields=OBJECTID%2CLEVEL_1_VALUE%2CLEVEL_2_VALUE&returnGeometry=true&orderByFields=OBJECTID&resultRecordCount=1500&f=geojson&resultOffset=1500",
+        "bytes": 1872718,
+        "sha256": "81845ed17bba7b11e7c5aafe2e80173c609e1ec3c95f1f4c955b4937bdb7f01b",
+        "count": 1500
+      },
+      {
+        "offset": 3000,
+        "url": "https://services-eu1.arcgis.com/FH5XCsx8rYXqnjF5/arcgis/rest/services/MapGenieNationalLandCover2018ITM/FeatureServer/0/query?where=1%3D1&geometry=441986%2C601058%2C444984%2C604054&geometryType=esriGeometryEnvelope&inSR=2157&spatialRel=esriSpatialRelIntersects&outSR=2157&outFields=OBJECTID%2CLEVEL_1_VALUE%2CLEVEL_2_VALUE&returnGeometry=true&orderByFields=OBJECTID&resultRecordCount=1500&f=geojson&resultOffset=3000",
+        "bytes": 128466,
+        "sha256": "47bcc673652707689ab61e869cbcb39e38ef15abe23abfaf9372dd6da6073197",
+        "count": 255
+      }
+    ]
+  },
+  "landcover_class_ids": {
+    "1": "Amenity Grassland",
+    "2": "Bare Soil and Disturbed Ground",
+    "3": "Blanket Bog",
+    "4": "Bracken",
+    "5": "Broadleaved Forest and Woodland",
+    "6": "Buildings",
+    "7": "Coniferous Forest",
+    "8": "Dry Grassland",
+    "9": "Dry Heath",
+    "10": "Exposed Rock and Sediments",
+    "11": "Hedgerows",
+    "12": "Improved Grassland",
+    "13": "Mixed Forest",
+    "14": "Mudflats",
+    "15": "Other Artificial Surfaces",
+    "16": "Rivers and Streams",
+    "17": "Saltmarsh",
+    "18": "Scrub",
+    "19": "Transitional Forest",
+    "20": "Treelines",
+    "21": "Ways",
+    "22": "Wet Grassland",
+    "23": "Wet Heath",
+    "0": "Unclassified source"
+  },
+  "world_origin_itm": [
+    443600,
+    602500
+  ],
+  "world_to_itm": "E=443600-x; N=602500-z",
+  "epsg": 2157,
+  "source_vertical_datum": "OSGM02 metres (as officially catalogued)",
+  "source_sampling": "original complete bare-earth tiles, georeferenced nearest valid sample lattice; per-tile official ITM affine offsets retained; no NoData fill, no source smoothing/vertical scaling or procedural terrain",
+  "physical_world_bounds": [
+    -160,
+    1280,
+    -480,
+    480
+  ],
+  "physical_post_spacing": 2,
+  "physical_post_order": "x-major, index ((x+160)/2)*481 + (z+480)/2",
+  "physical_min_max": [
+    6.435726642608643,
+    63.57500076293945
+  ],
+  "playable_candidate_index": 2,
+  "apron_minmax_world": [
+    -1376,
+    1608,
+    -1552,
+    1440
+  ],
+  "apron_spacing": 8,
+  "apron_world_order": "x-major",
+  "apron_visual_only": true,
+  "files": {
+    "height": {
+      "shape": [
+        721,
+        481
+      ],
+      "dtype": "float32",
+      "raw_bytes": 1387204,
+      "raw_sha256": "5cad70471c6d1da4d924805bfae7027d83ce077fecb9d624241742b257f77440",
+      "compressed_bytes": 1032216,
+      "compressed_sha256": "621ff79bd2b37ee27fa67afa027fda79c86bf4aaa451776710b119b0757de84d",
+      "chunks": [
+        {
+          "file": "height.00.bin",
+          "bytes": 98304,
+          "sha256": "51e8fcba9153465f16088c8b095197d9dc0b6cc37e90a06b52e35629b22a6ffe"
+        },
+        {
+          "file": "height.01.bin",
+          "bytes": 98304,
+          "sha256": "baaa09d49b03b85f59ba2581b82b7da55373f5e6ae48bca7bbe93a24720950a5"
+        },
+        {
+          "file": "height.02.bin",
+          "bytes": 98304,
+          "sha256": "787414796d6dfc910a62b68c27e65c3952833b58071c01b9c880dfbc98bf78d0"
+        },
+        {
+          "file": "height.03.bin",
+          "bytes": 98304,
+          "sha256": "d22da05930fc36da2825ce123e3e6dda10e86589e7a38791c2bf7e25aa60e55f"
+        },
+        {
+          "file": "height.04.bin",
+          "bytes": 98304,
+          "sha256": "cce956e9cb8b8bfffe9de6876162fc410424396b47feff6009a6180673e80208"
+        },
+        {
+          "file": "height.05.bin",
+          "bytes": 98304,
+          "sha256": "f1e2024c15e09b4e3c590c42da74a2114678c55d40ff345104931267701d81a0"
+        },
+        {
+          "file": "height.06.bin",
+          "bytes": 98304,
+          "sha256": "fb94683cab770e79789fc5278918df2c70f9253fd597e6c1ab92cc20df3279fb"
+        },
+        {
+          "file": "height.07.bin",
+          "bytes": 98304,
+          "sha256": "c86ea206b7b213d2b48c2b4f206bb0d204a16d053d694b657caabc62b376de13"
+        },
+        {
+          "file": "height.08.bin",
+          "bytes": 98304,
+          "sha256": "8a07387a7c8fd2ff5bb224d92d4a1d2691f39652bb8a6dd8e95b94a421e63c7e"
+        },
+        {
+          "file": "height.09.bin",
+          "bytes": 98304,
+          "sha256": "aea3d8994f03c5174f82d24c390843b385c2a65f1cd755bbbded73e68ae510f1"
+        },
+        {
+          "file": "height.10.bin",
+          "bytes": 49176,
+          "sha256": "6aa55ff96f595fde406bf3aec496a40aae9aaec29ac453891c4d3f4786d5c6a6"
+        }
+      ]
+    },
+    "classes": {
+      "shape": [
+        721,
+        481
+      ],
+      "dtype": "uint16",
+      "raw_bytes": 693602,
+      "raw_sha256": "5637141d21676b2719f7a1bb95e16c995b8c607ab8fc9032964325d8c9603646",
+      "compressed_bytes": 22529,
+      "compressed_sha256": "5da940034aa8bdd68ca0b0f137d81859e81dfc12eb3e6f96d68fb0c6bb3b2ad3",
+      "chunks": [
+        {
+          "file": "classes.00.bin",
+          "bytes": 22529,
+          "sha256": "5da940034aa8bdd68ca0b0f137d81859e81dfc12eb3e6f96d68fb0c6bb3b2ad3"
+        }
+      ]
+    },
+    "apron": {
+      "shape": [
+        374,
+        375
+      ],
+      "dtype": "float32",
+      "raw_bytes": 561000,
+      "raw_sha256": "0a14d05c3910d296d16da4abe84d734612c1b95b54a0ffd47aa107cfcdfb7f4d",
+      "compressed_bytes": 476803,
+      "compressed_sha256": "f2a7c1072d996db4fb926b747968f22ccfd5fc2eca6430cbf9a0238c99c23958",
+      "chunks": [
+        {
+          "file": "apron.00.bin",
+          "bytes": 98304,
+          "sha256": "181fe7bd63b32fdc9c69d55868307fd21c4577500d9173c6847d2509f7b25ad5"
+        },
+        {
+          "file": "apron.01.bin",
+          "bytes": 98304,
+          "sha256": "c838e2fd3b695b2909f8452cdf7a724585a9e2454e7b093f2a8f5517cf05c3c9"
+        },
+        {
+          "file": "apron.02.bin",
+          "bytes": 98304,
+          "sha256": "a458295a20e1b35e20aa3dee6358d34f7d0358168efcf277ce4d4135051336bc"
+        },
+        {
+          "file": "apron.03.bin",
+          "bytes": 98304,
+          "sha256": "60c106dcbcf16f7df35dab6da9a083d5e0fd137617098331908f6ba266355800"
+        },
+        {
+          "file": "apron.04.bin",
+          "bytes": 83587,
+          "sha256": "4c97f9ec5e7ebf2912cf40c29374a61619085f7759446bff642cff7e9cf9b599"
+        }
+      ]
+    }
+  },
+  "authored_seasonal_pond_options": [
+    {
+      "id": 0,
+      "world": [
+        792,
+        288
+      ],
+      "source_itm": [
+        442808,
+        602212
+      ],
+      "source_floor": 10.052597045898438,
+      "source_spill_level": 10.502937316894531,
+      "authored_water_level": 10.352937316894531,
+      "max_authored_depth": 0.3003402709960934,
+      "candidate_wet_source_vertices": 9,
+      "native_triangle_ids": [
+        455807,
+        455808,
+        455809,
+        455810,
+        455811,
+        456765,
+        456766,
+        456767,
+        456768,
+        456769,
+        456770,
+        456771,
+        456772,
+        456773,
+        457724,
+        457725,
+        457726,
+        457727,
+        457728,
+        457729,
+        457730,
+        457731,
+        457732,
+        458684,
+        458685,
+        458686,
+        458687,
+        458688,
+        458689,
+        458690
+      ],
+      "not_observed_water": true,
+      "source_class_ids": [
+        22
+      ]
+    },
+    {
+      "id": 1,
+      "world": [
+        880,
+        414
+      ],
+      "source_itm": [
+        442720,
+        602086
+      ],
+      "source_floor": 8.73762035369873,
+      "source_spill_level": 9.193745613098145,
+      "authored_water_level": 9.043745613098144,
+      "max_authored_depth": 0.3061252593994137,
+      "candidate_wet_source_vertices": 14,
+      "native_triangle_ids": [
+        498171,
+        498172,
+        498173,
+        498174,
+        498175,
+        498176,
+        498177,
+        499130,
+        499131,
+        499132,
+        499133,
+        499134,
+        499135,
+        499136,
+        499137,
+        499138,
+        499139,
+        500090,
+        500091,
+        500092,
+        500093,
+        500094,
+        500095,
+        500096,
+        500097,
+        500098,
+        500099,
+        501050,
+        501051,
+        501052,
+        501053,
+        501054,
+        501055,
+        501056,
+        501057,
+        501058,
+        501059,
+        502012,
+        502013,
+        502014,
+        502015,
+        502016,
+        502017,
+        502018
+      ],
+      "not_observed_water": true,
+      "source_class_ids": [
+        12
+      ]
+    }
+  ],
+  "no_observed_pond_or_lake_in_nlc_extent": true,
+  "mapped_streams_not_measured_water_surface_or_depth": true,
+  "landcover_source_time": "2018; DTM2011\u20132012; not simultaneous survey",
+  "source_class_overlap_posts": 4,
+  "source_class_overlap_note": "four raster sample centers overlapping authoritative polygons, deterministic input OBJECTID ascending last-burn class; raw original masks and polygons remain separate",
+  "source_unclassified_posts": 0
+}

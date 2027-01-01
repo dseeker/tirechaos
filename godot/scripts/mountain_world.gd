@@ -99,10 +99,17 @@ func _tarn_distance(p: Vector2, site: Dictionary) -> float:
 	# Small, non-circular variation in the natural shoreline.
 	return rel.length()/(1.0+0.07*sin(angle*3.0+float(site.level)*0.041)+0.04*cos(angle*5.0-0.8))
 
+func has_actual_dingle_c()->bool:
+	return regional_profile is IrishDingleCoherentTerrain and (regional_profile as IrishDingleCoherentTerrain).actual_dingle_c_active
+
+func has_actual_dingle_pond_water()->bool:
+	return has_actual_dingle_c() and (regional_profile as IrishDingleCoherentTerrain).authored_pond_active
+
 func has_irish_meadow_water()->bool:
 	return biome==0 and regional_profile is IrishRegionalTerrain and (regional_profile as IrishRegionalTerrain).rolling_meadows_active
 
 func lake_distance(x: float,z: float) -> float:
+	if has_actual_dingle_c():return (regional_profile as IrishDingleCoherentTerrain).water_distance(x,z)
 	if has_irish_meadow_water():return (regional_profile as IrishRegionalTerrain).meadow_water_distance(x,z)
 	if biome!=4: return 999.0
 	var d:=999.0
@@ -110,6 +117,7 @@ func lake_distance(x: float,z: float) -> float:
 	return d
 
 func water_site_at(x: float,z: float) -> int:
+	if has_actual_dingle_c():return (regional_profile as IrishDingleCoherentTerrain).water_site_at(x,z)
 	if has_irish_meadow_water():return (regional_profile as IrishRegionalTerrain).meadow_water_site_at(x,z)
 	if biome!=4: return -1
 	for i in TARN_SITES.size():
@@ -119,6 +127,7 @@ func water_site_at(x: float,z: float) -> int:
 	return -1
 
 func water_surface_at(x: float,z: float) -> float:
+	if has_actual_dingle_c():return (regional_profile as IrishDingleCoherentTerrain).water_level(x,z)
 	if has_irish_meadow_water():return (regional_profile as IrishRegionalTerrain).meadow_water_level(x,z)
 	var site:=water_site_at(x,z)
 	return float(TARN_SITES[site].level) if site>=0 else -999.0
@@ -246,6 +255,7 @@ func height(x: float,z: float) -> float:
 	return value
 
 func surface_kind(x: float,z: float) -> String:
+	if has_actual_dingle_c():return (regional_profile as IrishDingleCoherentTerrain).surface_kind(x,z)
 	if has_irish_meadow_water() and in_lake(x,z):return "WATER"
 	if regional_profile is IrishMappedTerrain:return regional_profile.surface_kind(x,z)
 	if regional_profile is CalderaRegion:return "LAVA" if regional_profile.is_lava(x,z) else "BASALT"
@@ -260,6 +270,7 @@ func surface_kind(x: float,z: float) -> String:
 	return "DIRT" if earth_exposure(x,z)>0.57 else "GRASS"
 
 func earth_exposure(x: float,z: float) -> float:
+	if has_actual_dingle_c():return 0.0 if (regional_profile as IrishDingleCoherentTerrain).source_grass_at(Vector2(x,z)) else 1.0
 	return 0.5+0.21*sin(x*0.19+z*0.28)+0.15*sin(x*0.43-z*0.17)+0.14*cos(x*0.08+z*0.14)
 
 func traction(x: float,z: float) -> float:
@@ -280,14 +291,19 @@ func normal_at(x: float,z: float) -> Vector3:
 func build(index: int, detailed: bool = true) -> void:
 	biome=index
 	finish_x=float(BIOMES[biome].finish)
-	if biome==0 and "--irish-mapped-foothills" in OS.get_cmdline_user_args() and not OS.has_feature("web"):
+	if biome==0 and IrishDingleCoherentTerrain.allowed():
+		var actual:=IrishDingleCoherentTerrain.new();actual.configure(0)
+		if actual.loaded:
+			regional_profile=actual;finish_x=actual.finish_x
+		else:push_warning("Actual Dingle source unavailable; retaining previous Irish selection")
+	if regional_profile==null and biome==0 and "--irish-mapped-foothills" in OS.get_cmdline_user_args() and not OS.has_feature("web"):
 		var mapped:=IrishMappedTerrain.new();mapped.configure(0)
 		if mapped.loaded:regional_profile=mapped
 		else:
 			push_warning("Mapped Irish source missing or invalid; using authored Irish regional terrain")
 			regional_profile=IrishRegionalTerrain.new();regional_profile.configure(0)
 		finish_x=regional_profile.finish_x
-	elif biome==0 and WorldPreviewProfile.enabled("--irish-scale"):
+	elif regional_profile==null and biome==0 and WorldPreviewProfile.enabled("--irish-scale"):
 		regional_profile=IrishRegionalTerrain.new()
 		regional_profile.configure(0)
 		finish_x=regional_profile.finish_x
@@ -340,6 +356,7 @@ func build(index: int, detailed: bool = true) -> void:
 	trail=TireTrail.new()
 	add_child(trail)
 	if biome==4 or has_irish_meadow_water(): _lake()
+	if has_actual_dingle_pond_water():_dingle_c_ponds()
 	if biome==3:
 		caldera_vfx=CalderaVFX.new()
 		add_child(caldera_vfx)
@@ -349,7 +366,7 @@ func build(index: int, detailed: bool = true) -> void:
 	scenery=SceneryPhysics.new()
 	add_child(scenery)
 	scenery.setup(self)
-	if regional_profile is IrishMappedTerrain:pass
+	if has_actual_dingle_c() or regional_profile is IrishMappedTerrain:pass
 	elif regional_profile and biome==0:_irish_regional_scatter(detailed)
 	elif regional_profile is CalderaRegion and not regional_profile is KilaueaSurveyRegion:_landmarks()
 	elif regional_profile and biome==1 and not regional_profile.has_method("highland_survey_snapshot"):
@@ -379,13 +396,14 @@ func build(index: int, detailed: bool = true) -> void:
 
 	# Irish-only geology is seated once actual target sites exist, avoiding
 	# overlap with props. Other regions retain their original placements.
-	if biome==0 and not regional_profile is IrishMappedTerrain:
+	if biome==0 and not has_actual_dingle_c() and not regional_profile is IrishMappedTerrain:
 		irish_rock_field=IrishRegionalRockField.new() if regional_profile else load("res://scripts/irish_rock_field.gd").new()
 		add_child(irish_rock_field)
 		irish_rock_field.configure(self)
 		irish_rock_field.build()
-	preload("res://scripts/whimsical_target_sites.gd").augment(self)
-	_spawn_birds()
+	if not has_actual_dingle_c():
+		preload("res://scripts/whimsical_target_sites.gd").augment(self)
+		_spawn_birds()
 
 func _lighting(detailed: bool) -> void:
 	var profile: Dictionary = BIOMES[biome]
@@ -631,7 +649,7 @@ func _terrain() -> void:
 		st.generate_tangents()
 		mesh=st.commit()
 	var mat:ShaderMaterial
-	if regional_profile and biome in [0,1]:
+	if regional_profile and biome in [0,1] and not has_actual_dingle_c():
 		regional_landcover_art=IrishMappedLandcoverArt.new() if regional_profile is IrishMappedTerrain else RegionalLandcoverArt.new()
 		regional_landcover_art.configure(regional_profile)
 		if regional_profile is IrishRegionalTerrain and WorldPreviewProfile.enabled("--regional-landcover-art") and not "--regional-legacy-material" in OS.get_cmdline_user_args():
@@ -950,6 +968,20 @@ func _irish_water_optics_active()->bool:
 	return _irish_water_art_active() and regional_landcover_art!=null and regional_landcover_art.wetbed_active and ExperimentalFeatures.runtime_requested(&"irish_meadow_water_optics_review") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_water_optics_review").is_empty()
 func _irish_water_turbidity_active()->bool:
 	return _irish_water_optics_active() and ExperimentalFeatures.runtime_requested(&"irish_meadow_water_turbidity_review") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_water_turbidity_review").is_empty()
+func _dingle_c_ponds()->void:
+	# Explicit authored seasonal pools in actual closed source depressions.
+	# Native terrain is unchanged; clipped triangles are the same wet mask.
+	var actual:=regional_profile as IrishDingleCoherentTerrain
+	for site in actual.ponds.size():
+		var instance:=MeshInstance3D.new()
+		instance.name="DingleAuthoredSeasonalPond_%d"%site
+		instance.mesh=actual.pond_mesh(site)
+		var mat:=ShaderMaterial.new()
+		mat.shader=preload("res://shaders/irish_dingle_authored_pond.gdshader")
+		lake_materials.append(mat)
+		instance.material_override=mat;instance.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(instance)
+
 func _lake() -> void:
 	var irish_water:=has_irish_meadow_water()
 	var natural_banks:=irish_water and (regional_profile as IrishRegionalTerrain).natural_banks_active
@@ -1068,7 +1100,7 @@ func _irish_meadow_tributary(brook_material:ShaderMaterial)->void:
 	water.material_override=mat;lake_materials.append(mat);add_child(water)
 
 func add_lake_impulse(p: Vector3,velocity: Vector3,radius: float,skip: bool) -> void:
-	if biome!=4 and not has_irish_meadow_water(): return
+	if biome!=4 and not has_irish_meadow_water() and not has_actual_dingle_pond_water(): return
 	var strength:=clampf(0.40+velocity.length()*0.035,0.45,1.15)*(1.0 if skip else 0.75)
 	lake_impacts.append(Vector4(p.x,p.z,life_clock,strength))
 	lake_records.append({"position":p,"velocity":velocity,"radius":radius,"skip":skip,"born":life_clock})
@@ -1081,7 +1113,7 @@ func lake_snapshot() -> Dictionary:
 	return {"clock":lake_render_clock,"impacts":lake_impacts.duplicate(),"records":lake_records.duplicate(true)}
 
 func apply_lake_snapshot(frame: Dictionary) -> void:
-	if biome!=4 and not has_irish_meadow_water(): return
+	if biome!=4 and not has_irish_meadow_water() and not has_actual_dingle_pond_water(): return
 	lake_impacts.assign(frame.impacts)
 	lake_records.assign(frame.records)
 	_update_lake_material_at(float(frame.clock))
@@ -1669,6 +1701,7 @@ func spawn_targets() -> void:
 	regional_prop_cursor=0
 	regional_cartons.clear()
 	wildlife.clear()
+	if has_actual_dingle_c():return
 	if regional_profile is KilaueaSurveyRegion:
 		caldera_expedition_sites=CalderaExpeditionTargets.build_survey(self,regional_profile)
 		return
