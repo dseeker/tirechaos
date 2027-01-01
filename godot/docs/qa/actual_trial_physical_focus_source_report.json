@@ -1,0 +1,78 @@
+{
+  "source": "1deff79f6dcbafd79aa2a13c9d1c8a5e485abfd9",
+  "tree": "f9627e2e6e2ae745db3d387cfcdd5bdfdb1340d4",
+  "parent": "7f6267a506375cb0913381378b28907b734aacef",
+  "scope": "Source-only held prototype: Bowling and Curling ordinary rolling views; no actual mode gameplay or native raster executed; no activation.",
+  "feature": {
+    "flag": "--trial-physical-focus-review",
+    "negative": "--no-trial-physical-focus-review",
+    "default": false,
+    "platform": "desktop Forward+ physical units, no mobile/Web",
+    "activation": "actual rolling tire visible, all actual child mesh AABB corners in viewport and in front; disabled on aim/result, master L OFF, reduce motion, low quality, zero lens strength, unsupported projection, existing unowned attributes or missing/offscreen body"
+  },
+  "actual": {
+    "engine": "Godot 4.8.stable.official.6b1d9928d",
+    "direct_check_only": 6,
+    "physical_camera_fixture": "40/40",
+    "registry": "486/486",
+    "python_syntax": 2,
+    "checks": "Actual real TireMesh geometry upright and flat, 65-degree and existing skate FOV, real Camera3D projection and clip planes, exact pose, duplicate independent stage physical attributes, exposure-equivalent aperture/inverse shutter, actual focus distance from real whole mesh depth, offscreen and missing subject restore, existing external attributes retained. Thin-lens estimated DOF envelope not a rendered pixel guarantee.",
+    "corrected_log_sha256": "f79005274b47adb6ae62b8eebd5aa90dc5a78bcab532e88cbd69d171feeb3e39"
+  },
+  "original_fixture_red": {
+    "status": "486 checks, 3 failures",
+    "raw_log_sha256": "d473283e6ab8aba0895ef7ecf911eaee0a0b6233bd43ff29ada4414ca7c84b55",
+    "cause": "The initial fixture accidentally put the independent trial option in the C-terrain-specific group, which incorrectly asserted C dependency and standalone desktop support enum instead of Forward+. Corrected only fixture grouping; actual focus 40/40 in both. Registry desktop availability reason for mobile scene preserved separately."
+  },
+  "limits": "No creative visual claim from check-only/headless. The existing wide action lens is intentionally preserved and may produce weak bokeh. No physical rack or EV calibration changes in other game modes. Native stock/negative/positive genuine legal Bowling and Curling runs, C cycle/retry/aim controls, actual current camera geometry and image/physics comparison required before activation.",
+  "files": [
+    {
+      "path": "godot/scripts/experimental_features.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3f9b05942919bf287da53d19e9b6925b606a9da8"
+    },
+    {
+      "path": "godot/scripts/tire_trials.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3939bf0d805c84d424cd97c32ad307cb3a011da6"
+    },
+    {
+      "path": "godot/scripts/trial_physical_focus.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9c8febdb651ecbeeb870f9b7a040c632ac8d9ef6"
+    },
+    {
+      "path": "godot/tests/experimental_features_native_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "897ec3b9bf97c13f8451bb745b72ddcf6ab66532"
+    },
+    {
+      "path": "godot/tests/trial_physical_focus_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a2629ad3b25cf6a3805d2bc5b5dfb7eb11138b86"
+    },
+    {
+      "path": "godot/tests/v5_registry_pure_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "638a4fc3786e9602f068067e1d22f66f1676655d"
+    },
+    {
+      "path": "godot/tools/test_experimental_earned_career_web.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04da0d75e82672947e4f5229edc0ce92331309f4"
+    },
+    {
+      "path": "godot/tools/test_experimental_features_web.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aab037e20e6df6f952942a67171278111d4e6732"
+    }
+  ]
+}
