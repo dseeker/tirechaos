@@ -1,0 +1,1286 @@
+{
+  "stock": {
+    "source": "1fcbb1927e7931e16fe161187fae9ea91866d7dd",
+    "tree": "f2dd8b8b537c8febdecd6389c0ba66381068123a",
+    "registry_count": 128,
+    "arm": "stock",
+    "flags": [
+      "--v04-world-preview",
+      "--irish-actual-dingle-c-review",
+      "--irish-actual-dingle-targets-review",
+      "--irish-yielding-props-review",
+      "--irish-starter-source-props",
+      "--irish-starter-flat-cartons",
+      "--irish-starter-playfield",
+      "--no-irish-actual-dingle-c-authored-ponds",
+      "--real-carton-material",
+      "--no-irish-starter-carton-art-review",
+      "--no-irish-authentic-farm-props-art-review",
+      "--no-irish-galvanized-bucket-review",
+      "--no-irish-starter-terrain-review",
+      "--no-irish-starter-hard-clearance",
+      "--no-irish-rolling-meadows",
+      "--no-irish-opw-field-relief",
+      "--no-irish-dingle-skyline",
+      "--no-irish-dingle-layered-uplands",
+      "--no-irish-dingle-layered-macro-review",
+      "--no-irish-mapped-field-pattern-review",
+      "--no-irish-satellite-field-macro-review",
+      "--no-irish-meadow-habitat-art",
+      "--no-irish-living-meadow",
+      "--no-irish-opengrass-renderer",
+      "--no-irish-meadow-daylight-review",
+      "--no-irish-natural-film-lighting-review",
+      "--no-irish-turf-relief-review",
+      "--skate-handheld-review",
+      "--skate-standoff-review",
+      "--skate-intimate-mount-review",
+      "--skate-ready-operator-review",
+      "--skate-ready-hud-clearance-review",
+      "--career-launch-instrument",
+      "--career-stock-compact-ready",
+      "--hud-motion-review",
+      "--career-desktop-navigation-clarity-review",
+      "--no-career-desktop-compact-dock-review",
+      "--no-career-mission-readout-review",
+      "--no-career-impact-readout-review",
+      "--no-impact-physics-clock-review",
+      "--no-impact-fixed-space-gate-review",
+      "--no-irish-fixed-camera-presentation-review",
+      "--no-first-career-impact-feedback",
+      "--no-irish-carton-solver-queue-review",
+      "--irish-actual-dingle-c-habitat-review",
+      "--irish-actual-dingle-c-low-flora-review",
+      "--irish-actual-dingle-c-living-fauna-review",
+      "--irish-actual-dingle-c-material-review"
+    ],
+    "bindings": {
+      "irish_actual_dingle_c_review": true,
+      "irish_actual_dingle_targets_review": true,
+      "irish_yielding_props_review": true,
+      "irish_starter_source_props": true,
+      "irish_starter_flat_cartons": true,
+      "irish_starter_playfield": true,
+      "irish_actual_dingle_c_authored_ponds": false,
+      "real_carton_material": true,
+      "irish_starter_carton_art_review": false,
+      "irish_authentic_farm_props_art_review": false,
+      "irish_galvanized_bucket_review": false,
+      "irish_starter_terrain_review": false,
+      "irish_starter_hard_clearance": false,
+      "irish_rolling_meadows": false,
+      "irish_opw_field_relief": false,
+      "irish_dingle_skyline": false,
+      "irish_dingle_layered_uplands": false,
+      "irish_dingle_layered_macro_review": false,
+      "irish_mapped_field_pattern_review": false,
+      "irish_satellite_field_macro_review": false,
+      "irish_opening_habitat_review": false,
+      "irish_living_meadow": false,
+      "irish_opengrass_renderer": false,
+      "irish_meadow_daylight_review": false,
+      "irish_natural_film_lighting_review": false,
+      "irish_turf_relief_review": false,
+      "skate_handheld_review": true,
+      "skate_standoff_review": true,
+      "skate_intimate_mount_review": true,
+      "skate_ready_operator_review": true,
+      "skate_ready_hud_clearance_review": true,
+      "career_launch_instrument": true,
+      "career_stock_compact_ready": true,
+      "hud_motion_review": true,
+      "career_desktop_navigation_clarity_review": true,
+      "career_desktop_compact_dock_review": false,
+      "career_mission_readout_review": false,
+      "career_impact_readout_review": false,
+      "impact_physics_clock_review": false,
+      "impact_fixed_space_gate_review": false,
+      "irish_fixed_camera_presentation_review": false,
+      "first_career_impact_feedback": false,
+      "irish_carton_solver_queue_review": false,
+      "irish_actual_dingle_c_habitat_review": true,
+      "irish_actual_dingle_c_low_flora_review": true,
+      "irish_actual_dingle_c_living_fauna_review": true,
+      "irish_actual_dingle_c_material_review": true,
+      "irish_actual_dingle_c_surface_palette_review": false,
+      "irish_actual_dingle_c_sward_review": false
+    },
+    "unlocked_keys": [
+      "irish_actual_dingle_c_surface_palette_review",
+      "irish_actual_dingle_c_sward_review"
+    ],
+    "landscape_inspection_only": true,
+    "gameplay_cue_claim": false,
+    "public_release": false,
+    "prior_exact_native_pose_source": "0598f7dc169dfd406794ccd0a08714ae601ad19c",
+    "prior_exact_native_pose_run": 53189843742,
+    "prior_exact_native_pose_receipts": [
+      {
+        "name": "00-actual-c-ready",
+        "sha256": "a10a8daaff1fbe9ee5dda533ab6a43a75f9b8a9b77142491c89c3ab1d2e3d822",
+        "view_eye": [
+          -13.1891574859619,
+          47.0465316772461,
+          1.41831302642822
+        ],
+        "view_basis": [
+          [
+            0.746551871299744,
+            0.000296210899250582,
+            0.665327191352844
+          ],
+          [
+            0.116865716874599,
+            0.984393954277039,
+            -0.131571218371391
+          ],
+          [
+            -0.654983043670654,
+            0.175978690385818,
+            0.734866559505463
+          ]
+        ],
+        "view_focus": [
+          -12.5341739654541,
+          46.8705520629883,
+          0.68344646692276
+        ],
+        "fov": 67.3801345825195,
+        "terrain": {
+          "actual_normal": [
+            0.0767363533377647,
+            0.995187520980835,
+            0.0609378889203072
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            -12.0,
+            0.0
+          ],
+          "ray": {
+            "collider": "@StaticBody3D@1584",
+            "excluded_nonterrain": 1,
+            "found": true,
+            "height_error_m": 3.814697265625e-06,
+            "point": [
+              -12.0,
+              46.3780975341797,
+              0.0
+            ]
+          },
+          "source_collision_height_m": 46.378101348877,
+          "source_height_m": 46.378101348877,
+          "world_height_m": 46.378101348877
+        }
+      },
+      {
+        "name": "01-near-improved-grass",
+        "sha256": "b58bfe68af4711969324875508de607d60cc491d9b5efcb9b41aba3ac761e7d2",
+        "view_eye": [
+          32.0,
+          40.7039947509766,
+          56.0
+        ],
+        "view_basis": [
+          [
+            -0.141421303153038,
+            0.0,
+            0.989949524402618
+          ],
+          [
+            0.0557388812303543,
+            0.998413622379303,
+            0.00796269346028566
+          ],
+          [
+            -0.988379061222076,
+            0.0563047714531422,
+            -0.141196951270103
+          ]
+        ],
+        "view_focus": [
+          46.0,
+          39.9064598083496,
+          58.0
+        ],
+        "fov": 65.0,
+        "terrain": {
+          "actual_normal": [
+            0.0613275468349457,
+            0.996290922164917,
+            0.0603603050112724
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            32.0,
+            56.0
+          ],
+          "ray": {
+            "collider": "@StaticBody3D@1584",
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 1.52587890625e-05,
+            "point": [
+              32.0,
+              40.0540084838867,
+              56.0
+            ]
+          },
+          "source_collision_height_m": 40.0539932250977,
+          "source_height_m": 40.0539932250977,
+          "world_height_m": 40.0539932250977
+        }
+      },
+      {
+        "name": "02-midfield-valley",
+        "sha256": "5e659eb00a25e2289e47a7bfa8a9121e689b852768fcac10d6b9158a75e8affa",
+        "view_eye": [
+          430.0,
+          28.0687828063965,
+          130.0
+        ],
+        "view_basis": [
+          [
+            0.298275023698807,
+            0.0,
+            0.954479992389679
+          ],
+          [
+            0.0445455387234688,
+            0.998910367488861,
+            -0.0139204822480679
+          ],
+          [
+            -0.953439950942993,
+            0.0466699562966824,
+            0.297949999570847
+          ]
+        ],
+        "view_focus": [
+          590.0,
+          20.2369384765625,
+          80.0
+        ],
+        "fov": 65.0,
+        "terrain": {
+          "actual_normal": [
+            0.028809018433094,
+            0.999121725559235,
+            0.030427411198616
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            430.0,
+            130.0
+          ],
+          "ray": {
+            "collider": "@StaticBody3D@1584",
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 1.9073486328125e-05,
+            "point": [
+              430.0,
+              24.0688018798828,
+              130.0
+            ]
+          },
+          "source_collision_height_m": 24.0687828063965,
+          "source_height_m": 24.0687828063965,
+          "world_height_m": 24.0687828063965
+        }
+      },
+      {
+        "name": "03-mapped-wet-grassland",
+        "sha256": "5db429d94bfa368b714443dc8a378528ada5ac503f9391b5edd8e7c520a7afb4",
+        "view_eye": [
+          792.0,
+          11.7115869522095,
+          336.0
+        ],
+        "view_basis": [
+          [
+            0.920967280864716,
+            0.0,
+            0.389639973640442
+          ],
+          [
+            0.000838448235299438,
+            0.999997675418854,
+            -0.00198178691789508
+          ],
+          [
+            -0.389639049768448,
+            0.00215185363776982,
+            0.920965135097504
+          ]
+        ],
+        "view_focus": [
+          814.0,
+          11.590087890625,
+          284.0
+        ],
+        "fov": 65.0,
+        "terrain": {
+          "actual_normal": [
+            0.0152374934405088,
+            0.999744713306427,
+            -0.0166833717375994
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 22,
+          "actual_source_class_name": "Wet Grassland",
+          "actual_source_wet_grass": true,
+          "actual_water_site": -1,
+          "p": [
+            792.0,
+            336.0
+          ],
+          "ray": {
+            "collider": "@StaticBody3D@1584",
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 1.23977661132812e-05,
+            "point": [
+              792.0,
+              10.3115997314453,
+              336.0
+            ]
+          },
+          "source_collision_height_m": 10.3115873336792,
+          "source_height_m": 10.3115873336792,
+          "world_height_m": 10.3115873336792
+        }
+      },
+      {
+        "name": "04-far-flank-crest",
+        "sha256": "98a6caa4f762658b64c46f5bb6692d3d90645c5f6efef19a146076e410fbe5a3",
+        "view_eye": [
+          950.0,
+          36.4210586547852,
+          -200.0
+        ],
+        "view_basis": [
+          [
+            -0.958536386489868,
+            0.0,
+            -0.284970253705978
+          ],
+          [
+            -0.0177676994353533,
+            0.998054385185242,
+            0.0597640834748745
+          ],
+          [
+            0.284415781497955,
+            0.0623493120074272,
+            -0.956671416759491
+          ]
+        ],
+        "view_focus": [
+          840.0,
+          12.3069839477539,
+          170.0
+        ],
+        "fov": 65.0,
+        "terrain": {
+          "actual_normal": [
+            -0.00545017002150416,
+            0.999810636043549,
+            0.0186865702271461
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            950.0,
+            -200.0
+          ],
+          "ray": {
+            "collider": "@StaticBody3D@1584",
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 5.53131103515625e-05,
+            "point": [
+              950.0,
+              26.4211120605469,
+              -200.0
+            ]
+          },
+          "source_collision_height_m": 26.4210567474365,
+          "source_height_m": 26.4210567474365,
+          "world_height_m": 26.4210567474365
+        }
+      }
+    ]
+  },
+  "positive": {
+    "source": "1fcbb1927e7931e16fe161187fae9ea91866d7dd",
+    "tree": "f2dd8b8b537c8febdecd6389c0ba66381068123a",
+    "registry_count": 128,
+    "arm": "positive",
+    "flags": [
+      "--v04-world-preview",
+      "--irish-actual-dingle-c-review",
+      "--irish-actual-dingle-targets-review",
+      "--irish-yielding-props-review",
+      "--irish-starter-source-props",
+      "--irish-starter-flat-cartons",
+      "--irish-starter-playfield",
+      "--no-irish-actual-dingle-c-authored-ponds",
+      "--real-carton-material",
+      "--no-irish-starter-carton-art-review",
+      "--no-irish-authentic-farm-props-art-review",
+      "--no-irish-galvanized-bucket-review",
+      "--no-irish-starter-terrain-review",
+      "--no-irish-starter-hard-clearance",
+      "--no-irish-rolling-meadows",
+      "--no-irish-opw-field-relief",
+      "--no-irish-dingle-skyline",
+      "--no-irish-dingle-layered-uplands",
+      "--no-irish-dingle-layered-macro-review",
+      "--no-irish-mapped-field-pattern-review",
+      "--no-irish-satellite-field-macro-review",
+      "--no-irish-meadow-habitat-art",
+      "--no-irish-living-meadow",
+      "--no-irish-opengrass-renderer",
+      "--no-irish-meadow-daylight-review",
+      "--no-irish-natural-film-lighting-review",
+      "--no-irish-turf-relief-review",
+      "--skate-handheld-review",
+      "--skate-standoff-review",
+      "--skate-intimate-mount-review",
+      "--skate-ready-operator-review",
+      "--skate-ready-hud-clearance-review",
+      "--career-launch-instrument",
+      "--career-stock-compact-ready",
+      "--hud-motion-review",
+      "--career-desktop-navigation-clarity-review",
+      "--no-career-desktop-compact-dock-review",
+      "--no-career-mission-readout-review",
+      "--no-career-impact-readout-review",
+      "--no-impact-physics-clock-review",
+      "--no-impact-fixed-space-gate-review",
+      "--no-irish-fixed-camera-presentation-review",
+      "--no-first-career-impact-feedback",
+      "--no-irish-carton-solver-queue-review",
+      "--irish-actual-dingle-c-habitat-review",
+      "--irish-actual-dingle-c-low-flora-review",
+      "--irish-actual-dingle-c-living-fauna-review",
+      "--irish-actual-dingle-c-material-review",
+      "--irish-actual-dingle-c-surface-palette-review",
+      "--irish-actual-dingle-c-sward-review"
+    ],
+    "bindings": {
+      "irish_actual_dingle_c_review": true,
+      "irish_actual_dingle_targets_review": true,
+      "irish_yielding_props_review": true,
+      "irish_starter_source_props": true,
+      "irish_starter_flat_cartons": true,
+      "irish_starter_playfield": true,
+      "irish_actual_dingle_c_authored_ponds": false,
+      "real_carton_material": true,
+      "irish_starter_carton_art_review": false,
+      "irish_authentic_farm_props_art_review": false,
+      "irish_galvanized_bucket_review": false,
+      "irish_starter_terrain_review": false,
+      "irish_starter_hard_clearance": false,
+      "irish_rolling_meadows": false,
+      "irish_opw_field_relief": false,
+      "irish_dingle_skyline": false,
+      "irish_dingle_layered_uplands": false,
+      "irish_dingle_layered_macro_review": false,
+      "irish_mapped_field_pattern_review": false,
+      "irish_satellite_field_macro_review": false,
+      "irish_opening_habitat_review": false,
+      "irish_living_meadow": false,
+      "irish_opengrass_renderer": false,
+      "irish_meadow_daylight_review": false,
+      "irish_natural_film_lighting_review": false,
+      "irish_turf_relief_review": false,
+      "skate_handheld_review": true,
+      "skate_standoff_review": true,
+      "skate_intimate_mount_review": true,
+      "skate_ready_operator_review": true,
+      "skate_ready_hud_clearance_review": true,
+      "career_launch_instrument": true,
+      "career_stock_compact_ready": true,
+      "hud_motion_review": true,
+      "career_desktop_navigation_clarity_review": true,
+      "career_desktop_compact_dock_review": false,
+      "career_mission_readout_review": false,
+      "career_impact_readout_review": false,
+      "impact_physics_clock_review": false,
+      "impact_fixed_space_gate_review": false,
+      "irish_fixed_camera_presentation_review": false,
+      "first_career_impact_feedback": false,
+      "irish_carton_solver_queue_review": false,
+      "irish_actual_dingle_c_habitat_review": true,
+      "irish_actual_dingle_c_low_flora_review": true,
+      "irish_actual_dingle_c_living_fauna_review": true,
+      "irish_actual_dingle_c_material_review": true,
+      "irish_actual_dingle_c_surface_palette_review": true,
+      "irish_actual_dingle_c_sward_review": true
+    },
+    "unlocked_keys": [],
+    "landscape_inspection_only": true,
+    "gameplay_cue_claim": false,
+    "public_release": false,
+    "prior_exact_native_pose_source": "0598f7dc169dfd406794ccd0a08714ae601ad19c",
+    "prior_exact_native_pose_run": 53189843742,
+    "prior_exact_native_pose_receipts": [
+      {
+        "name": "00-actual-c-ready",
+        "sha256": "a10a8daaff1fbe9ee5dda533ab6a43a75f9b8a9b77142491c89c3ab1d2e3d822",
+        "view_eye": [
+          -13.1891574859619,
+          47.0465316772461,
+          1.41831302642822
+        ],
+        "view_basis": [
+          [
+            0.746551871299744,
+            0.000296210899250582,
+            0.665327191352844
+          ],
+          [
+            0.116865716874599,
+            0.984393954277039,
+            -0.131571218371391
+          ],
+          [
+            -0.654983043670654,
+            0.175978690385818,
+            0.734866559505463
+          ]
+        ],
+        "view_focus": [
+          -12.5341739654541,
+          46.8705520629883,
+          0.68344646692276
+        ],
+        "fov": 67.3801345825195,
+        "terrain": {
+          "actual_normal": [
+            0.0767363533377647,
+            0.995187520980835,
+            0.0609378889203072
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            -12.0,
+            0.0
+          ],
+          "ray": {
+            "collider": "@StaticBody3D@1584",
+            "excluded_nonterrain": 1,
+            "found": true,
+            "height_error_m": 3.814697265625e-06,
+            "point": [
+              -12.0,
+              46.3780975341797,
+              0.0
+            ]
+          },
+          "source_collision_height_m": 46.378101348877,
+          "source_height_m": 46.378101348877,
+          "world_height_m": 46.378101348877
+        }
+      },
+      {
+        "name": "01-near-improved-grass",
+        "sha256": "b58bfe68af4711969324875508de607d60cc491d9b5efcb9b41aba3ac761e7d2",
+        "view_eye": [
+          32.0,
+          40.7039947509766,
+          56.0
+        ],
+        "view_basis": [
+          [
+            -0.141421303153038,
+            0.0,
+            0.989949524402618
+          ],
+          [
+            0.0557388812303543,
+            0.998413622379303,
+            0.00796269346028566
+          ],
+          [
+            -0.988379061222076,
+            0.0563047714531422,
+            -0.141196951270103
+          ]
+        ],
+        "view_focus": [
+          46.0,
+          39.9064598083496,
+          58.0
+        ],
+        "fov": 65.0,
+        "terrain": {
+          "actual_normal": [
+            0.0613275468349457,
+            0.996290922164917,
+            0.0603603050112724
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            32.0,
+            56.0
+          ],
+          "ray": {
+            "collider": "@StaticBody3D@1584",
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 1.52587890625e-05,
+            "point": [
+              32.0,
+              40.0540084838867,
+              56.0
+            ]
+          },
+          "source_collision_height_m": 40.0539932250977,
+          "source_height_m": 40.0539932250977,
+          "world_height_m": 40.0539932250977
+        }
+      },
+      {
+        "name": "02-midfield-valley",
+        "sha256": "5e659eb00a25e2289e47a7bfa8a9121e689b852768fcac10d6b9158a75e8affa",
+        "view_eye": [
+          430.0,
+          28.0687828063965,
+          130.0
+        ],
+        "view_basis": [
+          [
+            0.298275023698807,
+            0.0,
+            0.954479992389679
+          ],
+          [
+            0.0445455387234688,
+            0.998910367488861,
+            -0.0139204822480679
+          ],
+          [
+            -0.953439950942993,
+            0.0466699562966824,
+            0.297949999570847
+          ]
+        ],
+        "view_focus": [
+          590.0,
+          20.2369384765625,
+          80.0
+        ],
+        "fov": 65.0,
+        "terrain": {
+          "actual_normal": [
+            0.028809018433094,
+            0.999121725559235,
+            0.030427411198616
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            430.0,
+            130.0
+          ],
+          "ray": {
+            "collider": "@StaticBody3D@1584",
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 1.9073486328125e-05,
+            "point": [
+              430.0,
+              24.0688018798828,
+              130.0
+            ]
+          },
+          "source_collision_height_m": 24.0687828063965,
+          "source_height_m": 24.0687828063965,
+          "world_height_m": 24.0687828063965
+        }
+      },
+      {
+        "name": "03-mapped-wet-grassland",
+        "sha256": "5db429d94bfa368b714443dc8a378528ada5ac503f9391b5edd8e7c520a7afb4",
+        "view_eye": [
+          792.0,
+          11.7115869522095,
+          336.0
+        ],
+        "view_basis": [
+          [
+            0.920967280864716,
+            0.0,
+            0.389639973640442
+          ],
+          [
+            0.000838448235299438,
+            0.999997675418854,
+            -0.00198178691789508
+          ],
+          [
+            -0.389639049768448,
+            0.00215185363776982,
+            0.920965135097504
+          ]
+        ],
+        "view_focus": [
+          814.0,
+          11.590087890625,
+          284.0
+        ],
+        "fov": 65.0,
+        "terrain": {
+          "actual_normal": [
+            0.0152374934405088,
+            0.999744713306427,
+            -0.0166833717375994
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 22,
+          "actual_source_class_name": "Wet Grassland",
+          "actual_source_wet_grass": true,
+          "actual_water_site": -1,
+          "p": [
+            792.0,
+            336.0
+          ],
+          "ray": {
+            "collider": "@StaticBody3D@1584",
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 1.23977661132812e-05,
+            "point": [
+              792.0,
+              10.3115997314453,
+              336.0
+            ]
+          },
+          "source_collision_height_m": 10.3115873336792,
+          "source_height_m": 10.3115873336792,
+          "world_height_m": 10.3115873336792
+        }
+      },
+      {
+        "name": "04-far-flank-crest",
+        "sha256": "98a6caa4f762658b64c46f5bb6692d3d90645c5f6efef19a146076e410fbe5a3",
+        "view_eye": [
+          950.0,
+          36.4210586547852,
+          -200.0
+        ],
+        "view_basis": [
+          [
+            -0.958536386489868,
+            0.0,
+            -0.284970253705978
+          ],
+          [
+            -0.0177676994353533,
+            0.998054385185242,
+            0.0597640834748745
+          ],
+          [
+            0.284415781497955,
+            0.0623493120074272,
+            -0.956671416759491
+          ]
+        ],
+        "view_focus": [
+          840.0,
+          12.3069839477539,
+          170.0
+        ],
+        "fov": 65.0,
+        "terrain": {
+          "actual_normal": [
+            -0.00545017002150416,
+            0.999810636043549,
+            0.0186865702271461
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            950.0,
+            -200.0
+          ],
+          "ray": {
+            "collider": "@StaticBody3D@1584",
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 5.53131103515625e-05,
+            "point": [
+              950.0,
+              26.4211120605469,
+              -200.0
+            ]
+          },
+          "source_collision_height_m": 26.4210567474365,
+          "source_height_m": 26.4210567474365,
+          "world_height_m": 26.4210567474365
+        }
+      }
+    ]
+  },
+  "negative": {
+    "source": "1fcbb1927e7931e16fe161187fae9ea91866d7dd",
+    "tree": "f2dd8b8b537c8febdecd6389c0ba66381068123a",
+    "registry_count": 128,
+    "arm": "negative",
+    "flags": [
+      "--v04-world-preview",
+      "--irish-actual-dingle-c-review",
+      "--irish-actual-dingle-targets-review",
+      "--irish-yielding-props-review",
+      "--irish-starter-source-props",
+      "--irish-starter-flat-cartons",
+      "--irish-starter-playfield",
+      "--no-irish-actual-dingle-c-authored-ponds",
+      "--real-carton-material",
+      "--no-irish-starter-carton-art-review",
+      "--no-irish-authentic-farm-props-art-review",
+      "--no-irish-galvanized-bucket-review",
+      "--no-irish-starter-terrain-review",
+      "--no-irish-starter-hard-clearance",
+      "--no-irish-rolling-meadows",
+      "--no-irish-opw-field-relief",
+      "--no-irish-dingle-skyline",
+      "--no-irish-dingle-layered-uplands",
+      "--no-irish-dingle-layered-macro-review",
+      "--no-irish-mapped-field-pattern-review",
+      "--no-irish-satellite-field-macro-review",
+      "--no-irish-meadow-habitat-art",
+      "--no-irish-living-meadow",
+      "--no-irish-opengrass-renderer",
+      "--no-irish-meadow-daylight-review",
+      "--no-irish-natural-film-lighting-review",
+      "--no-irish-turf-relief-review",
+      "--skate-handheld-review",
+      "--skate-standoff-review",
+      "--skate-intimate-mount-review",
+      "--skate-ready-operator-review",
+      "--skate-ready-hud-clearance-review",
+      "--career-launch-instrument",
+      "--career-stock-compact-ready",
+      "--hud-motion-review",
+      "--career-desktop-navigation-clarity-review",
+      "--no-career-desktop-compact-dock-review",
+      "--no-career-mission-readout-review",
+      "--no-career-impact-readout-review",
+      "--no-impact-physics-clock-review",
+      "--no-impact-fixed-space-gate-review",
+      "--no-irish-fixed-camera-presentation-review",
+      "--no-first-career-impact-feedback",
+      "--no-irish-carton-solver-queue-review",
+      "--irish-actual-dingle-c-habitat-review",
+      "--irish-actual-dingle-c-low-flora-review",
+      "--irish-actual-dingle-c-living-fauna-review",
+      "--irish-actual-dingle-c-material-review",
+      "--irish-actual-dingle-c-surface-palette-review",
+      "--irish-actual-dingle-c-sward-review",
+      "--no-irish-actual-dingle-c-surface-palette-review",
+      "--no-irish-actual-dingle-c-sward-review"
+    ],
+    "bindings": {
+      "irish_actual_dingle_c_review": true,
+      "irish_actual_dingle_targets_review": true,
+      "irish_yielding_props_review": true,
+      "irish_starter_source_props": true,
+      "irish_starter_flat_cartons": true,
+      "irish_starter_playfield": true,
+      "irish_actual_dingle_c_authored_ponds": false,
+      "real_carton_material": true,
+      "irish_starter_carton_art_review": false,
+      "irish_authentic_farm_props_art_review": false,
+      "irish_galvanized_bucket_review": false,
+      "irish_starter_terrain_review": false,
+      "irish_starter_hard_clearance": false,
+      "irish_rolling_meadows": false,
+      "irish_opw_field_relief": false,
+      "irish_dingle_skyline": false,
+      "irish_dingle_layered_uplands": false,
+      "irish_dingle_layered_macro_review": false,
+      "irish_mapped_field_pattern_review": false,
+      "irish_satellite_field_macro_review": false,
+      "irish_opening_habitat_review": false,
+      "irish_living_meadow": false,
+      "irish_opengrass_renderer": false,
+      "irish_meadow_daylight_review": false,
+      "irish_natural_film_lighting_review": false,
+      "irish_turf_relief_review": false,
+      "skate_handheld_review": true,
+      "skate_standoff_review": true,
+      "skate_intimate_mount_review": true,
+      "skate_ready_operator_review": true,
+      "skate_ready_hud_clearance_review": true,
+      "career_launch_instrument": true,
+      "career_stock_compact_ready": true,
+      "hud_motion_review": true,
+      "career_desktop_navigation_clarity_review": true,
+      "career_desktop_compact_dock_review": false,
+      "career_mission_readout_review": false,
+      "career_impact_readout_review": false,
+      "impact_physics_clock_review": false,
+      "impact_fixed_space_gate_review": false,
+      "irish_fixed_camera_presentation_review": false,
+      "first_career_impact_feedback": false,
+      "irish_carton_solver_queue_review": false,
+      "irish_actual_dingle_c_habitat_review": true,
+      "irish_actual_dingle_c_low_flora_review": true,
+      "irish_actual_dingle_c_living_fauna_review": true,
+      "irish_actual_dingle_c_material_review": true,
+      "irish_actual_dingle_c_surface_palette_review": false,
+      "irish_actual_dingle_c_sward_review": false
+    },
+    "unlocked_keys": [],
+    "landscape_inspection_only": true,
+    "gameplay_cue_claim": false,
+    "public_release": false,
+    "prior_exact_native_pose_source": "0598f7dc169dfd406794ccd0a08714ae601ad19c",
+    "prior_exact_native_pose_run": 53189843742,
+    "prior_exact_native_pose_receipts": [
+      {
+        "name": "00-actual-c-ready",
+        "sha256": "a10a8daaff1fbe9ee5dda533ab6a43a75f9b8a9b77142491c89c3ab1d2e3d822",
+        "view_eye": [
+          -13.1891574859619,
+          47.0465316772461,
+          1.41831302642822
+        ],
+        "view_basis": [
+          [
+            0.746551871299744,
+            0.000296210899250582,
+            0.665327191352844
+          ],
+          [
+            0.116865716874599,
+            0.984393954277039,
+            -0.131571218371391
+          ],
+          [
+            -0.654983043670654,
+            0.175978690385818,
+            0.734866559505463
+          ]
+        ],
+        "view_focus": [
+          -12.5341739654541,
+          46.8705520629883,
+          0.68344646692276
+        ],
+        "fov": 67.3801345825195,
+        "terrain": {
+          "actual_normal": [
+            0.0767363533377647,
+            0.995187520980835,
+            0.0609378889203072
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            -12.0,
+            0.0
+          ],
+          "ray": {
+            "collider": "@StaticBody3D@1584",
+            "excluded_nonterrain": 1,
+            "found": true,
+            "height_error_m": 3.814697265625e-06,
+            "point": [
+              -12.0,
+              46.3780975341797,
+              0.0
+            ]
+          },
+          "source_collision_height_m": 46.378101348877,
+          "source_height_m": 46.378101348877,
+          "world_height_m": 46.378101348877
+        }
+      },
+      {
+        "name": "01-near-improved-grass",
+        "sha256": "b58bfe68af4711969324875508de607d60cc491d9b5efcb9b41aba3ac761e7d2",
+        "view_eye": [
+          32.0,
+          40.7039947509766,
+          56.0
+        ],
+        "view_basis": [
+          [
+            -0.141421303153038,
+            0.0,
+            0.989949524402618
+          ],
+          [
+            0.0557388812303543,
+            0.998413622379303,
+            0.00796269346028566
+          ],
+          [
+            -0.988379061222076,
+            0.0563047714531422,
+            -0.141196951270103
+          ]
+        ],
+        "view_focus": [
+          46.0,
+          39.9064598083496,
+          58.0
+        ],
+        "fov": 65.0,
+        "terrain": {
+          "actual_normal": [
+            0.0613275468349457,
+            0.996290922164917,
+            0.0603603050112724
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            32.0,
+            56.0
+          ],
+          "ray": {
+            "collider": "@StaticBody3D@1584",
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 1.52587890625e-05,
+            "point": [
+              32.0,
+              40.0540084838867,
+              56.0
+            ]
+          },
+          "source_collision_height_m": 40.0539932250977,
+          "source_height_m": 40.0539932250977,
+          "world_height_m": 40.0539932250977
+        }
+      },
+      {
+        "name": "02-midfield-valley",
+        "sha256": "5e659eb00a25e2289e47a7bfa8a9121e689b852768fcac10d6b9158a75e8affa",
+        "view_eye": [
+          430.0,
+          28.0687828063965,
+          130.0
+        ],
+        "view_basis": [
+          [
+            0.298275023698807,
+            0.0,
+            0.954479992389679
+          ],
+          [
+            0.0445455387234688,
+            0.998910367488861,
+            -0.0139204822480679
+          ],
+          [
+            -0.953439950942993,
+            0.0466699562966824,
+            0.297949999570847
+          ]
+        ],
+        "view_focus": [
+          590.0,
+          20.2369384765625,
+          80.0
+        ],
+        "fov": 65.0,
+        "terrain": {
+          "actual_normal": [
+            0.028809018433094,
+            0.999121725559235,
+            0.030427411198616
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            430.0,
+            130.0
+          ],
+          "ray": {
+            "collider": "@StaticBody3D@1584",
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 1.9073486328125e-05,
+            "point": [
+              430.0,
+              24.0688018798828,
+              130.0
+            ]
+          },
+          "source_collision_height_m": 24.0687828063965,
+          "source_height_m": 24.0687828063965,
+          "world_height_m": 24.0687828063965
+        }
+      },
+      {
+        "name": "03-mapped-wet-grassland",
+        "sha256": "5db429d94bfa368b714443dc8a378528ada5ac503f9391b5edd8e7c520a7afb4",
+        "view_eye": [
+          792.0,
+          11.7115869522095,
+          336.0
+        ],
+        "view_basis": [
+          [
+            0.920967280864716,
+            0.0,
+            0.389639973640442
+          ],
+          [
+            0.000838448235299438,
+            0.999997675418854,
+            -0.00198178691789508
+          ],
+          [
+            -0.389639049768448,
+            0.00215185363776982,
+            0.920965135097504
+          ]
+        ],
+        "view_focus": [
+          814.0,
+          11.590087890625,
+          284.0
+        ],
+        "fov": 65.0,
+        "terrain": {
+          "actual_normal": [
+            0.0152374934405088,
+            0.999744713306427,
+            -0.0166833717375994
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 22,
+          "actual_source_class_name": "Wet Grassland",
+          "actual_source_wet_grass": true,
+          "actual_water_site": -1,
+          "p": [
+            792.0,
+            336.0
+          ],
+          "ray": {
+            "collider": "@StaticBody3D@1584",
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 1.23977661132812e-05,
+            "point": [
+              792.0,
+              10.3115997314453,
+              336.0
+            ]
+          },
+          "source_collision_height_m": 10.3115873336792,
+          "source_height_m": 10.3115873336792,
+          "world_height_m": 10.3115873336792
+        }
+      },
+      {
+        "name": "04-far-flank-crest",
+        "sha256": "98a6caa4f762658b64c46f5bb6692d3d90645c5f6efef19a146076e410fbe5a3",
+        "view_eye": [
+          950.0,
+          36.4210586547852,
+          -200.0
+        ],
+        "view_basis": [
+          [
+            -0.958536386489868,
+            0.0,
+            -0.284970253705978
+          ],
+          [
+            -0.0177676994353533,
+            0.998054385185242,
+            0.0597640834748745
+          ],
+          [
+            0.284415781497955,
+            0.0623493120074272,
+            -0.956671416759491
+          ]
+        ],
+        "view_focus": [
+          840.0,
+          12.3069839477539,
+          170.0
+        ],
+        "fov": 65.0,
+        "terrain": {
+          "actual_normal": [
+            -0.00545017002150416,
+            0.999810636043549,
+            0.0186865702271461
+          ],
+          "actual_physical_surface": "GRASS",
+          "actual_source_class": 12,
+          "actual_source_class_name": "Improved Grassland",
+          "actual_source_wet_grass": false,
+          "actual_water_site": -1,
+          "p": [
+            950.0,
+            -200.0
+          ],
+          "ray": {
+            "collider": "@StaticBody3D@1584",
+            "excluded_nonterrain": 0,
+            "found": true,
+            "height_error_m": 5.53131103515625e-05,
+            "point": [
+              950.0,
+              26.4211120605469,
+              -200.0
+            ]
+          },
+          "source_collision_height_m": 26.4210567474365,
+          "source_height_m": 26.4210567474365,
+          "world_height_m": 26.4210567474365
+        }
+      }
+    ]
+  }
+}
