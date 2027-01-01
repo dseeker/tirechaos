@@ -544,6 +544,8 @@ func material(web:bool)->ShaderMaterial:
 			mat.set_shader_parameter("orm_"+str(k),load(orm[k]))
 	if field_material_active:
 		mat.set_shader_parameter("irish_field_distance_review",field_distance_active)
+		if wetbed_active and not web:
+			mat.set_shader_parameter("irish_natural_turf_color_review",ExperimentalFeatures.runtime_requested(&"irish_natural_turf_color_review") and ExperimentalFeatures.unavailable_reason(&"irish_natural_turf_color_review").is_empty())
 		mat.set_shader_parameter("irish_field_meadow_origin",Vector2(field_material_meadow_origin))
 		mat.set_shader_parameter("irish_field_opening_origin",Vector2(field_material_opening_origin))
 		if satellite_macro_active:

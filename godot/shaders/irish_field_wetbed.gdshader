@@ -14,7 +14,7 @@ uniform sampler2D orm_3:repeat_enable,filter_linear_mipmap_anisotropic;
 void vertex(){world_p=(MODEL_MATRIX*vec4(VERTEX,1)).xyz;world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);}
 vec3 normal_decode(vec3 p,float angle){vec2 xy=transpose(cover_rotation(angle))*(p.xy*2.0-1.0);xy*=min(1.0,.999/max(length(xy),.001));return vec3(xy,sqrt(max(.001,1.0-dot(xy,xy))));}
 void fragment(){
- vec4 w=cover_weights(world_p);vec2 p=cover_domain(world_p.xz);
+ vec4 w=cover_weights(world_p);vec4 raw_weights=w;vec2 p=cover_domain(world_p.xz);
  vec2 a=terrain_uv(p,metric_scale.x,.17),b=terrain_uv(p,metric_scale.y,-.61),c=terrain_uv(p,metric_scale.z,1.17),d=terrain_uv(p,metric_scale.w,-.31);
  float dist=length(VERTEX);
  w=meadow_distance_weights(w,world_p,dist);
@@ -31,6 +31,7 @@ void fragment(){
  vec3 n=abs(normalize(world_n));vec3 tr=pow(n,vec3(5));tr/=dot(tr,vec3(1));
  color+=w.w*(scan_sample(color_3,terrain_uv(world_p.zy,metric_scale.w,-.31),foot)*tr.x+scan_sample(color_3,terrain_uv(world_p.xy,metric_scale.w,-.31),foot)*tr.z-scan_sample(color_3,d,foot)*(tr.x+tr.z));
  ALBEDO=meadow_satellite_macro_grade(max(color,vec3(0)),world_p,dist,false,w,wet);
+ ALBEDO=meadow_natural_turf_color(ALBEDO,world_p,dist,raw_weights,wet,damp);
  vec2 wetuv=wetbed_uv(world_p);
  if(wet>0.0)ALBEDO=mix(ALBEDO,scan_sample(wetbed_color,wetuv,wet_foot),wet);
  if(wetbank_surface_review){

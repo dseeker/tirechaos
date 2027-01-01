@@ -85,3 +85,21 @@ vec3 meadow_satellite_macro_grade(vec3 base,vec3 p,float d,bool web,vec4 w,float
  sat=mix(sat,vec3(lum),web?.10:.06)*(web?.76:1.);
  return mix(legacy,sat,coverage);
 }
+
+// Actual source dry turf only: preserve every raw exposed-earth weight, the
+// physical wetbed/bank, non-field cells, distant earth and real exterior.
+uniform bool irish_natural_turf_color_review=false;
+vec3 meadow_natural_turf_color(vec3 base,vec3 p,float d,vec4 raw_weights,float wet,float damp){
+ if(!irish_natural_turf_color_review || distant_backdrop || wet>0. || damp>0.)return base;
+ vec2 outside=max(max(irish_meadow_min-p.xz,p.xz-(irish_meadow_min+irish_meadow_span)),vec2(0.));
+ if(length(outside)>0.)return base;
+ vec4 field=meadow_field_sample(p);
+ float field_sum=dot(field.rgb,vec3(1.));
+ float coverage=smoothstep(.95,.995,field_sum)*(1.-smoothstep(.003,.025,raw_weights.z+raw_weights.w))*(1.-smoothstep(100.,230.,d));
+ if(coverage<=.001)return base;
+ vec3 ref=base*vec3(.91,.97,1.08);
+ float lum0=dot(base,vec3(.2126,.7152,.0722)),lum1=dot(ref,vec3(.2126,.7152,.0722));
+ ref*=lum0/max(.001,lum1);
+ ref*=mix(.98,.89,field.a);
+ return mix(base,ref,coverage);
+}

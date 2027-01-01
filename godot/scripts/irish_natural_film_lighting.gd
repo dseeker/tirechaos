@@ -10,7 +10,10 @@ const PRE_TONE_EXPOSURE:=.95
 const AGX_CONTRAST:=1.48
 const AGX_WHITE:=12.
 const HDR_SOURCE:="res://assets/skies/sunflowers_puresky.hdr"
-static func apply(env:Environment,sun:DirectionalLight3D)->bool:
+const NEUTRAL_DIRECT_K:=5900.
+const NEUTRAL_AGX_CONTRAST:=1.32
+const NEUTRAL_AGX_WHITE:=15.
+static func apply(env:Environment,sun:DirectionalLight3D,neutral:bool=false)->bool:
 	if env==null or sun==null or env.sky==null or not env.sky.sky_material is ShaderMaterial:return false
 	if env.ambient_light_source!=Environment.AMBIENT_SOURCE_SKY or env.tonemap_mode!=Environment.TONE_MAPPER_AGX:return false
 	var mat:=env.sky.sky_material as ShaderMaterial
@@ -22,12 +25,12 @@ static func apply(env:Environment,sun:DirectionalLight3D)->bool:
 	# sampled by the visible camera. The direct light remains actual.
 	mat.set_shader_parameter("irish_film_ibl_balance",IBL_BALANCE)
 	sun.light_intensity_lux=DIRECT_LUX
-	sun.light_temperature=DIRECT_K
+	sun.light_temperature=NEUTRAL_DIRECT_K if neutral else DIRECT_K
 	# A natural film toe/shoulder in the HDR tonemapper, not clipped
 	# after-tone contrast, saturation tricks, or an arbitrary LUT.
 	env.tonemap_exposure=PRE_TONE_EXPOSURE
-	env.tonemap_agx_contrast=AGX_CONTRAST
-	env.tonemap_agx_white=AGX_WHITE
+	env.tonemap_agx_contrast=NEUTRAL_AGX_CONTRAST if neutral else AGX_CONTRAST
+	env.tonemap_agx_white=NEUTRAL_AGX_WHITE if neutral else AGX_WHITE
 	# Preserve the existing quality tier's authored enable state. No
 	# additional screen-space contact shadow flicker on opaque grass.
 	if env.ssao_enabled:
