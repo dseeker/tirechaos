@@ -48,7 +48,53 @@ var dingle_macro_origin0:=Vector2i.ZERO
 var dingle_macro_origin1:=Vector2i.ZERO
 var dingle_macro_stats:Dictionary={}
 
+# Invocation-local exact Float64 height reuse for the two existing meter-aligned
+# source bands only. Coordinates that do not exactly match fall back to the
+# original physical query. No normal, traction, texture or source mask changes.
+const FIELD_HEIGHT_CACHE_ID:=&"irish_field_height_probe_cache_review"
+var field_height_probe_stats:Dictionary={}
+class ExactFieldHeightCache extends RefCounted:
+	var terrain:RegionalTerrainScale
+	var grid_origin:Vector2
+	var grid_size:Vector2i
+	var spacing:float
+	var factor:int
+	var border:int
+	var values:=PackedFloat64Array()
+	var known:=PackedByteArray()
+	var attempts:=0
+	var queries:=0
+	var hits:=0
+	var fallbacks:=0
+	func setup(p:RegionalTerrainScale,origin:Vector2,step:Vector2,size:Vector2i,grid_step:float)->void:
+		terrain=p;grid_origin=origin-Vector2(4.,4.);spacing=grid_step
+		factor=roundi(step.x/spacing);border=roundi(4./spacing)
+		grid_size=(size-Vector2i.ONE)*factor+Vector2i.ONE*(2*border+1)
+		values.resize(grid_size.x*grid_size.y);known.resize(values.size());known.fill(0)
+	func sample(x:float,z:float,key:Vector2i)->float:
+		attempts+=1
+		var exact:=grid_origin+Vector2(key)*spacing
+		if key.x<0 or key.y<0 or key.x>=grid_size.x or key.y>=grid_size.y or x!=exact.x or z!=exact.y:
+			fallbacks+=1;queries+=1;return terrain.height(x,z)
+		var index:=key.y*grid_size.x+key.x
+		if known[index]!=0:
+			hits+=1;return values[index]
+		queries+=1
+		var h:float=terrain.height(x,z)
+		values[index]=h;known[index]=1
+		return h
+
 func field_type_atlas(source:Node3D,actual_field:IrishHabitatMosaicField,origin:Vector2,extent:Vector2,size:Vector2i)->Image:
+	if ExperimentalFeatures.runtime_requested(FIELD_HEIGHT_CACHE_ID) and ExperimentalFeatures.unavailable_reason(FIELD_HEIGHT_CACHE_ID).is_empty() and profile is IrishRegionalTerrain and not profile is IrishMappedTerrain and source.get_script()!=null and source.get_script().resource_path=="res://scripts/mountain_world.gd":
+		var step:=extent/Vector2(size-Vector2i.ONE)
+		if origin==profile.minimum and extent==profile.maximum-profile.minimum and size==Vector2i(181,121) and step==Vector2(8.,8.):
+			return _field_type_atlas_cached(source,actual_field,origin,extent,size,4.)
+		if origin==OPENING_MIN and extent==OPENING_SPAN and size==OPENING_SIZE and step==Vector2(2.,2.):
+			return _field_type_atlas_cached(source,actual_field,origin,extent,size,2.)
+	return _field_type_atlas_legacy(source,actual_field,origin,extent,size)
+
+# The default production source path retains the exact former algorithm.
+func _field_type_atlas_legacy(source:Node3D,actual_field:IrishHabitatMosaicField,origin:Vector2,extent:Vector2,size:Vector2i)->Image:
 	var out:=Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
 	var step:=extent/Vector2(size-Vector2i.ONE)
 	var type_counts:=Vector3i.ZERO
@@ -77,6 +123,42 @@ func field_type_atlas(source:Node3D,actual_field:IrishHabitatMosaicField,origin:
 			type_counts[winner]+=1;grass_count+=1
 			out.set_pixel(i,j,Color(types.x,types.y,types.z,moisture))
 	field_material_stats[str(size)]={"grass":grass_count,"dirt_protected":dirt_protected,"wet_protected":wet_protected,"no_field":no_field,"grazed":type_counts.x,"rough":type_counts.y,"lush":type_counts.z,"moisture_min":moisture_min,"moisture_max":moisture_max}
+	return out
+
+func _field_type_atlas_cached(source:Node3D,actual_field:IrishHabitatMosaicField,origin:Vector2,extent:Vector2,size:Vector2i,spacing:float)->Image:
+	var started:=Time.get_ticks_usec()
+	var cache:=ExactFieldHeightCache.new()
+	cache.setup(profile,origin,extent/Vector2(size-Vector2i.ONE),size,spacing)
+	var out:=Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
+	var step:=extent/Vector2(size-Vector2i.ONE)
+	var type_counts:=Vector3i.ZERO
+	var grass_count:=0;var dirt_protected:=0;var wet_protected:=0;var no_field:=0
+	var moisture_min:=1.;var moisture_max:=0.
+	for j in size.y:
+		for i in size.x:
+			var p:=origin+Vector2(i,j)*step
+			if source.in_lake(p.x,p.y):wet_protected+=1;out.set_pixel(i,j,Color(0,0,0,0));continue
+			if source.surface_kind(p.x,p.y)!="GRASS":dirt_protected+=1;out.set_pixel(i,j,Color(0,0,0,0));continue
+			var types:Vector3=field_material_plan.call("sample_field_type",p)
+			var sum:float=types.x+types.y+types.z
+			if not is_finite(sum) or sum<.01:no_field+=1;out.set_pixel(i,j,Color(0,0,0,0));continue
+			types/=sum
+			# Actual terrain concavity and slope, dry bank distance, and
+			# the same shared broad turf vigor. Not colour-painted roads.
+			var key:=Vector2i(i*cache.factor+cache.border,j*cache.factor+cache.border)
+			var h:float=cache.sample(p.x,p.y,key)
+			var around:float=(cache.sample(p.x-4.,p.y,key-Vector2i(cache.border,0))+cache.sample(p.x+4.,p.y,key+Vector2i(cache.border,0))+cache.sample(p.x,p.y-4.,key-Vector2i(0,cache.border))+cache.sample(p.x,p.y+4.,key+Vector2i(0,cache.border)))*.25
+			var trough:=smoothstep(.025,.27,around-h)
+			var grade:float=1.-source.normal_at(p.x,p.y).y
+			var wet_bank:=1.-smoothstep(1.,1.8,source.lake_distance(p.x,p.y))
+			var shared:Color=actual_field.sample(p,false)
+			var moisture:=clampf(.20+.43*shared.r+.25*trough+.20*wet_bank-.30*smoothstep(.018,.19,grade),0.,1.)
+			moisture_min=minf(moisture_min,moisture);moisture_max=maxf(moisture_max,moisture)
+			var winner:=0 if types.x>=types.y and types.x>=types.z else (1 if types.y>=types.z else 2)
+			type_counts[winner]+=1;grass_count+=1
+			out.set_pixel(i,j,Color(types.x,types.y,types.z,moisture))
+	field_material_stats[str(size)]={"grass":grass_count,"dirt_protected":dirt_protected,"wet_protected":wet_protected,"no_field":no_field,"grazed":type_counts.x,"rough":type_counts.y,"lush":type_counts.z,"moisture_min":moisture_min,"moisture_max":moisture_max}
+	field_height_probe_stats[str(size)]={"attempts":cache.attempts,"actual_height_queries":cache.queries,"cache_hits":cache.hits,"fallback_queries":cache.fallbacks,"cache_bytes":cache.values.size()*8+cache.known.size(),"elapsed_usec":Time.get_ticks_usec()-started}
 	return out
 
 # Physical wet substrate only, optional shader variant (stock samplers unchanged).
@@ -272,7 +354,7 @@ func _copy_padded(dest:Image,src:Image,origin:Vector2i)->void:
 		dest.set_pixelv(origin+Vector2i(size.x,y),src.get_pixel(size.x-1,y))
 
 func configure_opening_fan(source:Node3D)->void:
-	wetbed_active=false;wetbank_surface_active=false;bank_eligibility=null;bank_eligibility_requested=false;wetbed_sites.clear();wetbed_lower_recipe.clear();wetbed_tributary_recipe.clear();field_material_active=false;field_distance_active=false;field_material_plan=null;field_material_source="";field_material_stats.clear();satellite_macro_active=false;satellite_macro_stats.clear();dingle_macro_active=false;dingle_macro_split=false;dingle_macro_stats.clear()
+	wetbed_active=false;wetbank_surface_active=false;bank_eligibility=null;bank_eligibility_requested=false;wetbed_sites.clear();wetbed_lower_recipe.clear();wetbed_tributary_recipe.clear();field_material_active=false;field_distance_active=false;field_material_plan=null;field_material_source="";field_material_stats.clear();field_height_probe_stats.clear();satellite_macro_active=false;satellite_macro_stats.clear();dingle_macro_active=false;dingle_macro_split=false;dingle_macro_stats.clear()
 	if not profile is IrishRegionalTerrain or profile is IrishMappedTerrain or not ExperimentalFeatures.runtime_requested(&"irish_opening_habitat_review"):return
 	# One atlas, same linear non-mipped original weight sampler. Original
 	# apron bytes and both duplicated borders are left intact; new broad

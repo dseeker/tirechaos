@@ -70,6 +70,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_satellite_field_macro_review","Ireland • aligned real satellite field colour","Optional cloud-screened, source-aligned relative field colour from Copernicus Sentinel-2 over actual safe grass. Preserves PBR geometry, physical surfaces, wet ground and sampler count. Requires mapped working fields and field material.",false,Support.ANY,["--irish-satellite-field-macro-review"],["--no-irish-satellite-field-macro-review"],["res://assets/irish_field_satellite/macro_rgba.bin"]),
 			Definition.new(&"irish_satellite_probe_cache_review","Ireland • exact source-mask probe reuse","Optional invocation-local byte cache for identical actual 2.5m satellite dry-ground classification probes. Preserves source mask bytes, physical terrain, water, texture quality, scoring and original settings.",false,Support.ANY,["--irish-satellite-probe-cache-review"],["--no-irish-satellite-probe-cache-review"]),
 			Definition.new(&"irish_field_material_review","Ireland • source field-scale turf materials","Optional actual mapped or authored meadow type blend with real metric turf normal and roughness. Requires whole-map meadow habitat and at least one active field pattern; leaves terrain and physical surfaces unchanged.",false,Support.ANY,["--irish-field-material-review"],["--no-irish-field-material-review"],[],["res://assets/irish_meadow_material/grass001_albedo.jpg","res://assets/irish_meadow_material/grass001_normal.jpg","res://assets/irish_meadow_material/grass001_orm.jpg"]),
+			Definition.new(&"irish_field_height_probe_cache_review","Ireland • exact source field height reuse","Optional one-band Float64 cache for identical actual source height samples on the existing broad and near field-material atlas grids. Preserves every pixel, physical surfaces, settings and shader quality.",false,Support.ANY,["--irish-field-height-probe-cache-review"],["--no-irish-field-height-probe-cache-review"]),
 			Definition.new(&"irish_field_material_distance_review","Ireland • stable field-scale distance detail","Optional distance-aware field PBR detail; retains existing distant source mip stability and smoothly fades nearby field type contrast beyond the useful physical turf scale. Requires actual source field materials.",false,Support.ANY,["--irish-field-material-distance-review"],["--no-irish-field-material-distance-review"]),
 			Definition.new(&"irish_dense_habitat_corridors","Ireland • continuous hedge and riparian banks","Optional denser naturally connected short flexible source hazel and actual sedge/reed margins, preserving real dry roots and open gaps. Requires whole-map field silhouettes, mosaic and Living Meadow.",false,Support.ANY,["--irish-dense-habitat-corridors"],["--no-irish-dense-habitat-corridors"],[],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb","res://assets/models/irish_mosaic/common-reed/common-reed_lod1.glb"]),
 			Definition.new(&"irish_physical_woodland_corridors","Ireland • physical mature woodland","Optional real source mature woodland groups with actual wood colliders registered at READY; source terrain, targets and scoring retained. Restart to change.",false,Support.ANY,["--irish-physical-woodland-corridors"],["--no-irish-physical-woodland-corridors"],[],["res://assets/models/upland_mature/silver-birch/silver-birch_lod1.glb","res://assets/models/upland_mature/silver-birch/silver-birch_lod2.glb"]),
@@ -157,6 +158,7 @@ static func validate(values:Dictionary)->Dictionary:
 	return result
 
 static func _dependency(id:StringName)->StringName:
+	if id==&"irish_field_height_probe_cache_review":return &"irish_field_material_review"
 	if id==&"irish_satellite_probe_cache_review":return &"irish_satellite_field_macro_review"
 	if id==&"irish_broad_meadow_saddles":return &"irish_broad_meadow_landforms"
 	if id==&"irish_early_meadow_energy_review":return &"irish_early_meadow_district"
@@ -226,6 +228,7 @@ static func _dependencies(id:StringName)->Array[StringName]:
 	return [dep]
 
 static func _dependency_reason(id:StringName)->String:
+	if id==&"irish_field_height_probe_cache_review":return "Enable Ireland actual source field materials first • saved exact height-cache choice retained"
 	if id==&"irish_satellite_probe_cache_review":return "Enable Ireland aligned real satellite field colour first • saved probe-cache choice retained"
 	if id==&"irish_broad_meadow_saddles":return "Enable Ireland broad meadow source first • saved saddle choice retained"
 	if id==&"irish_neutral_film_lighting_review":return "Enable natural film daylight first • saved neutral light choice retained"
