@@ -17,6 +17,9 @@ var fitting_contact_manifolds:Dictionary={}
 # Actual solver witness for the scored wildlife proxy replacement. The
 # strongest contact is retained briefly across body_entered/deferred ordering.
 var wildlife_witnesses:Dictionary={}
+# Explicit QA-only paired direct solver source evidence, never score/motion.
+var carton_cadence_forensic:=OS.get_cmdline_user_args().has("--irish-carton-cadence-forensic")
+var carton_solver_queue_enabled:=false
 func wildlife_contact_witness(target:Node)->Dictionary:
 	if not is_instance_valid(target):return {}
 	var witness:Dictionary=wildlife_witnesses.get(target.get_instance_id(),{})
@@ -40,6 +43,12 @@ func _integrate_forces(state:PhysicsDirectBodyState3D) -> void:
 		var point:=state.get_contact_local_position(i) # world, per class reference
 		var normal:=state.get_contact_local_normal(i)
 		var impulse:=state.get_contact_impulse(i)
+		if carton_cadence_forensic or carton_solver_queue_enabled:
+			var carton:=state.get_contact_collider_object(i) as CareerLightCarton
+			if is_instance_valid(carton) and carton_solver_queue_enabled and carton.solver_queue_enabled:
+				carton.offer_tire_solver_manifold(self,state,i)
+			if is_instance_valid(carton) and carton.cadence_forensic:
+				carton._cadence("tire_manifold",{"index":i,"actual_tire_body_position":LabTrace.vec(center),"tire_velocity":LabTrace.vec(state.linear_velocity),"tire_angular":LabTrace.vec(state.angular_velocity),"tire_previous_velocity":LabTrace.vec(snow_previous_velocity),"tire_previous_angular":LabTrace.vec(snow_previous_angular),"carton_actual_velocity":LabTrace.vec(carton.linear_velocity),"carton_actual_angular":LabTrace.vec(carton.angular_velocity),"carton_previous_velocity":LabTrace.vec(carton.previous_velocity),"carton_mass_kg":carton.mass,"tire_point":LabTrace.vec(point),"carton_point":LabTrace.vec(state.get_contact_collider_position(i)),"raw_normal":LabTrace.vec(normal),"actual_impulse":LabTrace.vec(impulse),"actual_impulse_length_ns":impulse.length(),"actual_state_step":state.step})
 		if not point.is_finite() or not normal.is_finite() or not impulse.is_finite(): continue
 		var offset:=point-center
 		if normal.length_squared()<0.01 or offset.length_squared()<0.000001: continue

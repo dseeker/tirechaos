@@ -108,6 +108,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_meadow_afternoon_review","Ireland • clear afternoon sunlight","Optional real low-sun clear sky, matched direct source and reflections, stronger ridge contrast. Native-only review; original cloud-rich sky remains default. Restart to change.",false,Support.DESKTOP,["--irish-meadow-afternoon-review"],["--no-irish-meadow-afternoon-review"],[],["res://assets/skies/rustig_koppie_puresky.hdr"]),
 			Definition.new(&"irish_starter_terrain_review","Ireland • rolling starter terrain","Optional desktop physical opening relief: gentle branching grass swales, asymmetric banks and natural knolls. Existing tire physics and score rules retained; restart to change.",false,Support.DESKTOP,["--irish-starter-terrain-review"],["--no-irish-starter-terrain-review"]),
 			Definition.new(&"irish_yielding_props_review","Irish Meadows • yielding starter props","Use distinct low finite wood, pail, fruit and stone recipes in approved starter sites. Existing tire physics and score rules retained; restart to change.",false,Support.DESKTOP,["--irish-yielding-props-review"],["--no-irish-yielding-props-review"],[],["res://assets/models/photogrammetry_detail/rock_09.glb"]),
+			Definition.new(&"irish_carton_solver_queue_review","Ireland • authoritative carton solver evidence","Optional ordinary Ireland fixed-step direct carton source witnesses from both real rigid bodies, deduplicated at actual active tick. Existing seam yield and physical fragment rules retained; restart to change.",false,Support.DESKTOP,["--irish-carton-solver-queue-review"],["--no-irish-carton-solver-queue-review"]),
 			Definition.new(&"irish_starter_source_props","Ireland • varied scanned yard objects","Optional actual CC0 source empty enamel cups and side-resting watering cans in peripheral starter pockets; requires yielding props review. Restart to change.",false,Support.DESKTOP,["--irish-starter-source-props"],["--no-irish-starter-source-props"],[],["res://assets/models/irish_starter_source_props/football/football_lod1.glb","res://assets/models/irish_starter_source_props/enamel-tin-cup/enamel-tin-cup_lod1.glb","res://assets/models/irish_starter_source_props/takeaway-coffee-cup/takeaway-coffee-cup_lod1.glb","res://assets/models/irish_starter_source_props/green-plastic-watering-can/green-plastic-watering-can_lod1.glb"]),
 			Definition.new(&"irish_galvanized_bucket_review","Ireland • real metric galvanized bucket recipe","Optional actual unscaled CC0 weathered steel bucket source recipe at physically referenced .95kg. No live placement until independently qualified; restart to change.",false,Support.DESKTOP,["--irish-galvanized-bucket-review"],["--no-irish-galvanized-bucket-review"],[],["res://assets/models/irish_authentic_farm_props/metal-bucket/metal-bucket_lod1.glb"]),
 			Definition.new(&"irish_authentic_farm_props_art_review","Ireland • authentic orchard/plastic prop art","Cosmetic unscaled actual CC0 red apple and muted weathered small plastic pail appearance; exact existing collision, material role, mass and scoring retained. Restart to change.",false,Support.DESKTOP,["--irish-authentic-farm-props-art-review"],["--no-irish-authentic-farm-props-art-review"],[],["res://assets/models/irish_authentic_farm_props/red-apple/red-apple_lod1.glb"]),
@@ -160,6 +161,7 @@ static func validate(values:Dictionary)->Dictionary:
 	return result
 
 static func _dependency(id:StringName)->StringName:
+	if id==&"irish_carton_solver_queue_review":return &"impact_fixed_space_gate_review"
 	if id==&"irish_field_height_probe_cache_review":return &"irish_field_material_review"
 	if id==&"irish_satellite_probe_cache_review":return &"irish_satellite_field_macro_review"
 	if id==&"irish_broad_meadow_saddles":return &"irish_broad_meadow_landforms"
@@ -232,6 +234,7 @@ static func _dependencies(id:StringName)->Array[StringName]:
 	return [dep]
 
 static func _dependency_reason(id:StringName)->String:
+	if id==&"irish_carton_solver_queue_review":return "Enable fixed-space impact physics first • saved carton evidence choice retained"
 	if id==&"irish_turf_relief_review":return "Enable actual field material and wet substrate protection first • saved close relief choice retained"
 	if id==&"irish_field_height_probe_cache_review":return "Enable Ireland actual source field materials first • saved exact height-cache choice retained"
 	if id==&"irish_satellite_probe_cache_review":return "Enable Ireland aligned real satellite field colour first • saved probe-cache choice retained"

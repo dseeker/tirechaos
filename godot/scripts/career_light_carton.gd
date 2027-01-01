@@ -24,6 +24,12 @@ var parked_spin:=Vector3.ZERO
 var parked:=true
 var physical_dimensions:=SIZE
 var physical_recipe:="standard_carton"
+# Optional independent evidence only, not a physical feature.
+var cadence_forensic:=false
+var cadence_last_direct_tick:=-1000000
+var solver_queue_enabled:=false
+var solver_snapshot_step:=-1
+var solver_snapshot:Dictionary={}
 
 # Authored opening packs are physically lower and lighter than the standard
 # 180g carton. Selection is static geography and explicit feature state;
@@ -89,6 +95,8 @@ static func shell_inertia(dimensions:Vector3=SIZE,total_mass:float=MASS)->Vector
 func build(owner_target:Node3D)->void:
 	target=owner_target
 	game=owner_target.get_parent().get_parent().get_parent()
+	cadence_forensic=OS.get_cmdline_user_args().has("--irish-carton-cadence-forensic")
+	solver_queue_enabled=game._carton_solver_queue_enabled()
 	name="MovableCarton"
 	mass=MASS
 	if starter_pack_allowed(owner_target):
@@ -157,8 +165,55 @@ func retire()->void:
 	collision_layer=0
 	collision_mask=0
 
+func _cadence(kind:String,data:Dictionary)->void:
+	if cadence_forensic and is_instance_valid(game) and is_instance_valid(target):game._carton_cadence_event(target,kind,data)
+
+func _cadence_integrate(state:PhysicsDirectBodyState3D)->bool:
+	if not cadence_forensic or not is_instance_valid(game) or not is_instance_valid(target):return false
+	var direct_present:=false
+	for i in state.get_contact_count():
+		if state.get_contact_collider_object(i)==game.tire:direct_present=true
+	if not direct_present and Engine.get_physics_frames()-cadence_last_direct_tick>12:return false
+	var contacts:Array[Dictionary]=[]
+	for i in state.get_contact_count():
+		var actor:=state.get_contact_collider_object(i) as RigidBody3D
+		var point:=state.get_contact_local_position(i)
+		var impulse:=state.get_contact_impulse(i)
+		var row:Dictionary={"index":i,"actor_valid":is_instance_valid(actor),"direct":is_instance_valid(actor) and actor==game.tire,"point":LabTrace.vec(point),"collider_point":LabTrace.vec(state.get_contact_collider_position(i)),"impulse":LabTrace.vec(impulse),"impulse_ns":impulse.length(),"normal":LabTrace.vec(state.get_contact_local_normal(i))}
+		if is_instance_valid(actor):
+			row["actor_name"]=str(actor.name)
+			row["actor_mass_kg"]=actor.mass
+			row["actor_velocity"]=LabTrace.vec(actor.linear_velocity)
+			row["actor_angular"]=LabTrace.vec(actor.angular_velocity)
+			var incoming:Vector3=game.pre_contact_dir*game.pre_contact_speed if actor==game.tire else actor.get_meta("incoming",actor.linear_velocity)
+			var relative:=incoming-previous_velocity
+			row["incoming"]=LabTrace.vec(incoming)
+			row["relative_speed_mps"]=relative.length()
+			row["relative_energy_j"]=.5*(mass*actor.mass/(mass+actor.mass))*relative.length_squared()
+		contacts.append(row)
+	_cadence("integrate_entry",{"reported":reported,"game_state":game.state,"paused":game.paused,"actual_direct_contact_present":direct_present,"actual_contact_count":state.get_contact_count(),"body_position":LabTrace.vec(state.transform.origin),"body_mass_kg":mass,"body_velocity":LabTrace.vec(state.linear_velocity),"body_angular":LabTrace.vec(state.angular_velocity),"previous_velocity":LabTrace.vec(previous_velocity),"previous_spin":LabTrace.vec(previous_spin),"prior_velocity":LabTrace.vec(prior_velocity),"prior_spin":LabTrace.vec(prior_spin),"game_pre_dir":LabTrace.vec(game.pre_contact_dir),"game_pre_speed":game.pre_contact_speed,"contacts":contacts})
+	return true
+
+func carton_solver_snapshot(step:int)->Dictionary:
+	return solver_snapshot if solver_snapshot_step==step else {}
+
+func offer_tire_solver_manifold(actor:RigidBody3D,state:PhysicsDirectBodyState3D,index:int)->void:
+	if not solver_queue_enabled or reported or not is_instance_valid(game) or game.state!="RUNNING" or game.paused or actor!=game.tire:return
+	var incoming:Vector3=game.pre_contact_dir*game.pre_contact_speed
+	# Read both actual contact positions from the tire-side solver. The
+	# collider point is this carton's point, matching its own source callback.
+	game._offer_carton_solver_record(self,{"kind":"manifold","source":"tire","actor":actor,"direct":true,"point":state.get_contact_collider_position(index),"other_contact":state.get_contact_local_position(index),"normal":-state.get_contact_local_normal(index),"impulse":-state.get_contact_impulse(index),"incoming":incoming,"tire_spin_before":game.pre_contact_spin,"tire_spin":state.angular_velocity,"tire_velocity":state.linear_velocity})
+
 func _integrate_forces(state:PhysicsDirectBodyState3D)->void:
+	var cadence_sampled:bool=_cadence_integrate(state) if cadence_forensic else false
 	if reported or not is_instance_valid(game) or game.state!="RUNNING" or game.paused:return
+	if solver_queue_enabled:
+		solver_snapshot_step=game.fixed_space_cinematic_gate.active_step
+		solver_snapshot={"transform":state.transform,"body_velocity":state.linear_velocity,"body_spin":state.angular_velocity,"body_before":previous_velocity,"body_spin_before":previous_spin}
+		# Retain a raw actual callback snapshot whenever a body genuinely
+		# changes motion (diagnostic threshold only; never used for scoring).
+		if cadence_forensic and (state.linear_velocity.distance_to(previous_velocity)>.05 or state.angular_velocity.distance_to(previous_spin)>.05):
+			_cadence("queue_actual_body_snapshot",{"source_active_step":solver_snapshot_step,"actual_transform":[LabTrace.vec(state.transform.basis.x),LabTrace.vec(state.transform.basis.y),LabTrace.vec(state.transform.basis.z),LabTrace.vec(state.transform.origin)],"body_before":LabTrace.vec(previous_velocity),"body_after":LabTrace.vec(state.linear_velocity),"body_spin_before":LabTrace.vec(previous_spin),"body_spin_after":LabTrace.vec(state.angular_velocity)})
 	var best:Dictionary={}
 	for i in state.get_contact_count():
 		var actor:=state.get_contact_collider_object(i) as RigidBody3D
@@ -170,6 +225,9 @@ func _integrate_forces(state:PhysicsDirectBodyState3D)->void:
 		var j:=state.get_contact_impulse(i).length()
 		var reduced_mass:=mass*actor.mass/(mass+actor.mass)
 		var energy:=.5*reduced_mass*relative.length_squared()
+		if solver_queue_enabled:
+			game._offer_carton_solver_record(self,{"kind":"manifold","source":"carton","actor":actor,"direct":direct,"point":state.get_contact_local_position(i),"other_contact":state.get_contact_collider_position(i),"normal":state.get_contact_local_normal(i),"impulse":state.get_contact_impulse(i),"incoming":incoming,"tire_spin_before":game.pre_contact_spin if direct else actor.angular_velocity,"tire_spin":actor.angular_velocity,"tire_velocity":actor.linear_velocity})
+			continue
 		if relative.length()<1.2 or j<MIN_IMPULSE or energy<MIN_ENERGY or j<=float(best.get("impulse_ns",0.0)):continue
 		best={"impulse_ns":j,"evidence_type":"solver_manifold","relative_speed":relative.length(),"relative_energy_j":energy,"incoming":incoming,
 			"actor":actor,"direct":direct,"contact":state.get_contact_local_position(i),"transform":state.transform,
@@ -179,6 +237,8 @@ func _integrate_forces(state:PhysicsDirectBodyState3D)->void:
 	prior_spin=previous_spin
 	previous_velocity=state.linear_velocity
 	previous_spin=state.angular_velocity
+	if cadence_sampled:
+		_cadence("integrate_result",{"reported_before":reported,"best_exists":not best.is_empty(),"best_direct":bool(best.get("direct",false)),"best_impulse_ns":float(best.get("impulse_ns",0.)),"best_relative_speed_mps":float(best.get("relative_speed",0.)),"best_relative_energy_j":float(best.get("relative_energy_j",0.))})
 	if not best.is_empty():
 		reported=true
 		game._light_carton_contact.call_deferred(target,best)
@@ -187,13 +247,24 @@ func _integrate_forces(state:PhysicsDirectBodyState3D)->void:
 # manifold report. The genuine body-enter event plus measured carton
 # momentum change gives a conservative fallback; never count a mere near miss.
 func _contact_entered(actor:Node)->void:
+	if cadence_forensic and is_instance_valid(game) and actor==game.tire:
+		cadence_last_direct_tick=Engine.get_physics_frames()
+		_cadence("direct_enter",{"reported":reported,"game_state":game.state,"paused":game.paused,"body_velocity":LabTrace.vec(linear_velocity),"body_spin":LabTrace.vec(angular_velocity),"prior_velocity":LabTrace.vec(prior_velocity),"prior_spin":LabTrace.vec(prior_spin),"previous_velocity":LabTrace.vec(previous_velocity),"game_pre_dir":LabTrace.vec(game.pre_contact_dir),"game_pre_speed":game.pre_contact_speed})
 	if reported or not is_instance_valid(game) or game.state!="RUNNING" or game.paused or not actor is RigidBody3D:return
 	var direct:bool=actor==game.tire
 	if not direct and actor.get_parent()!=game.world.debris:return
 	var incoming:Vector3=game.pre_contact_dir*game.pre_contact_speed if direct else actor.get_meta("incoming",actor.linear_velocity)
+	if cadence_forensic and direct:_cadence("fallback_scheduled",{"incoming":LabTrace.vec(incoming),"prior_velocity":LabTrace.vec(prior_velocity),"prior_spin":LabTrace.vec(prior_spin)})
+	if solver_queue_enabled:
+		game._offer_carton_solver_record(self,{"kind":"body_enter","source":"carton","actor":actor,"direct":direct,"incoming":incoming,"before":prior_velocity,"before_spin":prior_spin})
+		return
 	_contact_fallback.call_deferred(actor,incoming,direct,prior_velocity,prior_spin)
 
 func _contact_fallback(actor:RigidBody3D,incoming:Vector3,direct:bool,before:Vector3,before_spin:Vector3)->void:
+	if cadence_forensic and direct:
+		var rel:=incoming-before
+		var energy:=.5*(mass*actor.mass/(mass+actor.mass))*rel.length_squared() if is_instance_valid(actor) else 0.
+		_cadence("fallback_entry",{"reported":reported,"actor_valid":is_instance_valid(actor),"game_state":game.state if is_instance_valid(game) else "INVALID","paused":game.paused if is_instance_valid(game) else true,"before":LabTrace.vec(before),"body_velocity":LabTrace.vec(linear_velocity),"incoming":LabTrace.vec(incoming),"actual_body_delta_impulse_ns":mass*(linear_velocity-before).length(),"actual_relative_speed_mps":rel.length(),"actual_relative_energy_j":energy})
 	if reported or not is_instance_valid(actor) or not is_instance_valid(game) or game.state!="RUNNING" or game.paused:return
 	var relative:=incoming-before
 	if relative.length()<1.2:return
