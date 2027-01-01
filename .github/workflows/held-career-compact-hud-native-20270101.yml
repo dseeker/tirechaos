@@ -1,0 +1,218 @@
+name: Held exact native compact career live HUD
+on:
+  push:
+    branches:
+      - godot/future-career-compact-hud-native-20270101
+permissions:
+  contents: read
+concurrency:
+  group: held-career-compact-hud-native-20270101
+  cancel-in-progress: false
+env:
+  SOURCE: 64ad444c2b5ef17815cecea1d6fed7ba7e562954
+  SOURCE_TREE: fea17d9a8dbedd9d3bdb4cde30afcc8e3641f2ff
+  QA_SOURCE: 3e6f8a66eaf92fd7f234c47c0ca0b5dee9b2fd64
+  QA_TREE: 950a4cc981f0e6b59a073a26c828ab67db5c5f4a
+  PARENT_SOURCE: 95d4d475c978b5c0a9da8c4221596db8bee993c0
+  PARENT_TREE: f9d6f4fd2b590a68e91ed347122c6f670ea09c41
+  QA_WORKFLOW: .github/workflows/held-career-compact-hud-native-20270101.yml
+jobs:
+  native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-career-compact-hud-native-20270101' && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [stock, positive, negative]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    env:
+      ARM: ${{ matrix.arm }}
+    steps:
+      - name: Initialize exact native evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/compact-hud-native-$ARM-$GITHUB_RUN_ID"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\narm=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$ARM" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact source ancestry and all tracked source bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-career-compact-hud-native-20270101
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse HEAD~3)" = "$PARENT_SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$PARENT_SOURCE^{tree}")" = "$PARENT_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git rev-parse HEAD~4)" = e47292d4ea65557a1127dcff7be509908797b791
+          test "$(git rev-parse e47292d4ea65557a1127dcff7be509908797b791^{tree})" = cbf76373db329b330571e545ee3f4009d26dacda
+          diff -u <(printf '%s\n' godot/scripts/career_compact_hud.gd godot/tests/career_compact_hud_policy_qa.gd godot/scripts/cinematic_hud_art.gd godot/scripts/descent.gd godot/scripts/descent_hud_art.gd godot/scripts/experimental_features.gd godot/tests/experimental_features_native_qa.gd godot/tools/test_experimental_earned_career_web.py godot/tools/test_experimental_features_web.py godot/tests/v5_registry_pure_qa.gd | sort) <(git diff --name-only e47292d4ea65557a1127dcff7be509908797b791 "$PARENT_SOURCE" | sort)
+          diff -u <(printf '%s\n' godot/scripts/career_compact_hud.gd godot/tests/career_compact_hud_policy_qa.gd godot/scripts/descent.gd godot/scripts/descent_hud_art.gd | sort) <(git diff --name-only "$PARENT_SOURCE" "$SOURCE" | sort)
+          diff -u <(printf '%s\n' godot/tests/career_compact_hud_native_qa.gd godot/tools/verify_career_compact_hud_native.py godot/tools/verify_fragment_contact_sidecar.py | sort) <(git diff --name-only "$SOURCE" "$QA_SOURCE" | sort)
+          for spec in "godot/scripts/career_compact_hud.gd:0f7d0f51e976ee2297fe77e2f6b9ee1d0c0c90ae" "godot/tests/career_compact_hud_policy_qa.gd:13f56fc582bdca09c844dde61ad5158bf9d74a3f" "godot/scripts/descent.gd:aea7d0082e43aa3f4d2e512b4d6871104a182b42" "godot/scripts/descent_hud_art.gd:c4be44804d4826ba9e039f8b172789ca48d91825" "godot/tests/career_compact_hud_native_qa.gd:59bd5797eb2a0712fa8999fb89bf572773c25f15" "godot/tools/verify_career_compact_hud_native.py:b5efc4964b31ae172dd7990c1723afd020cf4308" "godot/tools/verify_fragment_contact_sidecar.py:83b71b87e5734541c4c04ea68f803985012bdf33" "godot/scripts/career_desktop_wide_dock.gd:81e9269f6b3c775218fc99af30b79a322511c29a" "godot/scripts/career_launch_instrument.gd:6b5d1a23666e34d824aecb7eaa0a760748c156bb" "godot/scripts/cinematic_hud_art.gd:2d474c1bc0926709ee93822260a5df074374af8b" "godot/scripts/experimental_features.gd:71e93d128bbe82a90f165ccbabd584fd867dfc22" "godot/tests/v5_registry_pure_qa.gd:74b574320c491765f22f95a52d8805bedfabe5fd"; do
+            p="${spec%:*}";want="${spec##*:}"
+            test "$(git hash-object "$p")" = "$want"
+          done
+          test -z "$(git status --porcelain --untracked-files=all)"
+          cat > "$RAW/rehash-source.py" <<'PY'
+          import hashlib,json,pathlib,subprocess,sys
+          root=pathlib.Path('.').resolve(); dest=pathlib.Path(sys.argv[1]); rows=[]
+          for record in subprocess.check_output(['git','ls-tree','-rz','--full-tree','HEAD']).split(b'\0'):
+              if not record:continue
+              meta,raw=record.split(b'\t',1);mode,kind,expected=meta.decode().split();name=raw.decode()
+              path=root/name
+              assert kind=='blob' and mode in ('100644','100755') and path.is_file() and not path.is_symlink(),name
+              size=path.stat().st_size; h=hashlib.sha1(b'blob '+str(size).encode()+b'\0'); sha=hashlib.sha256()
+              with path.open('rb') as f:
+                  for chunk in iter(lambda:f.read(1024*1024),b''):h.update(chunk);sha.update(chunk)
+              assert h.hexdigest()==expected,name
+              rows.append([name,mode,expected,size,sha.hexdigest()])
+          dest.write_text(json.dumps(rows,separators=(',',':'))+'\n')
+          print('exact actual tracked files',len(rows))
+          PY
+          python3 "$RAW/rehash-source.py" "$RAW/source-pre.json"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/godot-ci/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/godot-ci/cache" >> "$GITHUB_ENV"
+      - name: Install pinned actual Godot
+        shell: bash
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          "$GODOT_CI_BIN/godot" --version | tee "$RAW/godot-version.txt"
+          grep -Fxq '4.8.stable.official.6b1d9928d' "$RAW/godot-version.txt"
+      - name: Exact fresh import, source parsers, pure policy and registry
+        shell: bash
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          timeout --signal=TERM --kill-after=10 660 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          for script in scripts/career_desktop_wide_dock.gd scripts/career_launch_instrument.gd scripts/career_compact_hud.gd scripts/descent_hud_art.gd scripts/cinematic_hud_art.gd scripts/experimental_features.gd tests/career_compact_hud_native_qa.gd tests/career_compact_hud_policy_qa.gd tests/career_wide_dock_policy_qa.gd tests/v5_registry_pure_qa.gd tests/experimental_features_native_qa.gd; do
+            timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://$script" >> "$RAW/parser.log" 2>&1
+          done
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser.log"
+          timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --script res://tests/career_wide_dock_policy_qa.gd > "$RAW/pure.log" 2>&1
+          grep -Fq 'CAREER_WIDE_DOCK_POLICY_QA 10/10' "$RAW/pure.log"
+          timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --script res://tests/career_compact_hud_policy_qa.gd > "$RAW/hud-pure.log" 2>&1
+          grep -Fq 'CAREER_COMPACT_HUD_POLICY_QA 40/40' "$RAW/hud-pure.log"
+          timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --script res://tests/v5_registry_pure_qa.gd > "$RAW/registry.log" 2>&1
+          grep -Fq '397 checks, 0 failures' "$RAW/registry.log"
+          python3 -m py_compile godot/tools/verify_career_compact_hud_native.py godot/tools/verify_fragment_contact_sidecar.py
+          python3 "$RAW/rehash-source.py" "$RAW/source-post-import.json"
+          cmp "$RAW/source-pre.json" "$RAW/source-post-import.json"
+      - name: Independent actual CPU Vulkan native device
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/compact-hud-native-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+      - name: Genuine native 1280×720 legal contact cue, P pause/resume and return
+        shell: bash
+        timeout-minutes: 43
+        run: |
+          set -euo pipefail
+          D="$RAW/actual";P="$RUNNER_TEMP/compact-hud-native-$ARM-profile"
+          mkdir -p "$D" "$P/data" "$P/config" "$P/cache"
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --irish-starter-hard-clearance --irish-starter-flat-cartons --irish-rolling-meadows --first-career-impact-feedback --impact-fixed-space-gate-review --irish-fixed-camera-presentation-review --skate-handheld-review --skate-ready-operator-review --no-impact-physics-clock-review --career-launch-instrument --career-stock-compact-ready --career-desktop-navigation-clarity-review --hud-motion-review --irish-carton-solver-queue-review --irish-deterministic-tire-deformation-review --career-mission-readout-review --career-impact-readout-review)
+          flags+=(--career-desktop-compact-dock-review)
+          case "$ARM" in stock) ;; positive) flags+=(--career-compact-hud-review);; negative) flags+=(--career-compact-hud-review --no-career-compact-hud-review);; *)exit 2;;esac
+          printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+          export CAREER_COMPACT_HUD_NATIVE=1
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 2450 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+1280x720 pixels" "$1";shift;exec "$@"' bash "$D/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 --script res://tests/career_compact_hud_native_qa.gd -- "${flags[@]}" --hud-arm="$ARM" --receipt-dir="$D" --trace="$D/trace.jsonl" --trace-stride=1 > "$D/run.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$D/exit"
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$D/run.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$D/run.log"
+          test -s "$D/receipt.json" && test "$rc" = 0
+          for frame in ready rolling impact paused resumed returned;do test -s "$D/$frame.png";done
+      - name: Final exact source bytes even on RED
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          python3 "$RAW/rehash-source.py" "$RAW/source-final.json"
+          cmp "$RAW/source-pre.json" "$RAW/source-final.json"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-compact-hud-native-${{ matrix.arm }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+  independent:
+    if: always()
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: held-compact-hud-native-*
+          path: receipts
+      - name: Independent actual native physical and UI proof; original strict raw/raster gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p independent
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git hash-object godot/tools/verify_career_compact_hud_native.py)" = b5efc4964b31ae172dd7990c1723afd020cf4308
+          sudo apt-get update -q && sudo apt-get install -y python3-pil
+          for arm in stock positive negative;do
+            p="receipts/held-compact-hud-native-$arm"
+            grep -Fxq "source=$SOURCE" "$p/identity.txt"
+            grep -Fxq "head=$GITHUB_SHA" "$p/identity.txt"
+            grep -Fxq "arm=$arm" "$p/identity.txt"
+            grep -Fxq "run=$GITHUB_RUN_ID" "$p/identity.txt"
+            cmp "$p/source-pre.json" "$p/source-final.json"
+            test "$(cat "$p/actual/exit")" = 0
+            cp -a "$p/actual" "independent/$arm"
+          done
+          python3 godot/tools/verify_career_compact_hud_native.py independent | tee independent/verification.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-compact-hud-independent
+          path: independent/verification.json
+          if-no-files-found: warn
+          retention-days: 10
