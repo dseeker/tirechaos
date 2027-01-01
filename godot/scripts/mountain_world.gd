@@ -58,6 +58,7 @@ var caldera_atmosphere:CalderaAtmosphere
 var caldera_biome_scatter:CalderaBiomeScatter
 var regional_profile:RegionalTerrainScale
 var dingle_c_surface_habitat:IrishDingleCSurfaceHabitat
+var dingle_c_surface_material:IrishDingleCSurfaceMaterial
 var dingle_c_low_habitat:IrishDingleCLowHabitat
 var dingle_c_living_fauna:IrishDingleCLivingFauna
 var dolomite_survey_fallback_status:=""
@@ -680,6 +681,11 @@ func _terrain() -> void:
 		st.generate_tangents()
 		mesh=st.commit()
 	var mat:ShaderMaterial
+	if has_actual_dingle_c() and not WebProfile.compatibility() and dingle_c_surface_habitat!=null and IrishDingleCSurfaceMaterial.allowed(regional_profile as IrishDingleCoherentTerrain,dingle_c_surface_habitat):
+		var c_material:=IrishDingleCSurfaceMaterial.new()
+		if c_material.configure(regional_profile as IrishDingleCoherentTerrain,dingle_c_surface_habitat):
+			mat=c_material.material()
+			if mat!=null:dingle_c_surface_material=c_material
 	if regional_profile and biome in [0,1] and not has_actual_dingle_c():
 		regional_landcover_art=IrishMappedLandcoverArt.new() if regional_profile is IrishMappedTerrain else RegionalLandcoverArt.new()
 		regional_landcover_art.configure(regional_profile)
@@ -691,7 +697,9 @@ func _terrain() -> void:
 			mat=candidate.material(WebProfile.compatibility())
 			if mat!=null:highland_survey_art=candidate
 		print("HIGHLAND SURVEY HABITAT ",candidate.status)
-	if highland_survey_art!=null:
+	if dingle_c_surface_material!=null:
+		ground_material=mat
+	elif highland_survey_art!=null:
 		ground_material=mat
 	elif regional_landcover_art and (regional_profile is IrishMappedTerrain or WorldPreviewProfile.enabled("--regional-landcover-art") or regional_profile.has_method("highland_survey_snapshot")) and not "--regional-legacy-material" in OS.get_cmdline_user_args():
 		mat=regional_landcover_art.material(WebProfile.compatibility())
