@@ -1261,7 +1261,7 @@ func _release_light_carton(target:DescentTarget,data:Dictionary,direct:bool,new_
 		shape.size=Vector3(maxf(.006,panel.size.x-.001),maxf(.006,panel.size.y-.001),maxf(.006,panel.size.z-.001))
 		collider.shape=shape
 		chunk.add_child(collider)
-		CareerLightCarton.add_panel_visual(chunk,panel.size,Vector3.ZERO,body.board)
+		CareerLightCarton.add_panel_visual(chunk,panel.size,Vector3.ZERO,body.board,panel.offset,true)
 		world.debris.add_child(chunk)
 		cinematic_carton_panels.append(chunk)
 		var r:=pose.basis*Vector3(panel.offset)

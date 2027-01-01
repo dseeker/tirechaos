@@ -44,6 +44,22 @@ static func starter_pack_allowed(owner_target:Node3D)->bool:
 	var p:=owner_target.position
 	return (id.begins_with("B0-STARTER-") or id.begins_with("B0-SITE-")) and p.x>=-12. and p.x<=45. and absf(p.z)<=50.
 
+# New preview applies only to actual ordinary Irish starter field cartons.
+# No change to physical recipe eligibility (including standard later boxes).
+static func starter_carton_art_allowed(owner_target:Node3D)->bool:
+	if not ExperimentalFeatures.runtime_requested(&"irish_starter_carton_art_review") or not ExperimentalFeatures.unavailable_reason(&"irish_starter_carton_art_review").is_empty():return false
+	if not ExperimentalFeatures.runtime_requested(&"irish_starter_playfield") or not is_instance_valid(owner_target):return false
+	var world:=owner_target.get_parent().get_parent()
+	if not is_instance_valid(world) or not "regional_profile" in world or int(world.get("biome"))!=0:return false
+	var profile:Variant=world.get("regional_profile")
+	if not profile is IrishRegionalTerrain or profile is IrishMappedTerrain:return false
+	var owner_game:=world.get_parent()
+	if not is_instance_valid(owner_game) or not "next_gen_career" in owner_game or not "exploration_mode" in owner_game or not "career" in owner_game:return false
+	var career:Variant=owner_game.get("career")
+	if not bool(owner_game.get("next_gen_career")) or bool(owner_game.get("exploration_mode")) or career==null or int(career.mode)!=CareerProgress.Mode.CAREER:return false
+	var id:=str(owner_target.get("target_id"))
+	return id.begins_with("B0-STARTER-") or id.begins_with("B0-SITE-")
+
 static func panels(dimensions:Vector3=SIZE,total_mass:float=MASS)->Array[Dictionary]:
 	var ends:Vector3=dimensions
 	var out:Array[Dictionary]=[]
@@ -102,17 +118,21 @@ func build(owner_target:Node3D)->void:
 	hull.size=physical_dimensions
 	collision.shape=hull
 	add_child(collision)
+	var reviewed:=starter_carton_art_allowed(owner_target)
 	var refined:=CartonSurfaceArt.enabled()
 	var seed:=absi(hash(str(owner_target.get("target_id"))))
-	board=CartonSurfaceArt.material(seed) if refined else LabArena.material(Color("#b18c59"),0,.92)
+	board=IrishStarterCartonArt.material(seed) if reviewed else (CartonSurfaceArt.material(seed) if refined else LabArena.material(Color("#b18c59"),0,.92))
 	var parts:=panels(STARTER_PACK_SIZE,STARTER_PACK_MASS) if physical_recipe=="starter_flat_pack" else panels()
 	for p in parts:add_panel_visual(self,p.size,p.offset,board)
-	var tape:Material=CartonSurfaceArt.material(seed,true) if refined else LabArena.material(Color("#c7ac82"),0,.82)
+	var tape:Material=IrishStarterCartonArt.material(seed,true) if reviewed else (CartonSurfaceArt.material(seed,true) if refined else LabArena.material(Color("#c7ac82"),0,.82))
 	add_panel_visual(self,Vector3(.064,.001,physical_dimensions.z-.01),Vector3(0,physical_dimensions.y*.5+.0005,0),tape)
 
-static func add_panel_visual(parent:Node3D,size:Vector3,offset:Vector3,material:Material)->void:
+static func add_panel_visual(parent:Node3D,size:Vector3,offset:Vector3,material:Material,source_offset:Vector3=Vector3.ZERO,released:bool=false)->void:
 	var visual:=MeshInstance3D.new()
-	if CartonSurfaceArt.enabled() and material is ShaderMaterial and material.shader==CartonSurfaceArt.SHADER:
+	if material is ShaderMaterial and material.shader==IrishStarterCartonArt.SHADER:
+		var original_offset:Vector3=source_offset if released else offset
+		visual.mesh=IrishStarterCartonArt.mesh(size,original_offset,int(material.get_shader_parameter("pattern_seed")),released,bool(material.get_shader_parameter("tape")))
+	elif CartonSurfaceArt.enabled() and material is ShaderMaterial and material.shader==CartonSurfaceArt.SHADER:
 		visual.mesh=CartonSurfaceArt.mesh(size,offset,bool(material.get_shader_parameter("tape")))
 	else:
 		var mesh:=BoxMesh.new();mesh.size=size;visual.mesh=mesh
