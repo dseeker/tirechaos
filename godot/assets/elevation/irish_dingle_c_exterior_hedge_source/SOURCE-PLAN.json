@@ -1,0 +1,89 @@
+{
+  "scope": "Actual source-only 2m source raster thinning with exact original same polygon vector envelope. No native render, actual tree inventory, physics, or runtime placement. .65m authored max leaf footprint (exact .70m conservative OGR buffer), geographic \u226568m safe root center; true original 8m visual terrain triangle endpoints/midpoint, no inside map or ocean; slopes >.65 excluded. Proxy geometry only.",
+  "metrics": {
+    "11": {
+      "source_posts": 80362,
+      "thinning_iterations": 11,
+      "skeleton_posts": 33188,
+      "supported_node_count": 28320,
+      "candidate_length_m": 73239.391,
+      "certified_length_m": 59289.768,
+      "certified_fraction": 0.80953,
+      "certified_segments": 26600,
+      "certified_source_oid_count": 142,
+      "rejects": {
+        "oid": 49,
+        "vector": 6500,
+        "slope": 0
+      },
+      "16_face_proxy_triangles": 425600
+    },
+    "20": {
+      "source_posts": 2996,
+      "thinning_iterations": 5,
+      "skeleton_posts": 1013,
+      "supported_node_count": 875,
+      "candidate_length_m": 2194.219,
+      "certified_length_m": 1823.024,
+      "certified_fraction": 0.83083,
+      "certified_segments": 815,
+      "certified_source_oid_count": 21,
+      "rejects": {
+        "oid": 0,
+        "vector": 174,
+        "slope": 0
+      },
+      "16_face_proxy_triangles": 13040
+    }
+  },
+  "source_sha": "da2354a09687e8f10ea7610b647f52a0252869d96ec7ef2b0a4e363642d930cc",
+  "apron_height_sha": "0a14d05c3910d296d16da4abe84d734612c1b95b54a0ffd47aa107cfcdfb7f4d",
+  "actual_candidate_rows_sha": "7b5d065751798002cc86850a7af7429b121b393afc4f144b98f1dcc240b01cb5",
+  "source_license": "Tailte \u00c9ireann EPA NLC2018 CC BY4.0; same exact geographic transform/native source apron; original vector page hashes required",
+  "source_vector_page_hashes": {
+    "nlc-0.geojson": "70807c4f3cfef380776679122d7f5d36ee43a8855e63bee61f810076e0dab0e2",
+    "nlc-1500.geojson": "81845ed17bba7b11e7c5aafe2e80173c609e1ec3c95f1f4c955b4937bdb7f01b",
+    "nlc-3000.geojson": "47bcc673652707689ab61e869cbcb39e38ef15abe23abfaf9372dd6da6073197"
+  },
+  "rows_format": [
+    "class",
+    "OBJECTID",
+    "x0",
+    "z0",
+    "x1",
+    "z1",
+    "height0",
+    "height_mid",
+    "height1"
+  ],
+  "plan_raw_bytes": 1678302,
+  "plan_packed_bytes": 491149,
+  "plan_packed_sha256": "195a264f2c104cdd24b88301748f04c861359be5207fd3a9427795b834a904fa",
+  "chunks": [
+    {
+      "file": "hedge-segments.00.bin",
+      "sha256": "e92dfcdf8fc14a7cb208a6e628aad870de7693f5b37e623c1779180e97af0030",
+      "bytes": 98304
+    },
+    {
+      "file": "hedge-segments.01.bin",
+      "sha256": "5e4beeda5c8a832107123b2ac00ca51ce55d1e70c5f2cb378646e1c8b18013d6",
+      "bytes": 98304
+    },
+    {
+      "file": "hedge-segments.02.bin",
+      "sha256": "1c0ac6d87fe5d3767db5d280ca984bd25e755d6c6dda3098db0b011b46b03ce4",
+      "bytes": 98304
+    },
+    {
+      "file": "hedge-segments.03.bin",
+      "sha256": "a7e4685f3c440dc1513e666508a62760cf11deb06de1f6024c2f4bf500297b6d",
+      "bytes": 98304
+    },
+    {
+      "file": "hedge-segments.04.bin",
+      "sha256": "7a093642b94eec3b9f51ac02f30faee56c205c12924099f2aa8ee92c27a71ca2",
+      "bytes": 97933
+    }
+  ]
+}

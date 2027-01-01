@@ -1,0 +1,73 @@
+{
+  "source": "894f47c7618d60226b84f0c30ba00772bbfbc749",
+  "source_graph": "a3374e39bbac2043d5a1209fdbd0f70653151a63",
+  "exact_base": "be7e0e77c88de1d4836c36d67513be70f7a1488b",
+  "scope": "Actual isolated source prototype import and 2 actual pinned Godot4.8 parsers green; positive13/13, stock/negative7/7. Original actual CC0 Tevy hazel alpha+normal source, 438640 actual indexed triangles, 877280 actual vertices,537 actual engine AABB tiles, no distance removal or physics bodies, min actual variant footprint physical/apron margin67.579956m, source triangle seat .5um. Actual source setup3.287s (not GPU/FPS), actual alpha .2523651. No actual native raster, real game integration, visual acceptance or release.",
+  "source_exact_overlay": {
+    "terrain": "e7e12453902db0b90a58c7a1a8f6e388bba7cdf9",
+    "regional_base": "4e39c35400d204750d375d6d9d66b8b11e2d374d",
+    "visual_normals": "1409cf65661d65bc738a5253071bc8cba35c1f14",
+    "hazel_lod2": "e75309a64720293ac35c0d2081bb92fe28971deb",
+    "hazel_import": "ad400089a0c9c9d8f7093665d070f61000e7e37a",
+    "registry": "45474ee0429469c8e35422db428beebb06a2385d",
+    "irish_dingle_c_exterior_hedge_prototype.gd": "eace5662e9a0c98a7149658c6366dbfba9cf80aa",
+    "irish_dingle_c_exterior_hedge_prototype_qa.gd": "600ee288938b3a14fbebe776c5ca3f8f0fca7496"
+  },
+  "logs": {
+    "import.log": {
+      "git_blob": "d3b0a2879f83e3d393657be9c49081d36a837d2a",
+      "sha256": "563990e608902ef6cf42c7175956cc731855add7c1ca34e9e6051ee403864d57",
+      "bytes": 2728
+    },
+    "module-parser.log": {
+      "git_blob": "2519d965f728cefead7132a546cfd520684e0e6e",
+      "sha256": "b869eb13ba027841af39c37bee0267042beb30fec6fe9e0bd5b86a48383cb573",
+      "bytes": 71
+    },
+    "module-parser.exit": {
+      "git_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    "fixture-parser.log": {
+      "git_blob": "2519d965f728cefead7132a546cfd520684e0e6e",
+      "sha256": "b869eb13ba027841af39c37bee0267042beb30fec6fe9e0bd5b86a48383cb573",
+      "bytes": 71
+    },
+    "fixture-parser.exit": {
+      "git_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    "stock.log": {
+      "git_blob": "c7639e14b68be6fc510cfb8e8dd6c5a59db91ea2",
+      "sha256": "151e6fa85d8b26c1321b724606b22becb44636abc3d81dd2eee6b4fbcd9f3e9f",
+      "bytes": 461
+    },
+    "stock.exit": {
+      "git_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    "explicit-negative.log": {
+      "git_blob": "0c128f1ddf3e39437634823e8b8ce23f8c10eae4",
+      "sha256": "25d5b09d3c9c80cd5c13b3c30b415ffa9ef06ec3493704a9f9fedebdbbbffc95",
+      "bytes": 462
+    },
+    "explicit-negative.exit": {
+      "git_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    "positive.log": {
+      "git_blob": "6b29c5a548ed3b51a36187827bfd583642ab2fea",
+      "sha256": "32d48d7d6a72a5aefb6309b53b7b8f5068be025eb5dd33d2e8e456bd0c7c3545",
+      "bytes": 1013
+    },
+    "positive.exit": {
+      "git_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    }
+  }
+}

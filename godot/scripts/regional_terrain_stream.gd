@@ -70,6 +70,8 @@ var survey_facet_peak_upload_ms:=0.0
 var geographic_horizon_metrics:Dictionary={}
 var dingle_exterior_habitat:IrishDingleExteriorHabitat
 var dingle_c_apron_art_metrics:Dictionary={}
+var dingle_c_exterior_hedge:IrishDingleCExteriorHedge
+var dingle_c_exterior_hedge_metrics:Dictionary={}
 # Ireland-only static visual plan, independent of fine collision residency.
 var irish_visual_spacings:Dictionary={}
 var irish_visual_static_edges:Dictionary={}
@@ -212,8 +214,10 @@ func _build_far_landscape()->void:
 			horizon.install(self,axes_x.full,far_mat,macro)
 			geographic_horizon_metrics=horizon.metrics.duplicate()
 
+	var actual_wide_installed:=false
 	if staged_vista!=null:
 		if staged_vista.install(self,far_mat):
+			actual_wide_installed=true
 			dingle_c_apron_art_metrics=staged_art.receipt()
 			dingle_c_apron_art_metrics["actual_shader"]=far_mat.shader.resource_path
 			dingle_c_apron_art_metrics["shared_actual_ring_material"]=true
@@ -221,7 +225,17 @@ func _build_far_landscape()->void:
 			dingle_c_apron_art_metrics["source_water_sha"]=IrishDingleWideVista.W_SHA
 	elif IrishDingleWideVista.allowed(profile):
 		var actual_dingle_vista:=IrishDingleWideVista.new()
-		if actual_dingle_vista.configure(profile):actual_dingle_vista.install(self)
+		if actual_dingle_vista.configure(profile):actual_wide_installed=actual_dingle_vista.install(self)
+	# Exterior-only foliage is installed only after actual coherent C wide geometry.
+	# No headless/physics sector, existing playable habitat, or stock source is changed.
+	if IrishDingleCExteriorHedge.allowed(profile,actual_wide_installed):
+		var started:=Time.get_ticks_usec()
+		var hedge:=IrishDingleCExteriorHedge.new();hedge.name="ActualDingleCExteriorHedges"
+		if hedge.configure(profile as IrishDingleCoherentTerrain,true):
+			add_child(hedge);dingle_c_exterior_hedge=hedge;dingle_c_exterior_hedge_metrics=hedge.receipts.duplicate(true)
+			dingle_c_exterior_hedge_metrics["setup_usec"]=Time.get_ticks_usec()-started
+			dingle_c_exterior_hedge_metrics["actual_wide_installed"]=actual_wide_installed
+		else:hedge.free()
 
 func _origin(k:Vector2i)->Vector3:
 	var q:=profile.minimum+Vector2(k)*TILE
@@ -687,6 +701,7 @@ func _local_scatter(k:Vector2i,parent:Node3D)->void:
 	parent.add_child(inst)
 func snapshot()->Dictionary:
 	var result:Dictionary={"coarse_tiles":coarse.size(),"fine_tiles":fine.size(),"peak_fine_tiles":peak_fine,"fine_builds":builds,"tile_m":TILE,"fine_spacing_m":profile.fine_spacing_m,"peak_collision_triangles":peak_collision_triangles,"peak_mesh_build_ms":peak_mesh_build_ms,"peak_cached_upload_ms":peak_cached_upload_ms,"peak_ready_upload_ms":peak_ready_upload_ms,"ready_cache_hits":ready_cache_hits,"prefetch_waits":prefetch_waits,"peak_join_wait_ms":peak_join_wait_ms,"peak_medium_build_ms":peak_medium_build_ms,"peak_prefetch_ms":peak_prefetch_ms,"prefetch_hits":cache_hits,"sync_misses":cache_misses,"peak_array_cache":peak_array_cache,"peak_medium_tiles":peak_medium_tiles,"visual_lod_seams":seam_nodes.size(),"peak_visual_lod_seams":peak_seams,"visual_lod_seam_builds":seam_builds,"peak_visual_lod_seam_build_ms":peak_seam_build_ms,"coarse_spacing_m":profile.coarse_spacing_m,"survey_adaptive_tiles":survey_cliff_spacings.size(),"geographic_horizon":geographic_horizon_metrics,"dingle_exterior_habitat":dingle_exterior_habitat.snapshot() if is_instance_valid(dingle_exterior_habitat) else {},"survey_facet_eligible_tiles":survey_facet_keys.size(),"survey_facet_mapwide":survey_facet_mapwide,"survey_facet_active_tiles":survey_facet_active.size(),"survey_facet_peak":survey_facet_peak,"survey_facet_uploads":survey_facet_uploads,"survey_facet_retires":survey_facet_retires,"survey_facet_discards":survey_facet_discards,"survey_facet_peak_upload_ms":survey_facet_peak_upload_ms,"survey_static_edges":survey_static_edges.size(),"physical_bounds":[profile.minimum.x,profile.maximum.x,profile.minimum.y,profile.maximum.y]}
+	if not dingle_c_exterior_hedge_metrics.is_empty():result["dingle_c_exterior_hedges"]=dingle_c_exterior_hedge_metrics.duplicate(true)
 	if not irish_visual_spacings.is_empty():
 		result["irish_visual_lod"]=IrishMeadowRenderLod.workload(irish_visual_spacings,profile.coarse_spacing_m)
 		result.irish_visual_lod["actual_uploaded_tiles"]=irish_visual_uploaded_tiles
