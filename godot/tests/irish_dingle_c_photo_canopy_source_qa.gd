@@ -164,7 +164,7 @@ func _run()->void:
 		for tier in 2:
 			var k:=h._key(p,tier)
 			for offset in [Vector2i.ZERO,Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]:
-				var q:=k+offset;var id:="%d:%d:%d"%[tier,q.x,q.y]
+				var q:Vector2i=k+Vector2i(offset);var id:="%d:%d:%d"%[tier,q.x,q.y]
 				if not unique.has(id):unique[id]=true;keys.append({"key":q,"tier":tier})
 	var base_plan:=source_plan(reference,keys);var candidate_plan:=source_plan(h,keys)
 	ck(base_plan==candidate_plan and int(candidate_plan.bad)==0 and int(candidate_plan.rows)>1000 and int(candidate_plan.native_rejected_centers)>0,"exact all actual source root IDs, physical ground/wet/rock exclusion, poses/seat and triangle ledger across source districts")

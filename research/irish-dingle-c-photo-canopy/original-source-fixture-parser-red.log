@@ -1,0 +1,6 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Cannot infer the type of "q" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/irish_dingle_c_photo_canopy_source_qa.gd:167)
+ERROR: Failed to load script "res://tests/irish_dingle_c_photo_canopy_source_qa.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)
