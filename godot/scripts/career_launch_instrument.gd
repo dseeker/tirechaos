@@ -16,6 +16,7 @@ var energy:Label
 # Instrument owns only its own narrow action reflow. Stock helper never
 # moves these nodes at the same time and retains its separate fallback.
 var compact_layout_active:=false
+var desktop_wide_dock:=CareerDesktopWideDock.new()
 var compact_short_active:=false
 var compact_actions:HFlowContainer
 var original_actions:HBoxContainer
@@ -313,7 +314,7 @@ func synchronize(radial:bool,power_text:String,ready:bool)->void:
 	power.sync_available(ready)
 	var value:=float(angle.source.value)
 	heading.text=("COMPASS   %05.1f°"%fposmod(value,360.)) if radial else ("AIM   %+.1f°"%value)
-	energy.text=power_text.replace("LAUNCH / ","")+"   ·   RANGE %.1f–%.1f m/s"%[power.source.min_value,power.source.max_value] if compact_short_active else power_text
+	energy.text=power_text.replace("LAUNCH / ","")+"   ·   RANGE %.1f–%.1f m/s"%[power.source.min_value,power.source.max_value] if compact_short_active or desktop_wide_dock.active else power_text
 	var range_label:Label=power.get_parent().get_node("ExactPowerRange")
 	range_label.text="%.1f  MIN     /     MAX  %.1f  m/s"%[power.source.min_value,power.source.max_value]
 	angle.queue_redraw()
