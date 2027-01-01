@@ -1,0 +1,188 @@
+name: Held exact root118 integrated Irish camera routes
+on:
+  push:
+    branches:
+      - godot/future-irish-root118-integrated-camera-20270101
+permissions:
+  contents: read
+concurrency:
+  group: held-irish-root118-integrated-camera-20270101
+  cancel-in-progress: false
+env:
+  SOURCE: aebaea65e87a1c44eff20f2c6733472167ae8e4e
+  SOURCE_TREE: 9dd05f956621e8841528ee640af3b7f0414542be
+  QA_SOURCE: f6ad134c496059068d0e57e28f45f2b0bad49566
+  QA_TREE: f29c97546fd0979b71b1abd389ce791589faf8be
+  QA_WORKFLOW: .github/workflows/held-irish-root118-integrated-camera-20270101.yml
+  PROFILE: godot/tests/irish_root118_camera_profile.json
+jobs:
+  actual:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-root118-integrated-camera-20270101'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        case: [career-h0, career-h25, route-monster_truck, route-quarry_loader, catalog]
+        arm: [stock, negative, positive]
+    env:
+      CASE: ${{ matrix.case }}
+      ARM: ${{ matrix.arm }}
+    steps:
+      - name: Initialize exact raw identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/root118-camera-$CASE-$ARM"
+          mkdir -p "$RAW"; echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\ncase=%s\narm=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$CASE" "$ARM" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 8
+          persist-credentials: false
+      - name: Immutable source and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = 'refs/heads/godot/future-irish-root118-integrated-camera-20270101'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          git merge-base --is-ancestor "$SOURCE" "$QA_SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD | sort > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_root93_minfit_catalog_qa.gd godot/tests/irish_root93_short_hero_route_qa.gd godot/tests/irish_root118_integrated_camera_route_qa.gd godot/tests/irish_root118_integrated_camera_catalog_qa.gd godot/tests/irish_root118_camera_full_source_policy.gd godot/tests/irish_root118_camera_career_qa.gd "$PROFILE" godot/tools/verify_irish_root118_integrated_camera.py godot/tools/verify_irish_v6_sidestep_combined.py godot/tools/verify_fragment_contact_sidecar.py | sort) "$RAW/overlay.txt"
+          test "$(git hash-object "$PROFILE")" = dcdf6298cd38371dce358b29acc508fdf98b1fb4
+          test "$(git hash-object godot/scripts/skate_camera_rig.gd)" = cd21f6225cbd7e070a761c0307a5342db4639fa1
+          test "$(git hash-object godot/scripts/descent_camera.gd)" = 7c3a902d230fdac7befb8de501e7d45dae7d2416
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = f43579c1eca0bb3f7dc3030d3b764865fb449334
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/godot-ci/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/godot-ci/cache" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        timeout-minutes: 6
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          "$GODOT_CI_BIN/godot" --version | tee "$RAW/godot-version.txt"
+          grep -Fxq '4.8.stable.official.6b1d9928d' "$RAW/godot-version.txt"
+      - name: Exact full import and selected actual QA parser
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          if timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          case "$CASE" in
+            career-*) SCRIPT=irish_root118_camera_career_qa;;
+            route-*) SCRIPT=irish_root118_integrated_camera_route_qa;;
+            catalog) SCRIPT=irish_root118_integrated_camera_catalog_qa;;
+          esac
+          echo "SCRIPT=$SCRIPT" >> "$GITHUB_ENV"
+          if timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://tests/$SCRIPT.gd" > "$RAW/parser.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/parser.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser.log"
+          python3 -m py_compile godot/tools/verify_irish_root118_integrated_camera.py godot/tools/verify_irish_v6_sidestep_combined.py godot/tools/verify_fragment_contact_sidecar.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual legal route in disposable profile at fixed120
+        timeout-minutes: 22
+        shell: bash
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/irish-combined-camera-qa-$CASE-$ARM"
+          mkdir -p "$P/data" "$P/config" "$P/cache"
+          python3 - "$PROFILE" <<'PY' > "$RAW/flags.txt"
+          import json,sys
+          p=json.load(open(sys.argv[1]));assert p['source']=='b912cf4b16dd5b492c15ca52ed90c32e73b65992' and p['tree']=='d99969e4042a966f8a41a30dc7ab9602032fa1e4' and len(p['flags'])==98 and len(p['bindings'])==97
+          print('\n'.join(p['flags']))
+          PY
+          grep -Fxq -- '--no-irish-early-meadow-energy-review' "$RAW/flags.txt"
+          mapfile -t flags < "$RAW/flags.txt"
+          case "$ARM" in
+            positive) flags+=(--skate-minimum-oversize-fit-review --skate-short-hero-return-review);;
+            negative) flags+=(--no-skate-minimum-oversize-fit-review --no-skate-short-hero-return-review);;
+            stock) :;;
+          esac
+          printf '%s\n' "${flags[@]}" > "$RAW/actual-flags.txt"
+          case "$CASE" in
+            career-h0) extra=(--combined-ready-arm=positive --combined-case=auto --combined-heading=0 --combined-fps=120 --intimate-arm="$ARM" --intimate-source-sha="$SOURCE");;
+            career-h25) extra=(--combined-ready-arm=positive --combined-case=auto --combined-heading=25 --combined-fps=120 --intimate-arm="$ARM" --intimate-source-sha="$SOURCE");;
+            route-monster_truck) extra=(--skate-arm="$ARM" --stress-tire=monster_truck --skate-heading=25 --source-sha="$SOURCE" --capture-dir="$RAW");;
+            route-quarry_loader) extra=(--skate-arm="$ARM" --stress-tire=quarry_loader --skate-heading=-25 --source-sha="$SOURCE" --capture-dir="$RAW");;
+            catalog) extra=(--skate-arm="$ARM" --source-sha="$SOURCE" --capture-dir="$RAW");;
+          esac
+          set +e
+          IRISH_COMBINED_CAMERA_ISOLATED=1 XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 1200 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script "res://tests/$SCRIPT.gd" -- "${flags[@]}" "${extra[@]}" --trace="$RAW/trace.jsonl" --trace-stride=1 > "$RAW/run.log" 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > "$RAW/exit"
+          tail -30 "$RAW/run.log" | cut -c1-200
+          test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/run.log"
+      - name: Final exact source remains untouched
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ${{ matrix.case }}-${{ matrix.arm }}
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+          compression-level: 6
+  strict-aggregate:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-root118-integrated-camera-20270101'
+    needs: actual
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 8
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          path: actual-camera-raw
+      - name: Independent strict aggregate, actual raw arrivals preserved
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          mkdir -p camera-verdict
+          set +e
+          python3 godot/tools/verify_irish_root118_integrated_camera.py actual-camera-raw --hosted "$QA_SOURCE" "$QA_TREE" "$GITHUB_RUN_ID" > camera-verdict/actual-camera-verdict.json
+          rc=$?
+          set -e
+          echo "$rc" > camera-verdict/exit
+          cat camera-verdict/actual-camera-verdict.json
+          test "$rc" = 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: actual-camera-strict-aggregate
+          path: camera-verdict
+          if-no-files-found: error
+          retention-days: 10
