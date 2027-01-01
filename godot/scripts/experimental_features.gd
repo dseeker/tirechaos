@@ -68,6 +68,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_riparian_dense_margin_review","Ireland • dense source wetland foliage","Optional extra true dry shore sedges and flexible grasses with separate finite geometry capacity; exact old field roots, physical water and scoring unchanged.",false,Support.ANY,["--irish-riparian-dense-margin-review"],["--no-irish-riparian-dense-margin-review"]),
 			Definition.new(&"irish_riparian_near_pond_review","Ireland • actual near pond floral shore","Optional actual genuine pond0 dry margin coverage outside the protected launch, retains real old field/shore rules and physical clearance. Requires actual riparian margin.",false,Support.ANY,["--irish-riparian-near-pond-review"],["--no-irish-riparian-near-pond-review"]),
 			Definition.new(&"irish_satellite_field_macro_review","Ireland • aligned real satellite field colour","Optional cloud-screened, source-aligned relative field colour from Copernicus Sentinel-2 over actual safe grass. Preserves PBR geometry, physical surfaces, wet ground and sampler count. Requires mapped working fields and field material.",false,Support.ANY,["--irish-satellite-field-macro-review"],["--no-irish-satellite-field-macro-review"],["res://assets/irish_field_satellite/macro_rgba.bin"]),
+			Definition.new(&"irish_satellite_probe_cache_review","Ireland • exact source-mask probe reuse","Optional invocation-local byte cache for identical actual 2.5m satellite dry-ground classification probes. Preserves source mask bytes, physical terrain, water, texture quality, scoring and original settings.",false,Support.ANY,["--irish-satellite-probe-cache-review"],["--no-irish-satellite-probe-cache-review"]),
 			Definition.new(&"irish_field_material_review","Ireland • source field-scale turf materials","Optional actual mapped or authored meadow type blend with real metric turf normal and roughness. Requires whole-map meadow habitat and at least one active field pattern; leaves terrain and physical surfaces unchanged.",false,Support.ANY,["--irish-field-material-review"],["--no-irish-field-material-review"],[],["res://assets/irish_meadow_material/grass001_albedo.jpg","res://assets/irish_meadow_material/grass001_normal.jpg","res://assets/irish_meadow_material/grass001_orm.jpg"]),
 			Definition.new(&"irish_field_material_distance_review","Ireland • stable field-scale distance detail","Optional distance-aware field PBR detail; retains existing distant source mip stability and smoothly fades nearby field type contrast beyond the useful physical turf scale. Requires actual source field materials.",false,Support.ANY,["--irish-field-material-distance-review"],["--no-irish-field-material-distance-review"]),
 			Definition.new(&"irish_dense_habitat_corridors","Ireland • continuous hedge and riparian banks","Optional denser naturally connected short flexible source hazel and actual sedge/reed margins, preserving real dry roots and open gaps. Requires whole-map field silhouettes, mosaic and Living Meadow.",false,Support.ANY,["--irish-dense-habitat-corridors"],["--no-irish-dense-habitat-corridors"],[],["res://assets/models/irish_mosaic/hazel-shrub/hazel-shrub_lod2.glb","res://assets/models/irish_mosaic/sedge-tuft/sedge-tuft_lod2.glb","res://assets/models/irish_mosaic/common-reed/common-reed_lod1.glb"]),
@@ -155,6 +156,7 @@ static func validate(values:Dictionary)->Dictionary:
 	return result
 
 static func _dependency(id:StringName)->StringName:
+	if id==&"irish_satellite_probe_cache_review":return &"irish_satellite_field_macro_review"
 	if id==&"irish_broad_meadow_saddles":return &"irish_broad_meadow_landforms"
 	if id==&"irish_early_meadow_energy_review":return &"irish_early_meadow_district"
 	if id==&"irish_opengrass_actual_leaf_geometry_review":return &"irish_opengrass_rich_near_canopy_review"
@@ -222,6 +224,7 @@ static func _dependencies(id:StringName)->Array[StringName]:
 	return [dep]
 
 static func _dependency_reason(id:StringName)->String:
+	if id==&"irish_satellite_probe_cache_review":return "Enable Ireland aligned real satellite field colour first • saved probe-cache choice retained"
 	if id==&"irish_broad_meadow_saddles":return "Enable Ireland broad meadow source first • saved saddle choice retained"
 	if id==&"irish_neutral_film_lighting_review":return "Enable natural film daylight first • saved neutral light choice retained"
 	if id==&"irish_natural_turf_color_review":return "Enable actual field material and wetbed first • saved turf choice retained"
