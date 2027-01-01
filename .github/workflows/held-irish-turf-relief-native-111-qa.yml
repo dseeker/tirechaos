@@ -1,0 +1,248 @@
+name: Held actual native metric Irish turf height source and fixed-route QA
+on:
+  push:
+    branches:
+      - godot/future-irish-turf-relief-native-111-qa
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: held-irish-turf-relief-native-111
+  cancel-in-progress: false
+env:
+  SOURCE: 99ab89c3c8b08c969697bea69a76f52610e09d6a
+  SOURCE_TREE: 153b546549d4458780e612afe1ca7acd5eff9504
+  QA_SOURCE: 9c8fba02dc2ceabafbc361df64034110cc772b35
+  QA_TREE: 441e06630052c9916cabc9aa430b101841891b70
+  QA_WORKFLOW: .github/workflows/held-irish-turf-relief-native-111-qa.yml
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        arm: [stock, positive, negative]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-turf-relief-native-111-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Initialize exact held evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-irish-turf-relief-native-111-$GITHUB_RUN_ID-${{ matrix.arm }}"
+          mkdir -p "$RAW"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact source and QA-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -x
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-turf-relief-native-111-qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git rev-parse "$SOURCE^")" = 0dc158ada563c41345a03176c8c8845c32d02a39
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          diff -u <(printf '%s\n' "$QA_WORKFLOW" godot/tests/irish_turf_relief_native_qa.gd godot/tools/verify_irish_turf_relief_native.py | sort) <(sort "$RAW/overlay.txt")
+          test "$(git hash-object godot/tests/irish_first_run_route_qa.gd)" = 6889d73730a1d5ce7a5554ee03532fa5c3e263bc
+          test "$(git hash-object godot/tools/verify_irish_first_run.py)" = fec31d725c75d210b8b44130f77400fcc44b61d1
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test "$(git hash-object godot/scripts/mountain_world.gd)" = 009ee48063ac4a0d6ab368f059d8c3cc302d047b
+          test "$(git hash-object godot/shaders/irish_field_wetbed.gdshader)" = e5077d448872b4f5f9f15dcdd648a6066cfb1d42
+          test "$(git hash-object godot/shaders/irish_field_material_common.gdshaderinc)" = e3061b245f459546f632f2ce105321415f6a2654
+          test "$(git hash-object godot/scripts/irish_satellite_macro.gd)" = 6f09b33197e008920e3b9993801768b7590a4a42
+          test "$(git hash-object godot/scripts/descent.gd)" = 49dc55c904fbc7da69b4d36f67d2072247a6e184
+          test "$(git hash-object godot/scripts/regional_landcover_art.gd)" = 8160470fce817ffa2d4b1b5ff97cf8f3425a4ab2
+          test "$(git hash-object godot/scripts/irish_turf_relief.gd)" = 3ad59c28b16ce65394a26d5e90ea16697da76918
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = 4f3099844ec4465be8af52cf176667912d5d8576
+          test "$(git hash-object godot/export_presets.cfg)" = 84b4d1188c70fbc035ff417205dfcf81ef740b8b
+          test "$(git hash-object godot/tests/experimental_features_native_qa.gd)" = 1a6570e8bd4b94edfa267f980f4c9684da2e00bf
+          test "$(git hash-object godot/tools/test_experimental_features_web.py)" = b6cd930fe27590d259948400df754cff73fa2554
+          test "$(git hash-object godot/shaders/irish_turf_relief.gdshaderinc)" = cb76fe30704465842826c5758cb3e5aee21a0a35
+          test "$(git hash-object godot/shaders/irish_field_wetbed_relief.gdshader)" = 190b36dd4a420fc067f7b41b0f2b98e35e8ad304
+          test "$(git hash-object godot/assets/irish_turf_relief/SOURCE-MANIFEST.json)" = 99d75bd36add3538ea491fee3f58ed1c34831b8c
+          test "$(git hash-object godot/assets/irish_turf_relief/NOTICE.md)" = 8b9555c27ac4f4a51ff42d4972d9b08f5dad63a1
+          test "$(git hash-object godot/tests/irish_turf_relief_actual_qa.gd)" = 8425ec930f2eac3683eacb254e13f8924fccd873
+          test "$(git hash-object godot/assets/irish_turf_relief/grass001_height.jpg.import)" = 6b262f8ed0b3368eca843d27de84a7b2e42148ba
+          test "$(git hash-object godot/assets/irish_turf_relief/grass005_height.jpg.import)" = 571630f5dc0630025eeb38168c549543873009fd
+          test "$(git hash-object godot/assets/irish_turf_relief/Grass001-provider.json)" = 2c9a76c0beeee5f9c7bd0784d56f7809ae39380a
+          test "$(git hash-object godot/assets/irish_turf_relief/Grass005-provider.json)" = b9cef9ea92bd27d924133a61a1a10f6d5e0c427f
+          test "$(git hash-object godot/assets/irish_turf_relief/grass001_height.jpg)" = 7da3ceef52b63786d892d193f69d1524a232a0e0
+          test "$(git hash-object godot/assets/irish_turf_relief/grass005_height.jpg)" = d15812eb0ef63f0f14faed2839a4994950b1b26c
+          test "$(git hash-object godot/tests/irish_turf_relief_native_qa.gd)" = 72b941db0894037a946e271cad31b628f6a12473
+          test "$(git hash-object godot/tools/verify_irish_turf_relief_native.py)" = 8e92f0f788867653a1d8062cebe442f7444f2646
+          printf '%s  %s\n' 1c6b8ad765f374958cc3fb35e4965830d3f967ec5764957d913c07494d8ea12d godot/assets/irish_turf_relief/grass001_height.jpg | sha256sum -c -
+          printf '%s  %s\n' 5561732fa24d512132bbf84eb6c517fba82eb83d55bdfeac51cda60a7a2c2aac godot/assets/irish_turf_relief/grass005_height.jpg | sha256sum -c -
+          test -z "$(git diff --name-only HEAD)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh 2>&1 | tee "$RAW/editor-install.log"
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Native X11 and independent CPU Vulkan device
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/plush-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          mkdir -p "$RAW/device-probes";valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          dpkg-query -W xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil > "$RAW/packages.txt"
+      - name: Clean exact full source import and QA parsers
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import-exit.txt";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          for f in tests/irish_turf_relief_native_qa.gd scripts/irish_turf_relief.gd scripts/regional_landcover_art.gd scripts/mountain_world.gd scripts/experimental_features.gd tests/irish_turf_relief_actual_qa.gd;do
+            log="$RAW/parser-$(basename "$f").log"
+            if timeout 30 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script "res://$f" > "$log" 2>&1;then rc=0;else rc=$?;fi
+            echo "$rc" >> "$RAW/parser-exit.txt";test "$rc" = 0
+            ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$log"
+          done
+          python3 -m py_compile godot/tools/verify_irish_turf_relief_native.py
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual native matched turf source and unchanged physical scene
+        timeout-minutes: 60
+        shell: bash
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          flags=(--v04-world-preview --irish-starter-terrain-review --irish-starter-playfield --irish-yielding-props-review --first-career-impact-feedback --irish-starter-hard-clearance --irish-rolling-meadows --skate-handheld-review --irish-living-meadow --irish-meadow-habitat-art --irish-meadow-daylight-review --irish-meadow-natural-banks --irish-meadow-render-lod-review --irish-meadow-water-art --irish-lush-pasture --irish-habitat-mosaic --irish-meadow-distance-habitat-review --irish-starter-source-props --irish-starter-flat-cartons --irish-starter-ramp-shoulders --irish-far-geomorphology --irish-broad-field-habitat --irish-pasture-render-detail --no-irish-meadow-afternoon-review --irish-meadow-pool-riffle --irish-meadow-wetbed-review --irish-wildlife-pockets --irish-opengrass-renderer --skate-standoff-review --irish-opw-field-relief --irish-dense-habitat-corridors --irish-physical-woodland-corridors --no-impact-physics-clock-review --irish-lower-brook-meander --irish-meadow-water-optics-review --irish-opengrass-art-calibration --irish-opengrass-contact-calibration --irish-ramp-earth-skin-review --irish-mapped-field-pattern-review --irish-field-material-review --irish-dingle-skyline --irish-clear-distance-fog-review --no-irish-field-patchwork-review --impact-fixed-space-gate-review --irish-fixed-camera-presentation-review --skate-ready-operator-review --irish-glacial-meadow-relief --irish-meadow-water-turbidity-review --irish-opengrass-photoleaf-review --irish-meadow-living-fauna-review --first-career-close-pair-review --irish-mapped-hedge-canopy-review --irish-field-material-distance-review --irish-satellite-field-macro-review --irish-meadow-tributary --irish-meadow-bank-landforms --irish-meadow-bank-surface-review --irish-opengrass-rich-near-canopy-review --irish-actual-riparian-margin-review --skate-swept-sidestep-review --skate-ready-hud-clearance-review --irish-near-meadow-landforms --no-irish-near-meadow-landforms --no-irish-opengrass-actual-leaf-geometry-review --irish-meadow-bank-eligibility-review --irish-satellite-probe-cache-review --irish-field-height-probe-cache-review --no-irish-ticknock-daylight-review --irish-broad-meadow-landforms --no-irish-natural-film-lighting-review --no-irish-mapped-hedge-source-detail-review --no-irish-riparian-near-pond-review --no-irish-riparian-dense-margin-review --no-irish-authentic-farm-props-art-review --no-irish-galvanized-bucket-review --no-irish-opengrass-short-pasture-species-review --no-irish-dingle-layered-uplands)
+          case "$ARM" in
+            stock) ;;
+            positive) flags+=(--irish-turf-relief-review);;
+            negative) flags+=(--irish-turf-relief-review --no-irish-turf-relief-review);;
+            *) exit 2;;
+          esac
+          P="$RUNNER_TEMP/pasture-color-$ARM";D="$RAW/$ARM"
+          mkdir -p "$P/data" "$P/config" "$P/cache" "$D"
+          printf '%s\n' "${flags[@]}" > "$D/flags.txt"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 3000 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --fixed-fps 120 --resolution 1280x720 --script res://tests/irish_turf_relief_native_qa.gd -- "${flags[@]}" --capture-dir="$D" --relief-arm="$ARM" --source-sha="$SOURCE" > "$D/run.log" 2>&1;then code=0;else code=$?;fi
+          echo "$code" > "$D/exit"
+          test "$code" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:|^FAIL ' "$D/run.log"
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$D/run.log"
+          grep -F 'IRISH_TURF_RELIEF_NATIVE_VIEWS' "$D/run.log"
+      - name: Actual source configuration and original fixed120 route
+        timeout-minutes: 25
+        shell: bash
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          set -euo pipefail
+          mapfile -t flags < "$RAW/$ARM/flags.txt"
+          P="$RUNNER_TEMP/turf-source-$ARM"; O="$RAW/source/$ARM"
+          mkdir -p "$P/data" "$P/config" "$P/cache" "$O"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_turf_relief_actual_qa.gd -- "${flags[@]}" > "$O/run.log" 2>&1;then code=0;else code=$?;fi
+          echo "$code" > "$O/exit";test "$code" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:|^FAIL ' "$O/run.log"
+          grep -F 'IRISH_TURF_RELIEF_ACTUAL_SOURCE' "$O/run.log"
+          P="$RUNNER_TEMP/turf-route-$ARM"; O="$RAW/route/$ARM/h0"
+          mkdir -p "$P/data" "$P/config" "$P/cache" "$O"
+          printf '%s\n' "${flags[@]}" > "$O/flags.txt"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --path godot --fixed-fps 120 --script res://tests/irish_first_run_route_qa.gd -- "${flags[@]}" --first-run-heading=0 --trace="$O/trace.jsonl" --trace-stride=12 > "$O/run.log" 2>&1;then code=0;else code=$?;fi
+          echo "$code" > "$O/exit";test "$code" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$O/run.log"
+      - name: Final exact tracked source, even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          git diff --binary HEAD -- > "$RAW/final-tracked.patch"
+          git diff --binary --cached HEAD -- > "$RAW/final-staged.patch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test ! -s "$RAW/final-tracked.patch"
+          test ! -s "$RAW/final-staged.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-turf-relief-native-111-${{ matrix.arm }}-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
+
+  aggregate:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-turf-relief-native-111-qa'
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact held source and independent original verifier
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse HEAD~2)" = "$SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          test "$(git hash-object godot/tools/verify_irish_turf_relief_native.py)" = 8e92f0f788867653a1d8062cebe442f7444f2646
+          mkdir -p "$RUNNER_TEMP/macro-aggregate/raw" "$RUNNER_TEMP/macro-aggregate/report"
+          python3 -c 'from PIL import Image' || (sudo apt-get update -q && sudo apt-get install -y python3-pil)
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: held-irish-turf-relief-native-111-*-raw
+          merge-multiple: false
+          path: ${{ runner.temp }}/macro-aggregate/raw
+      - name: Actual matched source turf and original strict fixed120 routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/macro-aggregate"; mkdir -p "$D/arms/route" "$D/arms/source"
+          for arm in stock positive negative;do
+            R="$D/raw/held-irish-turf-relief-native-111-$arm-raw"
+            grep -Fx "source=$SOURCE" "$R/identity.txt";grep -Fx "head=$GITHUB_SHA" "$R/identity.txt";grep -Fx "run=$GITHUB_RUN_ID" "$R/identity.txt"
+            ln -s "$R/$arm" "$D/arms/$arm"
+            ln -s "$R/route/$arm" "$D/arms/route/$arm"
+            ln -s "$R/source/$arm" "$D/arms/source/$arm"
+          done
+          if python3 godot/tools/verify_irish_turf_relief_native.py "$D/arms" > "$D/report/strict.json" 2> "$D/report/strict.log";then rc=0;else rc=$?;fi
+          echo "$rc" > "$D/report/strict.exit";exit "$rc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-turf-relief-native-111-report
+          path: ${{ runner.temp }}/macro-aggregate/report
+          if-no-files-found: error
+          retention-days: 10
