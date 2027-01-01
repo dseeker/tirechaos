@@ -1,0 +1,148 @@
+name: Held Ireland photo canopy native optical source incidence
+on:
+  push:
+    branches:
+      - godot/future-irish-dingle-c-photo-canopy-optical-20270101
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: held-irish-dingle-c-photo-canopy-optical
+  cancel-in-progress: false
+env:
+  SOURCE: 1d8746d2df6480b4d0c3abeff7b18a489e7f8a52
+  SOURCE_TREE: a8253bf1133cf603a889301271abd9e83221f05c
+  QA_SOURCE: 102c3ceaff31e5f5c2323af44d202353096f203f
+  QA_TREE: 6203eac2cc82cfda2ea70f236059b64f59bb3479
+  QA_WORKFLOW: .github/workflows/held-irish-dingle-c-photo-canopy-optical-qa.yml
+jobs:
+  optical:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/godot/future-irish-dingle-c-photo-canopy-optical-20270101'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Initialize raw and immutable identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/held-irish-dingle-c-photo-canopy-optical-$GITHUB_RUN_ID"
+          mkdir -p "$RAW/capture" "$RAW/device-probes"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          printf 'held=true\nsource=%s\ntree=%s\nqa=%s\nqa_tree=%s\nhead=%s\nref=%s\nrun=%s\n' "$SOURCE" "$SOURCE_TREE" "$QA_SOURCE" "$QA_TREE" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" > "$RAW/identity.txt"
+          printf 'Synthetic source-only optical diagnostic. Actual source CPU geometry controls GREEN, original native driver buffer unavailable in headless dummy and original RED retained. Native color/depth incidence is not actual game READY, real tire supported contact, hardware GPU speed, or editorial/release approval. No product shader, light, palette, terrain, contact, or game world change.\n' > "$RAW/known-hold.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 8
+          persist-credentials: false
+      - name: Exact runtime and QA-only additions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/godot/future-irish-dingle-c-photo-canopy-optical-20270101
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test "$(git rev-parse "$SOURCE^{tree}")" = "$SOURCE_TREE"
+          test "$(git rev-parse "$QA_SOURCE^{tree}")" = "$QA_TREE"
+          git merge-base --is-ancestor "$SOURCE" "$QA_SOURCE"
+          test "$(git diff --name-only "$QA_SOURCE" HEAD)" = "$QA_WORKFLOW"
+          git diff --name-only "$SOURCE" HEAD > "$RAW/overlay.txt"
+          if grep -vE '^(research/irish-dingle-c-photo-canopy/|godot/tests/irish_dingle_c_photo_canopy_light_qa\.gd$|godot/tools/verify_irish_dingle_c_photo_canopy_light\.py$|\.github/workflows/held-irish-dingle-c-photo-canopy-optical-qa\.yml$)' "$RAW/overlay.txt"; then exit 1;fi
+          test "$(git hash-object godot/tests/irish_dingle_c_photo_canopy_light_qa.gd)" = 5fa9f3b74d864b4a2038d50068e174eb8c8bf7e5
+          test "$(git hash-object godot/tools/verify_irish_dingle_c_photo_canopy_light.py)" = 9f752b5d0c174597b13dabb869d2ffea72b4e69d
+          test "$(git hash-object godot/scripts/irish_dingle_c_photo_sward.gd)" = 6a2fdbc723c7c1679da885fe65bda63ad8676ed6
+          test "$(git hash-object godot/scripts/irish_dingle_c_photo_canopy.gd)" = 2584cf8c30c15504a5f5e688be2fc06064e8c4a4
+          test "$(git hash-object godot/shaders/irish_dingle_c_photo_canopy.gdshader)" = 0272248cda2219592a6047d93a4153382b43fe57
+          test "$(git hash-object godot/shaders/irish_dingle_c_photo_sward.gdshader)" = 8dedf935570d961f0c0ecdbfd3c6ffda8032fad4
+          test "$(git hash-object godot/scripts/experimental_features.gd)" = f5f5a0c2db035196e5a776b448a0dca33d1b057c
+          test "$(git hash-object godot/tools/install_godot_ci.sh)" = cf1d9581ed76023307c967929f9d8d0c9dddc6ae
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo "GODOT_CI_BIN=$RUNNER_TEMP/godot-ci/bin" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/godot-ci/data" >> "$GITHUB_ENV"
+      - name: Pinned Godot installation
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash godot/tools/install_godot_ci.sh > "$RAW/editor-install.log" 2>&1
+          printf '%s  %s\n' 282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a "$GODOT_CI_BIN/godot" | sha256sum -c -
+          sha256sum "$GODOT_CI_BIN/godot" > "$RAW/godot.sha256"
+          "$GODOT_CI_BIN/godot" --version > "$RAW/godot-version.txt"
+      - name: Actual X11 CPU Vulkan device setup
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          deps=(xvfb xauth x11-utils mesa-vulkan-drivers vulkan-tools libvulkan1 python3-pil)
+          deps_ok() {
+            local pkg
+            for pkg in "${deps[@]}";do [[ "$(dpkg-query -W -f='${db:Status-Abbrev}' "$pkg" 2>/dev/null)" == ii* ]] || return 1;done
+            command -v xvfb-run >/dev/null && command -v xdpyinfo >/dev/null && command -v vulkaninfo >/dev/null && /usr/bin/python3 -c 'from PIL import Image'
+          }
+          if ! deps_ok; then
+            timeout --signal=TERM --kill-after=5 150 sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 update -q > "$RAW/device-probes/apt-update.log" 2>&1
+            timeout --signal=TERM --kill-after=5 210 sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 install -y "${deps[@]}" > "$RAW/device-probes/apt-install.log" 2>&1
+          fi
+          deps_ok
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/optical-vk";mkdir -m 700 "$XDG_RUNTIME_DIR"
+          valid=()
+          for icd in /usr/share/vulkan/icd.d/lvp_icd*.json;do
+            test -f "$icd" || continue
+            log="$RAW/device-probes/$(basename "$icd").log"
+            if timeout 20 env -u DISPLAY -u WAYLAND_DISPLAY VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" vulkaninfo --summary > "$log" 2>&1 && grep -q 'PHYSICAL_DEVICE_TYPE_CPU' "$log" && grep -Eiq 'deviceName.*(llvmpipe|lavapipe)' "$log" && test "$(grep -c 'deviceType.*PHYSICAL_DEVICE_TYPE' "$log")" = 1;then valid+=("$icd");fi
+          done
+          test "${#valid[@]}" = 1
+          ICD="${valid[0]}"
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nLIBGL_ALWAYS_SOFTWARE=1\nXDG_RUNTIME_DIR=%s\n' "$ICD" "$ICD" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+      - name: Actual full source import and QA source parser
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout --signal=TERM --kill-after=10 600 "$GODOT_CI_BIN/godot" --headless --editor --path godot --import --quit > "$RAW/import.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/import.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/import.log"
+          if timeout 60 "$GODOT_CI_BIN/godot" --headless --path godot --check-only --script res://tests/irish_dingle_c_photo_canopy_light_qa.gd > "$RAW/parser.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/parser.exit";test "$rc" = 0
+          ! grep -Ei 'SCRIPT ERROR:|Parse Error:|Compile Error:' "$RAW/parser.log"
+          /usr/bin/python3 -m py_compile godot/tools/verify_irish_dingle_c_photo_canopy_light.py
+          timeout 90 "$GODOT_CI_BIN/godot" --headless --path godot --script res://tests/irish_dingle_c_photo_union_policy_qa.gd > "$RAW/photo-source-policy.log" 2>&1
+          timeout 90 "$GODOT_CI_BIN/godot" --headless --path godot --script res://tests/v5_registry_pure_qa.gd > "$RAW/registry.log" 2>&1
+          test -z "$(git diff --name-only HEAD)"
+      - name: Actual isolated native optical 36 color and 36 sampled source depth captures
+        timeout-minutes: 9
+        shell: bash
+        run: |
+          set -euo pipefail
+          FLAGS=(--irish-actual-dingle-c-review --irish-actual-dingle-c-habitat-review --irish-actual-dingle-c-low-flora-review --irish-actual-dingle-c-photo-sward-review --irish-actual-dingle-c-photo-canopy-review)
+          printf '%s\n' "${FLAGS[@]}" > "$RAW/capture/flags.txt"
+          P="$RUNNER_TEMP/optical-profile";mkdir -p "$P/data" "$P/config" "$P/cache"
+          if XDG_DATA_HOME="$P/data" XDG_CONFIG_HOME="$P/config" XDG_CACHE_HOME="$P/cache" timeout --signal=TERM --kill-after=10 480 xvfb-run -a -s '-screen 0 640x480x24 -nolisten tcp' bash -c 'set -euo pipefail; xdpyinfo > "$1";grep -Eq "dimensions:[[:space:]]+640x480 pixels" "$1";shift;exec "$@"' bash "$RAW/capture/xdpyinfo.log" "$GODOT_CI_BIN/godot" --path godot --rendering-method forward_plus --rendering-driver vulkan --gpu-index 0 --display-driver x11 --audio-driver Dummy --resolution 640x480 --fixed-fps 30 --script res://tests/irish_dingle_c_photo_canopy_light_qa.gd -- "${FLAGS[@]}" --raw-dir="$RAW/capture" > "$RAW/capture/native.log" 2>&1;then rc=0;else rc=$?;fi
+          echo "$rc" > "$RAW/capture/native.exit";test "$rc" = 0
+          grep -Ei 'Vulkan.*(llvmpipe|lavapipe)' "$RAW/capture/native.log"
+          ! grep -Ei 'SCRIPT ERROR:|Shader compilation failed|shader error|Parse Error:|Compile Error:' "$RAW/capture/native.log"
+      - name: Independent actual color/alpha/depth incidence decoder
+        if: always()
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 godot/tools/verify_irish_dingle_c_photo_canopy_light.py "$RAW/capture" 2>&1 | tee "$RAW/independent.log"
+      - name: Final exact tracked source even on red
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all > "$RAW/final-status.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$QA_SOURCE"
+          test -z "$(git diff --name-only HEAD)"
+          test -z "$(git diff --name-only --cached HEAD)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: held-irish-dingle-c-photo-canopy-optical-raw
+          path: ${{ env.RAW }}
+          if-no-files-found: error
+          retention-days: 10
