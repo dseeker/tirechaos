@@ -25,6 +25,9 @@ var live_hedge_detail_roots:=0
 var live_hedge_detail_triangles:=0
 var live_hedge_detail_extra_triangles:=0
 var peak_actual_render_triangles:=0
+var live_bridge_count:=0
+var live_bridge_budget_triangles:=0
+var live_bridge_render_triangles:=0
 var live_dense_wet_count:=0
 var live_dense_wet_triangles:=0
 var peak_count:=0
@@ -200,13 +203,15 @@ func _create(key:Vector2i)->void:
 			if not bool(row.get("riparian_dense_companion",false)) or broad.dense_wet_selected(row.p):chosen.append(row)
 		rows=chosen
 	if rows.is_empty():empty[key]=true;return
-	var tri:=0;var dense_count:=0;var dense_tri:=0
+	var tri:=0;var dense_count:=0;var dense_tri:=0;var bridge_count:=0;var bridge_tri:=0;var bridge_actual_tri:=0
 	for d in rows:
 		var source_tri:=int(models[d.id].triangles);tri+=source_tri
 		if bool(d.get("riparian_dense_companion",false)):dense_count+=1;dense_tri+=source_tri
+		if bool(d.get("mapped_hedge_bridge",false)):
+			bridge_count+=1;bridge_tri+=source_tri;bridge_actual_tri+=int(hedge_detail_model.triangles) if hedge_detail_active else source_tri
 	# The added bounded source is separate from original near budget; it
 	# cannot prevent an otherwise accepted original near tile from swapping.
-	if live_count-live_dense_wet_count+rows.size()-dense_count>(1250 if _dense() else (420 if low else 850)) or live_triangles-live_dense_wet_triangles+tri-dense_tri>(980000 if _dense() else (320000 if low else 680000)):return
+	if live_count-live_dense_wet_count-live_bridge_count+rows.size()-dense_count-bridge_count>(1250 if _dense() else (420 if low else 850)) or live_triangles-live_dense_wet_triangles-live_bridge_budget_triangles+tri-dense_tri-bridge_tri>(980000 if _dense() else (320000 if low else 680000)):return
 	var root:=Node3D.new();root.name="HabitatMosaic_%d_%d"%[key.x,key.y];add_child(root)
 	var place:=Vector3(key.x*CELL,0,key.y*CELL);root.position=place
 	var groups:Dictionary={};var hedge_roots:=0;var hedge_triangles:=0;var hedge_extra:=0
@@ -232,11 +237,12 @@ func _create(key:Vector2i)->void:
 		var node:=MultiMeshInstance3D.new();node.multimesh=mm;node.name="FlexibleSource_%d"%id
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(node)
-	live[key]={"node":root,"count":rows.size(),"tris":tri,"bank":wet,"records":rows,"dense_wet_count":dense_count,"dense_wet_tri":dense_tri,"hedge_detail_roots":hedge_roots,"hedge_detail_triangles":hedge_triangles,"hedge_detail_extra":hedge_extra}
+	live[key]={"node":root,"count":rows.size(),"tris":tri,"bank":wet,"records":rows,"dense_wet_count":dense_count,"dense_wet_tri":dense_tri,"hedge_detail_roots":hedge_roots,"hedge_detail_triangles":hedge_triangles,"hedge_detail_extra":hedge_extra,"bridge_count":bridge_count,"bridge_budget_tri":bridge_tri,"bridge_actual_tri":bridge_actual_tri}
 	if is_instance_valid(broad):broad.detailed(key,true)
 	live_count+=rows.size();live_triangles+=tri;bank_roots+=wet
 	live_dense_wet_count+=dense_count;live_dense_wet_triangles+=dense_tri
 	live_hedge_detail_roots+=hedge_roots;live_hedge_detail_triangles+=hedge_triangles;live_hedge_detail_extra_triangles+=hedge_extra
+	live_bridge_count+=bridge_count;live_bridge_budget_triangles+=bridge_tri;live_bridge_render_triangles+=bridge_actual_tri
 	peak_count=maxi(peak_count,live_count);peak_triangles=maxi(peak_triangles,live_triangles);peak_actual_render_triangles=maxi(peak_actual_render_triangles,live_triangles+live_hedge_detail_extra_triangles);peak_banks=maxi(peak_banks,bank_roots)
 
 func _drop(key:Vector2i)->void:
@@ -245,6 +251,7 @@ func _drop(key:Vector2i)->void:
 	live_count-=int(row.count);live_triangles-=int(row.tris);bank_roots-=int(row.bank)
 	live_dense_wet_count-=int(row.get("dense_wet_count",0));live_dense_wet_triangles-=int(row.get("dense_wet_tri",0))
 	live_hedge_detail_roots-=int(row.get("hedge_detail_roots",0));live_hedge_detail_triangles-=int(row.get("hedge_detail_triangles",0));live_hedge_detail_extra_triangles-=int(row.get("hedge_detail_extra",0))
+	live_bridge_count-=int(row.get("bridge_count",0));live_bridge_budget_triangles-=int(row.get("bridge_budget_tri",0));live_bridge_render_triangles-=int(row.get("bridge_actual_tri",0))
 	live.erase(key)
 	if is_instance_valid(broad):broad.detailed(key,false)
 
@@ -278,6 +285,6 @@ func snapshot()->Dictionary:
 		for row in d.records:
 			var k:=str(models[row.id].source)
 			kinds[k]=int(kinds.get(k,0))+1
-	return {"source_ok":source_ok,"actual_riparian_margin":riparian.snapshot() if is_instance_valid(riparian) else {},"broad_field":broad.snapshot() if is_instance_valid(broad) else {},"hedge_detail_active":hedge_detail_active,"hedge_detail_source":hedge_detail_model.get("source",""),"actual_hedge_detail_near_roots":live_hedge_detail_roots,"actual_hedge_detail_near_triangles":live_hedge_detail_triangles,"actual_hedge_detail_near_extra_triangles":live_hedge_detail_extra_triangles,"live_cells":live.size(),"actual_dense_wet_live_roots":live_dense_wet_count,"actual_dense_wet_live_triangles":live_dense_wet_triangles,"plants":live_count,"triangles":live_triangles+live_hedge_detail_extra_triangles,"allocation_near_triangles":live_triangles,"bank_roots":bank_roots,"peak_banks":peak_banks,"peak_plants":peak_count,"peak_triangles":peak_actual_render_triangles,"peak_allocation_near_triangles":peak_triangles,"kinds":kinds,"physics_or_score_writes":0,"new_solid_trees":0}
+	return {"source_ok":source_ok,"actual_riparian_margin":riparian.snapshot() if is_instance_valid(riparian) else {},"broad_field":broad.snapshot() if is_instance_valid(broad) else {},"hedge_detail_active":hedge_detail_active,"hedge_detail_source":hedge_detail_model.get("source",""),"actual_hedge_detail_near_roots":live_hedge_detail_roots,"actual_hedge_detail_near_triangles":live_hedge_detail_triangles,"actual_hedge_detail_near_extra_triangles":live_hedge_detail_extra_triangles,"actual_near_bridge_roots":live_bridge_count,"actual_near_bridge_render_triangles":live_bridge_render_triangles,"actual_near_bridge_budget_triangles":live_bridge_budget_triangles,"live_cells":live.size(),"actual_dense_wet_live_roots":live_dense_wet_count,"actual_dense_wet_live_triangles":live_dense_wet_triangles,"plants":live_count,"triangles":live_triangles+live_hedge_detail_extra_triangles,"allocation_near_triangles":live_triangles,"bank_roots":bank_roots,"peak_banks":peak_banks,"peak_plants":peak_count,"peak_triangles":peak_actual_render_triangles,"peak_allocation_near_triangles":peak_triangles,"kinds":kinds,"physics_or_score_writes":0,"new_solid_trees":0}
 
 

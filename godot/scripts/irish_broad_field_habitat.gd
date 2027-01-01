@@ -31,6 +31,7 @@ var anchor_tree_ids:Dictionary={}
 var connected_edges:=0
 var candidate_cells:=0
 var dense_wet_allocated:Dictionary={}
+var hedge_bridge:IrishMappedHedgeBridge
 var max_far_plants:=5600
 var max_far_triangles:=900000
 
@@ -45,6 +46,8 @@ func configure(host:Node3D,land:Node3D,owner:Node3D,small_budget:bool)->bool:
 		if mapped.configure(world,field):
 			mapped_field=mapped;field_patchwork=mapped
 			max_far_plants=10500;max_far_triangles=2050000
+			var bridge:=IrishMappedHedgeBridge.new()
+			if bridge.configure(world,mosaic,mapped):hedge_bridge=bridge
 	if not is_instance_valid(mapped_field) and ExperimentalFeatures.runtime_requested(&"irish_field_patchwork_review"):
 		var patchwork:=IrishFieldPatchwork.new()
 		if patchwork.configure(world,field):
@@ -287,6 +290,11 @@ func _build_mapped_selection()->void:
 				selections[key].append(row);extra_count+=1;extra_tri+=tri
 				var p:Vector2=row.p;dense_wet_allocated[Vector2i(roundi(p.x*1000),roundi(p.y*1000))]=true
 		max_far_plants+=extra_count;max_far_triangles+=extra_tri
+	# Low source bridges use only actual retained adjacency after every
+	# original and optional prior source allocation. No displaced old roots.
+	if is_instance_valid(hedge_bridge):
+		hedge_bridge.append_selected(selections,plans,allocation_model_tris,far_model_tris)
+		max_far_plants+=hedge_bridge.selected_pairs;max_far_triangles+=hedge_bridge.selected_budget_triangles
 	if is_instance_valid(mosaic.riparian):mosaic.riparian.measure_selected(selections)
 	_measure_dense_selection(selections);mapped_field.measure_selected(selections)
 	for key:Vector2i in selections:
@@ -355,6 +363,6 @@ func snapshot()->Dictionary:
 	for row in far_tiles.values():
 		if row.node.visible:visible_roots+=int(row.count);visible_tri+=int(row.tris)
 		else:detailed_tiles+=1
-	return {"source_ok":source_ok,"dense_corridors":dense_corridors,"field_patchwork":field_patchwork.snapshot() if is_instance_valid(field_patchwork) else {},"dense_edge_roots":dense_edge_roots,"allocated_dense_corridor_roots":allocated_dense_corridor_roots,"allocated_dense_connected_roots":allocated_dense_connected_roots,"allocated_dense_bank_roots":allocated_dense_bank_roots,"candidate_cells":candidate_cells,"whole_map_far_cells":far_tiles.size(),"all_candidate_roots":total_detailed_candidates,"allocated_far_plants":total_far_plants,"allocated_far_triangles":total_far_triangles,"allocation_far_budget_triangles":total_far_allocation_triangles,"actual_hedge_far_extra_triangles":total_far_triangles-total_far_allocation_triangles,"allocation_source_far_triangles":allocation_model_tris,"shown_far_plants":visible_roots,"shown_far_triangles":visible_tri,"near_replaced_tiles":detailed_tiles,"connected_edges":connected_edges,"actual_existing_tree_anchor_ids":anchor_tree_ids.keys(),"real_source_far_triangles":far_model_tris,"physics_or_score_writes":0,"new_solid_trees":0}
+	return {"source_ok":source_ok,"hedge_bridge":hedge_bridge.snapshot() if is_instance_valid(hedge_bridge) else {},"dense_corridors":dense_corridors,"field_patchwork":field_patchwork.snapshot() if is_instance_valid(field_patchwork) else {},"dense_edge_roots":dense_edge_roots,"allocated_dense_corridor_roots":allocated_dense_corridor_roots,"allocated_dense_connected_roots":allocated_dense_connected_roots,"allocated_dense_bank_roots":allocated_dense_bank_roots,"candidate_cells":candidate_cells,"whole_map_far_cells":far_tiles.size(),"all_candidate_roots":total_detailed_candidates,"allocated_far_plants":total_far_plants,"allocated_far_triangles":total_far_triangles,"allocation_far_budget_triangles":total_far_allocation_triangles,"actual_hedge_far_extra_triangles":total_far_triangles-total_far_allocation_triangles,"allocation_source_far_triangles":allocation_model_tris,"shown_far_plants":visible_roots,"shown_far_triangles":visible_tri,"near_replaced_tiles":detailed_tiles,"connected_edges":connected_edges,"actual_existing_tree_anchor_ids":anchor_tree_ids.keys(),"real_source_far_triangles":far_model_tris,"physics_or_score_writes":0,"new_solid_trees":0}
 
 
