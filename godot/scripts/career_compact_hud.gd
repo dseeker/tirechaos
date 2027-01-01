@@ -10,6 +10,11 @@ const MIN_FONT_PX:=14
 static func fit(view:Vector2)->float:return minf(view.x/1280.,view.y/720.)
 static func virtual_to_actual(view:Vector2,window:Vector2)->float:
 	return fit(view)*minf(window.x/maxf(1.,view.x),window.y/maxf(1.,view.y))
+# Actual Label Control uses logical viewport pixels, unlike vector art's
+# fitted 1280x720 drawing transform. These sizes preserve its physical text.
+static func label_font_px(view:Vector2,window:Vector2,stock:int)->int:
+	var physical_scale:=minf(window.x/maxf(1.,view.x),window.y/maxf(1.,view.y))
+	return maxi(stock,ceili(float(MIN_FONT_PX)/maxf(.001,physical_scale)))
 static func eligible(view:Vector2,window:Vector2)->bool:
 	return view.x>=1280. and view.y>=720. and view.x/view.y>=1.55 and window.x>=1280. and window.y>=720. and virtual_to_actual(view,window)>=.999
 static func active_for(game:Node3D,view:Vector2)->bool:

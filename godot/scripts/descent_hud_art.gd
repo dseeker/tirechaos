@@ -182,7 +182,7 @@ func _draw_compact_hierarchy(fit:float,w:float,h:float,ready:bool,running:bool,l
 			_compact_text(cp+Vector2(0.,42.),game.aim_readout.text.get_slice("/",1).strip_edges(),14,WHITE,true,1,118.)
 		else:
 			var kmh:float=game.tire.linear_velocity.length()*3.6
-			gauge(center,56.,kmh/160.,BLUE,"VELOCITY","%03d"%roundi(kmh),"KM/H")
+			_compact_gauge(center,56.,kmh/160.,BLUE,"VELOCITY","%03d"%roundi(kmh),"KM/H")
 			_compact_text(Vector2(155.,gy-9.),"%03d"%roundi(game.top_speed*3.6),28,WHITE,true,0,124.,false)
 			_compact_text(Vector2(156.,gy+10.),"TOP KM/H",14,muted,false,0,124.)
 			_compact_text(Vector2(155.,gy+30.),"%dm  ·  %d RPM"%[roundi(game.total_path),roundi(game.tire.angular_velocity.length()*60./TAU)],14,muted,false,0,174.)

@@ -168,6 +168,7 @@ var career_objectives:Label
 var objective_column:VBoxContainer
 var compact_hud_layout_active:=false
 var compact_hud_secondary_hidden:=false
+var compact_hud_label_px:=0
 var powerup_status:Label
 var power_signature:=""
 var garage_button: Button
@@ -2436,6 +2437,9 @@ func _toggle_pause() -> void:
 				b.angular_velocity=paused_fragments[b.name][1]
 		event_label.text="DESCENT IN PROGRESS"
 	event("pause",{"paused":paused})
+	# The ordinary process exits early while paused. Restore real secondary
+	# labels immediately without stepping the camera, cue, solver or score.
+	if compact_hud_layout_active:_update_hud()
 
 func _tire_available(index: int) -> bool:
 	return index>=0 and index<TireSpec.SPECS.size() and (practice_mode or unlocked.has(index))
@@ -3037,6 +3041,7 @@ PATH  %dm   /   TOP  %d km/h"%[heading_text,roundi(tire.angular_velocity.length(
 		var view:=get_viewport().get_visible_rect().size
 		var compact:=CareerCompactHUD.active_for(self,view)
 		if compact!=compact_hud_layout_active:_layout_objectives(view)
+		_sync_compact_objective_font(compact,view)
 		_sync_compact_hud_labels(compact)
 	if state!="READY" and is_instance_valid(garage_panel): garage_panel.hide()
 	power_slider.editable=state=="READY"
@@ -3047,6 +3052,16 @@ PATH  %dm   /   TOP  %d km/h"%[heading_text,roundi(tire.angular_velocity.length(
 	if next_gen_career and auto_return_remaining>=0.0 and state=="RESULTS":next_button.text+="  •  %ds"%ceili(auto_return_remaining)
 	replay_button.visible=state=="RESULTS" and not replaying
 	_sync_career_ready_control_owners()
+
+# Label Controls do not share the vector HUD draw transform. Apply actual
+# viewport-to-window font sizing only while the compact native owner runs.
+func _sync_compact_objective_font(compact:bool,view:Vector2)->void:
+	var wanted:=CareerCompactHUD.label_font_px(view,Vector2(get_window().size),14) if compact else 0
+	if wanted==compact_hud_label_px:return
+	compact_hud_label_px=wanted
+	mission_status.add_theme_font_size_override("font_size",maxi(15,wanted))
+	career_objectives.add_theme_font_size_override("font_size",maxi(14,wanted))
+	powerup_status.add_theme_font_size_override("font_size",maxi(14,wanted))
 
 # Existing objective/readout owner still supplies all values. This only
 # changes the visibility and primary wording during an actual contact cue.
