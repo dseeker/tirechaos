@@ -1,0 +1,46 @@
+{
+  "scope": "Dormant native six-arm fixture, no runtime modifications or hosted workflow. Real Bowling/Curling ordinary scenes, keyboard power and release, natural RESULT, actual C/L and comfort/reset. Native actual drawn frames only; no run performed.",
+  "source": "1deff79f6dcbafd79aa2a13c9d1c8a5e485abfd9",
+  "qa_report_parent": "b37cb049c47f69dd112f85f759e53c0534b6f367",
+  "modes": [
+    "tire_bowling",
+    "tire_curling"
+  ],
+  "arms": {
+    "stock": [],
+    "negative": [
+      "--trial-physical-focus-review",
+      "--no-trial-physical-focus-review"
+    ],
+    "positive": [
+      "--trial-physical-focus-review"
+    ]
+  },
+  "host_requirements": [
+    "Isolated actual Forward+ native device or software Vulkan explicitly labeled. Fresh separate same-profile data directories; source exact SHA and no unrelated option changes, --fixed-fps 120, 1280x720 or better. Preserve full logs, route JSONs and original PNG SHA.",
+    "The actual root camera owner must report one exact source SHA. No fabricated input on invalid launch; fail preflight. Compare native stock and negative exact trajectory, score, FOV/clip/pose, HUD layout/text/actual opaque HUD pixels, positive actual full mesh envelope, exact camera projection matrix. Actual result and comfort/L/no subject restore.",
+    "If actual ordinary offscreen never observed, explicitly report not observed; separate legal offscreen arm required before native offscreen claim. Existing pure fixture proves actual offscreen behavior only in isolated fixture.",
+    "Source-projected true mesh depth bounds and corresponding actual PNG contrast measurements are candidate foreground/background, not actual GPU depth buffer with unoccluded occlusion proof. Creative bokeh claim requires real native frame review and meaningful contrast above stock/negative stochastic noise. No fake depth buffer or synthetic shot. If broad FOV has no depth separation, leave editorial HOLD and consider separate explicit authored close lens under prior plan."
+  ],
+  "parser": {
+    "actual_godot_check_only": "GREEN",
+    "python_syntax": "GREEN",
+    "corrected_log_sha256": "1d90a19d9b0246d136b8b64f855ad7d47e06d29a2e3b01c30d1ad3de6d10c847",
+    "original_fixture_only_red": "untyped style enum array indexing; no source runtime change",
+    "original_log_sha256": "2720d5a5e78aa9791cb480130ae9b5bca6550ec4f504011ba95c16146a81a115"
+  },
+  "files": [
+    {
+      "path": "godot/tests/trial_physical_focus_native_qa.gd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fa2cb6a060926e41be89dfb7d605a8d883645afa"
+    },
+    {
+      "path": "godot/tools/verify_trial_physical_focus_native.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fcf208b960e99feb2e1a2a0c5822780c2986ad04"
+    }
+  ]
+}
