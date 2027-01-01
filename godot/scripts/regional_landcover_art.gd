@@ -33,6 +33,7 @@ var mosaic_aux_stats:Dictionary={}
 # wetland weights/sampler remain unchanged. Two padded auxiliary atlas
 # bands carry actual shared field types and physical moisture.
 var field_material_active:=false
+var turf_relief_active:=false
 var field_distance_active:=false
 var field_material_plan:RefCounted
 var field_material_source:=""
@@ -354,7 +355,7 @@ func _copy_padded(dest:Image,src:Image,origin:Vector2i)->void:
 		dest.set_pixelv(origin+Vector2i(size.x,y),src.get_pixel(size.x-1,y))
 
 func configure_opening_fan(source:Node3D)->void:
-	wetbed_active=false;wetbank_surface_active=false;bank_eligibility=null;bank_eligibility_requested=false;wetbed_sites.clear();wetbed_lower_recipe.clear();wetbed_tributary_recipe.clear();field_material_active=false;field_distance_active=false;field_material_plan=null;field_material_source="";field_material_stats.clear();field_height_probe_stats.clear();satellite_macro_active=false;satellite_macro_stats.clear();dingle_macro_active=false;dingle_macro_split=false;dingle_macro_stats.clear()
+	turf_relief_active=false;wetbed_active=false;wetbank_surface_active=false;bank_eligibility=null;bank_eligibility_requested=false;wetbed_sites.clear();wetbed_lower_recipe.clear();wetbed_tributary_recipe.clear();field_material_active=false;field_distance_active=false;field_material_plan=null;field_material_source="";field_material_stats.clear();field_height_probe_stats.clear();satellite_macro_active=false;satellite_macro_stats.clear();dingle_macro_active=false;dingle_macro_split=false;dingle_macro_stats.clear()
 	if not profile is IrishRegionalTerrain or profile is IrishMappedTerrain or not ExperimentalFeatures.runtime_requested(&"irish_opening_habitat_review"):return
 	# One atlas, same linear non-mipped original weight sampler. Original
 	# apron bytes and both duplicated borders are left intact; new broad
@@ -479,6 +480,7 @@ func configure_opening_fan(source:Node3D)->void:
 			# Never render a legacy mask on an active but unknown source plan.
 			wetbed_active=not wetbed_lower_recipe.has("invalid") and not wetbed_tributary_recipe.has("invalid")
 			wetbank_surface_active=wetbed_active and ExperimentalFeatures.runtime_requested(&"irish_meadow_bank_surface_review") and ExperimentalFeatures.unavailable_reason(&"irish_meadow_bank_surface_review").is_empty() and (not bank_eligibility_requested or bank_eligibility!=null)
+	turf_relief_active=field_material_active and wetbed_active and IrishTurfRelief.enabled()
 	print("IRISH MEADOW HABITAT source ",meadow_source_stats," atlas ",opening_atlas.get_size())
 
 # Independent visual-only daylight candidate. Preserve the existing
@@ -569,7 +571,9 @@ func weights(loc:Vector2,h:float,n:Vector3)->Color:
 	return Color(w.x,w.y,w.z,w.w)
 func _shader(web:bool)->Shader:
 	if field_material_active:
-		if wetbed_active:return preload("res://shaders/irish_field_wetbed_web.gdshader") if web else preload("res://shaders/irish_field_wetbed.gdshader")
+		if wetbed_active:
+			if turf_relief_active and not web:return load(IrishTurfRelief.SHADER) as Shader
+			return preload("res://shaders/irish_field_wetbed_web.gdshader") if web else preload("res://shaders/irish_field_wetbed.gdshader")
 		return preload("res://shaders/irish_field_landcover_web.gdshader") if web else preload("res://shaders/irish_field_landcover.gdshader")
 	if wetbed_active:return preload("res://shaders/irish_meadow_wetbed_web.gdshader") if web else preload("res://shaders/irish_meadow_wetbed.gdshader")
 	return preload("res://shaders/regional_landcover_web.gdshader") if web else preload("res://shaders/regional_landcover.gdshader")
@@ -628,6 +632,7 @@ func material(web:bool)->ShaderMaterial:
 		mat.set_shader_parameter("irish_field_distance_review",field_distance_active)
 		if wetbed_active and not web:
 			mat.set_shader_parameter("irish_natural_turf_color_review",ExperimentalFeatures.runtime_requested(&"irish_natural_turf_color_review") and ExperimentalFeatures.unavailable_reason(&"irish_natural_turf_color_review").is_empty())
+			if turf_relief_active:IrishTurfRelief.bind(mat)
 		mat.set_shader_parameter("irish_field_meadow_origin",Vector2(field_material_meadow_origin))
 		mat.set_shader_parameter("irish_field_opening_origin",Vector2(field_material_opening_origin))
 		if satellite_macro_active:

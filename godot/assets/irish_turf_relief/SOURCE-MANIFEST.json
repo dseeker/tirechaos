@@ -1,0 +1,86 @@
+{
+  "Grass001": {
+    "archive_sha256": "a47570077b55f260a6c54890a560087caffb9eb8b2b78a84f8247ba1966d7d1d",
+    "dimensions_cm": [
+      140,
+      140
+    ],
+    "source_creation": "Displacement generated using photogrammetry.",
+    "maps": {
+      "Color": {
+        "sha256": "8a8bfcffd087134caad2a7def216f3dd2d307fbe02340ca47e3c5c71f49d50b4",
+        "bytes": 6953345
+      },
+      "NormalGL": {
+        "sha256": "7ccaf9e28ea7a533e590c2e07a39e141017a5a5db8b7241730a3c287c540e881",
+        "bytes": 9979388
+      },
+      "Displacement": {
+        "sha256": "1c6b8ad765f374958cc3fb35e4965830d3f967ec5764957d913c07494d8ea12d",
+        "bytes": 3460522,
+        "dimensions": [
+          2048,
+          2048
+        ],
+        "mode": "L",
+        "p01_p05_p50_p95_p99": [
+          30.0,
+          38.0,
+          89.0,
+          163.0,
+          192.0
+        ]
+      },
+      "AmbientOcclusion": {
+        "sha256": "7aa2c5ac4db77005b92bed77399189c9219300ada2f3d86c3c0fea51bba5a3f1",
+        "bytes": 3644975
+      },
+      "Roughness": {
+        "sha256": "2a2a3f9220a351f14858075d4c6ba1ff7fde8bedd7009c94cb432bc2b9a362e4",
+        "bytes": 3286058
+      }
+    }
+  },
+  "Grass005": {
+    "archive_sha256": "58a7fb7f32c44a86879483325b62781d04e0ab8f70b0f70ede36c8f1726f8a22",
+    "dimensions_cm": [
+      0,
+      0
+    ],
+    "source_creation": "Displacement generated using photogrammetry.",
+    "maps": {
+      "Color": {
+        "sha256": "5fd8edc1a04e2b9b093229dd0ec41f29668dda9fc698f6610b12cdd83b7690cb",
+        "bytes": 1875015
+      },
+      "NormalGL": {
+        "sha256": "f89e3a1701511d379a9772774ec6b9d7b7ccf3e944fdcc2b98c09dee4cfd804f",
+        "bytes": 2137845
+      },
+      "Displacement": {
+        "sha256": "5561732fa24d512132bbf84eb6c517fba82eb83d55bdfeac51cda60a7a2c2aac",
+        "bytes": 835456,
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "mode": "L",
+        "p01_p05_p50_p95_p99": [
+          22.0,
+          33.0,
+          64.0,
+          108.0,
+          128.0
+        ]
+      },
+      "AmbientOcclusion": {
+        "sha256": "1e574ee1aebfeb797e115f579454a317faa770d15169baf4cfe91371074ccffd",
+        "bytes": 981258
+      },
+      "Roughness": {
+        "sha256": "04ca3a66eee6105cac9754ac773ffd4ee63ca2222984554c4c04b0cdca80da26",
+        "bytes": 851896
+      }
+    }
+  }
+}

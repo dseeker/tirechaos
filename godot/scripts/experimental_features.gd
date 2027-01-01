@@ -101,6 +101,7 @@ static func definitions()->Array[Definition]:
 			Definition.new(&"irish_natural_film_lighting_review","Ireland • natural cinematic daylight","Optional native Forward+ actual HDR sky/direct balance and AgX pre-tone film contrast. Preserves source panorama, camera, geometry and quality. Restart to change.",false,Support.FORWARD_PLUS,["--irish-natural-film-lighting-review"],["--no-irish-natural-film-lighting-review"]),
 			Definition.new(&"irish_neutral_film_lighting_review","Ireland • neutral film daylight","Optional native neutral daylight and restrained HDR tone curve, preserving real photographed sky, source solar angle, quality and gameplay.",false,Support.FORWARD_PLUS,["--irish-neutral-film-lighting-review"],["--no-irish-neutral-film-lighting-review"]),
 			Definition.new(&"irish_natural_turf_color_review","Ireland • natural source turf reflectance","Optional restrained actual mapped dry grass reflectance calibration. Protects exposed soil, wet beds, damp banks, distant apron and all physics.",false,Support.FORWARD_PLUS,["--irish-natural-turf-color-review"],["--no-irish-natural-turf-color-review"]),
+			Definition.new(&"irish_turf_relief_review","Ireland • close native source height relief","Optional native view-dependent dry-grass micro relief from exact Grass001/005 CC0 source displacement maps. Existing geometry, wet substrate, scores, camera and Web remain unchanged.",false,Support.FORWARD_PLUS,["--irish-turf-relief-review"],["--no-irish-turf-relief-review"],[],["res://assets/irish_turf_relief/grass001_height.jpg","res://assets/irish_turf_relief/grass005_height.jpg"]),
 			Definition.new(&"irish_natural_leaf_color_review","Ireland • natural pasture leaf colour","Optional measured source pasture leaf colour and thin leaf transmission; no geometry, contact or density changes.",false,Support.FORWARD_PLUS,["--irish-natural-leaf-color-review"],["--no-irish-natural-leaf-color-review"]),
 			Definition.new(&"irish_ticknock_daylight_review","Ireland • photographed cool Irish daylight","Optional native actual Ticknock cloud opening and source sky radiance. Preserves true terrain, current camera and quality; clear afternoon overrides this optional weather source.",false,Support.FORWARD_PLUS,["--irish-ticknock-daylight-review"],["--no-irish-ticknock-daylight-review"],[],["res://assets/skies/ticknock_04_directional_sky_v3.hdr"]),
 			Definition.new(&"irish_clear_distance_fog_review","Ireland • clear distant field visibility","Optional native Forward+ lighter distance haze in ordinary regional Irish meadow daylight only. Retains physical terrain, light, exposure, fog colour and all gameplay. Requires meadow daylight; restart to change.",false,Support.FORWARD_PLUS,["--irish-clear-distance-fog-review"],["--no-irish-clear-distance-fog-review"]),
@@ -207,6 +208,7 @@ static func _dependency(id:StringName)->StringName:
 	return &""
 
 static func _dependencies(id:StringName)->Array[StringName]:
+	if id==&"irish_turf_relief_review":return [&"irish_field_material_review",&"irish_meadow_wetbed_review"]
 	if id==&"irish_neutral_film_lighting_review":return [&"irish_natural_film_lighting_review"]
 	if id==&"irish_natural_turf_color_review":return [&"irish_field_material_review",&"irish_meadow_wetbed_review"]
 	if id==&"irish_natural_leaf_color_review":return [&"irish_opengrass_photoleaf_review",&"irish_opengrass_art_calibration"]
@@ -228,6 +230,7 @@ static func _dependencies(id:StringName)->Array[StringName]:
 	return [dep]
 
 static func _dependency_reason(id:StringName)->String:
+	if id==&"irish_turf_relief_review":return "Enable actual field material and wet substrate protection first • saved close relief choice retained"
 	if id==&"irish_field_height_probe_cache_review":return "Enable Ireland actual source field materials first • saved exact height-cache choice retained"
 	if id==&"irish_satellite_probe_cache_review":return "Enable Ireland aligned real satellite field colour first • saved probe-cache choice retained"
 	if id==&"irish_broad_meadow_saddles":return "Enable Ireland broad meadow source first • saved saddle choice retained"
