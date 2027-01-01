@@ -1,0 +1,28 @@
+"""Reproduce the exact same already verified local C 3km Sentinel-2 source, no new scene."""
+import argparse,json,pathlib,hashlib,zlib,subprocess,numpy as np
+from osgeo import gdal
+a=argparse.ArgumentParser();a.add_argument("out",type=pathlib.Path);D=a.parse_args().out
+sha=lambda b:hashlib.sha256(b).hexdigest()
+R="https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/29/U/MT/2024/5/S2B_29UMT_20240519_0_L2A/"
+gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN","EMPTY_DIR");gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS",".tif");gdal.SetConfigOption("GDAL_HTTP_TIMEOUT","45");gdal.SetConfigOption("GDAL_HTTP_MAX_RETRY","1")
+native=[];hashes=["556404972bf7b1dfd2f1689b4f65b84f7425bdd77673ce1c4635e89c32674257","da5dada3ff19c8868371b9677498394e569dc0e25ccc343649bad759e3a697c6","d6f7640dd61f58c48fc9a934b6853b5f16cea8163c81e9dc2d5095840ee17b7c"]
+for b,expected in zip(["B04","B03","B02"],hashes):
+ ds=gdal.Open("/vsicurl/"+R+b+".tif");assert ds is not None
+ band=ds.GetRasterBand(1).ReadAsArray(1045,1971,303,303).astype("<u2");assert sha(band.tobytes())==expected;native.append(band)
+E=441990+(np.arange(299)+.5)*10;N=604050-(np.arange(299)+.5)*10;ee,nn=np.meshgrid(E,N)
+s="".join(f"{x:.3f} {y:.3f}\n" for x,y in zip(ee.flat,nn.flat));rr=subprocess.run(["gdaltransform","-s_srs","EPSG:2157","-t_srs","EPSG:32629"],input=s.encode(),stdout=subprocess.PIPE,check=True);p=np.fromstring(rr.stdout,sep=" ").reshape(299,299,3)
+i=np.floor((p[:,:,0]-399960)/10).astype(int);j=np.floor((5800020-p[:,:,1])/10).astype(int);rgb=np.stack([band[j-1971,i-1045] for band in native],axis=-1)
+expected_rgb=["fc77a6f81d2e58f3f73d7ad7286118b7c54cbcc67fc474a23c10498534743510","e62b561019b9a51586e5f7d0a52c74a26dd411b3988e55829cf6430513b40de2","46996862ca9309e807ec66d8f29e64a72b5321792e80b1352a01642fedf75aec"];assert [sha(rgb[:,:,k].astype("<u2").tobytes()) for k in range(3)]==expected_rgb
+scld=gdal.Open("/vsicurl/"+R+"SCL.tif");assert scld is not None;si=np.floor((p[:,:,0]-399960)/20).astype(int);sj=np.floor((5800020-p[:,:,1])/20).astype(int);x0,y0=int(si.min()),int(sj.min());sw,sh=int(si.max()-x0+1),int(sj.max()-y0+1);small=scld.GetRasterBand(1).ReadAsArray(x0,y0,sw,sh);S=small[sj-y0,si-x0];assert sha(S.tobytes())=="b51f945aea0ddad486a5d952ba43cbf0ce36319d0454d4cdb431c1c7ad2452ea"
+V=np.isin(S,[4,5])&np.all(rgb>0,axis=-1);assert int(V.sum())==89016
+world_rgb=rgb[:,::-1];world_V=V[:,::-1];x=np.arange(-1375,1606,10);z=np.arange(-1545,1436,10);xx,zz=np.meshgrid(x,z);assert xx.shape==(299,299)
+source=zlib.decompress((D/"apron_class_oid.bin").read_bytes());assert sha(source)=="da2354a09687e8f10ea7610b647f52a0252869d96ec7ef2b0a4e363642d930cc"
+a=np.frombuffer(source,np.uint8).reshape(1497,1493,4);cl=a[:,:,0];oid=a[:,:,1].astype(np.uint32)|(a[:,:,2].astype(np.uint32)<<8)|(a[:,:,3].astype(np.uint32)<<16);ix=np.floor((xx+1376)/2).astype(int);iz=np.floor((zz+1552)/2).astype(int);center=cl[iz,ix];owner=oid[iz,ix];same=(owner>0)&(oid[iz,ix+1]==owner)&(oid[iz+1,ix]==owner)&(oid[iz+1,ix+1]==owner)&(cl[iz,ix+1]==center)&(cl[iz+1,ix]==center)&(cl[iz+1,ix+1]==center)
+eligible=world_V&same&np.isin(center,[1,8,12,22]);phys=(xx>=-160)&(xx<=1280)&(zz>=-480)&(zz<=480)
+f=world_rgb.astype(float)*.0001;r,g,b=f[:,:,0],f[:,:,1],f[:,:,2];s=np.stack([f@np.array([.2126,.7152,.0722]),(g-r)/np.maximum(.00001,g+r),b/np.maximum(.00001,f.sum(-1))],axis=-1);ref=np.array([.058744580000000005,.34218358395989973,.23765169201001113]);sig=np.stack([np.clip(np.log2(np.maximum(s[:,:,0],.0001)/ref[0]),-1,1),np.clip((s[:,:,1]-ref[1])/.16,-1,1),np.clip((s[:,:,2]-ref[2])/.10,-1,1)],axis=-1)
+rgba=np.empty((299,299,4),np.uint8);rgba[:,:,:3]=128;rgba[:,:,3]=0;rgba[:,:,:3][eligible]=np.rint((sig[eligible]*.5+.5)*255).astype(np.uint8);rgba[:,:,3][eligible]=255
+prior=rgba[(zz[:,0]>=-475)&(zz[:,0]<=475)][:,(xx[0]>=-155)&(xx[0]<=1275)];prior_raw=zlib.decompress((D/"source_macro_rgba.bin").read_bytes());assert prior.shape==(96,144,4) and sha(prior.tobytes())=="15305d5a5008e2ec3a586be95688e21994124c1e0e1c6fd801d2fd4a2c7b80f8" and prior.tobytes()==prior_raw
+raw=rgba.tobytes();packed=zlib.compress(raw,9);assert sha(raw)=="a20c1718b6d7d78d07c9fa47e6cafe8bc2da421f5da02551d95449c494a2a733";assert sha(packed)=="4159c42ed8b352d24a601f41bd6af34784e655bb77f0af055a56296c17f69569"
+(D/"apron_macro_rgba.bin").write_bytes(packed);(D/"apron_macro_rgba.raw").write_bytes(raw)
+proof={"source_url":R,"source_native_rgb_window":[1045,1971,303,303],"source_native_rgb_sha256":hashes,"source_aligned_rgb_sha256":expected_rgb,"source_aligned_scl_sha256":sha(S.tobytes()),"source_native_scl_window":[x0,y0,sw,sh],"source_time":"2024-05-19 Sentinel-2 L2A, original existing source","source_crs":"EPSG32629 native, exact aligned EPSG2157 containing native pixels","world_source_center0_xz":[-1375,-1545],"source_macro_grid_spacing_m":10,"dimensions":[299,299],"source_clear_aligned_samples":int(V.sum()),"actual_source_total_samples":int(V.size),"unknown_cloud_or_zero_samples":int((~V).sum()),"exact_physical_c_macro_sha256":sha(prior_raw),"actual_physical_macro_samples":int(phys.sum()),"actual_physical_macro_eligible":int(eligible[phys].sum()),"actual_visual_exterior_macro_samples":int((~phys).sum()),"actual_visual_exterior_macro_eligible":int((eligible&~phys).sum()),"actual_visual_exterior_macro_masked":int((~eligible&~phys).sum()),"source_macro_raw_sha256":sha(raw),"source_macro_raw_bytes":len(raw),"source_macro_packed_sha256":sha(packed),"source_macro_packed_bytes":len(packed),"source_spectral_reference":ref.tolist(),"unknown_eligible_zero":int(np.count_nonzero(rgba[:,:,3][~eligible])),"foreign_source_used":False,"actual_native_rendered":False}
+(D/"apron_sentinel_source_receipt.json").write_text(json.dumps(proof,indent=2)+"\n");print(json.dumps(proof))

@@ -1,0 +1,58 @@
+{
+  "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/29/U/MT/2024/5/S2B_29UMT_20240519_0_L2A/",
+  "source_native_rgb_window": [
+    1045,
+    1971,
+    303,
+    303
+  ],
+  "source_native_rgb_sha256": [
+    "556404972bf7b1dfd2f1689b4f65b84f7425bdd77673ce1c4635e89c32674257",
+    "da5dada3ff19c8868371b9677498394e569dc0e25ccc343649bad759e3a697c6",
+    "d6f7640dd61f58c48fc9a934b6853b5f16cea8163c81e9dc2d5095840ee17b7c"
+  ],
+  "source_aligned_rgb_sha256": [
+    "fc77a6f81d2e58f3f73d7ad7286118b7c54cbcc67fc474a23c10498534743510",
+    "e62b561019b9a51586e5f7d0a52c74a26dd411b3988e55829cf6430513b40de2",
+    "46996862ca9309e807ec66d8f29e64a72b5321792e80b1352a01642fedf75aec"
+  ],
+  "source_aligned_scl_sha256": "b51f945aea0ddad486a5d952ba43cbf0ce36319d0454d4cdb431c1c7ad2452ea",
+  "source_native_scl_window": [
+    522,
+    985,
+    152,
+    152
+  ],
+  "source_time": "2024-05-19 Sentinel-2 L2A, original existing source",
+  "source_crs": "EPSG32629 native, exact aligned EPSG2157 containing native pixels",
+  "world_source_center0_xz": [
+    -1375,
+    -1545
+  ],
+  "source_macro_grid_spacing_m": 10,
+  "dimensions": [
+    299,
+    299
+  ],
+  "source_clear_aligned_samples": 89016,
+  "actual_source_total_samples": 89401,
+  "unknown_cloud_or_zero_samples": 385,
+  "exact_physical_c_macro_sha256": "15305d5a5008e2ec3a586be95688e21994124c1e0e1c6fd801d2fd4a2c7b80f8",
+  "actual_physical_macro_samples": 13824,
+  "actual_physical_macro_eligible": 9949,
+  "actual_visual_exterior_macro_samples": 75577,
+  "actual_visual_exterior_macro_eligible": 49373,
+  "actual_visual_exterior_macro_masked": 26204,
+  "source_macro_raw_sha256": "a20c1718b6d7d78d07c9fa47e6cafe8bc2da421f5da02551d95449c494a2a733",
+  "source_macro_raw_bytes": 357604,
+  "source_macro_packed_sha256": "4159c42ed8b352d24a601f41bd6af34784e655bb77f0af055a56296c17f69569",
+  "source_macro_packed_bytes": 197037,
+  "source_spectral_reference": [
+    0.058744580000000005,
+    0.34218358395989973,
+    0.23765169201001113
+  ],
+  "unknown_eligible_zero": 0,
+  "foreign_source_used": false,
+  "actual_native_rendered": false
+}

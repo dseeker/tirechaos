@@ -1,0 +1,19 @@
+{
+  "native_rendered": false,
+  "physical_or_geometry_writes": 0,
+  "all_apron_posts": 2235021,
+  "valid_source_posts": 2235004,
+  "actual_same_owner_quads": 1979150,
+  "exact_zero_physical_weights": 346801,
+  "exact_zero_outer_edge_weights": 5976,
+  "actual_ambiguous_neutral_posts": 17,
+  "fully_weighted_exterior_posts": 1623341,
+  "transition_exterior_posts": 258890,
+  "all_actual_source_cell_centers": 2232032,
+  "eligible_exterior_grass_centers": 1232453,
+  "same_owner_contributors": 3600731,
+  "foreign_class_or_oid_contributors_rejected": 45481,
+  "nonzero_actual_macro_centers": 1226848,
+  "source_macro_foreign_nonzero": 0,
+  "actual_renderer_status": "NOT RUN"
+}

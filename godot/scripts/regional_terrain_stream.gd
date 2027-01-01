@@ -69,6 +69,7 @@ var survey_facet_discards:=0
 var survey_facet_peak_upload_ms:=0.0
 var geographic_horizon_metrics:Dictionary={}
 var dingle_exterior_habitat:IrishDingleExteriorHabitat
+var dingle_c_apron_art_metrics:Dictionary={}
 # Ireland-only static visual plan, independent of fine collision residency.
 var irish_visual_spacings:Dictionary={}
 var irish_visual_static_edges:Dictionary={}
@@ -147,6 +148,21 @@ func _build_far_landscape()->void:
 	var axes_z:=ScenicTerrainApron.axis(lo.y,hi.y,float(profile.coarse_spacing_m),outer_step,footprint.position.y,footprint.end.y)
 	var far_mat:=material.duplicate() as ShaderMaterial
 	far_mat.set_shader_parameter("distant_backdrop",true)
+	# Only the independently reviewed actual native source material can
+	# bind geographic exterior colour. Stock and invalid source follow
+	# the exact original path and original material; no collider edits.
+	var staged_vista:IrishDingleWideVista
+	var staged_art:IrishDingleCApronArt
+	if profile is IrishDingleCoherentTerrain and IrishDingleWideVista.allowed(profile) and ExperimentalFeatures.runtime_requested(IrishDingleCApronArt.ID) and ExperimentalFeatures.unavailable_reason(IrishDingleCApronArt.ID).is_empty():
+		var shared_habitat:=world.get("dingle_c_surface_habitat") as IrishDingleCSurfaceHabitat
+		var art:=IrishDingleCApronArt.new()
+		var original_c_material:=material!=null and material.shader!=null and material.shader.resource_path=="res://shaders/irish_dingle_c_surface_material.gdshader"
+		if art.configure(profile as IrishDingleCoherentTerrain,shared_habitat,original_c_material,true):
+			var vista:=IrishDingleWideVista.new()
+			if vista.configure(profile):
+				var selected:=art.visual_material(far_mat,vista.water_class_texture())
+				if selected!=null:
+					far_mat=selected;staged_vista=vista;staged_art=art
 	# Shared mixed-resolution axes across four strips eliminate corner
 	# T-junctions and exact coarse-inner-boundary sampling mismatch.
 	var areas:=[ [axes_x.low,axes_z.full],[axes_x.high,axes_z.full],[axes_x.inside,axes_z.low],[axes_x.inside,axes_z.high] ]
@@ -196,7 +212,14 @@ func _build_far_landscape()->void:
 			horizon.install(self,axes_x.full,far_mat,macro)
 			geographic_horizon_metrics=horizon.metrics.duplicate()
 
-	if IrishDingleWideVista.allowed(profile):
+	if staged_vista!=null:
+		if staged_vista.install(self,far_mat):
+			dingle_c_apron_art_metrics=staged_art.receipt()
+			dingle_c_apron_art_metrics["actual_shader"]=far_mat.shader.resource_path
+			dingle_c_apron_art_metrics["shared_actual_ring_material"]=true
+			dingle_c_apron_art_metrics["actual_physical_shader"]=material.shader.resource_path
+			dingle_c_apron_art_metrics["source_water_sha"]=IrishDingleWideVista.W_SHA
+	elif IrishDingleWideVista.allowed(profile):
 		var actual_dingle_vista:=IrishDingleWideVista.new()
 		if actual_dingle_vista.configure(profile):actual_dingle_vista.install(self)
 

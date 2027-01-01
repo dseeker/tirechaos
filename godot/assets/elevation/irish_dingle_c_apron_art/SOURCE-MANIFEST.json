@@ -1,0 +1,67 @@
+{
+  "original_runtime_source": "0598f7dc169dfd406794ccd0a08714ae601ad19c",
+  "original_apron_geometry_sha": "0a14d05c3910d296d16da4abe84d734612c1b95b54a0ffd47aa107cfcdfb7f4d",
+  "nlc_source": {
+    "official_source": "Tailte Éireann and Environmental Protection Agency, National Land Cover 2018",
+    "source_item": "https://www.arcgis.com/home/item.html?id=3f3cec799db545a684f1361ab433ab5e",
+    "license": "CC BY 4.0",
+    "actual_count": 3255,
+    "unique_ids": 3255,
+    "classes": {
+      "Coniferous Forest": 5,
+      "Improved Grassland": 223,
+      "Exposed Rock and Sediments": 6,
+      "Saltmarsh": 3,
+      "Bare Soil and Disturbed Ground": 8,
+      "Rivers and Streams": 39,
+      "Hedgerows": 215,
+      "Wet Grassland": 149,
+      "Other Artificial Surfaces": 297,
+      "Transitional Forest": 8,
+      "Ways": 136,
+      "Scrub": 157,
+      "Amenity Grassland": 385,
+      "Dry Heath": 37,
+      "Mixed Forest": 1,
+      "Broadleaved Forest and Woodland": 26,
+      "Wet Heath": 10,
+      "Bracken": 1,
+      "Blanket Bog": 6,
+      "Buildings": 1483,
+      "Dry Grassland": 28,
+      "Treelines": 30,
+      "Mudflats": 2
+    },
+    "receipts": [
+      {
+        "offset": 0,
+        "url": "https://services-eu1.arcgis.com/FH5XCsx8rYXqnjF5/arcgis/rest/services/MapGenieNationalLandCover2018ITM/FeatureServer/0/query?where=1%3D1&geometry=441986%2C601058%2C444984%2C604054&geometryType=esriGeometryEnvelope&inSR=2157&spatialRel=esriSpatialRelIntersects&outSR=2157&outFields=OBJECTID%2CLEVEL_1_VALUE%2CLEVEL_2_VALUE&returnGeometry=true&orderByFields=OBJECTID&resultRecordCount=1500&f=geojson&resultOffset=0",
+        "bytes": 12798274,
+        "sha256": "70807c4f3cfef380776679122d7f5d36ee43a8855e63bee61f810076e0dab0e2",
+        "count": 1500
+      },
+      {
+        "offset": 1500,
+        "url": "https://services-eu1.arcgis.com/FH5XCsx8rYXqnjF5/arcgis/rest/services/MapGenieNationalLandCover2018ITM/FeatureServer/0/query?where=1%3D1&geometry=441986%2C601058%2C444984%2C604054&geometryType=esriGeometryEnvelope&inSR=2157&spatialRel=esriSpatialRelIntersects&outSR=2157&outFields=OBJECTID%2CLEVEL_1_VALUE%2CLEVEL_2_VALUE&returnGeometry=true&orderByFields=OBJECTID&resultRecordCount=1500&f=geojson&resultOffset=1500",
+        "bytes": 1872718,
+        "sha256": "81845ed17bba7b11e7c5aafe2e80173c609e1ec3c95f1f4c955b4937bdb7f01b",
+        "count": 1500
+      },
+      {
+        "offset": 3000,
+        "url": "https://services-eu1.arcgis.com/FH5XCsx8rYXqnjF5/arcgis/rest/services/MapGenieNationalLandCover2018ITM/FeatureServer/0/query?where=1%3D1&geometry=441986%2C601058%2C444984%2C604054&geometryType=esriGeometryEnvelope&inSR=2157&spatialRel=esriSpatialRelIntersects&outSR=2157&outFields=OBJECTID%2CLEVEL_1_VALUE%2CLEVEL_2_VALUE&returnGeometry=true&orderByFields=OBJECTID&resultRecordCount=1500&f=geojson&resultOffset=3000",
+        "bytes": 128466,
+        "sha256": "47bcc673652707689ab61e869cbcb39e38ef15abe23abfaf9372dd6da6073197",
+        "count": 255
+      }
+    ]
+  },
+  "source_credits": "Tailte Éireann / EPA NLC 2018 CC BY4.0; Copernicus Sentinel-2 L2A 2024-05-19 original existing source with modified derived signals, free full open.",
+  "source_receipts": [
+    "NLC-SOURCE-RECEIPT.json",
+    "SENTINEL-SOURCE-RECEIPT.json",
+    "OFFLINE-STRICT-RECEIPT.json"
+  ],
+  "geometry_or_physics_writes": 0,
+  "activation_or_native_rendered": false
+}

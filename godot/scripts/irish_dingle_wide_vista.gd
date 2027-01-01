@@ -125,9 +125,11 @@ func build_meshes()->Array[ArrayMesh]:
 		for i in range(0,xs.size()-1,64):
 			for j in range(0,zs.size()-1,64):result.append(_grid(xs.slice(i,mini(i+65,xs.size())),zs.slice(j,mini(j+65,zs.size()))))
 	return result
-func install(parent:Node3D)->bool:
+func install(parent:Node3D,visual_material:ShaderMaterial=null)->bool:
 	if not loaded:return false
-	var mat:=ShaderMaterial.new();mat.shader=preload("res://shaders/irish_dingle_wide_vista.gdshader");mat.set_shader_parameter("water_classes",water_class_texture())
+	var mat:=visual_material
+	if mat==null:
+		mat=ShaderMaterial.new();mat.shader=preload("res://shaders/irish_dingle_wide_vista.gdshader");mat.set_shader_parameter("water_classes",water_class_texture())
 	var meshes:=build_meshes();var vertices:=0;var faces:=0
 	for i in meshes.size():
 		var mesh:=meshes[i];var ar:=mesh.surface_get_arrays(0);vertices+=ar[Mesh.ARRAY_VERTEX].size();faces+=(ar[Mesh.ARRAY_INDEX].size() if ar[Mesh.ARRAY_INDEX]!=null else ar[Mesh.ARRAY_VERTEX].size())/3
